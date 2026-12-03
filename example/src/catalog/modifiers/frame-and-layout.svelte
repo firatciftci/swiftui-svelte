@@ -32,13 +32,17 @@
           </p>
         </hstack>
       </vstack>
-      <p width={200} height={44} background="mint">200 by 44 points</p>
+      <p testid="fixed-frame" width={200} height={44} background="mint">
+        200 by 44 points
+      </p>
       <p linebox={32} background="yellow">One line, 32 points tall</p>
       <p ios:fixed-size ios:layout-priority={1} background="green">
         Keeps its ideal size
       </p>
       <hstack spacing={8}>
-        <p shrink={false} background="orange">Never wraps</p>
+        <p testid="never-wraps" shrink={false} background="orange">
+          Never wraps
+        </p>
         <p grow background="brown">Takes the rest of the row</p>
       </hstack>
       <p
@@ -50,6 +54,7 @@
         Fills the width
       </p>
       <p
+        testid="flexible-frame"
         minwidth={80}
         ios:ideal-width={160}
         maxwidth={240}
@@ -106,7 +111,7 @@
           positionanchor="inbox"
           font="caption2"
           color="white"
-          background="red"
+          background="#b91c1c"
           padding={{ horizontal: 4 }}
           clipshape="capsule"
           testid="anchored-badge"
@@ -126,7 +131,7 @@
         <p
           {hidden}
           color="white"
-          background="red"
+          background="#b91c1c"
           padding={{ horizontal: 8, vertical: 2 }}
           clipshape="capsule"
         >
@@ -145,7 +150,7 @@
         <p
           {removed}
           color="white"
-          background="blue"
+          background="#1d4ed8"
           padding={{ horizontal: 8, vertical: 2 }}
           clipshape="capsule"
         >

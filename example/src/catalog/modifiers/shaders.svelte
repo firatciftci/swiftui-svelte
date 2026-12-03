@@ -1,5 +1,5 @@
 <div class="overflow-y-auto">
-  <vstack spacing={24} padding>
+  <vstack testid="shader-demos" spacing={24} padding>
     <vstack spacing={8}>
       <img
         testid="duotone-logo"

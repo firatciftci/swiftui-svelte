@@ -1,15 +1,19 @@
 <vstack alignment="leading" spacing={8} padding>
   <p font="largeTitle">Large title</p>
   <p font="headline" weight="black">Black headline</p>
-  <p size={28} design="rounded">Rounded at 28 points</p>
+  <p testid="fixed-rounded" size={28} design="rounded">Rounded at 28 points</p>
   <p font="callout" design="monospaced">let monospaced = true</p>
   <p design="serif" weight="light">Light serif</p>
-  <p fontname="Georgia-Bold" size={24}>Georgia Bold at 24 points</p>
+  <p testid="fixed-georgia" fontname="Georgia-Bold" size={24}>
+    Georgia Bold at 24 points
+  </p>
   <p fontname="Georgia" font="body" italic>
     Georgia italic, scaled with Dynamic Type
   </p>
-  <p fontname="Georgia" size={24} weight="bold">Georgia family, weight bold</p>
-  <p fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}>
+  <p fontname="Georgia" font="title2" size={24} weight="bold">
+    Georgia family, weight bold
+  </p>
+  <p fontname="Georgia" font="title3" size={20} fontfallbacks={["GeezaPro"]}>
     Georgia with a fallback: مرحبا
   </p>
   <p font="caption" weight="semibold" color="secondary" textcase="uppercase">

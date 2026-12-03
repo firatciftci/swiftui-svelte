@@ -35,7 +35,6 @@
     <p font="headline">Drag inside a scroll view</p>
     <div
       class="overflow-x-auto"
-      height={72}
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
       <hstack spacing={8} padding>

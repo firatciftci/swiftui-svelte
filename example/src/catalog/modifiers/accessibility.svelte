@@ -124,15 +124,15 @@
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
   <vstack spacing={4}>
-    <p ios:rotor="Warnings" color="orange">Battery is low</p>
+    <p ios:rotor="Warnings" color="#c2410c">Battery is low</p>
     <p>Backup finished</p>
-    <p ios:rotor="Warnings" aria-label="Storage almost full" color="orange">
+    <p ios:rotor="Warnings" aria-label="Storage almost full" color="#c2410c">
       Storage: 95%
     </p>
   </vstack>
   <hstack spacing={24}>
     <p ios:linked-group="total" weight="semibold">Total</p>
     <div class="flex-1"></div>
-    <p ios:linked-group="total">$12.50</p>
+    <p testid="total-amount" ios:linked-group="total">$12.50</p>
   </hstack>
 </vstack>

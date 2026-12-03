@@ -23,7 +23,9 @@
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></vstack>
-<p class="caption">The bar's width changes with the slider</p>
+<p testid="slider-caption" class="caption">
+  The bar's width changes with the slider
+</p>
 
 <style>
   .card {
@@ -45,8 +47,8 @@
   }
 
   .caption {
-    font-size: 12px;
-    color: gray;
+    font-size: calc(12px * fontScale());
+    color: #6c6c70;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -56,6 +58,10 @@
 
     .card p {
       color: #e4e4e7;
+    }
+
+    .caption {
+      color: #98989f;
     }
   }
 </style>

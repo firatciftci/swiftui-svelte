@@ -416,6 +416,7 @@ private struct AnimatedChildren: ViewModifier {
 private struct Typography: ViewModifier {
     let node: Node
     @Environment(\.textBase) private var textBase
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func body(content: Content) -> some View {
         AnyView(styled(content))
@@ -426,7 +427,9 @@ private struct Typography: ViewModifier {
         let modifiers = node.modifiers
         let merged = textBase.merged(attributes)
         var view: any View = content
-        if modifiers.contains(.fonted) { view = view.overriding(\.font, with: Styles.font(attributes, inheriting: textBase)) }
+        if modifiers.contains(.fonted) {
+            view = view.overriding(\.font, with: Styles.font(attributes, inheriting: textBase, dynamicTypeSize: dynamicTypeSize))
+        }
         view = view.transformEnvironment(\.textBase) { $0 = merged }
         if modifiers.contains(.cased) {
             let textCase = attributes["textcase"]?.string

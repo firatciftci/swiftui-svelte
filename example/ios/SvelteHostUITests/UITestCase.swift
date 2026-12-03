@@ -3,8 +3,6 @@ import XCTest
 class UITestCase: XCTestCase {
     var app = XCUIApplication()
 
-    var auditFindings: Array<String> = []
-
     override func setUp() {
         continueAfterFailure = false
         app.launchArguments = ["-resetStorage"]

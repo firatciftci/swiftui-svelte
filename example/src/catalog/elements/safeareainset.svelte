@@ -15,7 +15,12 @@
     {/each}
   </vstack>
   <safeareainset edge="bottom">
-    <p maxwidth="infinity" padding background="thinMaterial">
+    <p
+      testid="pinned-note"
+      maxwidth="infinity"
+      padding
+      background="systemBackground"
+    >
       Pinned below the rows
     </p>
   </safeareainset>

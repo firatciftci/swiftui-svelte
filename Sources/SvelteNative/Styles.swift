@@ -1,11 +1,11 @@
 import SwiftUI
 
 enum Styles {
-    static func font(_ attributes: [String: JSONValue]) -> Font? {
+    static func font(_ attributes: [String: JSONValue], dynamicTypeSize: DynamicTypeSize? = nil) -> Font? {
         if let name = attributes["fontname"]?.string {
             return Fonts.custom(
                 name, size: attributes["size"]?.number, style: attributes["font"]?.string,
-                fallbacks: names(attributes["fontfallbacks"]))
+                fallbacks: names(attributes["fontfallbacks"]), dynamicTypeSize: dynamicTypeSize)
         }
         if let size = attributes["size"]?.number {
             return .system(size: size, design: design(attributes["design"]?.string))
@@ -13,16 +13,18 @@ enum Styles {
         return TextStyle(attributes["font"])?.font
     }
 
-    static func font(_ attributes: [String: JSONValue], inheriting base: TextBase) -> Font? {
+    static func font(
+        _ attributes: [String: JSONValue], inheriting base: TextBase, dynamicTypeSize: DynamicTypeSize? = nil
+    ) -> Font? {
         guard attributes["fontname"]?.string == nil, base.fontName != nil,
             attributes["size"]?.number != nil || attributes["font"]?.string != nil
-        else { return font(attributes) }
+        else { return font(attributes, dynamicTypeSize: dynamicTypeSize) }
         let merged = base.merged(attributes)
         var inherited: [String: JSONValue] = ["fontname": .string(merged.fontName ?? "")]
         if let size = merged.size { inherited["size"] = .number(size) }
         if let style = merged.font { inherited["font"] = .string(style) }
         if !merged.fontFallbacks.isEmpty { inherited["fontfallbacks"] = .array(merged.fontFallbacks.map(JSONValue.string)) }
-        return font(inherited)
+        return font(inherited, dynamicTypeSize: dynamicTypeSize)
     }
 
     static func names(_ value: JSONValue?) -> Array<String> {

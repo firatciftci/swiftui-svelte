@@ -12,7 +12,7 @@ enum AttributeChecks {
     ]
 
     private static let vector: Set<String> = [
-        "svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "title",
+        "svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title",
     ]
 
     private static let spelled = [

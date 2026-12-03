@@ -37,7 +37,7 @@
   >
     <p
       color="white"
-      background="blue"
+      background="#1d4ed8"
       radius={8}
       shadow={{ color: "#00000026", radius: 2, y: 1 }}
       padding={{ horizontal: 16, vertical: 8 }}

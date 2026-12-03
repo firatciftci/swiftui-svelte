@@ -21,6 +21,7 @@
   />
   <input
     type="number"
+    testid="decimal-field"
     step="any"
     placeholder="Any decimal"
     oninput={(event) => (typed = event.currentTarget.value)}

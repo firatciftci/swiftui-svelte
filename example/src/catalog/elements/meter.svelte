@@ -1,5 +1,10 @@
 <hstack spacing={24} padding>
-  <meter value={0.7} variant="circularCapacity" current="70%">
+  <meter
+    testid="battery-meter"
+    value={0.7}
+    variant="circularCapacity"
+    current="70%"
+  >
     <p>Battery</p>
   </meter>
   <meter

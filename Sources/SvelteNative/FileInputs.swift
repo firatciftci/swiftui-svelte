@@ -147,9 +147,9 @@ struct FileInputControl: View {
             }
             .buttonStyle(.bordered)
             Text(FileInput.summary(FileInput.names(of: node)))
-                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
+                .foregroundStyle(.secondary)
         }
         .fileImporter(
             isPresented: shown(.documents),

@@ -6,6 +6,11 @@
 @theme {
   --color-brand-500: oklch(0.6285 0.1344 146.92);
   --color-brand-600: oklch(0.541 0.1183 147.08);
+  --color-brand-700: oklch(0.45 0.1 147.08);
+  --text-xs: calc(0.75rem * clamp(0.8, fontScale(), 3.2));
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: calc(0.875rem * clamp(0.8, fontScale(), 3.2));
+  --text-sm--line-height: calc(1.25 / 0.875);
 }
 
 @utility hairline {

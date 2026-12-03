@@ -15,7 +15,12 @@
     {/each}
   </vstack>
   <safeareabar edge="bottom">
-    <button variant="prominent" ios:control-size="large" onclick={() => {}}>
+    <button
+      testid="checkout-button"
+      variant="prominent"
+      ios:control-size="large"
+      onclick={() => {}}
+    >
       Check out
     </button>
   </safeareabar>

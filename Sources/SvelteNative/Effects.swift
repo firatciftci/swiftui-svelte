@@ -359,18 +359,20 @@ private struct EdgeAttachment: ViewModifier {
         case .top, .bottom:
             let side: VerticalEdge = edge == .top ? .top : .bottom
             let horizontal = Styles.horizontalAlignment(alignment)
+            let children = Children(node: node).fixedSize(horizontal: false, vertical: true)
             if isBar, #available(iOS 26, macOS 26, visionOS 26, *) {
-                content.safeAreaBar(edge: side, alignment: horizontal, spacing: spacing) { Children(node: node) }
+                content.safeAreaBar(edge: side, alignment: horizontal, spacing: spacing) { children }
             } else {
-                content.safeAreaInset(edge: side, alignment: horizontal, spacing: spacing) { Children(node: node) }
+                content.safeAreaInset(edge: side, alignment: horizontal, spacing: spacing) { children }
             }
         case .leading, .trailing:
             let side: HorizontalEdge = edge == .leading ? .leading : .trailing
             let vertical = Styles.verticalAlignment(alignment)
+            let children = Children(node: node).fixedSize(horizontal: true, vertical: false)
             if isBar, #available(iOS 26, macOS 26, visionOS 26, *) {
-                content.safeAreaBar(edge: side, alignment: vertical, spacing: spacing) { Children(node: node) }
+                content.safeAreaBar(edge: side, alignment: vertical, spacing: spacing) { children }
             } else {
-                content.safeAreaInset(edge: side, alignment: vertical, spacing: spacing) { Children(node: node) }
+                content.safeAreaInset(edge: side, alignment: vertical, spacing: spacing) { children }
             }
         }
     }

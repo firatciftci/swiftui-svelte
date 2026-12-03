@@ -23,6 +23,7 @@
   </button>
 </hstack>
 <div
+  testid="tailwind-text"
   class="@container mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
 >
   <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
@@ -42,7 +43,7 @@
     Borders take space, like padding
   </p>
 </div>
-<hstack class="mt-2 items-start gap-3">
+<hstack testid="tailwind-filters" class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500"
@@ -85,6 +86,9 @@
     Frosted with backdrop-blur-md
   </p>
 </div>
-<p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+<p
+  testid="uppercase-caption"
+  class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+>
   Uppercase with Tailwind
 </p>

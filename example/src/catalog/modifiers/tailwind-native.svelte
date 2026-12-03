@@ -22,10 +22,13 @@
     >
       <sn-icon name="sf:star.fill" size={16} label="favorite" />
     </button>
-    <p color={theme.colorBrand600}>Brand color from the theme</p>
+    <p color={theme.colorBrand700}>Brand color from the theme</p>
   </hstack>
   <vstack class="hairline rounded-lg p-3">
-    <p class="text-sm text-neutral-600 dark:text-neutral-300">
+    <p
+      testid="hairline-note"
+      class="text-sm text-neutral-600 dark:text-neutral-300"
+    >
       Hairline border
     </p>
   </vstack>

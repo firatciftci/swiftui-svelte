@@ -1,7 +1,7 @@
 <vstack alignment="leading" spacing={12}>
   <sn-label title="Favorites" icon="sf:star.fill" />
   <sn-label title="Inbox" icon="lucide:inbox" />
-  <sn-label title="Svelte Native" src="asset:Logo" />
+  <sn-label testid="logo-label" title="Svelte Native" src="asset:Logo" />
   <sn-label title="Online">
     <sn-icon>
       <circleshape fill="green" width={10} height={10} />

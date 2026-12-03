@@ -22,6 +22,7 @@
 
 <vstack spacing={0}>
   <sn-table
+    testid="files"
     bind:selection={selected}
     {sort}
     onsortchange={({ detail }) => sortBy(detail)}

@@ -25,6 +25,7 @@
     oninput={(event) => (alarm = event.currentTarget.value)}
   />
   <input
+    testid="month-picker"
     type="month"
     value={month}
     oninput={(event) => (month = event.currentTarget.value)}

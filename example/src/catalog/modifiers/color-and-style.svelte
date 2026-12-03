@@ -1,9 +1,14 @@
 <div class="overflow-y-auto">
   <vstack spacing={16} padding>
     <p
+      testid="gradient-text"
       font="title"
       weight="bold"
-      color={{ linear: ["pink", "purple"], start: "leading", end: "trailing" }}
+      color={{
+        linear: ["#be185d", "#6d28d9"],
+        start: "leading",
+        end: "trailing",
+      }}
     >
       Gradient text
     </p>
@@ -31,11 +36,11 @@
         Circular
       </p>
     </hstack>
-    <hstack spacing={16}>
+    <hstack testid="faded-and-blurred" spacing={16}>
       <p opacity={0.4}>Faded</p>
       <p blur={2}>Blurred</p>
     </hstack>
-    <hstack spacing={8} font="subheadline">
+    <hstack testid="color-effects" spacing={8} font="subheadline">
       <p padding={8} background="orange" radius={8} brightness={0.3}>
         Brighter
       </p>
@@ -55,7 +60,7 @@
         Multiplied
       </p>
     </hstack>
-    <hstack spacing={12} alignment="top">
+    <hstack testid="filter-swatches" spacing={12} alignment="top">
       <vstack spacing={4}>
         <rectangle
           width={56}
@@ -112,7 +117,7 @@
         <p font="caption2">Low contrast</p>
       </vstack>
     </hstack>
-    <hstack spacing={12} alignment="top">
+    <hstack testid="filter-swatches" spacing={12} alignment="top">
       <vstack spacing={4}>
         <rectangle
           width={56}

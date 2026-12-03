@@ -54,7 +54,9 @@ enum TextStyle: String, CaseIterable {
 }
 
 enum Fonts {
-    static func custom(_ name: String, size: Double?, style: String?, fallbacks: Array<String>) -> Font {
+    static func custom(
+        _ name: String, size: Double?, style: String?, fallbacks: Array<String>, dynamicTypeSize: DynamicTypeSize? = nil
+    ) -> Font {
         let textStyle = style.flatMap(TextStyle.init(rawValue:))
         guard !fallbacks.isEmpty else {
             guard let textStyle else {
@@ -65,7 +67,10 @@ enum Fonts {
         let font = cascade(name, size: CGFloat(size ?? (textStyle ?? .body).pointSize), fallbacks: fallbacks)
         #if canImport(UIKit)
             if let scaling = textStyle ?? (size == nil ? .body : nil) {
-                return Font(UIFontMetrics(forTextStyle: scaling.uiStyle).scaledFont(for: font))
+                let metrics = UIFontMetrics(forTextStyle: scaling.uiStyle)
+                guard let dynamicTypeSize else { return Font(metrics.scaledFont(for: font)) }
+                let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+                return Font(metrics.scaledFont(for: font, compatibleWith: traits))
             }
         #endif
         return Font(font)

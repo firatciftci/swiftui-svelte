@@ -22,15 +22,19 @@ Every element takes these attributes, except the few whose entries say they don'
 <vstack alignment="leading" spacing={8} padding>
   <p font="largeTitle">Large title</p>
   <p font="headline" weight="black">Black headline</p>
-  <p size={28} design="rounded">Rounded at 28 points</p>
+  <p testid="fixed-rounded" size={28} design="rounded">Rounded at 28 points</p>
   <p font="callout" design="monospaced">let monospaced = true</p>
   <p design="serif" weight="light">Light serif</p>
-  <p fontname="Georgia-Bold" size={24}>Georgia Bold at 24 points</p>
+  <p testid="fixed-georgia" fontname="Georgia-Bold" size={24}>
+    Georgia Bold at 24 points
+  </p>
   <p fontname="Georgia" font="body" italic>
     Georgia italic, scaled with Dynamic Type
   </p>
-  <p fontname="Georgia" size={24} weight="bold">Georgia family, weight bold</p>
-  <p fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}>
+  <p fontname="Georgia" font="title2" size={24} weight="bold">
+    Georgia family, weight bold
+  </p>
+  <p fontname="Georgia" font="title3" size={20} fontfallbacks={["GeezaPro"]}>
     Georgia with a fallback: مرحبا
   </p>
   <p font="caption" weight="semibold" color="secondary" textcase="uppercase">
@@ -83,9 +87,14 @@ Every element takes these attributes, except the few whose entries say they don'
 <div class="overflow-y-auto">
   <vstack spacing={16} padding>
     <p
+      testid="gradient-text"
       font="title"
       weight="bold"
-      color={{ linear: ["pink", "purple"], start: "leading", end: "trailing" }}
+      color={{
+        linear: ["#be185d", "#6d28d9"],
+        start: "leading",
+        end: "trailing",
+      }}
     >
       Gradient text
     </p>
@@ -113,11 +122,11 @@ Every element takes these attributes, except the few whose entries say they don'
         Circular
       </p>
     </hstack>
-    <hstack spacing={16}>
+    <hstack testid="faded-and-blurred" spacing={16}>
       <p opacity={0.4}>Faded</p>
       <p blur={2}>Blurred</p>
     </hstack>
-    <hstack spacing={8} font="subheadline">
+    <hstack testid="color-effects" spacing={8} font="subheadline">
       <p padding={8} background="orange" radius={8} brightness={0.3}>
         Brighter
       </p>
@@ -137,7 +146,7 @@ Every element takes these attributes, except the few whose entries say they don'
         Multiplied
       </p>
     </hstack>
-    <hstack spacing={12} alignment="top">
+    <hstack testid="filter-swatches" spacing={12} alignment="top">
       <vstack spacing={4}>
         <rectangle
           width={56}
@@ -194,7 +203,7 @@ Every element takes these attributes, except the few whose entries say they don'
         <p font="caption2">Low contrast</p>
       </vstack>
     </hstack>
-    <hstack spacing={12} alignment="top">
+    <hstack testid="filter-swatches" spacing={12} alignment="top">
       <vstack spacing={4}>
         <rectangle
           width={56}
@@ -391,13 +400,17 @@ Every element takes these attributes, except the few whose entries say they don'
           </p>
         </hstack>
       </vstack>
-      <p width={200} height={44} background="mint">200 by 44 points</p>
+      <p testid="fixed-frame" width={200} height={44} background="mint">
+        200 by 44 points
+      </p>
       <p linebox={32} background="yellow">One line, 32 points tall</p>
       <p ios:fixed-size ios:layout-priority={1} background="green">
         Keeps its ideal size
       </p>
       <hstack spacing={8}>
-        <p shrink={false} background="orange">Never wraps</p>
+        <p testid="never-wraps" shrink={false} background="orange">
+          Never wraps
+        </p>
         <p grow background="brown">Takes the rest of the row</p>
       </hstack>
       <p
@@ -409,6 +422,7 @@ Every element takes these attributes, except the few whose entries say they don'
         Fills the width
       </p>
       <p
+        testid="flexible-frame"
         minwidth={80}
         ios:ideal-width={160}
         maxwidth={240}
@@ -465,7 +479,7 @@ Every element takes these attributes, except the few whose entries say they don'
           positionanchor="inbox"
           font="caption2"
           color="white"
-          background="red"
+          background="#b91c1c"
           padding={{ horizontal: 4 }}
           clipshape="capsule"
           testid="anchored-badge"
@@ -485,7 +499,7 @@ Every element takes these attributes, except the few whose entries say they don'
         <p
           {hidden}
           color="white"
-          background="red"
+          background="#b91c1c"
           padding={{ horizontal: 8, vertical: 2 }}
           clipshape="capsule"
         >
@@ -504,7 +518,7 @@ Every element takes these attributes, except the few whose entries say they don'
         <p
           {removed}
           color="white"
-          background="blue"
+          background="#1d4ed8"
           padding={{ horizontal: 8, vertical: 2 }}
           clipshape="capsule"
         >
@@ -620,7 +634,7 @@ Every element takes these attributes, except the few whose entries say they don'
       indicators={false}
       ios:safe-area-padding={{ horizontal: 16 }}
     >
-      <hstack spacing={12}>
+      <hstack testid="transform-cards" spacing={12}>
         {#each cards as color (color)}
           <vstack
             width={160}
@@ -692,7 +706,7 @@ Every element takes these attributes, except the few whose entries say they don'
         width={40}
         height={40}
         color="white"
-        background="blue"
+        background="#1d4ed8"
         radius={8}
         transition={["scale", "opacity"]}
       >
@@ -723,10 +737,11 @@ Every element takes these attributes, except the few whose entries say they don'
   </button>
   <hstack spacing={16}>
     <p
-      width={96}
-      height={40}
+      minwidth={96}
+      minheight={40}
+      padding={{ horizontal: 8 }}
       color="white"
-      background="teal"
+      background="#0f766e"
       radius={8}
       offset={{ x: shifted ? 120 : 0 }}
     >
@@ -734,10 +749,11 @@ Every element takes these attributes, except the few whose entries say they don'
     </p>
     <p
       disablesanimations
-      width={96}
-      height={40}
+      minwidth={96}
+      minheight={40}
+      padding={{ horizontal: 8 }}
       color="white"
-      background="orange"
+      background="#c2410c"
       radius={8}
       offset={{ x: shifted ? 120 : 0 }}
     >
@@ -752,10 +768,11 @@ Every element takes these attributes, except the few whose entries say they don'
     Spring
   </button>
   <p
-    width={96}
-    height={40}
+    minwidth={96}
+    minheight={40}
+    padding={{ horizontal: 8 }}
     color="white"
-    background="pink"
+    background="#be185d"
     radius={8}
     offset={{ x: sprung ? 120 : 0 }}
   >
@@ -767,7 +784,7 @@ Every element takes these attributes, except the few whose entries say they don'
         matchedid="badge"
         font="title"
         color="white"
-        background="purple"
+        background="#7e22ce"
         radius={16}
         padding={16}
       >
@@ -778,7 +795,7 @@ Every element takes these attributes, except the few whose entries say they don'
         matchedid="badge"
         font="caption"
         color="white"
-        background="purple"
+        background="#7e22ce"
         radius={8}
         padding={4}
       >
@@ -822,13 +839,13 @@ Every element takes these attributes, except the few whose entries say they don'
   {#if growth != null}
     <p testid="growth" font="footnote" color="secondary">{growth}</p>
   {/if}
-  <hstack spacing={12} alignment="top">
+  <hstack testid="geometry-tiles" spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
       <div
         class="relative"
-        width={grown ? 170 : 110}
+        width={grown ? 190 : 130}
         height={grown ? 110 : 60}
-        background="orange"
+        background="#c2410c"
         radius={12}
         geometrygroup={grouped}
       >
@@ -970,6 +987,7 @@ Every element takes these attributes, except the few whose entries say they don'
     </p>
     <div class="grid place-items-center">
       <p
+        testid="covered-text"
         class="col-start-1 row-start-1"
         padding
         background="yellow"
@@ -1044,8 +1062,8 @@ Every element takes these attributes, except the few whose entries say they don'
     </vstack>
     <vstack
       testid="touch-box"
-      width={240}
-      height={80}
+      minwidth={240}
+      minheight={80}
       background="quaternarySystemFill"
       radius={16}
       onpointerdown={() => (touches = ["down"])}
@@ -1112,7 +1130,7 @@ Every element takes these attributes, except the few whose entries say they don'
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
             padding
-            background="blue"
+            background="#1d4ed8"
             color="white"
             radius={8}
             {@attach (chip) => {
@@ -1135,7 +1153,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
       <p
         padding
-        background="blue"
+        background="#1d4ed8"
         color="white"
         radius={8}
         pressed={{ color: "yellow" }}
@@ -1197,7 +1215,6 @@ Every element takes these attributes, except the few whose entries say they don'
     <p font="headline">Drag inside a scroll view</p>
     <div
       class="overflow-x-auto"
-      height={72}
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
       <hstack spacing={8} padding>
@@ -1309,9 +1326,9 @@ Every element takes these attributes, except the few whose entries say they don'
 ```svelte
 <script lang="ts">
   const fruits = [
-    { name: "Apple", color: "red" },
-    { name: "Pear", color: "green" },
-    { name: "Plum", color: "purple" },
+    { name: "Apple", color: "#b91c1c" },
+    { name: "Pear", color: "#15803d" },
+    { name: "Plum", color: "#7e22ce" },
   ] as const;
   const basket: Array<string> = $state([]);
   let isTargeted = $state(false);
@@ -1325,7 +1342,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <vstack spacing={16} padding alignment="leading">
   <p font="headline">Drag a fruit into the basket</p>
-  <hstack spacing={8}>
+  <div class="flex flex-wrap gap-2">
     {#each fruits as fruit (fruit.name)}
       <p
         testid={`fruit-${fruit.name}`}
@@ -1356,7 +1373,7 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       Banana
     </p>
-  </hstack>
+  </div>
   <vstack
     spacing={8}
     padding
@@ -1373,7 +1390,7 @@ Every element takes these attributes, except the few whose entries say they don'
     ondrop={drop}
   >
     <sn-icon name="sf:basket" font="largeTitle" color="secondary" />
-    <p testid="basket-contents">
+    <p testid="basket-contents" ios:fixed-size="vertical">
       {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
     </p>
     <sn-context-menu>
@@ -1631,7 +1648,7 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     {status}
   </p>
-  <div class="flex h-30 flex-col gap-2 overflow-y-auto">
+  <div testid="lifecycle-rows" class="flex h-30 flex-col gap-2 overflow-y-auto">
     {#each rows as row (row)}
       <p
         {@attach (row) => {
@@ -1810,16 +1827,16 @@ Every element takes these attributes, except the few whose entries say they don'
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
   <vstack spacing={4}>
-    <p ios:rotor="Warnings" color="orange">Battery is low</p>
+    <p ios:rotor="Warnings" color="#c2410c">Battery is low</p>
     <p>Backup finished</p>
-    <p ios:rotor="Warnings" aria-label="Storage almost full" color="orange">
+    <p ios:rotor="Warnings" aria-label="Storage almost full" color="#c2410c">
       Storage: 95%
     </p>
   </vstack>
   <hstack spacing={24}>
     <p ios:linked-group="total" weight="semibold">Total</p>
     <div class="flex-1"></div>
-    <p ios:linked-group="total">$12.50</p>
+    <p testid="total-amount" ios:linked-group="total">$12.50</p>
   </hstack>
 </vstack>
 ```
@@ -1918,8 +1935,12 @@ Every element takes these attributes, except the few whose entries say they don'
       <p>2</p>
       <p>3</p>
     </hstack>
-    <p ios:dynamic-type-size="xxxLarge">Extra large text</p>
-    <p ios:dynamic-type-size={{ max: "large" }}>Never larger than Large</p>
+    <p testid="pinned-size" ios:dynamic-type-size="xxxLarge">
+      Extra large text
+    </p>
+    <p testid="capped-size" ios:dynamic-type-size={{ max: "large" }}>
+      Never larger than Large
+    </p>
     <vstack
       colorscheme="dark"
       padding
@@ -1946,6 +1967,7 @@ Every element takes these attributes, except the few whose entries say they don'
       </button>
     </vstack>
     <input
+      testid="note-field"
       placeholder="Scroll to hide the keyboard"
       value={note}
       oninput={(event) => (note = event.currentTarget.value)}
@@ -2108,7 +2130,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let shakes = $state(0);
 </script>
 
-<vstack spacing={32} padding>
+<vstack testid="sequence-demos" spacing={32} padding>
   <button
     testid="bounce-button"
     variant="prominent"
@@ -2165,7 +2187,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <div class="overflow-y-auto">
-  <vstack spacing={24} padding>
+  <vstack testid="shader-demos" spacing={24} padding>
     <vstack spacing={8}>
       <img
         testid="duotone-logo"
@@ -2344,7 +2366,9 @@ Every element takes these attributes, except the few whose entries say they don'
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></vstack>
-<p class="caption">The bar's width changes with the slider</p>
+<p testid="slider-caption" class="caption">
+  The bar's width changes with the slider
+</p>
 
 <style>
   .card {
@@ -2366,8 +2390,8 @@ Every element takes these attributes, except the few whose entries say they don'
   }
 
   .caption {
-    font-size: 12px;
-    color: gray;
+    font-size: calc(12px * fontScale());
+    color: #6c6c70;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -2377,6 +2401,10 @@ Every element takes these attributes, except the few whose entries say they don'
 
     .card p {
       color: #e4e4e7;
+    }
+
+    .caption {
+      color: #98989f;
     }
   }
 </style>
@@ -2416,6 +2444,7 @@ Every element takes these attributes, except the few whose entries say they don'
   </button>
 </hstack>
 <div
+  testid="tailwind-text"
   class="@container mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
 >
   <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
@@ -2435,7 +2464,7 @@ Every element takes these attributes, except the few whose entries say they don'
     Borders take space, like padding
   </p>
 </div>
-<hstack class="mt-2 items-start gap-3">
+<hstack testid="tailwind-filters" class="mt-2 items-start gap-3">
   <vstack class="items-center gap-1">
     <vstack
       class="h-12 w-12 rounded-lg bg-red-500"
@@ -2478,7 +2507,10 @@ Every element takes these attributes, except the few whose entries say they don'
     Frosted with backdrop-blur-md
   </p>
 </div>
-<p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+<p
+  testid="uppercase-caption"
+  class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+>
   Uppercase with Tailwind
 </p>
 ```
@@ -2510,10 +2542,13 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       <sn-icon name="sf:star.fill" size={16} label="favorite" />
     </button>
-    <p color={theme.colorBrand600}>Brand color from the theme</p>
+    <p color={theme.colorBrand700}>Brand color from the theme</p>
   </hstack>
   <vstack class="hairline rounded-lg p-3">
-    <p class="text-sm text-neutral-600 dark:text-neutral-300">
+    <p
+      testid="hairline-note"
+      class="text-sm text-neutral-600 dark:text-neutral-300"
+    >
       Hairline border
     </p>
   </vstack>

@@ -44,7 +44,7 @@
         <option value="events">Event handlers</option>
       </select>
     </label>
-    <p font="footnote" color="secondary">
+    <p font="footnote" color="secondary" ios:fixed-size="vertical">
       With native signals, the card and the header follow your finger on the
       main thread. With event handlers, every frame of the drag and the scroll
       goes through JavaScript first.
@@ -63,18 +63,25 @@
         <vstack
           maxwidth="infinity"
           height={header}
-          background="blue.gradient"
+          background="#1d4ed8"
           spacing={12}
           padding
         >
-          <p font="title2" weight="bold" color="white" opacity={fade}>
+          <p
+            testid="signals-title"
+            font="title2"
+            weight="bold"
+            color="white"
+            opacity={fade}
+          >
             Swipe the card
           </p>
           <vstack
             testid="signals-card"
             {@attach card}
-            width={120}
-            height={72}
+            minwidth={120}
+            minheight={72}
+            padding={8}
             background="white"
             radius={12}
             offset={card.translation}
@@ -97,11 +104,12 @@
         <vstack
           maxwidth="infinity"
           height={interpolate(scrolled, [0, 160], [180, 88])}
-          background="blue.gradient"
+          background="#1d4ed8"
           spacing={12}
           padding
         >
           <p
+            testid="signals-title"
             font="title2"
             weight="bold"
             color="white"
@@ -112,8 +120,9 @@
           <vstack
             testid="signals-card"
             class="touch-pan-y"
-            width={120}
-            height={72}
+            minwidth={120}
+            minheight={72}
+            padding={8}
             background="white"
             radius={12}
             offset={moved}

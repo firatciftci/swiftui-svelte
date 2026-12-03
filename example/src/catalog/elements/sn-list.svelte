@@ -27,7 +27,7 @@
     <p tag={task}>{task}</p>
   {/each}
   <safeareainset edge="bottom">
-    <hstack spacing={12} padding background="thinMaterial">
+    <hstack spacing={12} padding background="systemBackground">
       <button variant="bordered" onclick={() => (topTask = "Task 25")}
         >Show task 25</button
       >

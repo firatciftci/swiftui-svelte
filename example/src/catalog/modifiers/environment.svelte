@@ -20,8 +20,12 @@
       <p>2</p>
       <p>3</p>
     </hstack>
-    <p ios:dynamic-type-size="xxxLarge">Extra large text</p>
-    <p ios:dynamic-type-size={{ max: "large" }}>Never larger than Large</p>
+    <p testid="pinned-size" ios:dynamic-type-size="xxxLarge">
+      Extra large text
+    </p>
+    <p testid="capped-size" ios:dynamic-type-size={{ max: "large" }}>
+      Never larger than Large
+    </p>
     <vstack
       colorscheme="dark"
       padding
@@ -48,6 +52,7 @@
       </button>
     </vstack>
     <input
+      testid="note-field"
       placeholder="Scroll to hide the keyboard"
       value={note}
       oninput={(event) => (note = event.currentTarget.value)}

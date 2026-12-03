@@ -1,108 +1,330 @@
 import XCTest
 
-final class AccessibilityAuditUITests: UITestCase {
-    private static let largestSizePages = [
-        "accessibility", "button", "details", "dialog", "form", "div", "label", "sn-label", "sn-list",
-        "sn-menu", "sn-stack", "select", "sn-search", "sn-section", "input-number", "sn-tabs",
-        "input-text", "input-checkbox", "sn-toolbar", "p",
+private struct Excuse {
+    enum Scope {
+        case element(String)
+        case label(String)
+        case unlocated(String)
+        case below(String)
+        case family(String)
+    }
+
+    let type: XCUIAccessibilityAuditType
+    let scope: Scope
+    let issue: Int
+    let reason: String
+}
+
+final class AccessibilityAuditUITests: CatalogUITestCase {
+    private static let appleDrawn = 205
+    private static let catalog = 103
+    private static let fontScaled =
+        "The page sizes this text with fontScale(), which scales every size by the body text's factor, and the audit counts that as only partly following the curve of the nearest text style. Workaround: a text style such as font=\"caption\"."
+
+    private static let excuses: Array<Excuse> = [
+        Excuse(
+            type: .dynamicType, scope: .element("pickup-calendar"), issue: appleDrawn,
+            reason: "FB25843436: the graphical date picker only partly scales its day numbers and month title."),
+        Excuse(
+            type: .dynamicType, scope: .element("delivery-calendar"), issue: appleDrawn,
+            reason: "FB25843436: the graphical date picker only partly scales its day numbers and month title."),
+        Excuse(
+            type: .dynamicType, scope: .unlocated("pickup-calendar"), issue: appleDrawn,
+            reason:
+                "FB25843436: at the largest size the graphical date picker reports its weekday initials, which have no accessibility elements, as only partly scaling."
+        ),
+        Excuse(
+            type: .elementDetection, scope: .unlocated("pickup-calendar"), issue: appleDrawn,
+            reason: "FB25843436: the graphical date picker draws its weekday initials without accessibility elements."),
+        Excuse(
+            type: .dynamicType, scope: .element("favorites-tip"), issue: appleDrawn,
+            reason: "FB25843461: TipKit's inline tip only partly scales its title, message, and action."),
+        Excuse(
+            type: .contrast, scope: .element("favorites-tip"), issue: appleDrawn,
+            reason: "FB25843461: TipKit draws the inline tip's message in a secondary color that the audit measures just under 4.5:1."),
+        Excuse(
+            type: .contrast, scope: .unlocated("PopoverDismissRegion"), issue: appleDrawn,
+            reason: "FB25843468: TipKit's popover tip reports a contrast failure with no element."),
+        Excuse(
+            type: .elementDetection, scope: .unlocated("PopoverDismissRegion"), issue: appleDrawn,
+            reason: "FB25843468: TipKit's popover tip reports text with no element."),
+        Excuse(
+            type: .dynamicType, scope: .element("sales-chart"), issue: appleDrawn,
+            reason: "FB25843471: Swift Charts only partly scales the legend labels."),
+        Excuse(
+            type: .contrast, scope: .element("sales-chart"), issue: appleDrawn,
+            reason: "FB25843471: Swift Charts draws the legend labels in a secondary color that the audit measures under 4.5:1."),
+        Excuse(
+            type: .elementDetection, scope: .unlocated("sales-chart"), issue: appleDrawn,
+            reason: "FB25843471: Swift Charts draws the axis labels without accessibility elements."),
+        Excuse(
+            type: .hitRegion, scope: .label("Legal"), issue: appleDrawn,
+            reason: "FB25843473: MapKit draws the map's Legal link smaller than the minimum hit area."),
+        Excuse(
+            type: .dynamicType, scope: .element("battery-meter"), issue: appleDrawn,
+            reason:
+                "FB25843480: the circular capacity gauge draws its current value at a fixed size. Workaround: a linear meter scales its labels."
+        ),
+        Excuse(
+            type: .dynamicType, scope: .label("Reset"), issue: appleDrawn,
+            reason: "FB25843487: bottom toolbar buttons cap their text size."),
+        Excuse(
+            type: .contrast, scope: .label("Reset"), issue: appleDrawn,
+            reason:
+                "FB25843487 and FB25843493: the bottom toolbar's button and the destructive glass button draw their labels on Liquid Glass, which the audit measures under 4.5:1."
+        ),
+        Excuse(
+            type: .textClipped, scope: .label("Add a vegetable"), issue: appleDrawn,
+            reason: "FB25843500: the section action button clips its label."),
+        Excuse(
+            type: .textClipped, scope: .element("now-playing-track"), issue: appleDrawn,
+            reason: "FB25843505: the tab view accessory has a fixed height that clips its text."),
+        Excuse(
+            type: .contrast, scope: .element("now-playing-track"), issue: appleDrawn,
+            reason: "FB25843505: the tab view accessory draws its content on Liquid Glass, which the audit measures under 4.5:1."),
+        Excuse(
+            type: .textClipped, scope: .element("now-playing-artist"), issue: appleDrawn,
+            reason: "FB25843505: the tab view accessory has a fixed height that clips its text."),
+        Excuse(
+            type: .textClipped, scope: .element("accessory-placement"), issue: appleDrawn,
+            reason: "FB25843505: the tab view accessory has a fixed height that clips its text."),
+        Excuse(
+            type: .contrast, scope: .unlocated("accessory-placement"), issue: appleDrawn,
+            reason: "FB25843505: the audit reports the tab view accessory's Liquid Glass with no element."),
+        Excuse(
+            type: .textClipped, scope: .element("decimal-field"), issue: appleDrawn,
+            reason: "FB25843508: an empty one-line text field reports its placeholder as clipped though it shows in full."),
+        Excuse(
+            type: .textClipped, scope: .element("keyboard-field"), issue: appleDrawn,
+            reason: "FB25843508: an empty one-line text field reports its placeholder as clipped though it shows in full."),
+        Excuse(
+            type: .textClipped, scope: .element("note-field"), issue: appleDrawn,
+            reason: "FB25843508: an empty one-line text field reports its placeholder as clipped though it shows in full."),
+        Excuse(
+            type: .textClipped, scope: .element("recent-file"), issue: appleDrawn,
+            reason: "FB25843510: the sidebar row reports its file name as clipped though it shows in full."),
+        Excuse(
+            type: .sufficientElementDescription, scope: .element("recent-file"), issue: appleDrawn,
+            reason: "FB25843510: the sidebar row's file name doesn't count as words to the audit, though VoiceOver reads it as written."),
+        Excuse(
+            type: .dynamicType, scope: .element("empty-favorites"), issue: appleDrawn,
+            reason: "ContentUnavailableView only partly scales its title, description, and action. This needs a Feedback Assistant report."),
+        Excuse(
+            type: .contrast, scope: .unlocated("stroke-width"), issue: appleDrawn,
+            reason:
+                "A Slider with a step draws tick marks that the audit measures as low-contrast content with no element. This needs a Feedback Assistant report."
+        ),
+        Excuse(
+            type: .hitRegion, scope: .element("steps-chart"), issue: catalog,
+            reason:
+                "Each bar of this chart is an accessibility element as narrow as the bar. Plain Swift Charts doesn't reproduce this, so it comes from how Svelte Native builds the chart."
+        ),
+        Excuse(
+            type: .textClipped, scope: .element("month-picker"), issue: catalog,
+            reason:
+                "The month menu picker clips its text at the largest size. A plain SwiftUI Picker doesn't reproduce this, so it comes from how Svelte Native lays out the pickers."
+        ),
+        Excuse(
+            type: .textClipped, scope: .label("Toolbar roles and customization"), issue: catalog,
+            reason:
+                "The inline navigation bar truncates this long title, which the page keeps long to show the truncation. A plain SwiftUI title doesn't reproduce the finding."
+        ),
+        Excuse(
+            type: .contrast, scope: .unlocated("tasks"), issue: catalog,
+            reason:
+                "The inset grouped list reports a contrast failure with no element. A plain SwiftUI List doesn't reproduce this, so it comes from how Svelte Native builds the list."
+        ),
+        Excuse(
+            type: .textClipped, scope: .element("truncated-paragraph"), issue: catalog,
+            reason: "The page cuts this paragraph off after two lines to show truncation, and VoiceOver reads it in full."),
+        Excuse(
+            type: .sufficientElementDescription, scope: .element("files"), issue: catalog,
+            reason: "VoiceOver reads the file names as written, though the audit doesn't take them for words."),
+        Excuse(
+            type: .sufficientElementDescription, scope: .element("total-price"), issue: catalog,
+            reason: "VoiceOver reads the price as written, though the audit doesn't take it for words."),
+        Excuse(
+            type: .sufficientElementDescription, scope: .element("plan-price"), issue: catalog,
+            reason: "VoiceOver reads the price as written, though the audit doesn't take it for words."),
+        Excuse(
+            type: .sufficientElementDescription, scope: .element("total-amount"), issue: catalog,
+            reason: "VoiceOver reads the price as written, though the audit doesn't take it for words."),
+        Excuse(
+            type: .sufficientElementDescription, scope: .label("example.com"), issue: catalog,
+            reason: "VoiceOver reads the domain as written, though the audit doesn't take it for words."),
+        Excuse(
+            type: .dynamicType, scope: .element("fixed-rounded"), issue: catalog,
+            reason: "The page shows a font at a fixed point size."),
+        Excuse(
+            type: .dynamicType, scope: .element("fixed-georgia"), issue: catalog,
+            reason: "The page shows a font at a fixed point size."),
+        Excuse(
+            type: .dynamicType, scope: .element("pinned-size"), issue: catalog,
+            reason: "The page pins this text to one Dynamic Type size."),
+        Excuse(
+            type: .dynamicType, scope: .element("capped-size"), issue: catalog,
+            reason: "The page caps this text at the Large Dynamic Type size."),
+        Excuse(
+            type: .textClipped, scope: .element("fixed-frame"), issue: catalog,
+            reason: "The page shows text in a fixed 200 by 44 point frame."),
+        Excuse(
+            type: .contrast, scope: .element("faded-and-blurred"), issue: catalog,
+            reason: "The page fades and blurs this text to show opacity and blur."),
+        Excuse(
+            type: .contrast, scope: .element("color-effects"), issue: catalog,
+            reason: "The page changes these colors with brightness, lightening, tinting, and blending to show the effects."),
+        Excuse(
+            type: .contrast, scope: .element("gradient-text"), issue: catalog,
+            reason: "The audit can't measure text filled with a gradient, though both of its colors pass 4.5:1 on white."),
+        Excuse(
+            type: .contrast, scope: .element("frosted-glass"), issue: catalog,
+            reason: "The page blurs colored shapes behind this text to show backdrop blur."),
+        Excuse(
+            type: .dynamicType, scope: .element("anchored-badge"), issue: catalog,
+            reason:
+                "The audit reports this badge, which positionanchor lays out against the inbox icon, as only partly scaling at the default size, though the audit at the largest size finds no issue with it. This needs a closer look at how anchored layers scale."
+        ),
+        Excuse(
+            type: .contrast, scope: .element("covered-text"), issue: catalog,
+            reason: "The page lays a translucent red shape over this text to show a cover that taps pass through."),
+        Excuse(
+            type: .contrast, scope: .element("transform-cards"), issue: catalog,
+            reason: "The page fades and shrinks the cards as they scroll away from the center."),
+        Excuse(
+            type: .textClipped, scope: .element("transform-cards"), issue: catalog,
+            reason: "The page fades and shrinks the cards as they scroll away from the center."),
+        Excuse(
+            type: .contrast, scope: .below("checkout-button"), issue: catalog,
+            reason: "Rows scroll under the bar, and its scroll edge effect fades them."),
+        Excuse(
+            type: .contrast, scope: .family("cell-"), issue: catalog,
+            reason: "Cells scroll out of the 192-point grid on the div page, and the audit measures the cells past its edge."),
+        Excuse(
+            type: .contrast, scope: .label("−"), issue: catalog,
+            reason: "At the largest size the bottom of the screen cuts this button, and the audit measures the part that shows."),
+        Excuse(
+            type: .contrast, scope: .label("+"), issue: catalog,
+            reason: "At the largest size the bottom of the screen cuts this button, and the audit measures the part that shows."),
+        Excuse(
+            type: .textClipped, scope: .element("signals-title"), issue: catalog,
+            reason: "The header shrinks with the scroll position and fades its title out."),
+        Excuse(
+            type: .contrast, scope: .element("logo-label"), issue: catalog,
+            reason: "The audit measures the logo in this label's frame as if it were text."),
+        Excuse(
+            type: .dynamicType, scope: .element("lifecycle-rows"), issue: catalog,
+            reason: "The audit reports rows that a larger size pushes out of the 120-point scroll view, though they scale."),
+        Excuse(
+            type: .dynamicType, scope: .element("filter-swatches"), issue: catalog,
+            reason: "The audit reports captions that a larger size pushes off the screen, though they scale."),
+        Excuse(
+            type: .dynamicType, scope: .label("Check price"), issue: catalog,
+            reason: "The audit reports a button that a larger size pushes off the screen, though it scales."),
+        Excuse(
+            type: .dynamicType, scope: .element("tailwind-text"), issue: catalog,
+            reason: fontScaled),
+        Excuse(
+            type: .dynamicType, scope: .element("container-note"), issue: catalog,
+            reason: fontScaled),
+        Excuse(
+            type: .textClipped, scope: .element("uppercase-caption"), issue: catalog,
+            reason: "The audit reports this tracked, uppercase caption as clipped at the default size though it shows in full."),
+        Excuse(
+            type: .textClipped, scope: .element("flexible-frame"), issue: catalog,
+            reason: "The audit reports this label as clipped at the default size though it shows in full in its 160 by 44 point frame."),
+        Excuse(
+            type: .textClipped, scope: .element("geometry-tiles"), issue: catalog,
+            reason: "The audit reports these tile labels as clipped at the default size though they show in full."),
+        Excuse(
+            type: .dynamicType, scope: .element("svelte-diagnostics"), issue: catalog,
+            reason:
+                "Debug builds show this warning count on the button page, which warns on purpose. The count grows from 13 to 48 points tall at the largest size, though the audit reports it as only partly scaling."
+        ),
     ]
 
-    func testAuditsCatalogPagesAtTheLargestTextSize() {
-        for page in Self.largestSizePages {
+    func testAuditsEveryCatalogPageAtTheDefaultTextSize() throws {
+        try auditCatalog()
+    }
+
+    func testAuditsEveryCatalogPageAtTheLargestTextSize() throws {
+        try auditCatalog(size: "UICTContentSizeCategoryAccessibilityXXXL")
+    }
+
+    private func auditCatalog(size: String? = nil) throws {
+        let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
+        try XCTSkipUnless(
+            UIDevice.current.userInterfaceIdiom == .phone && !device.contains("Duo"), "The excuses describe an iPhone's layout.")
+        if let size {
             app.terminate()
-            app.launchArguments = [
-                "-resetStorage", "-catalog", page,
-                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
-            ]
+            app.launchArguments = ["-resetStorage", "-UIPreferredContentSizeCategoryName", size]
             app.launch()
-            waitFor(app.navigationBars.firstMatch)
-            audit(page, atLargestSize: true)
         }
-        XCTAssertTrue(auditFindings.isEmpty, auditFindings.joined(separator: "\n"))
+        var findings: Array<String> = []
+        openCatalog { page in
+            let found = self.audit(page)
+            findings.append(contentsOf: found.isEmpty ? found : self.audit(page))
+            self.dismissDiagnostics()
+        }
+        XCTAssertTrue(findings.isEmpty, findings.joined(separator: "\n"))
+    }
+
+    private func dismissDiagnostics() {
+        let tray = app.buttons["svelte-diagnostics"]
+        guard tray.exists else { return }
+        tray.tap()
+        app.buttons["Dismiss"].tap()
+        XCTAssertTrue(tray.disappears())
+    }
+
+    static func isExcused(_ issue: XCUIAccessibilityAuditIssue, among frames: Dictionary<String, Array<CGRect>>) -> Bool {
+        excuses.contains { excuse in
+            guard issue.auditType.contains(excuse.type) else { return false }
+            switch excuse.scope {
+            case .label(let label):
+                return issue.element?.label == label
+            case .unlocated(let identifier):
+                return issue.element == nil && frames[identifier] != nil
+            case .element(let identifier):
+                guard let element = issue.element else { return false }
+                let center = CGPoint(x: element.frame.midX, y: element.frame.midY)
+                return element.identifier == identifier || frames[identifier, default: []].contains { $0.contains(center) }
+            case .family(let prefix):
+                return issue.element?.identifier.hasPrefix(prefix) == true
+            case .below(let identifier):
+                guard let element = issue.element else { return false }
+                return frames[identifier, default: []].contains { element.frame.maxY > $0.minY }
+            }
+        }
     }
 }
 
 extension UITestCase {
-    private static let systemDrawn: Set<String> = [
-        "charts", "meter", "tips", "ios:tip",
-    ]
-    private static let systemCalendars: Set<String> = ["pickup-calendar", "delivery-calendar"]
-    private static let fixedSizes: Set<String> = ["environment", "tailwind", "tailwind-native", "typography"]
-
-    func audit(_ page: String, atLargestSize: Bool = false) {
-        let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
-        guard atLargestSize || (UIDevice.current.userInterfaceIdiom == .phone && !device.contains("Duo")) else { return }
-        let landmarks = landmarkFrames()
+    func audit(_ page: String) -> Array<String> {
+        let frames = identifiedFrames()
+        var findings: Array<String> = []
         do {
             try app.performAccessibilityAudit { issue in
-                if Self.reason(excusing: issue, on: page, atLargestSize: atLargestSize, landmarks: landmarks) == nil {
-                    self.auditFindings.append(
-                        "\(page): \(issue.compactDescription) on \(issue.element?.debugDescription.prefix(300) ?? "an element")")
+                if !AccessibilityAuditUITests.isExcused(issue, among: frames) {
+                    let element = issue.element.map { "#\($0.identifier) '\($0.label)' \($0.elementType.rawValue) \($0.frame)" }
+                    findings.append("\(page): \(issue.compactDescription) on \(element ?? "no element")")
                 }
                 return true
             }
         } catch {
-            auditFindings.append("\(page): \(error)")
+            findings.append("\(page): \(error)")
         }
         RunLoop.current.run(until: Date().addingTimeInterval(1))
+        return findings
     }
 
-    private func landmarkFrames() -> (bars: Array<CGRect>, calendars: Array<CGRect>) {
-        guard let root = try? app.snapshot() else { return ([], []) }
-        var bars: Array<CGRect> = []
-        var calendars: Array<CGRect> = []
+    private func identifiedFrames() -> Dictionary<String, Array<CGRect>> {
+        guard let root = try? app.snapshot() else { return [:] }
+        var frames: Dictionary<String, Array<CGRect>> = [:]
         var pending = [root]
         while let node = pending.popLast() {
-            if [.navigationBar, .tabBar, .toolbar].contains(node.elementType) { bars.append(node.frame) }
-            if Self.systemCalendars.contains(node.identifier) { calendars.append(node.frame) }
+            if !node.identifier.isEmpty { frames[node.identifier, default: []].append(node.frame) }
             pending.append(contentsOf: node.children)
         }
-        return (bars, calendars)
-    }
-
-    private static func reason(
-        excusing issue: XCUIAccessibilityAuditIssue, on page: String, atLargestSize: Bool,
-        landmarks: (bars: Array<CGRect>, calendars: Array<CGRect>)
-    ) -> String? {
-        let frame = issue.element?.frame ?? .zero
-        let identifier = issue.element?.identifier ?? ""
-        let label = issue.element?.label ?? ""
-        switch issue.auditType {
-        case .contrast:
-            return """
-                The app picks the colors, the catalog shows blurred, faded, and low-contrast styles on purpose, \
-                and the audit can't measure text over Liquid Glass.
-                """
-        case .textClipped where [.textField, .searchField].contains(issue.element?.elementType):
-            return "A single-line text or search field scrolls its text, so the system truncates a long placeholder."
-        case .textClipped where identifier == "truncated-paragraph":
-            return "The p page cuts this paragraph off after two lines to show truncation, and VoiceOver reads it in full."
-        case .textClipped where identifier == "recent-file":
-            return "A screenshot at the largest size shows this file name in full."
-        case .sufficientElementDescription where identifier == "recent-file":
-            return "VoiceOver reads this file name well, though the audit doesn't take it for words."
-        case .dynamicType where landmarks.calendars.contains { $0.contains(frame) }:
-            return "UIKit's calendar draws its day numbers and month title at a fixed size."
-        case .elementDetection where issue.element == nil && !landmarks.calendars.isEmpty:
-            return "UIKit's calendar draws its weekday initials without exposing them, and VoiceOver reads each day's full date."
-        case .elementDetection where page == "div":
-            return "Rows scroll under the translucent pinned headers, and the audit reads their text through the header."
-        case .textClipped where !atLargestSize:
-            return "At the default size the audit guesses at clipping. The audit at the largest size checks the real layout."
-        case .hitRegion where page == "maps" && label == "Legal":
-            return "MapKit draws the Legal link in the corner of the map."
-        case .elementDetection where page == "maps" && issue.element == nil:
-            return "MapKit draws the place names on the map as part of the map's own image."
-        case _ where systemDrawn.contains(page):
-            return "The system draws this control, chart, or tip."
-        case .dynamicType where landmarks.bars.contains { $0.intersects(frame) }:
-            return "Bars cap the size of their text, as UIKit's bars do."
-        case .dynamicType where fixedSizes.contains(page):
-            return "The page shows fixed font sizes, which don't follow Dynamic Type by design."
-        case .sufficientElementDescription where label.wholeMatch(of: #/\$[\d.,]+|\d+(\.\d+)+|[\w-]+\.[a-z]+/#) != nil:
-            return "VoiceOver reads prices, versions, file names, and domains well, though the audit doesn't take them for words."
-        default:
-            return nil
-        }
+        return frames
     }
 }

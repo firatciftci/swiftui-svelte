@@ -25,7 +25,7 @@ final class CatalogFourthQuarterUITests: CatalogUITestCase {
 }
 
 class CatalogUITestCase: UITestCase {
-    func openCatalog(from start: Int, to end: Int? = nil) {
+    func openCatalog(from start: Int = 0, to end: Int? = nil, visit: (String) -> Void = { _ in }) {
         tab("Catalog")
         waitFor(app.navigationBars["Catalog"])
         let rows = catalogRows()
@@ -33,26 +33,25 @@ class CatalogUITestCase: UITestCase {
         for identifier in rows[start..<min(end ?? rows.count, rows.count)] {
             reach(identifier, in: rows)
             app.buttons[identifier].tap()
-            open(identifier)
+            open(identifier, visit: visit)
         }
-        XCTAssertTrue(auditFindings.isEmpty, auditFindings.joined(separator: "\n"))
     }
 
     private func catalogRows() -> Array<String> {
         var rows: Array<String> = []
         var stalled = 0
         while stalled < 2 {
-            let visible = visibleCatalogRows()
+            let visible = visibleCatalogRows(partly: true)
             rows.append(contentsOf: visible.filter { !rows.contains($0) })
             drag(by: 0.3)
-            stalled = visibleCatalogRows() == visible ? stalled + 1 : 0
+            stalled = visibleCatalogRows(partly: true) == visible ? stalled + 1 : 0
         }
         return rows
     }
 
     private func reach(_ identifier: String, in rows: Array<String>) {
         guard let target = rows.firstIndex(of: identifier) else { return }
-        for _ in 0..<60 {
+        for _ in 0..<150 {
             let visible = visibleCatalogRows()
             if visible.contains(identifier) { return }
             let last = visible.last.flatMap(rows.firstIndex(of:)) ?? 0
@@ -67,7 +66,7 @@ class CatalogUITestCase: UITestCase {
             .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55 - fraction / 2)))
     }
 
-    private func visibleCatalogRows() -> Array<String> {
+    private func visibleCatalogRows(partly: Bool = false) -> Array<String> {
         guard let root = try? app.snapshot() else { return [] }
         var rows: Array<(identifier: String, frame: CGRect)> = []
         var top = root.frame.minY
@@ -90,12 +89,12 @@ class CatalogUITestCase: UITestCase {
         }
         return
             rows
-            .filter { $0.frame.minY >= top && $0.frame.maxY <= bottom }
+            .filter { partly ? $0.frame.maxY > top && $0.frame.minY < bottom : $0.frame.minY >= top && $0.frame.maxY <= bottom }
             .sorted { $0.frame.minY < $1.frame.minY }
             .map(\.identifier)
     }
 
-    private func open(_ identifier: String) {
+    private func open(_ identifier: String, visit: (String) -> Void) {
         let close = app.buttons["catalog-close"]
         let titled = app.navigationBars.buttons["Catalog"]
         let vertical = app.buttons["BackButton"].firstMatch
@@ -106,7 +105,7 @@ class CatalogUITestCase: UITestCase {
         XCTAssertFalse(
             app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Unknown element'")).firstMatch.exists,
             "\(identifier) has an unknown element")
-        audit(String(identifier.dropFirst("catalog-".count)))
+        visit(String(identifier.dropFirst("catalog-".count)))
         let leave = { close.exists ? close.tap() : (titled.exists ? titled : vertical).tap() }
         leave()
         if !app.navigationBars["Catalog"].appears(timeout: 2), close.exists || titled.exists || vertical.exists { leave() }

@@ -1,5 +1,4 @@
-<capsule fill="green" width={160} height={44}>
-  <div class="absolute inset-0 flex items-center justify-center">
-    <p color="white" weight="semibold">Capsule</p>
-  </div>
-</capsule>
+<div class="relative inline-flex px-8 py-3">
+  <capsule class="absolute inset-0 -z-10" fill="#15803d" />
+  <p color="white" weight="semibold">Capsule</p>
+</div>

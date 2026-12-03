@@ -3,6 +3,9 @@ import SwiftUI
 nonisolated enum Theme {
     static let colorBrand500 = color(0x499E_56FF)
     static let colorBrand600 = color(0x3881_44FF)
+    static let colorBrand700 = color(0x2964_32FF)
+    static let textSmLineHeight: CGFloat = 1.4286
+    static let textXsLineHeight: CGFloat = 1.3333
 
     private static func color(_ light: UInt32, dark: UInt32? = nil) -> Color {
         guard let dark else { return rgba(light) }

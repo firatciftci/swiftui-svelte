@@ -30,14 +30,18 @@ nonisolated struct EffectValues: Equatable, Sendable {
     }
 }
 
-extension View {
-    nonisolated func effects(_ values: EffectValues) -> some View {
-        opacity(values.opacity)
-            .scaleEffect(values.scale)
-            .blur(radius: values.blur)
-            .rotationEffect(.degrees(values.rotation))
-            .offset(x: values.x, y: values.y)
-            .brightness(values.brightness)
+nonisolated private struct EffectModifier: ViewModifier {
+    let values: EffectValues
+    let names: Set<String>
+
+    func body(content: Content) -> some View {
+        content
+            .gated(names.contains("opacity")) { $0.opacity(values.opacity) }
+            .gated(names.contains("scale")) { $0.scaleEffect(values.scale) }
+            .gated(names.contains("blur")) { $0.blur(radius: values.blur) }
+            .gated(names.contains("rotation")) { $0.rotationEffect(.degrees(values.rotation)) }
+            .gated(names.contains("x") || names.contains("y")) { $0.offset(x: values.x, y: values.y) }
+            .gated(names.contains("brightness")) { $0.brightness(values.brightness) }
     }
 }
 
@@ -48,6 +52,7 @@ struct PhaseSpec: Equatable {
     }
 
     let steps: Array<Step>
+    let names: Set<String>
     let trigger: JSONValue?
 
     init?(_ value: JSONValue?) {
@@ -59,14 +64,17 @@ struct PhaseSpec: Equatable {
         }
         guard case let .array(items) = list, items.count >= 2 else { return nil }
         var steps: Array<Step> = []
+        var names: Set<String> = []
         for item in items {
             guard case var .object(fields) = item else { return nil }
             let animation = fields.removeValue(forKey: "animation")
             let curve = animation.flatMap(MotionCurve.init)
             guard animation == nil || curve != nil, let values = EffectValues(fields) else { return nil }
             steps.append(Step(values: values, curve: curve))
+            names.formUnion(fields.keys)
         }
         self.steps = steps
+        self.names = names
     }
 }
 
@@ -152,13 +160,13 @@ private struct Phases: ViewModifier {
         let indices = Array(spec.steps.indices)
         if let trigger = spec.trigger {
             content.phaseAnimator(indices, trigger: trigger) { view, index in
-                view.effects(spec.steps[index].values)
+                view.modifier(EffectModifier(values: spec.steps[index].values, names: spec.names))
             } animation: {
                 spec.steps[$0].curve?.animation ?? .default
             }
         } else {
             content.phaseAnimator(indices) { view, index in
-                view.effects(spec.steps[index].values)
+                view.modifier(EffectModifier(values: spec.steps[index].values, names: spec.names))
             } animation: {
                 spec.steps[$0].curve?.animation ?? .default
             }
@@ -172,11 +180,14 @@ private struct Keyframed: ViewModifier {
     func body(content: Content) -> some View {
         if let trigger = spec.trigger {
             content.keyframeAnimator(
-                initialValue: EffectValues(), trigger: trigger, content: { view, values in view.effects(values) }, keyframes: spec.keyframes
-            )
+                initialValue: EffectValues(), trigger: trigger,
+                content: { view, values in view.modifier(EffectModifier(values: values, names: Set(spec.tracks.keys))) },
+                keyframes: spec.keyframes)
         } else {
             content.keyframeAnimator(
-                initialValue: EffectValues(), repeating: true, content: { view, values in view.effects(values) }, keyframes: spec.keyframes)
+                initialValue: EffectValues(), repeating: true,
+                content: { view, values in view.modifier(EffectModifier(values: values, names: Set(spec.tracks.keys))) },
+                keyframes: spec.keyframes)
         }
     }
 }

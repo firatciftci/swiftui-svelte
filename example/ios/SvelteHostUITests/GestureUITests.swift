@@ -56,7 +56,7 @@ final class GestureUITests: UITestCase {
         app.launchArguments = ["-catalog", "gestures"]
         app.launch()
         let box = app.staticTexts["Touch to remove this box"]
-        scroll(to: box)
+        scrollToMiddle(box)
         waitFor(box)
         box.press(forDuration: 0.3)
         XCTAssertTrue(box.waitForNonExistence(timeout: 5), "The box wasn't removed.")

@@ -337,9 +337,9 @@ This element doesn't take modifiers.
   >
     <hstack spacing={8}>
       <sn-icon name="sf:play.fill" />
-      <p>Track 1</p>
+      <p testid="now-playing-track">Track 1</p>
       {#if placement === "expanded"}
-        <p color="secondary">The Catalog Band</p>
+        <p testid="now-playing-artist" color="secondary">The Catalog Band</p>
       {/if}
       <p testid="accessory-placement" font="caption" color="secondary">
         {placement ?? "unknown"}
@@ -400,7 +400,12 @@ This element doesn't take modifiers.
   <sn-toolbar placement="bottom">
     <button onclick={() => (count = 0)}>Reset</button>
   </sn-toolbar>
-  <input placeholder="Toolbar above the keyboard" value="" oninput={() => {}} />
+  <input
+    testid="keyboard-field"
+    placeholder="Toolbar above the keyboard"
+    value=""
+    oninput={() => {}}
+  />
   <sn-toolbar placement="keyboard">
     <div class="flex-1"></div>
     <button>Done</button>
@@ -987,20 +992,20 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
   </section>
   <div class="flex flex-wrap gap-x-2 gap-y-3" testid="tags">
     {#each tags as tag (tag)}
-      <p class="rounded-lg bg-blue-500 px-2.5 py-1.5 text-white">{tag}</p>
+      <p class="rounded-lg bg-blue-700 px-2.5 py-1.5 text-white">{tag}</p>
     {/each}
   </div>
   <hstack>
     <p>Total</p>
     <div class="flex-1"></div>
-    <p class="font-semibold">$42.00</p>
+    <p class="font-semibold" testid="total-price">$42.00</p>
   </hstack>
   <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
     <p class="font-semibold">Plan</p>
     <p class="font-semibold" testid="price-heading">Price</p>
     {#each plans as plan (plan.name)}
       <p>{plan.name}</p>
-      <p>{plan.price}</p>
+      <p testid="plan-price">{plan.price}</p>
     {/each}
   </div>
   <div
@@ -1009,7 +1014,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
   >
     {#each cells as cell (cell)}
       <p
-        class="h-16 rounded-lg bg-teal-500 p-2 font-bold text-white"
+        class="h-16 rounded-lg bg-teal-700 p-2 font-bold text-white"
         testid="cell-{cell}"
       >
         {cell}
@@ -1021,7 +1026,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
       <button variant="bordered">Save the draft</button>
       <button variant="prominent">Publish it now</button>
     </div>
-    <p class="text-sm text-gray-500">
+    <p testid="container-note" class="text-sm text-gray-500">
       The buttons sit side by side when their container is at least 384 points
       wide.
     </p>
@@ -1035,7 +1040,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
     <div class={isRow ? "flex gap-3" : "flex flex-col gap-3"}>
       {#each tiles as tile (tile)}
         <p
-          class="size-16 rounded-lg bg-indigo-500 p-2 text-white"
+          class="min-h-16 min-w-16 rounded-lg bg-indigo-600 p-2 text-white"
           testid="tile-{tile}"
           {@attach () => {
             untrack(() => created++);
@@ -1218,7 +1223,12 @@ This element doesn't take modifiers.
     {/each}
   </vstack>
   <safeareabar edge="bottom">
-    <button variant="prominent" ios:control-size="large" onclick={() => {}}>
+    <button
+      testid="checkout-button"
+      variant="prominent"
+      ios:control-size="large"
+      onclick={() => {}}
+    >
       Check out
     </button>
   </safeareabar>
@@ -1255,7 +1265,12 @@ This element doesn't take modifiers.
     {/each}
   </vstack>
   <safeareainset edge="bottom">
-    <p maxwidth="infinity" padding background="thinMaterial">
+    <p
+      testid="pinned-note"
+      maxwidth="infinity"
+      padding
+      background="systemBackground"
+    >
       Pinned below the rows
     </p>
   </safeareainset>
@@ -1367,7 +1382,7 @@ This element doesn't take modifiers.
   >
     <p
       color="white"
-      background="teal"
+      background="#0f766e"
       radius={12}
       maxwidth="infinity"
       maxheight="infinity"
@@ -1377,7 +1392,7 @@ This element doesn't take modifiers.
   </primary>
   <secondary>
     <p
-      background="secondary"
+      background="systemGray5"
       radius={12}
       maxwidth="infinity"
       maxheight="infinity"
@@ -1490,7 +1505,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
     <p tag={task}>{task}</p>
   {/each}
   <safeareainset edge="bottom">
-    <hstack spacing={12} padding background="thinMaterial">
+    <hstack spacing={12} padding background="systemBackground">
       <button variant="bordered" onclick={() => (topTask = "Task 25")}
         >Show task 25</button
       >
@@ -1544,6 +1559,7 @@ A `Table`: rows of data in columns with headers, which the user can select and s
 
 <vstack spacing={0}>
   <sn-table
+    testid="files"
     bind:selection={selected}
     {sort}
     onsortchange={({ detail }) => sortBy(detail)}
@@ -2201,7 +2217,7 @@ A `Label` shows a title with an icon, which it takes from its `icon` attribute o
 <vstack alignment="leading" spacing={12}>
   <sn-label title="Favorites" icon="sf:star.fill" />
   <sn-label title="Inbox" icon="lucide:inbox" />
-  <sn-label title="Svelte Native" src="asset:Logo" />
+  <sn-label testid="logo-label" title="Svelte Native" src="asset:Logo" />
   <sn-label title="Online">
     <sn-icon>
       <circleshape fill="green" width={10} height={10} />
@@ -2293,6 +2309,7 @@ A `ContentUnavailableView`: an empty state with a symbol, a title, a description
 
 ```svelte
 <sn-empty
+  testid="empty-favorites"
   title="No favorites"
   icon="sf:star"
   description="Tap the star on any item to keep it here."
@@ -2359,7 +2376,7 @@ A `Button`: runs `onclick` when tapped.
   >
     <p
       color="white"
-      background="blue"
+      background="#1d4ed8"
       radius={8}
       shadow={{ color: "#00000026", radius: 2, y: 1 }}
       padding={{ horizontal: 16, vertical: 8 }}
@@ -2692,7 +2709,12 @@ A `meter` shows a value between `min` and `max` on a circular or linear scale.
 
 ```svelte
 <hstack spacing={24} padding>
-  <meter value={0.7} variant="circularCapacity" current="70%">
+  <meter
+    testid="battery-meter"
+    value={0.7}
+    variant="circularCapacity"
+    current="70%"
+  >
     <p>Battery</p>
   </meter>
   <meter
@@ -3084,11 +3106,10 @@ A `Capsule` shape, with fully rounded ends.
 | `fillrule`     | `"nonzero" \| "evenodd"`        | How the fill decides which areas are inside the shape: `nonzero` or `evenodd`.                                                          |
 
 ```svelte
-<capsule fill="green" width={160} height={44}>
-  <div class="absolute inset-0 flex items-center justify-center">
-    <p color="white" weight="semibold">Capsule</p>
-  </div>
-</capsule>
+<div class="relative inline-flex px-8 py-3">
+  <capsule class="absolute inset-0 -z-10" fill="#15803d" />
+  <p color="white" weight="semibold">Capsule</p>
+</div>
 ```
 
 ### `pathshape`

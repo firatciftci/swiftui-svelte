@@ -33,6 +33,7 @@
       {/each}
     </hstack>
     <input
+      testid="stroke-width"
       type="range"
       value={strokeWidth}
       min={0.5}

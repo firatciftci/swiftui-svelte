@@ -22,7 +22,7 @@
         width={40}
         height={40}
         color="white"
-        background="blue"
+        background="#1d4ed8"
         radius={8}
         transition={["scale", "opacity"]}
       >
@@ -53,10 +53,11 @@
   </button>
   <hstack spacing={16}>
     <p
-      width={96}
-      height={40}
+      minwidth={96}
+      minheight={40}
+      padding={{ horizontal: 8 }}
       color="white"
-      background="teal"
+      background="#0f766e"
       radius={8}
       offset={{ x: shifted ? 120 : 0 }}
     >
@@ -64,10 +65,11 @@
     </p>
     <p
       disablesanimations
-      width={96}
-      height={40}
+      minwidth={96}
+      minheight={40}
+      padding={{ horizontal: 8 }}
       color="white"
-      background="orange"
+      background="#c2410c"
       radius={8}
       offset={{ x: shifted ? 120 : 0 }}
     >
@@ -82,10 +84,11 @@
     Spring
   </button>
   <p
-    width={96}
-    height={40}
+    minwidth={96}
+    minheight={40}
+    padding={{ horizontal: 8 }}
     color="white"
-    background="pink"
+    background="#be185d"
     radius={8}
     offset={{ x: sprung ? 120 : 0 }}
   >
@@ -97,7 +100,7 @@
         matchedid="badge"
         font="title"
         color="white"
-        background="purple"
+        background="#7e22ce"
         radius={16}
         padding={16}
       >
@@ -108,7 +111,7 @@
         matchedid="badge"
         font="caption"
         color="white"
-        background="purple"
+        background="#7e22ce"
         radius={8}
         padding={4}
       >
@@ -152,13 +155,13 @@
   {#if growth != null}
     <p testid="growth" font="footnote" color="secondary">{growth}</p>
   {/if}
-  <hstack spacing={12} alignment="top">
+  <hstack testid="geometry-tiles" spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
       <div
         class="relative"
-        width={grown ? 170 : 110}
+        width={grown ? 190 : 130}
         height={grown ? 110 : 60}
-        background="orange"
+        background="#c2410c"
         radius={12}
         geometrygroup={grouped}
       >

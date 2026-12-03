@@ -47,20 +47,20 @@
   </section>
   <div class="flex flex-wrap gap-x-2 gap-y-3" testid="tags">
     {#each tags as tag (tag)}
-      <p class="rounded-lg bg-blue-500 px-2.5 py-1.5 text-white">{tag}</p>
+      <p class="rounded-lg bg-blue-700 px-2.5 py-1.5 text-white">{tag}</p>
     {/each}
   </div>
   <hstack>
     <p>Total</p>
     <div class="flex-1"></div>
-    <p class="font-semibold">$42.00</p>
+    <p class="font-semibold" testid="total-price">$42.00</p>
   </hstack>
   <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
     <p class="font-semibold">Plan</p>
     <p class="font-semibold" testid="price-heading">Price</p>
     {#each plans as plan (plan.name)}
       <p>{plan.name}</p>
-      <p>{plan.price}</p>
+      <p testid="plan-price">{plan.price}</p>
     {/each}
   </div>
   <div
@@ -69,7 +69,7 @@
   >
     {#each cells as cell (cell)}
       <p
-        class="h-16 rounded-lg bg-teal-500 p-2 font-bold text-white"
+        class="h-16 rounded-lg bg-teal-700 p-2 font-bold text-white"
         testid="cell-{cell}"
       >
         {cell}
@@ -81,7 +81,7 @@
       <button variant="bordered">Save the draft</button>
       <button variant="prominent">Publish it now</button>
     </div>
-    <p class="text-sm text-gray-500">
+    <p testid="container-note" class="text-sm text-gray-500">
       The buttons sit side by side when their container is at least 384 points
       wide.
     </p>
@@ -95,7 +95,7 @@
     <div class={isRow ? "flex gap-3" : "flex flex-col gap-3"}>
       {#each tiles as tile (tile)}
         <p
-          class="size-16 rounded-lg bg-indigo-500 p-2 text-white"
+          class="min-h-16 min-w-16 rounded-lg bg-indigo-600 p-2 text-white"
           testid="tile-{tile}"
           {@attach () => {
             untrack(() => created++);

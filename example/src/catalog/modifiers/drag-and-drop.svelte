@@ -1,8 +1,8 @@
 <script lang="ts">
   const fruits = [
-    { name: "Apple", color: "red" },
-    { name: "Pear", color: "green" },
-    { name: "Plum", color: "purple" },
+    { name: "Apple", color: "#b91c1c" },
+    { name: "Pear", color: "#15803d" },
+    { name: "Plum", color: "#7e22ce" },
   ] as const;
   const basket: Array<string> = $state([]);
   let isTargeted = $state(false);
@@ -16,7 +16,7 @@
 
 <vstack spacing={16} padding alignment="leading">
   <p font="headline">Drag a fruit into the basket</p>
-  <hstack spacing={8}>
+  <div class="flex flex-wrap gap-2">
     {#each fruits as fruit (fruit.name)}
       <p
         testid={`fruit-${fruit.name}`}
@@ -47,7 +47,7 @@
     >
       Banana
     </p>
-  </hstack>
+  </div>
   <vstack
     spacing={8}
     padding
@@ -64,7 +64,7 @@
     ondrop={drop}
   >
     <sn-icon name="sf:basket" font="largeTitle" color="secondary" />
-    <p testid="basket-contents">
+    <p testid="basket-contents" ios:fixed-size="vertical">
       {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
     </p>
     <sn-context-menu>

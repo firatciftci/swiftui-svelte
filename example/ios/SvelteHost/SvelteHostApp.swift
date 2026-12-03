@@ -108,6 +108,7 @@ private struct SceneRoot: View {
     var body: some View {
         SvelteView(runtime: slot.runtime(from: runtimes), props: props)
             .colorSchemeScope(.window)
+            .foregroundStyle(.primary, Color("SecondaryText"))
     }
 }
 

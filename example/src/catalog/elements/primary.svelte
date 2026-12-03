@@ -10,7 +10,7 @@
   >
     <p
       color="white"
-      background="teal"
+      background="#0f766e"
       radius={12}
       maxwidth="infinity"
       maxheight="infinity"
@@ -20,7 +20,7 @@
   </primary>
   <secondary>
     <p
-      background="secondary"
+      background="systemGray5"
       radius={12}
       maxwidth="infinity"
       maxheight="infinity"

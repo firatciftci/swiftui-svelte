@@ -85,7 +85,7 @@
       indicators={false}
       ios:safe-area-padding={{ horizontal: 16 }}
     >
-      <hstack spacing={12}>
+      <hstack testid="transform-cards" spacing={12}>
         {#each cards as color (color)}
           <vstack
             width={160}

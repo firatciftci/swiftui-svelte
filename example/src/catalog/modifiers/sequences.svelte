@@ -3,7 +3,7 @@
   let shakes = $state(0);
 </script>
 
-<vstack spacing={32} padding>
+<vstack testid="sequence-demos" spacing={32} padding>
   <button
     testid="bounce-button"
     variant="prominent"

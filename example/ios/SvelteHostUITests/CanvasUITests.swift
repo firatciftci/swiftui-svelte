@@ -31,7 +31,7 @@ final class CanvasUITests: UITestCase {
         waitFor(app.staticTexts["labeled"])
         XCTAssertTrue(app.images["Favorite"].exists, "The icon with aria-label isn't an image with that label")
         XCTAssertTrue(app.images["Notifications"].exists, "The icon with a title isn't an image with that label")
-        audit("icons")
-        XCTAssertTrue(auditFindings.isEmpty, auditFindings.joined(separator: "\n"))
+        let findings = audit("icons")
+        XCTAssertTrue(findings.isEmpty, findings.joined(separator: "\n"))
     }
 }

@@ -19,9 +19,9 @@
   >
     <hstack spacing={8}>
       <sn-icon name="sf:play.fill" />
-      <p>Track 1</p>
+      <p testid="now-playing-track">Track 1</p>
       {#if placement === "expanded"}
-        <p color="secondary">The Catalog Band</p>
+        <p testid="now-playing-artist" color="secondary">The Catalog Band</p>
       {/if}
       <p testid="accessory-placement" font="caption" color="secondary">
         {placement ?? "unknown"}

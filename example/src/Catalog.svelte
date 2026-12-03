@@ -56,9 +56,11 @@
     "mdsvex",
     "sn-date-picker",
     "present",
+    "primary",
     "safeareabar",
     "safeareainset",
     "search-suggestions",
+    "secondary",
     "sn-search",
     "sn-section-actions",
     "sn-section",
@@ -169,7 +171,11 @@
     </sn-list>
   </sn-screen>
   {#each stack as item, index (index)}
-    <sn-screen title={item.title} titledisplaymode="inline">
+    <sn-screen
+      title={item.title}
+      titledisplaymode="inline"
+      tabbarvisibility="hidden"
+    >
       {#if scrollsItself.has(item.key)}
         <item.component />
       {:else}

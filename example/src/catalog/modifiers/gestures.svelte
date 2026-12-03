@@ -38,6 +38,7 @@
     </p>
     <div class="grid place-items-center">
       <p
+        testid="covered-text"
         class="col-start-1 row-start-1"
         padding
         background="yellow"
@@ -112,8 +113,8 @@
     </vstack>
     <vstack
       testid="touch-box"
-      width={240}
-      height={80}
+      minwidth={240}
+      minheight={80}
       background="quaternarySystemFill"
       radius={16}
       onpointerdown={() => (touches = ["down"])}
@@ -180,7 +181,7 @@
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
             padding
-            background="blue"
+            background="#1d4ed8"
             color="white"
             radius={8}
             {@attach (chip) => {
@@ -203,7 +204,7 @@
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
       <p
         padding
-        background="blue"
+        background="#1d4ed8"
         color="white"
         radius={8}
         pressed={{ color: "yellow" }}
