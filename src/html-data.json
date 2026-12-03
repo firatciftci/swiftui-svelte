@@ -10763,7 +10763,7 @@
       "name": "focusable",
       "description": {
         "kind": "markdown",
-        "value": "Lets the element take focus from a hardware keyboard, so `onkeypress`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus."
+        "value": "Lets the element take focus from a hardware keyboard, so `onkeydown`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus."
       }
     },
     {
@@ -11034,7 +11034,7 @@
       "name": "keys",
       "description": {
         "kind": "markdown",
-        "value": "The keys that `onkeypress` handles, such as `[\"left\", \"right\"]` or `[\"a\"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeypress` sees every key and still passes each one on."
+        "value": "The keys that `onkeydown` handles, such as `[\"left\", \"right\"]` or `[\"a\"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeydown` sees every key and still passes each one on."
       }
     },
     {
@@ -11281,10 +11281,10 @@
       }
     },
     {
-      "name": "onkeypress",
+      "name": "onkeydown",
       "description": {
         "kind": "markdown",
-        "value": "Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus. It runs again while the key repeats."
+        "value": "Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name (such as `ArrowLeft` or `Enter`), and `repeat` is `true` while it repeats. Calling `preventDefault()` handles the key, which keeps the elements around this one from seeing it."
       }
     },
     {

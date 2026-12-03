@@ -801,7 +801,6 @@ const observedEvents = new Set([
   "focuschange",
   "hover",
   "introend",
-  "keypress",
   "longpress",
   "magnify",
   "move",
@@ -1081,15 +1080,18 @@ function hasTapGesture(element: ElementNode): boolean {
   );
 }
 
+const hostNames: Readonly<Record<string, string>> = { keydown: "keypress" };
+
 function hostType(element: ElementNode, type: string): string {
-  return type === "click" && !hostClicks.has(element.name) ? "tap" : type;
+  if (type === "click") return hostClicks.has(element.name) ? type : "tap";
+  return hostNames[type] ?? type;
 }
 
 function isObserved(element: ElementNode, type: string): boolean {
   return (
     observedEvents.has(type) ||
     isNative(element.name) ||
-    hostType(element, type) === "tap"
+    hostType(element, type) !== type
   );
 }
 
@@ -1871,7 +1873,7 @@ const cancelableEvents = new Set([
   "cancel",
   "click",
   "invalid",
-  "keypress",
+  "keydown",
   "reset",
   "submit",
 ]);
@@ -2881,7 +2883,7 @@ function createEvent(
         ? new InputEventShim(type, init)
         : new EventShim(type, init);
     }
-    case "keypress": {
+    case "keydown": {
       return keyboardEvent(type, payload);
     }
     case "submit": {
@@ -3113,6 +3115,8 @@ function deliver(
     return dispatchEvent(element, "click", payload, request);
   }
   if (type === "hover") keepSpanRects(element, payload);
+  else if (type === "keypress")
+    return dispatchEvent(element, "keydown", payload, request);
   if (type === "cancel" && element.name === "dialog")
     return requestDialogClose(
       element,

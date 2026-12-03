@@ -109,14 +109,14 @@
 <input
   testid="keys"
   keys={["right"]}
-  onkeypress={(event) => {
+  onkeydown={(event) => {
     seen.push(event);
     events.push(`key ${event.key} ${event.shiftKey}`);
   }}
 />
 <input
   testid="digits"
-  onkeypress={(event) => {
+  onkeydown={(event) => {
     if (/\d/.test(event.key)) event.preventDefault();
   }}
 />

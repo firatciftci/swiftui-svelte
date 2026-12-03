@@ -1027,17 +1027,6 @@ type KeyName =
   | "pagedown"
   | "clear"
   | (string & {});
-/** The payload of `onkeypress`: the key, the text it types, the modifier keys held down, and the phase. */
-export type KeyPressValue = {
-  /** The key's name, such as `left`, `return`, or `escape`, or the character on the key, such as `a`. */
-  key: KeyName;
-  /** The text the key types with the modifiers held down, such as `A` with Shift. */
-  characters: string;
-  /** The modifier keys held down: `cmd`, `shift`, `option`, or `ctrl`. */
-  modifiers: Array<"cmd" | "shift" | "option" | "ctrl">;
-  /** `down` when the key goes down, and `repeat` while it's held. */
-  phase: "down" | "repeat";
-};
 /** The payload of `onmagnify`: the pinch's phase, its magnification, and its velocity. */
 export type MagnifyValue = {
   /** `changed` while the pinch continues, and `ended` when the fingers lift. */
@@ -1405,7 +1394,7 @@ type Modifiers = {
   ondrop?: DetailHandler<DropValue>;
   /** Runs with `true` when a drag that the element can take moves over it, and with `false` when the drag leaves or drops, so the element can highlight itself. */
   ondroptargetchange?: DetailHandler<boolean>;
-  /** Lets the element take focus from a hardware keyboard, so `onkeypress`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. */
+  /** Lets the element take focus from a hardware keyboard, so `onkeydown`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus. */
   focusable?: boolean;
   /** Whether the field, or an element with `focusable`, has keyboard focus. */
   focused?: boolean;
@@ -1423,9 +1412,9 @@ type Modifiers = {
   onfocuschange?: DetailHandler<string | number | null>;
   /** The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus. */
   focusid?: string | number;
-  /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus. It runs again while the key repeats. */
-  onkeypress?: DetailHandler<KeyPressValue>;
-  /** The keys that `onkeypress` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeypress` sees every key and still passes each one on. */
+  /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name (such as `ArrowLeft` or `Enter`), and `repeat` is `true` while it repeats. Calling `preventDefault()` handles the key, which keeps the elements around this one from seeing it. */
+  onkeydown?: EventHandler<KeyboardEvent>;
+  /** The keys that `onkeydown` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeydown` sees every key and still passes each one on. */
   keys?: Array<KeyName>;
   /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. */
   onsubmit?: DetailHandler;
@@ -1690,10 +1679,7 @@ export type DetailHandler<Detail = null, Result = void> = (
   },
 ) => Result;
 /** The modifiers on an HTML element, whose keyboard, focus, and submit handlers receive DOM events. */
-type HTMLModifiers = Omit<
-  Modifiers,
-  "onfocus" | "onblur" | "onkeypress" | "onsubmit"
-> & {
+type HTMLModifiers = Omit<Modifiers, "onfocus" | "onblur" | "onsubmit"> & {
   /** Runs when the element gains keyboard focus. */
   onfocus?: EventHandler<FocusEvent>;
   /** Runs when the element loses keyboard focus. */
@@ -1702,8 +1688,6 @@ type HTMLModifiers = Omit<
   onfocusin?: EventHandler<FocusEvent>;
   /** Runs when the element or an element inside it loses keyboard focus. */
   onfocusout?: EventHandler<FocusEvent>;
-  /** Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name, such as `ArrowLeft` or `Enter`, where `repeat` is `true` while it repeats. */
-  onkeypress?: EventHandler<KeyboardEvent>;
   /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. */
   onsubmit?: EventHandler<SubmitEvent>;
 };

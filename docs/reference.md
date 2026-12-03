@@ -5870,17 +5870,17 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ### Hardware keyboards
 
-| Attribute      | Type                                          | Description                                                                                                                                                                                                            |
-| -------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `focusable`    | `boolean`                                     | Lets the element take focus from a hardware keyboard, so `onkeypress`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus.                                                                    |
-| `focused`      | `boolean`                                     | Whether the field, or an element with `focusable`, has keyboard focus.                                                                                                                                                 |
-| `bind:focused` | `boolean`                                     | Keeps your state in sync with `focused`, in both directions.                                                                                                                                                           |
-| `onfocus`      | `(event: CustomEvent<null>) => void`          | Runs when the field, or an element with `focusable`, gains keyboard focus.                                                                                                                                             |
-| `onblur`       | `(event: CustomEvent<null>) => void`          | Runs when the field, or an element with `focusable`, loses keyboard focus.                                                                                                                                             |
-| `onkeypress`   | `(event: CustomEvent<KeyPressValue>) => void` | Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus. It runs again while the key repeats.                                                                     |
-| `keys`         | `Array<KeyName>`                              | The keys that `onkeypress` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeypress` sees every key and still passes each one on. |
-| `onsubmit`     | `(event: CustomEvent<null>) => void`          | Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself.                                                                                                             |
-| `submitscope`  | `boolean`                                     | Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run.                                                          |
+| Attribute      | Type                                 | Description                                                                                                                                                                                                                                                                                                                                                   |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `focusable`    | `boolean`                            | Lets the element take focus from a hardware keyboard, so `onkeydown`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus.                                                                                                                                                                                                            |
+| `focused`      | `boolean`                            | Whether the field, or an element with `focusable`, has keyboard focus.                                                                                                                                                                                                                                                                                        |
+| `bind:focused` | `boolean`                            | Keeps your state in sync with `focused`, in both directions.                                                                                                                                                                                                                                                                                                  |
+| `onfocus`      | `(event: CustomEvent<null>) => void` | Runs when the field, or an element with `focusable`, gains keyboard focus.                                                                                                                                                                                                                                                                                    |
+| `onblur`       | `(event: CustomEvent<null>) => void` | Runs when the field, or an element with `focusable`, loses keyboard focus.                                                                                                                                                                                                                                                                                    |
+| `onkeydown`    | `EventHandler<KeyboardEvent>`        | Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name (such as `ArrowLeft` or `Enter`), and `repeat` is `true` while it repeats. Calling `preventDefault()` handles the key, which keeps the elements around this one from seeing it. |
+| `keys`         | `Array<KeyName>`                     | The keys that `onkeydown` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeydown` sees every key and still passes each one on.                                                                                                                                          |
+| `onsubmit`     | `(event: CustomEvent<null>) => void` | Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself.                                                                                                                                                                                                                                                    |
+| `submitscope`  | `boolean`                            | Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run.                                                                                                                                                                                                 |
 
 ```svelte
 <script lang="ts">
@@ -5918,9 +5918,15 @@ Every element takes these attributes, except the few whose entries say they don'
       onfocus={() => (trackFocused = true)}
       onblur={() => (trackFocused = false)}
       keys={["left", "right"]}
-      onkeypress={({ detail: press }) => {
-        position += press.key === "right" ? 1 : -1;
-        lastKey = [...press.modifiers, press.key].join("+");
+      onkeydown={(event) => {
+        position += event.key === "ArrowRight" ? 1 : -1;
+        lastKey = [
+          ...(event.metaKey ? ["cmd"] : []),
+          ...(event.shiftKey ? ["shift"] : []),
+          ...(event.altKey ? ["option"] : []),
+          ...(event.ctrlKey ? ["ctrl"] : []),
+          event.key,
+        ].join("+");
       }}
       padding
       background={trackFocused ? "mint" : "quaternarySystemFill"}
@@ -6982,7 +6988,7 @@ Every event that an element fires, with the elements that fire it and the type o
 | `oninput`                 | [`sn-search`](#sn-search), [`form`](#form), [`textarea`](#textarea), [`select`](#select)                                                                      | Differs by element; see its entry                                                             |
 | `onintroend`              | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
 | `oninvalid`               | [`textarea`](#textarea), [`select`](#select)                                                                                                                  | `EventHandler<Event, ControlElement>`                                                         |
-| `onkeypress`              | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<KeyPressValue>) => void`                                                 |
+| `onkeydown`               | Every element (see [modifiers](#modifiers))                                                                                                                   | `EventHandler<KeyboardEvent>`                                                                 |
 | `onload`                  | [`iframe`](#iframe)                                                                                                                                           | `EventHandler<Event, FrameElement>`                                                           |
 | `onlongpress`             | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<null>) => void`                                                          |
 | `onmagnify`               | Every element (see [modifiers](#modifiers))                                                                                                                   | `(event: CustomEvent<MagnifyValue>) => void`                                                  |
@@ -7845,23 +7851,6 @@ type KeyName =
   | "pagedown"
   | "clear"
   | (string & {});
-```
-
-### `KeyPressValue`
-
-The payload of `onkeypress`: the key, the text it types, the modifier keys held down, and the phase.
-
-```ts
-type KeyPressValue = {
-  /** The key's name, such as `left`, `return`, or `escape`, or the character on the key, such as `a`. */
-  key: KeyName;
-  /** The text the key types with the modifiers held down, such as `A` with Shift. */
-  characters: string;
-  /** The modifier keys held down: `cmd`, `shift`, `option`, or `ctrl`. */
-  modifiers: Array<"cmd" | "shift" | "option" | "ctrl">;
-  /** `down` when the key goes down, and `repeat` while it's held. */
-  phase: "down" | "repeat";
-};
 ```
 
 ### `LayerAlignment`

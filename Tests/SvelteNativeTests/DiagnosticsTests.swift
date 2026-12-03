@@ -165,7 +165,7 @@ struct DiagnosticsTests {
             Diagnostic(
                 element: "span", attribute: "keys", value: #"["sideways"]"#,
                 message:
-                    #"<span> keys="["sideways"]" isn't a list of keys, so onkeypress receives every key and handles none of them. Give it an array of key names, such as ["left", "right"], where each is one character or a name such as return, escape, left, or pageup."#
+                    #"<span> keys="["sideways"]" isn't a list of keys, so onkeydown receives every key and handles none of them. Give it an array of key names, such as ["left", "right"], where each is one character or a name such as return, escape, left, or pageup."#
             ),
             Diagnostic(
                 element: "span", attribute: "shortcut", value: "cmd+save",

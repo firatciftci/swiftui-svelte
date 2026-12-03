@@ -29,14 +29,14 @@ final class KeyboardUITests: UITestCase {
         XCTAssertEqual(result.label, "Position: 0, last key: none", "The track got a key press before it had focus.")
         app.buttons["Focus the track"].tap()
         app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
-        XCTAssertTrue(result.waitForLabel("Position: 1, last key: right"), "The focused track didn't get →: \(result.label).")
+        XCTAssertTrue(result.waitForLabel("Position: 1, last key: ArrowRight"), "The focused track didn't get →: \(result.label).")
         app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: .shift)
-        XCTAssertTrue(result.waitForLabel("Position: 0, last key: shift+left"), "The track didn't get Shift-←: \(result.label).")
+        XCTAssertTrue(result.waitForLabel("Position: 0, last key: shift+ArrowLeft"), "The track didn't get Shift-←: \(result.label).")
         app.typeKey(XCUIKeyboardKey.leftArrow.rawValue, modifierFlags: [])
-        XCTAssertTrue(result.waitForLabel("Position: -1, last key: left"), "The track didn't get ←: \(result.label).")
+        XCTAssertTrue(result.waitForLabel("Position: -1, last key: ArrowLeft"), "The track didn't get ←: \(result.label).")
         app.typeKey("x", modifierFlags: [])
         sleep(1)
-        XCTAssertEqual(result.label, "Position: -1, last key: left", "The track handled a key outside its keys.")
+        XCTAssertEqual(result.label, "Position: -1, last key: ArrowLeft", "The track handled a key outside its keys.")
     }
 
     func testSubmitsAFormButNotTheFieldsInItsSubmitScope() {

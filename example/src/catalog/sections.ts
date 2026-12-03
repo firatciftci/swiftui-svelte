@@ -292,7 +292,7 @@ export const modifierGroups: Array<{
       "bind:focused",
       "onfocus",
       "onblur",
-      "onkeypress",
+      "onkeydown",
       "keys",
       "onsubmit",
       "submitscope",

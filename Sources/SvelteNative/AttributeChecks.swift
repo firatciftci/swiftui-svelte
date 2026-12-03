@@ -38,7 +38,7 @@ enum AttributeChecks {
         ),
         "keys": (
             { Keys.set($0) != nil },
-            "isn't a list of keys, so onkeypress receives every key and handles none of them. Give it an array of key names, such as [\"left\", \"right\"], where each is one character or a name such as return, escape, left, or pageup."
+            "isn't a list of keys, so onkeydown receives every key and handles none of them. Give it an array of key names, such as [\"left\", \"right\"], where each is one character or a name such as return, escape, left, or pageup."
         ),
         "textreveal": (
             { TextReveal($0) != nil },

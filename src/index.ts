@@ -7,7 +7,6 @@ export type {
   DropValue,
   HoverValue,
   JSONValue,
-  KeyPressValue,
   MagnifyValue,
   Rect,
   RotateValue,

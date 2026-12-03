@@ -441,7 +441,7 @@ Pressing Return in a text field ends editing, as usual in SwiftUI. To keep the k
 
 On an iPad with a keyboard attached, or an iPhone with one connected, people expect shortcuts and arrow keys to work. Give a `button` a `shortcut`, such as `cmd+s`, `cmd+shift+n`, or `escape`, and pressing the key triggers the button wherever focus is, and `shortcut="default"` makes the button the one that Return presses, while `shortcut="cancel"` makes it the one that Escape presses. Holding Command on iPad lists the shortcuts of the buttons in menus and toolbars.
 
-`onkeypress` runs when the user presses a key while the element, or an element inside it, has focus. It receives `{ key, characters, modifiers, phase }`, where `key` is a name such as `left`, `return`, or `escape`, or the character on the key, and `keys` lists the keys the element handles. The element handles those keys, and every other key passes on to the elements around it. Without `keys`, the handler sees every key and still passes each one on. A native element such as `hstack` receives that object, but on an HTML element such as a `div` or an `input`, `onkeypress` receives a `KeyboardEvent` instead, with the DOM key name in `key`, such as `ArrowLeft` or `Enter`, and the modifiers in `shiftKey`, `metaKey`, `altKey`, and `ctrlKey`. A field has focus while the user types in it, but any other element needs `focusable` and `focused` or the `focus()` method of its `bind:this` handle to give it focus:
+`onkeydown` runs when the user presses a key while the element, or an element inside it, has focus, and again while the key repeats. Every element receives a `KeyboardEvent` with the DOM key name in `key`, such as `ArrowLeft`, `Enter`, or the character the key types, the modifiers in `shiftKey`, `metaKey`, `altKey`, and `ctrlKey`, and `repeat`, which is true while the key repeats. Without `keys`, the handler sees every key, and `keys` lists the keys the element handles by their short names, such as `left`, `return`, or `a`. The element handles those keys, and every other key passes on to the elements around it, unless the handler calls `preventDefault()`, which handles it too. A field has focus while the user types in it, but any other element needs `focusable` and `focused` or the `focus()` method of its `bind:this` handle to give it focus:
 
 ```svelte
 <script lang="ts">
@@ -453,8 +453,7 @@ On an iPad with a keyboard attached, or an iPhone with one connected, people exp
   focusable
   bind:focused={active}
   keys={["left", "right"]}
-  onkeypress={({ detail: press }) =>
-    (position += press.key === "right" ? 1 : -1)}
+  onkeydown={(event) => (position += event.key === "ArrowRight" ? 1 : -1)}
 >
   <p>Position {position}</p>
 </hstack>

@@ -233,7 +233,10 @@ describe("the element schema and the Swift host", () => {
     expect([...untyped]).toEqual([]);
   });
 
-  const hostEvents: Readonly<Record<string, string>> = { click: "tap" };
+  const hostEvents: Readonly<Record<string, string>> = {
+    click: "tap",
+    keydown: "keypress",
+  };
 
   it("puts every shared modifier in a ModifierSet group", () => {
     const ungrouped = [...modifiers].filter((name) =>

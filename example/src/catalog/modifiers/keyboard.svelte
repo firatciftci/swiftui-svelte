@@ -33,9 +33,15 @@
       onfocus={() => (trackFocused = true)}
       onblur={() => (trackFocused = false)}
       keys={["left", "right"]}
-      onkeypress={({ detail: press }) => {
-        position += press.key === "right" ? 1 : -1;
-        lastKey = [...press.modifiers, press.key].join("+");
+      onkeydown={(event) => {
+        position += event.key === "ArrowRight" ? 1 : -1;
+        lastKey = [
+          ...(event.metaKey ? ["cmd"] : []),
+          ...(event.shiftKey ? ["shift"] : []),
+          ...(event.altKey ? ["option"] : []),
+          ...(event.ctrlKey ? ["ctrl"] : []),
+          event.key,
+        ].join("+");
       }}
       padding
       background={trackFocused ? "mint" : "quaternarySystemFill"}

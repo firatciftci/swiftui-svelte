@@ -120,7 +120,7 @@ export const modifiers: ReadonlySet<string> = new Set([
   "onfocuschange",
   "onhover",
   "onintroend",
-  "onkeypress",
+  "onkeydown",
   "onlongpress",
   "onmagnify",
   "onoutroend",
