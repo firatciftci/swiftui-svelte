@@ -7765,7 +7765,7 @@ type EventElement = {
   ): void;
   /** Sends the event to the listeners on the element and on the elements around it, then returns `false` when a listener called `preventDefault()`. */
   dispatchEvent(event: Event): boolean;
-  /** Sends a click to the element as if the user tapped it, which follows a link's `href` unless a listener calls `preventDefault()`; a disabled control ignores it. */
+  /** Sends a click to the element as if the user tapped it: a link follows its `href`, a checkbox toggles, a radio checks itself and unchecks the rest of its group, and a submit or reset button submits or resets its form, with `input` and `change` firing after a checkbox or radio changes. A click listener that calls `preventDefault()` cancels all of these, and a disabled control ignores the click. */
   click(): void;
 };
 ```

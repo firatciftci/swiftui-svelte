@@ -26,6 +26,8 @@ import {
   reset,
   settle,
 } from "./bridge.ts";
+import Activation from "./components/Activation.svelte";
+import { activated, controls } from "./components/activation.ts";
 import Events from "./components/Events.svelte";
 import { entries, events, forms, seen } from "./components/events.ts";
 import FormEntries from "./components/FormEntries.svelte";
@@ -540,5 +542,59 @@ describe("event objects", () => {
     const enter = new KeyboardEventShim("keydown", { key: "Enter" });
     const letter = new KeyboardEventShim("keypress", { key: "a" });
     expect([enter.keyCode, enter.which, letter.charCode]).toEqual([13, 13, 97]);
+  });
+});
+
+function control(name: string): HTMLInputElement {
+  const found = controls[name];
+  if (found == null) throw new Error(`no control ${name}`);
+  return found as HTMLInputElement;
+}
+
+describe("click() activation", () => {
+  beforeEach(async () => {
+    unmount?.();
+    activated.length = 0;
+    unmount = mountComponent(Activation);
+    flushSync();
+    await settle();
+  });
+
+  it("toggles a checkbox and fires click, input, and change in order", async () => {
+    const box = control("agree");
+    await act(() => box.click());
+    expect(activated).toEqual(["click true", "input true", "change true"]);
+    expect(box.checked).toBe(true);
+    await act(() => box.click());
+    expect(box.checked).toBe(false);
+  });
+
+  it("checks a radio and unchecks the rest of its group", async () => {
+    await act(() => control("medium").click());
+    expect(activated).toEqual(["click medium", "change m"]);
+    expect(control("medium").checked).toBe(true);
+    expect(control("small").checked).toBe(false);
+    await act(() => control("medium").click());
+    expect(activated).toEqual(["click medium", "change m", "click medium"]);
+  });
+
+  it("restores a checkbox when a click listener cancels it", async () => {
+    await act(() => control("vetoed").click());
+    expect(activated).toEqual(["click vetoed"]);
+    expect(control("vetoed").checked).toBe(false);
+  });
+
+  it("submits and resets the form from its buttons unless canceled", async () => {
+    await act(() => control("send").click());
+    await act(() => control("clear").click());
+    activated.push("keep");
+    await act(() => control("clear").click());
+    expect(activated).toEqual([
+      "submit send",
+      "click clear",
+      "reset",
+      "keep",
+      "click clear",
+    ]);
   });
 });

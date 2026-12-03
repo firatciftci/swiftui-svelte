@@ -1979,9 +1979,9 @@ const rangedTypes = new Set([
 
 const inputs = new Set(["input"]);
 
-function isGroupChecked(radio: ElementNode): boolean {
+function radioGroup(radio: ElementNode): Array<ElementNode> {
   const name = textOf(radio, "name");
-  if (name === "") return false;
+  if (name === "") return [radio];
   let owner: ElementNode = radio;
   for (
     let node: ParentNode | null = radio.parent;
@@ -1991,11 +1991,15 @@ function isGroupChecked(radio: ElementNode): boolean {
     owner = node;
     if (node.name === "form") break;
   }
-  return descendants(owner, inputs).some(
-    (node) =>
-      typeOf(node) === "radio" &&
-      textOf(node, "name") === name &&
-      isOn(liveOf(node, "checked")),
+  return descendants(owner, inputs).filter(
+    (node) => typeOf(node) === "radio" && textOf(node, "name") === name,
+  );
+}
+
+function isGroupChecked(radio: ElementNode): boolean {
+  return (
+    textOf(radio, "name") !== "" &&
+    radioGroup(radio).some((node) => isOn(liveOf(node, "checked")))
   );
 }
 
@@ -2123,6 +2127,40 @@ class ElementFacade extends EventTargetShim {
     return controls
       .map((control) => facadeOf(control))
       .filter((control) => !control.validity.valid);
+  }
+
+  #toggle(isRadio: boolean): Array<[ElementNode, boolean]> {
+    const node = this.#node;
+    if (!isRadio) {
+      const wasChecked = this.checked;
+      this.checked = !wasChecked;
+      return [[node, wasChecked]];
+    }
+    if (this.checked) return [];
+    const changed: Array<[ElementNode, boolean]> = [];
+    for (const radio of radioGroup(node)) {
+      const facade = facadeOf(radio);
+      if (radio === node || !facade.checked) continue;
+      changed.push([radio, true]);
+      facade.checked = false;
+    }
+    changed.push([node, false]);
+    this.checked = true;
+    return changed;
+  }
+
+  #settleToggle(
+    changed: Array<[ElementNode, boolean]>,
+    isActivated: boolean,
+  ): void {
+    if (!isActivated) {
+      for (const [radio, wasChecked] of changed)
+        facadeOf(radio).checked = wasChecked;
+      return;
+    }
+    if (changed.length === 0) return;
+    for (const event of ["input", "change"])
+      dispatchEvent(this.#node, event, this.checked, undefined);
   }
 
   #selectable(): boolean {
@@ -2468,14 +2506,26 @@ class ElementFacade extends EventTargetShim {
   }
 
   click(): void {
-    if (isDisabledControl(this.#node)) return;
-    this.#node.dispatchEvent(
+    const node = this.#node;
+    if (isDisabledControl(node)) return;
+    const type = typeOf(node);
+    const isToggled = isCheckable(node);
+    const changed = isToggled ? this.#toggle(type === "radio") : [];
+    const isActivated = node.dispatchEvent(
       new PointerEventShim("click", {
         bubbles: true,
         cancelable: true,
         composed: true,
       }),
     );
+    if (isToggled) {
+      this.#settleToggle(changed, isActivated);
+      return;
+    }
+    const form = isActivated ? this.form : null;
+    if (form == null) return;
+    if (isSubmitButton(node)) form.requestSubmit(this);
+    else if (type === "reset" && isButton(node)) form.reset();
   }
 }
 
