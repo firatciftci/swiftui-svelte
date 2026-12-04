@@ -1,4 +1,4 @@
-import type { FSWatcher, Plugin } from "vite";
+import type { FSWatcher, Plugin, ResolvedConfig, Rolldown } from "vite";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { BuildResult } from "./build.ts";
@@ -23,19 +23,24 @@ function writeChanged(file: string, text: string): void {
   writeFileSync(file, text);
 }
 
-export function tailwind({
+function classCheck({
   css,
   sources = ["src"],
   fonts = {},
   ignore = [],
   strict = false,
   tokens,
-}: TailwindOptions): Plugin {
+}: TailwindOptions): {
+  configResolved: (config: ResolvedConfig) => void;
+  configureServer: (server: { watcher: FSWatcher }) => void;
+  build: () => Promise<BuildResult>;
+  load: (context: Rolldown.PluginContext) => Promise<BuildResult>;
+  watches: (file: string) => boolean;
+  isStylesheet: (file: string) => boolean;
+} {
   let root = "";
   let watched: Array<string> = [];
   let watcher: FSWatcher | null = null;
-  let lowering: Promise<{ result: BuildResult; globals: Subjects }> | null =
-    null;
   const build = async (): Promise<BuildResult> => {
     const { buildClassTable } = await import("./build.ts");
     const result = await buildClassTable({
@@ -61,12 +66,46 @@ export function tailwind({
     }
     return result;
   };
+  return {
+    configResolved(config) {
+      ({ root } = config);
+    },
+    configureServer(server) {
+      ({ watcher } = server);
+    },
+    build,
+    async load(context) {
+      const result = await build();
+      const { warnings, files } = result;
+      if (context.environment.mode !== "dev")
+        for (const file of files) context.addWatchFile(file);
+      else if (watcher != null) watchOutside(watcher, root, files);
+      if (strict && warnings.length > 0)
+        context.error(
+          `Strict mode doesn't allow these classes:\n${warnings.join("\n")}`,
+        );
+      for (const warning of warnings) context.warn(warning);
+      watched = files;
+      return result;
+    },
+    watches: (file) =>
+      watched.some(
+        (watch) => file === watch || file.startsWith(`${watch}${path.sep}`),
+      ),
+    isStylesheet: (file) => file === path.resolve(root, css),
+  };
+}
+
+export function tailwind(options: TailwindOptions): Plugin {
+  const check = classCheck(options);
+  let lowering: Promise<{ result: BuildResult; globals: Subjects }> | null =
+    null;
   const scan = async (): Promise<{
     result: BuildResult;
     globals: Subjects;
   }> => {
     const { globalSubjects } = await import("./lower.ts");
-    const result = await build();
+    const result = await check.build();
     const globals: Subjects = [];
     for (const file of result.files)
       if (file.endsWith(".svelte"))
@@ -87,45 +126,26 @@ export function tailwind({
     enforce: "pre",
     api: {
       sync: async () => {
-        await build();
+        await check.build();
       },
     },
-    configResolved(config) {
-      ({ root } = config);
-    },
-    configureServer(server) {
-      ({ watcher } = server);
-    },
+    configResolved: check.configResolved,
+    configureServer: check.configureServer,
     resolveId(source) {
       return source === ID ? RESOLVED_ID : null;
     },
     async load(id) {
       if (id !== RESOLVED_ID) return null;
-      const { table, warnings, files } = await build();
-      if (this.environment.mode !== "dev")
-        for (const file of files) this.addWatchFile(file);
-      else if (watcher != null) watchOutside(watcher, root, files);
-      if (strict && warnings.length > 0)
-        this.error(
-          `Strict mode doesn't allow these classes:\n${warnings.join("\n")}`,
-        );
-      for (const warning of warnings) this.warn(warning);
-      watched = files;
+      const { table } = await check.load(this);
       return `import { registerClasses } from "@sveltenative/core/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
     },
     hotUpdate({ file, modules }) {
       lowering = null;
       const { moduleGraph } = this.environment;
       const module = moduleGraph.getModuleById(RESOLVED_ID);
-      if (
-        module == null ||
-        watched.every(
-          (watch) => file !== watch && !file.startsWith(`${watch}${path.sep}`),
-        )
-      )
-        return;
+      if (module == null || !check.watches(file)) return;
       moduleGraph.invalidateModule(module);
-      if (file === path.resolve(root, css)) {
+      if (check.isStylesheet(file)) {
         this.environment.hot.send({ type: "full-reload" });
         return [];
       }
