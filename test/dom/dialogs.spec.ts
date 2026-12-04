@@ -403,6 +403,17 @@ test.describe("dialog", () => {
     await page.getByTestId("pinned-close").click();
     await expect(pinned).toBeHidden();
   });
+
+  test("a click inside a dialog still reaches a control in a shadow root", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    await press(page, "open-pinned");
+    const remember = page.getByTestId("pinned-remember").getByRole("checkbox");
+    await remember.click();
+    await expect(remember).toBeChecked();
+  });
 });
 
 test.describe("dialog on a phone", () => {

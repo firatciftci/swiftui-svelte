@@ -289,7 +289,7 @@
     const isOwn = control != null && dialog.contains(control);
     if (isOwn && control.matches("[href]")) return;
     if (
-      !isOwn ||
+      (control != null && !isOwn) ||
       (control instanceof HTMLButtonElement &&
         control.type === "button" &&
         !control.matches("[popovertarget], [commandfor]"))

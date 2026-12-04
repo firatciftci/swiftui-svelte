@@ -235,5 +235,12 @@
 {/if}
 
 <dialog testid="pinned" closedby="none" bind:open={pinned}>
+  <div
+    testid="pinned-remember"
+    {@attach (node) => {
+      node.attachShadow({ mode: "open" }).innerHTML =
+        '<label><input type="checkbox"> Remember me</label>';
+    }}
+  ></div>
   <button testid="pinned-close" onclick={() => (pinned = false)}>Close</button>
 </dialog>
