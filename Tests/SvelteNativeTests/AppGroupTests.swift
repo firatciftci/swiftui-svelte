@@ -35,8 +35,8 @@ struct AppGroupTests {
     }
 
     @Test func upgradesASharedDatabaseOnceWhenTwoRuntimesOpenItAtOnce() async throws {
-        let name = "test-\(UUID().uuidString)"
-        defer { SvelteRuntime.clearStorage(name, appGroup: group) }
+        let container = URL.temporaryDirectory.appending(path: "app-group-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: container) }
         let open = """
             globalThis.done = "";
             globalThis.upgrading = false;
@@ -55,17 +55,20 @@ struct AppGroupTests {
               (globalThis.done = JSON.stringify([request.result.version, upgrades, [...request.result.objectStoreNames]]));
             request.onerror = () => (globalThis.done = String(request.error));
             """
-        let first = try runtime(name, group: group)
-        let second = try runtime(name, group: group)
-        _ = evaluate(first, open)
-        try await eventually { evaluate(first, "String(upgrading)") == "true" }
-        _ = evaluate(second, "globalThis.release = true")
-        _ = evaluate(second, open)
-        try await Task.sleep(for: .seconds(6))
-        _ = evaluate(first, "globalThis.release = true")
-        try await eventually { evaluate(first, "done")?.isEmpty == false && evaluate(second, "done")?.isEmpty == false }
-        #expect(evaluate(first, "done") == #"[2,1,["notes"]]"#)
-        #expect(evaluate(second, "done") == #"[2,0,["notes"]]"#)
+        try await withContainer(container) { group in
+            let first = try runtime("app", group: group)
+            let second = try runtime("app", group: group)
+            _ = evaluate(first, open)
+            try await eventually { evaluate(first, "String(upgrading)") == "true" }
+            _ = evaluate(second, "globalThis.release = true")
+            _ = evaluate(second, open)
+            try await Task.sleep(for: .seconds(6))
+            _ = evaluate(first, "globalThis.release = true")
+            try await eventually { evaluate(first, "done")?.isEmpty == false && evaluate(second, "done")?.isEmpty == false }
+            #expect(evaluate(first, "done") == #"[2,1,["notes"]]"#)
+            #expect(evaluate(second, "done") == #"[2,0,["notes"]]"#)
+            #expect(FileManager.default.fileExists(atPath: IndexedDBStore.url(for: "app", group: group).path(percentEncoded: false)))
+        }
     }
 
     private func withContainer(_ container: URL, body: (String) async throws -> Void) async rethrows {
