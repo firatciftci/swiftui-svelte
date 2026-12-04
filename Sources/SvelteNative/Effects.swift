@@ -319,40 +319,28 @@ struct SafeAreaInsets: ViewModifier {
             .contentMargins(margins?.leading == nil ? [] : .leading, Styles.padding(margins?.leading), for: .scrollContent)
             .contentMargins(margins?.bottom == nil ? [] : .bottom, Styles.padding(margins?.bottom), for: .scrollContent)
             .contentMargins(margins?.trailing == nil ? [] : .trailing, Styles.padding(margins?.trailing), for: .scrollContent)
-            .modifier(EdgeAttachment(edge: .top, inset: attachment("safeareainset", on: "top"), bar: attachment("safeareabar", on: "top")))
-            .modifier(
-                EdgeAttachment(
-                    edge: .bottom, inset: attachment("safeareainset", on: "bottom"), bar: attachment("safeareabar", on: "bottom"))
-            )
-            .modifier(
-                EdgeAttachment(
-                    edge: .leading, inset: attachment("safeareainset", on: "leading"), bar: attachment("safeareabar", on: "leading"))
-            )
-            .modifier(
-                EdgeAttachment(
-                    edge: .trailing, inset: attachment("safeareainset", on: "trailing"), bar: attachment("safeareabar", on: "trailing"))
-            )
+            .modifier(EdgeBar(edge: .top, bar: bar(on: "top")))
+            .modifier(EdgeBar(edge: .bottom, bar: bar(on: "bottom")))
+            .modifier(EdgeBar(edge: .leading, bar: bar(on: "leading")))
+            .modifier(EdgeBar(edge: .trailing, bar: bar(on: "trailing")))
             .safeAreaPadding(Geometry.insets(node.attributes["safeareapadding"]) ?? EdgeInsets())
     }
 
-    private func attachment(_ name: String, on edge: String) -> Node? {
-        node.children.first { $0.kind == .element && $0.name == name && ($0.attributes["edge"]?.string ?? "bottom") == edge }
+    private func bar(on edge: String) -> Node? {
+        node.children.first { $0.kind == .element && $0.name == "sn-bar" && ($0.attributes["edge"]?.string ?? "bottom") == edge }
     }
 }
 
-private struct EdgeAttachment: ViewModifier {
+private struct EdgeBar: ViewModifier {
     let edge: Edge
-    let inset: Node?
     let bar: Node?
 
     func body(content: Content) -> some View {
-        content
-            .ifLet(inset) { view, inset in Self.attached(view, inset, edge: edge, isBar: false) }
-            .ifLet(bar) { view, bar in Self.attached(view, bar, edge: edge, isBar: true) }
+        content.ifLet(bar) { view, bar in Self.attached(view, bar, edge: edge) }
     }
 
     @ViewBuilder
-    private static func attached(_ content: some View, _ node: Node, edge: Edge, isBar: Bool) -> some View {
+    private static func attached(_ content: some View, _ node: Node, edge: Edge) -> some View {
         let spacing = node.attributes["spacing"]?.number.map { CGFloat($0) }
         let alignment = node.attributes["alignment"]?.string
         switch edge {
@@ -360,7 +348,7 @@ private struct EdgeAttachment: ViewModifier {
             let side: VerticalEdge = edge == .top ? .top : .bottom
             let horizontal = Styles.horizontalAlignment(alignment)
             let children = Children(node: node).fixedSize(horizontal: false, vertical: true)
-            if isBar, #available(iOS 26, macOS 26, visionOS 26, *) {
+            if #available(iOS 26, macOS 26, visionOS 26, *) {
                 content.safeAreaBar(edge: side, alignment: horizontal, spacing: spacing) { children }
             } else {
                 content.safeAreaInset(edge: side, alignment: horizontal, spacing: spacing) { children }
@@ -369,7 +357,7 @@ private struct EdgeAttachment: ViewModifier {
             let side: HorizontalEdge = edge == .leading ? .leading : .trailing
             let vertical = Styles.verticalAlignment(alignment)
             let children = Children(node: node).fixedSize(horizontal: true, vertical: false)
-            if isBar, #available(iOS 26, macOS 26, visionOS 26, *) {
+            if #available(iOS 26, macOS 26, visionOS 26, *) {
                 content.safeAreaBar(edge: side, alignment: vertical, spacing: spacing) { children }
             } else {
                 content.safeAreaInset(edge: side, alignment: vertical, spacing: spacing) { children }

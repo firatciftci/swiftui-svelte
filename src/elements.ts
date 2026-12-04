@@ -2475,22 +2475,13 @@ export interface NativeElements {
     /** The distance in points at which nearby glass shapes blend into one. */
     spacing?: number;
   };
-  /** A `.safeAreaInset`: pins its content to one edge of its parent and insets the rest of the parent's content to make room. */
-  safeareainset: {
-    /** The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. */
+  /** A bar pinned to one edge of its parent, like SwiftUI's `.safeAreaBar`. The parent's content makes room for the bar, and on iOS 26 and later the content that scrolls under it fades out with the scroll edge effect, while earlier iOS versions use `.safeAreaInset`. If you want to pad content by the device's safe area instead, use `env(safe-area-inset-*)` in `style`, or the Tailwind `*-safe` utilities. */
+  "sn-bar": {
+    /** The edge of the parent to pin the bar to: `top`, `bottom` (the default), `leading`, or `trailing`. */
     edge?: Edge;
-    /** The alignment of the content along the edge. */
+    /** The alignment of the bar's content along the edge. */
     alignment?: HorizontalAlignment | VerticalAlignment;
-    /** The space in points between the content and the rest of the parent's content. */
-    spacing?: number;
-  };
-  /** A `.safeAreaBar`: pins its content to one edge of its parent, like `safeareainset`, and on iOS 26 and later it also gives the bar the scroll edge effect, so the content that scrolls under it fades out. Earlier iOS versions draw it as a `safeareainset`. */
-  safeareabar: {
-    /** The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. */
-    edge?: Edge;
-    /** The alignment of the content along the edge. */
-    alignment?: HorizontalAlignment | VerticalAlignment;
-    /** The space in points between the content and the rest of the parent's content. */
+    /** The gap, in points, between the bar and the rest of the parent's content. */
     spacing?: number;
   };
   /** A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when there's no `value`. */

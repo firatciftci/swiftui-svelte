@@ -11,7 +11,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#Navigation): [`sn-stack`](#Navigation-sn-stack), [`sn-link`](#Navigation-sn-link), [`sn-screen`](#Navigation-sn-screen), [`sn-split`](#Navigation-sn-split), [`sn-tabs`](#Navigation-sn-tabs), [`sn-tab`](#Navigation-sn-tab), [`sn-tab-group`](#Navigation-sn-tab-group), [`ios:tab-accessory`](#Navigation-ios:tab-accessory), [`ios:sidebar-bottom-bar`](#Navigation-ios:sidebar-bottom-bar)
 - [Toolbars and search](#Toolbars-and-search): [`sn-toolbar`](#Toolbars-and-search-sn-toolbar), [`sn-toolbar-spacer`](#Toolbars-and-search-sn-toolbar-spacer), [`sn-search`](#Toolbars-and-search-sn-search)
 - [Presentations](#Presentations): [`dialog`](#Presentations-dialog), [`sn-inspector`](#Presentations-sn-inspector), [`sn-context-menu`](#Presentations-sn-context-menu), [`sn-drag-image`](#Presentations-sn-drag-image), [`sn-actions`](#Presentations-sn-actions), [`ios:scene-accessory`](#Presentations-ios:scene-accessory)
-- [Stacks and grids](#Stacks-and-grids): [`div`](#Stacks-and-grids-div), [`vstack`](#Stacks-and-grids-vstack), [`hstack`](#Stacks-and-grids-hstack), [`hr`](html-and-svg#hr), [`safeareabar`](#Stacks-and-grids-safeareabar), [`safeareainset`](#Stacks-and-grids-safeareainset), [`ios:arrangement`](#Stacks-and-grids-ios:arrangement), [`primary`](#Stacks-and-grids-primary), [`secondary`](#Stacks-and-grids-secondary)
+- [Stacks and grids](#Stacks-and-grids): [`div`](#Stacks-and-grids-div), [`vstack`](#Stacks-and-grids-vstack), [`hstack`](#Stacks-and-grids-hstack), [`hr`](html-and-svg#hr), [`sn-bar`](#Stacks-and-grids-sn-bar), [`ios:arrangement`](#Stacks-and-grids-ios:arrangement), [`primary`](#Stacks-and-grids-primary), [`secondary`](#Stacks-and-grids-secondary)
 - [Lists and forms](#Lists-and-forms): [`sn-list`](#Lists-and-forms-sn-list), [`sn-table`](#Lists-and-forms-sn-table), [`sn-table-column`](#Lists-and-forms-sn-table-column), [`sn-table-row`](#Lists-and-forms-sn-table-row), [`sn-edit-button`](#Lists-and-forms-sn-edit-button), [`sn-section`](#Lists-and-forms-sn-section), [`sn-swipe-actions`](#Lists-and-forms-sn-swipe-actions), [`sn-section-actions`](#Lists-and-forms-sn-section-actions), [`form`](#Lists-and-forms-form), [`fieldset`](#Lists-and-forms-fieldset), [`details`](#Lists-and-forms-details), [`label`](#Lists-and-forms-label), [`sn-control-group`](#Lists-and-forms-sn-control-group)
 - [Text and images](#Text-and-images): [`p`](html-and-svg#p), [`time`](#Text-and-images-time), [`sn-timeline`](#Text-and-images-sn-timeline), [`sn-icon`](#Text-and-images-sn-icon), [`sn-label`](#Text-and-images-sn-label), [`img`](html-and-svg#img), [`iframe`](#Text-and-images-iframe), [`sn-empty`](#Text-and-images-sn-empty)
 - [Controls](#Controls): [`button`](#Controls-button), [`a`](html-and-svg#a), [`sn-share`](#Controls-sn-share), [`sn-menu`](#Controls-sn-menu), [`ios:tip`](#Controls-ios:tip), [`input`](#Controls-input), [`progress`](#Controls-progress), [`meter`](#Controls-meter)
@@ -1196,15 +1196,15 @@ An `HStack`: lays out its children in a horizontal row.
 </hstack>
 ```
 
-### `safeareabar`
+### `sn-bar`
 
-A `.safeAreaBar`: pins its content to one edge of its parent, like `safeareainset`, and on iOS 26 and later it also gives the bar the scroll edge effect, so the content that scrolls under it fades out. Earlier iOS versions draw it as a `safeareainset`.
+A bar pinned to one edge of its parent, like SwiftUI's `.safeAreaBar`. The parent's content makes room for the bar, and on iOS 26 and later the content that scrolls under it fades out with the scroll edge effect, while earlier iOS versions use `.safeAreaInset`. If you want to pad content by the device's safe area instead, use `env(safe-area-inset-*)` in `style`, or the Tailwind `*-safe` utilities.
 
-| Attribute   | Type                                       | Description                                                                                            |
-| ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `edge`      | `Edge`                                     | The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. |
-| `alignment` | `HorizontalAlignment \| VerticalAlignment` | The alignment of the content along the edge.                                                           |
-| `spacing`   | `number`                                   | The space in points between the content and the rest of the parent's content.                          |
+| Attribute   | Type                                       | Description                                                                                        |
+| ----------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `edge`      | `Edge`                                     | The edge of the parent to pin the bar to: `top`, `bottom` (the default), `leading`, or `trailing`. |
+| `alignment` | `HorizontalAlignment \| VerticalAlignment` | The alignment of the bar's content along the edge.                                                 |
+| `spacing`   | `number`                                   | The gap, in points, between the bar and the rest of the parent's content.                          |
 
 This element doesn't take modifiers.
 
@@ -1219,7 +1219,7 @@ This element doesn't take modifiers.
       <p>Row {row}</p>
     {/each}
   </div>
-  <safeareabar edge="bottom">
+  <sn-bar edge="bottom">
     <button
       testid="checkout-button"
       variant="prominent"
@@ -1228,43 +1228,7 @@ This element doesn't take modifiers.
     >
       Check out
     </button>
-  </safeareabar>
-</div>
-```
-
-### `safeareainset`
-
-A `.safeAreaInset`: pins its content to one edge of its parent and insets the rest of the parent's content to make room.
-
-| Attribute   | Type                                       | Description                                                                                            |
-| ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `edge`      | `Edge`                                     | The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`. |
-| `alignment` | `HorizontalAlignment \| VerticalAlignment` | The alignment of the content along the edge.                                                           |
-| `spacing`   | `number`                                   | The space in points between the content and the rest of the parent's content.                          |
-
-This element doesn't take modifiers.
-
-```svelte
-<script lang="ts">
-  const rows = Array.from({ length: 30 }, (_, index) => index + 1);
-</script>
-
-<div class="overflow-y-auto">
-  <div class="flex flex-col items-start gap-2 w-full p-4">
-    {#each rows as row (row)}
-      <p>Row {row}</p>
-    {/each}
-  </div>
-  <safeareainset edge="bottom">
-    <p
-      testid="pinned-note"
-      maxwidth="infinity"
-      padding
-      background="systemBackground"
-    >
-      Pinned below the rows
-    </p>
-  </safeareainset>
+  </sn-bar>
 </div>
 ```
 
@@ -1499,7 +1463,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
   {#each tasks as task (task)}
     <p tag={task}>{task}</p>
   {/each}
-  <safeareainset edge="bottom">
+  <sn-bar edge="bottom">
     <div
       class="flex items-center gap-3 w-fit p-4"
       background="systemBackground"
@@ -1511,7 +1475,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
         Top: {topTask ?? "none"}
       </p>
     </div>
-  </safeareainset>
+  </sn-bar>
 </sn-list>
 <sn-toolbar>
   <sn-edit-button />

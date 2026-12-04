@@ -58,6 +58,8 @@
     "preview",
     "progressview",
     "reflowstack",
+    "safeareabar",
+    "safeareainset",
     "sceneaccessory",
     "screen",
     "scrollview",

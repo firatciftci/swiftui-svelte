@@ -12,35 +12,36 @@ struct SafeAreaBarTests {
         return node
     }
 
-    private func redRows(_ attachment: String, edge: String) throws -> Int {
-        let content = element("rectangle", ["fill": .string("#ff0000"), "maxheight": .string("infinity")])
+    private func redLength(edge: String) throws -> Int {
+        let across = edge == "top" || edge == "bottom"
+        let content = element("rectangle", ["fill": .string("#ff0000"), "maxwidth": .string("infinity"), "maxheight": .string("infinity")])
         let bar = element(
-            attachment, ["edge": .string(edge), "spacing": .number(0)],
-            [element("rectangle", ["fill": .string("#0000ff"), "height": .number(30)])])
-        let parent = element("vstack", ["width": .number(40), "height": .number(100)], [content, bar])
+            "sn-bar", ["edge": .string(edge), "spacing": .number(0)],
+            [element("rectangle", ["fill": .string("#0000ff"), across ? "height" : "width": .number(30)])])
+        let parent = element(
+            "vstack", ["width": .number(across ? 40 : 100), "height": .number(across ? 100 : 40)], [content, bar])
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: parent)).background(Color.white))
         renderer.scale = 1
         let pixels = try Pixels(renderer)
-        var rows = 0
-        for row in 0..<pixels.height {
-            let pixel = pixels.pixel(pixels.width / 2, row)
-            if pixel[0] > 200, pixel[2] < 60 { rows += 1 }
+        var length = 0
+        for step in 0..<(across ? pixels.height : pixels.width) {
+            let pixel = across ? pixels.pixel(pixels.width / 2, step) : pixels.pixel(step, pixels.height / 2)
+            if pixel[0] > 200, pixel[2] < 60 { length += 1 }
         }
-        return rows
+        return length
     }
 
     @Test func keepsBarsOutOfTheContent() {
-        let bar = element("safeareabar")
+        let bar = element("sn-bar")
         let card = element("vstack", [:], [element("span"), bar])
         #expect(card.renderedChildren.map(\.name) == ["span"])
-        #expect(card.attachment("safeareabar") === bar)
-        #expect(ModifierSet.byAttachment["safeareabar"] == .safeArea)
+        #expect(card.attachment("sn-bar") === bar)
+        #expect(ModifierSet.byAttachment["sn-bar"] == .safeArea)
     }
 
     @Test func insetsTheContentForABarOnEachEdge() throws {
-        #expect(try redRows("safeareainset", edge: "bottom") == 70)
-        for edge in ["top", "bottom"] {
-            #expect(try redRows("safeareabar", edge: edge) == 70, "\(edge)")
+        for edge in ["top", "bottom", "leading", "trailing"] {
+            #expect(try redLength(edge: edge) == 70, "\(edge)")
         }
     }
 

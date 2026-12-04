@@ -152,7 +152,7 @@ Every element is typed in `elements.ts`, rendered in Swift, shown in the example
 - [x] `offset`, `position`, `rotation`, `scale`, `zindex`, and `aspectratio`
 - [x] Layers behind and in front of an element, with a `relative` parent and `absolute` children
 - [x] `border`, `shadow`, `blur`, `clipshape` with every shape, and `mask`
-- [x] `hidden`, `disabled`, `ignoressafearea`, `safeareainset`, and `contentshape`
+- [x] `hidden`, `disabled`, `ignoressafearea`, `sn-bar`, and `contentshape`
 - [x] Accessibility: `a11ylabel`, `a11yhint`, `a11yvalue`, traits, `a11yhidden`, sort priority, combined children, and `testid` (the accessibility identifier)
 - [x] Gestures: `onclick` with count and location, `onlongpress`, `ondrag` with translation and velocity, `onmagnify`, and `onrotate`
 - [x] Lifecycle: `onappear`, `ondisappear`, and `ontask` (async, and canceled on disappear)

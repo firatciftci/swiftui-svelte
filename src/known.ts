@@ -886,8 +886,7 @@ export const elements: Readonly<Record<string, ReadonlyArray<string>>> = {
     "onmove",
   ],
   "ios:glass-effect": ["spacing"],
-  safeareainset: ["alignment", "edge", "spacing"],
-  safeareabar: ["alignment", "edge", "spacing"],
+  "sn-bar": ["alignment", "edge", "spacing"],
   progress: ["max", "onfocusin", "onfocusout", "value"],
   "sn-date-picker": ["max", "min", "multiple", "onchange", "value"],
   meter: [
@@ -975,8 +974,7 @@ export const elementNames: ReadonlySet<string> = new Set([
   "textarea",
   "sn-section",
   "ios:glass-effect",
-  "safeareainset",
-  "safeareabar",
+  "sn-bar",
   "progress",
   "sn-date-picker",
   "meter",
@@ -1629,22 +1627,7 @@ export const elementValues: Readonly<
     enterkeyhint: ["search", "enter", "done", "go", "next", "send"],
     scrollcontentbackground: ["hidden", "automatic", "visible"],
   },
-  safeareainset: {
-    edge: ["top", "bottom", "leading", "trailing"],
-    alignment: [
-      "center",
-      "top",
-      "bottom",
-      "leading",
-      "trailing",
-      "--*",
-      "listRowSeparatorLeading",
-      "listRowSeparatorTrailing",
-      "firstTextBaseline",
-      "lastTextBaseline",
-    ],
-  },
-  safeareabar: {
+  "sn-bar": {
     edge: ["top", "bottom", "leading", "trailing"],
     alignment: [
       "center",

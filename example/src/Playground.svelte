@@ -526,7 +526,7 @@
               <p>Row {row}</p>
             {/each}
           </div>
-          <safeareainset edge="bottom">
+          <sn-bar edge="bottom">
             <p
               testid="inset-footer"
               maxwidth="infinity"
@@ -535,7 +535,7 @@
             >
               Pinned below the rows
             </p>
-          </safeareainset>
+          </sn-bar>
         </div>
         <div
           class="overflow-x-auto"

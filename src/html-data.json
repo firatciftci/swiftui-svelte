@@ -4658,17 +4658,17 @@
       ]
     },
     {
-      "name": "safeareainset",
+      "name": "sn-bar",
       "description": {
         "kind": "markdown",
-        "value": "A `.safeAreaInset`: pins its content to one edge of its parent and insets the rest of the parent's content to make room."
+        "value": "A bar pinned to one edge of its parent, like SwiftUI's `.safeAreaBar`. The parent's content makes room for the bar, and on iOS 26 and later the content that scrolls under it fades out with the scroll edge effect, while earlier iOS versions use `.safeAreaInset`. If you want to pad content by the device's safe area instead, use `env(safe-area-inset-*)` in `style`, or the Tailwind `*-safe` utilities."
       },
       "attributes": [
         {
           "name": "alignment",
           "description": {
             "kind": "markdown",
-            "value": "The alignment of the content along the edge."
+            "value": "The alignment of the bar's content along the edge."
           },
           "values": [
             { "name": "center" },
@@ -4686,7 +4686,7 @@
           "name": "edge",
           "description": {
             "kind": "markdown",
-            "value": "The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`."
+            "value": "The edge of the parent to pin the bar to: `top`, `bottom` (the default), `leading`, or `trailing`."
           },
           "values": [
             { "name": "top" },
@@ -4699,54 +4699,7 @@
           "name": "spacing",
           "description": {
             "kind": "markdown",
-            "value": "The space in points between the content and the rest of the parent's content."
-          }
-        }
-      ]
-    },
-    {
-      "name": "safeareabar",
-      "description": {
-        "kind": "markdown",
-        "value": "A `.safeAreaBar`: pins its content to one edge of its parent, like `safeareainset`, and on iOS 26 and later it also gives the bar the scroll edge effect, so the content that scrolls under it fades out. Earlier iOS versions draw it as a `safeareainset`."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "The alignment of the content along the edge."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "leading" },
-            { "name": "trailing" },
-            { "name": "listRowSeparatorLeading" },
-            { "name": "listRowSeparatorTrailing" },
-            { "name": "firstTextBaseline" },
-            { "name": "lastTextBaseline" }
-          ]
-        },
-        {
-          "name": "edge",
-          "description": {
-            "kind": "markdown",
-            "value": "The edge of the parent to pin the content to: `top`, `bottom` (the default), `leading`, or `trailing`."
-          },
-          "values": [
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "leading" },
-            { "name": "trailing" }
-          ]
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space in points between the content and the rest of the parent's content."
+            "value": "The gap, in points, between the bar and the rest of the parent's content."
           }
         }
       ]

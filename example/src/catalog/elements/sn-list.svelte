@@ -26,7 +26,7 @@
   {#each tasks as task (task)}
     <p tag={task}>{task}</p>
   {/each}
-  <safeareainset edge="bottom">
+  <sn-bar edge="bottom">
     <div
       class="flex items-center gap-3 w-fit p-4"
       background="systemBackground"
@@ -38,7 +38,7 @@
         Top: {topTask ?? "none"}
       </p>
     </div>
-  </safeareainset>
+  </sn-bar>
 </sn-list>
 <sn-toolbar>
   <sn-edit-button />

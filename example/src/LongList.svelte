@@ -40,7 +40,7 @@
 {/snippet}
 
 {#snippet controls()}
-  <safeareainset edge="bottom">
+  <sn-bar edge="bottom">
     <div class="flex items-center gap-2 w-full p-4" background="thinMaterial">
       <button disabled={scrolling} onclick={scrollThrough}>
         Scroll through 3,000 rows
@@ -48,7 +48,7 @@
       <div class="flex-1"></div>
       <p>{memory === "" ? "Not measured" : memory}</p>
     </div>
-  </safeareainset>
+  </sn-bar>
 {/snippet}
 
 <sn-screen title="10,000 rows" titledisplaymode="inline">

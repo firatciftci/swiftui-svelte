@@ -16,6 +16,10 @@
 ></vstack>
 <vstack testid="explicit" style="padding: 4px" {padding}></vstack>
 <p>Plain <span testid="span" style="color: red">red</span></p>
+<vstack
+  testid="safe"
+  style="padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: env(safe-area-inset-bottom); padding-right: env(safe-area-inset-right)"
+></vstack>
 <p testid="first" style="reading-order: -2">Read first</p>
 
 <style>

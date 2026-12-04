@@ -8,14 +8,14 @@
       <p>Row {row}</p>
     {/each}
   </div>
-  <safeareainset edge="bottom">
-    <p
-      testid="pinned-note"
-      maxwidth="infinity"
-      padding
-      background="systemBackground"
+  <sn-bar edge="bottom">
+    <button
+      testid="checkout-button"
+      variant="prominent"
+      ios:control-size="large"
+      onclick={() => {}}
     >
-      Pinned below the rows
-    </p>
-  </safeareainset>
+      Check out
+    </button>
+  </sn-bar>
 </div>

@@ -17,7 +17,12 @@ afterEach(() => {
   unmount?.();
   unmount = undefined;
   resetStyled();
-  __svelteEnvironment(JSON.stringify({ colorScheme: "light" }));
+  __svelteEnvironment(
+    JSON.stringify({
+      colorScheme: "light",
+      safeAreaInsets: { top: 0, leading: 0, bottom: 0, trailing: 0 },
+    }),
+  );
 });
 
 async function render(
@@ -106,6 +111,31 @@ describe("style attributes", () => {
   it("reads reading-order as VoiceOver's sort priority, with the sign flipped", async () => {
     await render(Inline);
     expect(attribute("first", "a11ysortpriority")).toBe(2);
+  });
+
+  it("reads the safe area insets through env() and follows them", async () => {
+    __svelteEnvironment(
+      JSON.stringify({
+        safeAreaInsets: { top: 47, leading: 0, bottom: 34, trailing: 0 },
+      }),
+    );
+    await render(Inline);
+    expect(attribute("safe", "padding")).toEqual({
+      top: 55,
+      bottom: 34,
+      trailing: 0,
+    });
+    __svelteEnvironment(
+      JSON.stringify({
+        safeAreaInsets: { top: 0, leading: 0, bottom: 21, trailing: 84 },
+      }),
+    );
+    await settle();
+    expect(attribute("safe", "padding")).toEqual({
+      top: 8,
+      bottom: 21,
+      trailing: 84,
+    });
   });
 
   it("lets an explicit attribute win over the style attribute", async () => {

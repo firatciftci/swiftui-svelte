@@ -109,7 +109,7 @@ struct ModifierSetTests {
         #expect(node.modifiers == [.framing, .gestures, .scrollObserved])
         let layer = Node(id: 2, kind: .element, name: "div", text: "")
         layer.setOwnAttributes(["boxstyle": [2, 2, 37, 1, 0]])
-        node.children = [layer, Node(id: 3, kind: .element, name: "safeareabar", text: "")]
+        node.children = [layer, Node(id: 3, kind: .element, name: "sn-bar", text: "")]
         #expect(node.modifiers == [.framing, .gestures, .scrollObserved, .layers, .safeArea])
         node.isMeasured = true
         #expect(node.modifiers.contains(.measured))

@@ -166,7 +166,7 @@ struct ModifierSet: OptionSet, Hashable {
     ]
 
     static let byAttachment: [String: Self] = [
-        "safeareainset": .safeArea, "safeareabar": .safeArea,
+        "sn-bar": .safeArea,
         "sn-search": .attachments, "sn-context-menu": .attachments, "sn-drag-image": .dragDrop, "sn-swipe-actions": .rowTraits,
         "sn-toolbar": .attachments,
         "sn-toolbar-spacer": .attachments,

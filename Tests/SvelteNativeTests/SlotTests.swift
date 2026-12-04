@@ -30,9 +30,9 @@ struct SlotTests {
         #expect(section.attachment("sn-section-actions") == nil)
     }
 
-    @Test func keepsSafeAreaInsetsAndLayersOutOfTheContent() {
+    @Test func keepsBarsAndLayersOutOfTheContent() {
         let layer = element("div", id: 1, style: [2, 2])
-        let card = element("vstack", [element("span"), layer, element("safeareainset"), element("safeareainset")])
+        let card = element("vstack", [element("span"), layer, element("sn-bar"), element("sn-bar")])
         #expect(names(card) == ["span"])
         #expect(names(element("div", [element("span"), layer])) == ["span", "div"])
         #expect(names(element("button", [element("p"), element("img", style: [1, 0, 2, 2])])) == ["p"])
