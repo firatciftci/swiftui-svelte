@@ -1,4 +1,4 @@
-import CoreGraphics
+import CoreFoundation
 
 nonisolated struct Hinge: Equatable, Sendable {
     private static let statuses = ["unknown", "closed", "partiallyOpen", "fullyOpen"]
