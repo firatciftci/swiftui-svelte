@@ -82,3 +82,4 @@ export const [getTabs, setTabs] = createContext<TabsModel>();
 export const [getScreen, setScreen, hasScreen] = createContext<{
   readonly hasBack: boolean;
 }>();
+export const [, setMenu, hasMenu] = createContext<true>();

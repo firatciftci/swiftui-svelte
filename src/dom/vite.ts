@@ -11,12 +11,14 @@ import {
   syncRoutes,
 } from "../routes.ts";
 import { requireRunes } from "../runes-mode.ts";
+import { iconsModule } from "./icons.ts";
 import { svelteNativeWebPreprocess } from "./preprocess.ts";
 
 const extension = path.extname(import.meta.filename);
 const library = path.dirname(import.meta.dirname);
 const host = path.join(import.meta.dirname, "host");
 const entryId = "virtual:sveltenative/entry";
+const iconsId = "virtual:sveltenative/dom-icons";
 const stylesId = "virtual:sveltenative/styles";
 const appModules =
   /^\$app\/(?:environment|forms|navigation|paths|state|types)$/;
@@ -102,6 +104,7 @@ export async function svelteNativeWeb({
       ? null
       : await optional(async () => import("@tailwindcss/vite"));
   let root = cwd;
+  let iconCode = "";
   const plugin: Plugin = {
     name: "sveltenative:web",
     enforce: "pre",
@@ -142,6 +145,7 @@ export async function svelteNativeWeb({
     async resolveId(id, importer) {
       if (id === routesModuleId) return `\0${routesModuleId}`;
       if (id === stylesId) return `\0${stylesId}.js`;
+      if (id === iconsId) return `\0${iconsId}`;
       if (id === entryId) return entryFile;
       if (appModules.test(id) && !isInsideKit(importer)) {
         const target = file("kit", id.slice("$app/".length));
@@ -157,6 +161,10 @@ export async function svelteNativeWeb({
     },
     load(id) {
       if (id === `\0${routesModuleId}`) return routesModule(root, source);
+      if (id === `\0${iconsId}`) {
+        iconCode = iconsModule(root, source);
+        return iconCode;
+      }
       if (id !== `\0${stylesId}.js`) return;
       const sheets = [
         path.join(import.meta.dirname, "base.css"),
@@ -178,7 +186,20 @@ export async function svelteNativeWeb({
         const routes = server.moduleGraph.getModuleById(`\0${routesModuleId}`);
         if (routes != null) server.moduleGraph.invalidateModule(routes);
       };
-      server.watcher.on("all", (_event, changed) => refreshRoutes(changed));
+      const refreshIcons = (changed: string): void => {
+        if (iconCode === "" || !changed.startsWith(source)) return;
+        const next = iconsModule(root, source);
+        if (next === iconCode) return;
+        iconCode = next;
+        const icons = server.moduleGraph.getModuleById(`\0${iconsId}`);
+        if (icons == null) return;
+        server.moduleGraph.invalidateModule(icons);
+        server.ws.send({ type: "full-reload" });
+      };
+      server.watcher.on("all", (_event, changed) => {
+        refreshRoutes(changed);
+        refreshIcons(changed);
+      });
     },
   };
   return [plugin, ...kitPlugins, ...(tailwind?.default() ?? [])];

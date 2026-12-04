@@ -10,9 +10,15 @@ const elements: Readonly<Record<string, string>> = {
   "sn-actions": "SnActions",
   "sn-context-menu": "SnContextMenu",
   "sn-drag-image": "SnDragImage",
+  "sn-empty": "SnEmpty",
+  "sn-icon": "SnIcon",
   "sn-label": "SnLabel",
   "sn-link": "SnLink",
+  "sn-list": "SnList",
+  "sn-menu": "SnMenu",
   "sn-screen": "SnScreen",
+  "sn-search": "SnSearch",
+  "sn-section": "SnSection",
   "sn-stack": "SnStack",
   "sn-tab": "SnTab",
   "sn-tabs": "SnTabs",
@@ -24,7 +30,19 @@ const elements: Readonly<Record<string, string>> = {
 
 const slots: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "sn-label": { "sn-icon": "sn_icon" },
+  "sn-menu": { label: "sn_label" },
+  "sn-section": { header: "sn_header", footer: "sn_footer" },
 };
+
+const wrappers = new Set(["header", "footer", "label"]);
+const rowContainers = new Set(["sn-list", "sn-section"]);
+const notRows = new Set([
+  "sn-toolbar",
+  "sn-search",
+  "sn-swipe-actions",
+  "sn-section-actions",
+  "dialog",
+]);
 
 const folder = path
   .join(import.meta.dirname, "elements")
@@ -107,13 +125,33 @@ function rename(edit: Edit, element: Element, component: string): void {
 }
 
 function isWrapper(element: Element): boolean {
-  return (
-    element.name === "sn-icon" &&
-    element.attributes.every(
-      (attribute) =>
-        !(attribute.type === "Attribute" && attribute.name === "name"),
-    )
+  if (element.name !== "sn-icon") return wrappers.has(element.name);
+  return element.attributes.every(
+    (attribute) =>
+      !(attribute.type === "Attribute" && attribute.name === "name"),
   );
+}
+
+function isRow(node: Node): boolean {
+  switch (node.type) {
+    case "RegularElement": {
+      return !notRows.has(node.name) && !node.name.startsWith("ios:");
+    }
+    case "Component":
+    case "SvelteComponent":
+    case "SvelteElement":
+    case "RenderTag":
+    case "ExpressionTag":
+    case "HtmlTag": {
+      return true;
+    }
+    case "Text": {
+      return node.data.trim() !== "";
+    }
+    default: {
+      return false;
+    }
+  }
 }
 
 function slotContent(edit: Edit, node: Node): string {
@@ -128,20 +166,34 @@ function hoist(
   edit: Edit,
   element: Element,
   accepted: Readonly<Record<string, string>>,
-): void {
+): Set<Node> {
+  const moved = new Set<Node>();
   const first = element.fragment.nodes[0];
-  if (first == null) return;
+  if (first == null) return moved;
   const groups = new Map<string, Array<string>>();
   for (const child of element.fragment.nodes) {
     const slot = slotOf(child, accepted);
     if (slot == null) continue;
     groups.set(slot, [...(groups.get(slot) ?? []), slotContent(edit, child)]);
     edit.s.remove(child.start, child.end);
+    moved.add(child);
   }
   const snippets = [...groups]
     .map(([slot, parts]) => `{#snippet ${slot}()}${parts.join("")}{/snippet}`)
     .join("");
   if (snippets !== "") edit.s.appendLeft(first.start, snippets);
+  return moved;
+}
+
+function wrapRows(edit: Edit, fragment: AST.Fragment, skip: Set<Node>): void {
+  for (const node of fragment.nodes) {
+    if (skip.has(node)) continue;
+    const parts = fragmentsOf(node);
+    for (const part of parts) wrapRows(edit, part, skip);
+    if (parts.length > 0 || !isRow(node)) continue;
+    edit.s.appendRight(node.start, '<li class="sn-row">');
+    edit.s.appendLeft(node.end, "</li>");
+  }
 }
 
 function renameTestID(edit: Edit, element: Element): void {
@@ -159,7 +211,9 @@ function transform(edit: Edit, element: Element): void {
     return;
   }
   const accepted = slots[element.name];
-  if (accepted != null) hoist(edit, element, accepted);
+  const moved =
+    accepted == null ? new Set<Node>() : hoist(edit, element, accepted);
+  if (rowContainers.has(element.name)) wrapRows(edit, element.fragment, moved);
   rename(edit, element, component);
 }
 

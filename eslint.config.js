@@ -321,6 +321,10 @@ export default antfu({
   },
   { files: ["src/dom/vite.ts"], rules: { "ts/no-deprecated": "off" } },
   {
+    files: ["src/dom/elements/SnIcon.svelte"],
+    rules: { "svelte/no-at-html-tags": "off" },
+  },
+  {
     files: [
       "src/kit/environment.ts",
       "src/dom/kit-environment.ts",

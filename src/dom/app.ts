@@ -12,7 +12,10 @@ const phases = new Map<Phase, Set<() => void>>([
   ["inactive", new Set()],
   ["background", new Set()],
 ]);
-const live = { isObserving: false };
+const live: { region: HTMLElement | null; isObserving: boolean } = {
+  region: null,
+  isObserving: false,
+};
 
 function subscribe(phase: Phase, listener: () => void): Unsubscribe {
   if (typeof window !== "undefined" && !live.isObserving) {
@@ -44,9 +47,25 @@ export function onBackground(listener: () => void): Unsubscribe {
 function ignore(): void {}
 
 export function announce(
-  _message: string,
-  _options: { priority?: "low" | "default" | "high" } = {},
-): void {}
+  message: string,
+  options: { priority?: "low" | "default" | "high" } = {},
+): void {
+  if (typeof document === "undefined" || message.trim() === "") return;
+  if (live.region == null) {
+    live.region = document.createElement("div");
+    live.region.className = "sn-visually-hidden";
+    document.body.append(live.region);
+  }
+  const region = live.region;
+  region.setAttribute(
+    "aria-live",
+    options.priority === "high" ? "assertive" : "polite",
+  );
+  region.textContent = "";
+  requestAnimationFrame(() => {
+    region.textContent = message;
+  });
+}
 
 export function onMemoryWarning(_listener: () => void): Unsubscribe {
   return ignore;

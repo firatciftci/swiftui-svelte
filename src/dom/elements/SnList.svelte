@@ -1,0 +1,70 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { NativeElements } from "../../elements.ts";
+
+  const {
+    variant = "automatic",
+    testid,
+    class: className,
+    style,
+    children,
+  }: NativeElements["sn-list"] & { children?: Snippet } = $props();
+</script>
+
+<ul
+  class={["sn-list", className]}
+  {style}
+  role="list"
+  data-variant={variant}
+  data-testid={testid}
+>
+  {@render children?.()}
+</ul>
+
+<style>
+  .sn-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0.5rem 1rem 1rem;
+    list-style: none;
+  }
+
+  .sn-list > :global(li.sn-row:empty) {
+    display: none;
+  }
+
+  .sn-list > :global(li.sn-row:not(:has(> .sn-section))) {
+    padding: 0.6875rem 1rem;
+    background: var(--sn-secondary-grouped);
+    border-block-start: 0.5px solid var(--sn-separator);
+  }
+
+  .sn-list > :global(li.sn-row:not(:has(> .sn-section)):first-child),
+  .sn-list
+    > :global(
+      li.sn-row:has(> .sn-section) + li.sn-row:not(:has(> .sn-section))
+    ) {
+    border-block-start: 0;
+    border-start-start-radius: var(--sn-radius);
+    border-start-end-radius: var(--sn-radius);
+  }
+
+  .sn-list > :global(li.sn-row:not(:has(> .sn-section)):last-child),
+  .sn-list
+    > :global(
+      li.sn-row:not(:has(> .sn-section)):has(+ li.sn-row > .sn-section)
+    ) {
+    border-end-start-radius: var(--sn-radius);
+    border-end-end-radius: var(--sn-radius);
+  }
+
+  .sn-list[data-variant="plain"] {
+    --sn-radius: 0;
+    padding: 0;
+  }
+
+  .sn-list[data-variant="plain"] > :global(li.sn-row) {
+    background: var(--sn-background);
+  }
+</style>

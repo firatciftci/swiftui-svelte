@@ -1,5 +1,10 @@
 <script lang="ts">
-  const paths = { back: "m15 18-6-6 6-6", forward: "m9 18 6-6-6-6" } as const;
+  const paths = {
+    back: "m15 18-6-6 6-6",
+    forward: "m9 18 6-6-6-6",
+    expand: "m6 9 6 6 6-6",
+    search: "m21 21-4.34-4.34M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16",
+  } as const;
 
   const { name }: { name: keyof typeof paths } = $props();
 </script>

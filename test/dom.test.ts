@@ -61,6 +61,31 @@ describe("the web preprocess", () => {
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
 
+  it("wraps each row of a list or section in a list item", async () => {
+    const code = await transform(
+      '<script>let items = [];</script><sn-list><sn-section footer="Two"><header><b>Mail</b></header>{#each items as item (item)}<a href="/{item}">{item}</a>{/each}</sn-section><sn-search></sn-search>{#if items.length === 0}<sn-empty />{/if}</sn-list>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnSection footer="Two">{#snippet sn_header()}<b>Mail</b>{/snippet}{#each items as item (item)}<li class="sn-row"><a href="/{item}">{item}</a></li>{/each}</SvelteNative_SnSection>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnList><li class="sn-row"><SvelteNative_SnSection',
+    );
+    expect(code).toContain(
+      '</SvelteNative_SnSection></li><SvelteNative_SnSearch></SvelteNative_SnSearch>{#if items.length === 0}<li class="sn-row"><SvelteNative_SnEmpty /></li>{/if}',
+    );
+    expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
+  });
+
+  it("hoists a menu's label into a snippet", async () => {
+    const code = await transform(
+      "<sn-menu><label><b>Sort</b></label><button>Newest</button></sn-menu>",
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnMenu>{#snippet sn_label()}<b>Sort</b>{/snippet}<button>Newest</button></SvelteNative_SnMenu>",
+    );
+  });
+
   it("turns a context menu into its web version", async () => {
     const code = await transform(
       '<hstack><p>Row</p><sn-context-menu><button>Open</button><vstack slot="preview"><p>Big</p></vstack></sn-context-menu></hstack>',

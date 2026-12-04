@@ -197,6 +197,7 @@
   }
 
   .sn-large-title {
+    order: -2;
     padding: 0.25rem 1rem 0.5rem;
   }
 

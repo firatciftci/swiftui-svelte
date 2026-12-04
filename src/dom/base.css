@@ -121,3 +121,15 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+li.sn-row > :is(a, button):only-child {
+  display: block;
+  margin: -0.6875rem -1rem;
+  padding: 0.6875rem 1rem;
+  inline-size: calc(100% + 2rem);
+  box-sizing: border-box;
+}
+
+li.sn-row > .sn-link:only-child {
+  display: flex;
+}
