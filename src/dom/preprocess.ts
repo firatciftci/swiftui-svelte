@@ -446,6 +446,22 @@ function lowerModifiers(edit: Edit, element: Element): void {
   );
 }
 
+const elementless = new Set(["Passthrough", "SnActions"]);
+
+function bindElement(edit: Edit, element: Element, component: string): void {
+  for (const attribute of element.attributes) {
+    if (attribute.type !== "BindDirective" || attribute.name !== "this")
+      continue;
+    const name = attribute.start + "bind:".length;
+    edit.s.overwrite(name, name + "this".length, "element");
+    if (elementless.has(component))
+      edit.s.appendLeft(
+        attribute.end,
+        ` sn_tag=${JSON.stringify(element.name)}`,
+      );
+  }
+}
+
 function transform(edit: Edit, element: Element): void {
   visit(edit, element.fragment);
   lowerModifiers(edit, element);
@@ -458,6 +474,7 @@ function transform(edit: Edit, element: Element): void {
   const moved =
     accepted == null ? new Set<Node>() : hoist(edit, element, accepted);
   if (rowContainers.has(element.name)) wrapRows(edit, element.fragment, moved);
+  bindElement(edit, element, component);
   rename(edit, element, component);
 }
 

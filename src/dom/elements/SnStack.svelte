@@ -15,11 +15,14 @@
     class: className,
     style,
     children,
-  }: NativeElements["sn-stack"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-stack"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   const id = $props.id();
   const route = !hasStack() && hasRouteStack() ? getRouteStack() : null;
-  let element: HTMLDivElement | undefined = $state();
 
   function change(next: Array<string | number>): void {
     path = next;

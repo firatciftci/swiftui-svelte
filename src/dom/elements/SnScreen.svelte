@@ -8,7 +8,7 @@
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
 
-  const {
+  let {
     title = "",
     subtitle,
     titledisplaymode = "automatic",
@@ -18,7 +18,11 @@
     class: className,
     style,
     children,
-  }: NativeElements["sn-screen"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-screen"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   const id = $props.id();
   const stack = hasStack() ? getStack() : null;
@@ -79,6 +83,7 @@
 {/snippet}
 
 <section
+  bind:this={element}
   class={["sn-screen", className]}
   {style}
   aria-labelledby="{id}-title"

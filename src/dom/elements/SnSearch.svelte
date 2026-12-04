@@ -14,11 +14,14 @@
     presented = $bindable(false),
     onpresentedchange,
     children,
-  }: NativeElements["sn-search"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-search"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   const id = $props.id();
   let text = $derived(value);
-  let element: HTMLElement | undefined = $state();
   let field: HTMLInputElement | undefined = $state();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const label = $derived(prompt ?? strings.search);

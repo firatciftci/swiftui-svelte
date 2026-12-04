@@ -5,7 +5,7 @@
   import { emit } from "../events.ts";
   import SnIcon from "./SnIcon.svelte";
 
-  const {
+  let {
     title,
     icon,
     variant = "automatic",
@@ -15,9 +15,11 @@
     style,
     children,
     sn_label,
+    element = $bindable(),
   }: NativeElements["sn-menu"] & {
     children?: Snippet;
     sn_label?: Snippet;
+    element?: HTMLElement;
   } = $props();
 
   const id = $props.id();
@@ -169,6 +171,7 @@
 </script>
 
 <div
+  bind:this={element}
   class={["sn-menu", className]}
   {style}
   data-variant={variant}

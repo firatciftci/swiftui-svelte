@@ -1,11 +1,14 @@
 <script lang="ts">
   import type { NativeElements } from "../../elements.ts";
 
-  const { variant = "flexible" }: NativeElements["sn-toolbar-spacer"] =
-    $props();
+  let {
+    variant = "flexible",
+    element = $bindable(),
+  }: NativeElements["sn-toolbar-spacer"] & { element?: HTMLElement } = $props();
 </script>
 
-<span class="sn-toolbar-spacer" data-variant={variant}></span>
+<span bind:this={element} class="sn-toolbar-spacer" data-variant={variant}
+></span>
 
 <style>
   .sn-toolbar-spacer {

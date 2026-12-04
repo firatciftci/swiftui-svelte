@@ -16,10 +16,12 @@
     children,
     sn_header,
     sn_footer,
+    element = $bindable(),
   }: NativeElements["sn-section"] & {
     children?: Snippet;
     sn_header?: Snippet;
     sn_footer?: Snippet;
+    element?: HTMLElement;
   } = $props();
 
   const id = $props.id();
@@ -27,7 +29,6 @@
   const isCollapsible = $derived(expanded != null || onexpandedchange != null);
   const isOpen = $derived(expanded ?? true);
   const hasHeader = $derived(sn_header != null || header != null);
-  let element: HTMLElement | undefined = $state();
 
   function toggle(): void {
     expanded = !isOpen;
@@ -37,6 +38,7 @@
 
 {#if isMenu}
   <ul
+    bind:this={element}
     class={["sn-menu-group", className]}
     {style}
     role="group"

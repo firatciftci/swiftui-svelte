@@ -5,7 +5,7 @@
   import Glyph from "./Glyph.svelte";
   import SnIcon from "./SnIcon.svelte";
 
-  const {
+  let {
     title,
     icon,
     description,
@@ -15,7 +15,11 @@
     class: className,
     style,
     children,
-  }: NativeElements["sn-empty"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-empty"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   const isSearch = $derived(variant === "search");
   const heading = $derived(isSearch ? (title ?? strings.noResults) : title);
@@ -27,7 +31,13 @@
   });
 </script>
 
-<div class={["sn-empty", className]} {style} role="status" data-testid={testid}>
+<div
+  bind:this={element}
+  class={["sn-empty", className]}
+  {style}
+  role="status"
+  data-testid={testid}
+>
   {#if icon != null}
     <span class="sn-empty-icon"><SnIcon name={icon} /></span>
   {:else if isSearch}

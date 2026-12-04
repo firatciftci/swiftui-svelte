@@ -4,7 +4,7 @@
   import type { NativeElements } from "../../elements.ts";
   import { dev } from "../kit-environment.ts";
 
-  const {
+  let {
     name,
     web,
     label,
@@ -14,7 +14,11 @@
     class: className,
     style,
     children,
-  }: NativeElements["sn-icon"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-icon"] & {
+    children?: Snippet;
+    element?: HTMLElement | SVGSVGElement;
+  } = $props();
 
   const requested = $derived(web ?? name);
   const icon = $derived(requested == null ? undefined : icons[requested]);
@@ -34,6 +38,7 @@
 
 {#if icon != null}
   <svg
+    bind:this={element}
     class={["sn-icon", className]}
     {style}
     style:font-size={fontSize}
@@ -49,6 +54,7 @@
   </svg>
 {:else}
   <span
+    bind:this={element}
     class={["sn-icon", className]}
     {style}
     style:font-size={fontSize}

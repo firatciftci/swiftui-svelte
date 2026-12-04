@@ -2,7 +2,10 @@
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
 
-  const { children }: { children?: Snippet } = $props();
+  let {
+    children,
+    element = $bindable(),
+  }: { children?: Snippet; element?: HTMLElement } = $props();
 
   const imagesTheDrag: Attachment<HTMLDivElement> = (image) => {
     const target = image.parentElement;
@@ -14,7 +17,12 @@
   };
 </script>
 
-<div {@attach imagesTheDrag} class="sn-drag-image" aria-hidden="true">
+<div
+  bind:this={element}
+  {@attach imagesTheDrag}
+  class="sn-drag-image"
+  aria-hidden="true"
+>
   {@render children?.()}
 </div>
 

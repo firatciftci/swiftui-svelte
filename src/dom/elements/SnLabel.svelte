@@ -3,7 +3,7 @@
   import type { NativeElements } from "../../elements.ts";
   import SnIcon from "./SnIcon.svelte";
 
-  const {
+  let {
     title,
     icon,
     variant = "automatic",
@@ -12,9 +12,11 @@
     style,
     children,
     sn_icon,
+    element = $bindable(),
   }: NativeElements["sn-label"] & {
     children?: Snippet;
     sn_icon?: Snippet;
+    element?: HTMLElement;
   } = $props();
 
   const hasIcon = $derived(
@@ -23,7 +25,12 @@
   const hasTitle = $derived(variant !== "iconOnly");
 </script>
 
-<span class={["sn-label", className]} {style} data-testid={testid}>
+<span
+  bind:this={element}
+  class={["sn-label", className]}
+  {style}
+  data-testid={testid}
+>
   {#if hasIcon}
     <span class="sn-label-icon" aria-hidden="true">
       {#if sn_icon != null}{@render sn_icon()}{:else}<SnIcon name={icon} />{/if}

@@ -121,6 +121,28 @@ describe("the web preprocess", () => {
     expect(code).toContain("<SvelteNative_Passthrough value={1}><p>One</p>");
   });
 
+  it("binds bind:this on native elements to their root element", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<ios:tip bind:this={tip}><p>Tip</p></ios:tip>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>',
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnSearch bind:element={search} bind:value={query} />",
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnList bind:element={list}>{#each ["a", "b"] as row, index (row)}<li class="sn-row"><SvelteNative_SnLabel title={row} bind:element={rows[index]} /></li>{/each}</SvelteNative_SnList>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_Passthrough bind:element={tip} sn_tag="ios:tip">',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnActions bind:element={tip} sn_tag="sn-actions">',
+    );
+    expect(code).toContain("<div bind:this={box}></div>");
+    expect(code).not.toMatch(/<SvelteNative_[^>]*bind:this/);
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
   it("renames testid on HTML elements", async () => {
     expect(await transform('<button testid="save">Save</button>')).toBe(
       '<button data-testid="save">Save</button>',

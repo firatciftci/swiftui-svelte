@@ -5,18 +5,21 @@
   import { emit } from "../events.ts";
   import Glyph from "./Glyph.svelte";
 
-  const {
+  let {
     value,
     onclick,
     testid,
     class: className,
     style,
     children,
-  }: NativeElements["sn-link"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-link"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   const stack = hasStack() ? getStack() : null;
   const isLink = $derived(stack != null && value != null);
-  let element: HTMLButtonElement | undefined = $state();
 </script>
 
 <button

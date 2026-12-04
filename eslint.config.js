@@ -338,7 +338,10 @@ export default antfu({
     files: ["src/web/index.ts", "test/web/native.ts"],
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },
-  { files: ["test/web/native.ts"], rules: { "vars-on-top": "off" } },
+  {
+    files: ["test/web/native.ts", "test/dom/handles.spec.ts"],
+    rules: { "vars-on-top": "off" },
+  },
   {
     files: ["test/svelte/**", "scripts/svelte-expected.ts"],
     rules: {

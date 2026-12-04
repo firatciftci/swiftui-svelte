@@ -2,17 +2,22 @@
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
 
-  const {
+  let {
     spacing,
     alignment = "center",
     testid,
     class: className,
     style,
     children,
-  }: NativeElements["hstack"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["hstack"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 </script>
 
 <div
+  bind:this={element}
   class={["sn-hstack", className]}
   style:gap={spacing == null ? undefined : `${String(spacing)}px`}
   data-alignment={alignment}

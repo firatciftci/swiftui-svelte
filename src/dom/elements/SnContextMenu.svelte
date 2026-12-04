@@ -2,7 +2,10 @@
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
 
-  const { children }: { children?: Snippet } = $props();
+  let {
+    children,
+    element = $bindable(),
+  }: { children?: Snippet; element?: HTMLElement } = $props();
 
   const opensOnContextMenu: Attachment<HTMLDivElement> = (menu) => {
     const target = menu.parentElement;
@@ -24,6 +27,7 @@
 </script>
 
 <div
+  bind:this={element}
   {@attach opensOnContextMenu}
   class="sn-context-menu"
   popover="auto"

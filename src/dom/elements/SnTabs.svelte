@@ -12,10 +12,13 @@
     class: className,
     style,
     children,
-  }: NativeElements["sn-tabs"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-tabs"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   let chosen: string | number | undefined = $state();
-  let element: HTMLDivElement | undefined = $state();
   let bar: HTMLDivElement | undefined = $state();
 
   const model = new TabsModel({

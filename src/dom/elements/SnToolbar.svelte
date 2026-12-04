@@ -3,10 +3,14 @@
   import type { NativeElements } from "../../elements.ts";
   import { getScreen, hasScreen } from "../context.svelte.ts";
 
-  const {
+  let {
     placement = "trailing",
     children,
-  }: NativeElements["sn-toolbar"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-toolbar"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   const screen = hasScreen() ? getScreen() : null;
   const side = $derived.by(() => {
@@ -34,6 +38,7 @@
 </script>
 
 <div
+  bind:this={element}
   class="sn-toolbar"
   data-placement={side}
   data-inline={screen == null ? "" : undefined}

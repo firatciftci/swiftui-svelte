@@ -2,16 +2,21 @@
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
 
-  const {
+  let {
     variant = "automatic",
     testid,
     class: className,
     style,
     children,
-  }: NativeElements["sn-list"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-list"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 </script>
 
 <ul
+  bind:this={element}
   class={["sn-list", className]}
   {style}
   role="list"

@@ -5,7 +5,7 @@
   import type { TabHandle } from "../context.svelte.ts";
   import { getTabs } from "../context.svelte.ts";
 
-  const {
+  let {
     title,
     badge,
     value,
@@ -13,7 +13,11 @@
     class: className,
     style,
     children,
-  }: NativeElements["sn-tab"] & { children?: Snippet } = $props();
+    element = $bindable(),
+  }: NativeElements["sn-tab"] & {
+    children?: Snippet;
+    element?: HTMLElement;
+  } = $props();
 
   const id = $props.id();
   const tabs = getTabs();
@@ -40,6 +44,7 @@
 </script>
 
 <div
+  bind:this={element}
   class={["sn-tab-panel", className]}
   {style}
   role="tabpanel"
