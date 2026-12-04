@@ -1,7 +1,22 @@
-import { describe, expect, it } from "vitest";
-import { formatTime, intervalOf, tickOf } from "../src/dom/time.ts";
+import { describe, expect, it, vi } from "vitest";
+import { formatTime, intervalOf, startTicks, tickOf } from "../src/dom/time.ts";
 
 describe("web timeline schedules", () => {
+  it("waits out a periodic schedule longer than a timer can hold", () => {
+    vi.useFakeTimers();
+    try {
+      const updates: Array<Date> = [];
+      const stop = startTicks(3650 * 86_400, (date) => {
+        updates.push(date);
+      });
+      vi.advanceTimersByTime(60_000);
+      stop();
+      expect(updates).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reads the schedule as native does", () => {
     expect(intervalOf(undefined)).toBe(1);
     expect(intervalOf("everysecond")).toBe(1);

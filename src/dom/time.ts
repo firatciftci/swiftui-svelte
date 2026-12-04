@@ -35,7 +35,7 @@ export function startTicks(
     const now = Date.now();
     const at = tickOf(now, interval);
     update(new Date(at));
-    timer = setTimeout(step, at + interval * 1000 - now);
+    timer = setTimeout(step, Math.min(at + interval * 1000 - now, 2 ** 31 - 1));
   };
   step();
   return () => {
