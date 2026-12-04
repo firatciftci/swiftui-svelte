@@ -744,12 +744,16 @@ async function recheckRoot(router: Router, serial: number): Promise<void> {
   if (serial === counters.serial) await settleRoot(router, loaded, url, false);
 }
 
-export async function reloadRoot(): Promise<RootLoad | null> {
+export async function reloadRoot(): Promise<RootLoad> {
   const router = currentRouter();
-  const serial = counters.serial;
-  const url = router.top?.url ?? appURL("/");
-  const loaded = await loadRoot(url);
-  if (serial !== counters.serial) return null;
+  let serial: number;
+  let url: URL;
+  let loaded: RootLoad;
+  do {
+    serial = counters.serial;
+    url = router.top?.url ?? appURL("/");
+    loaded = await loadRoot(url);
+  } while (serial !== counters.serial);
   await settleRoot(router, loaded, url, true);
   return loaded;
 }
@@ -975,7 +979,7 @@ export async function invalidate(
 export async function invalidateAll(): Promise<void> {
   preloads.clear();
   const loaded = await reloadRoot();
-  if (loaded?.kind !== "loaded") return;
+  if (loaded.kind !== "loaded") return;
   await Promise.all(
     currentRouter()
       .visits()
