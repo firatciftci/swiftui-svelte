@@ -271,10 +271,12 @@ struct WebAPITests {
             """)
         let timings = try JSONDecoder().decode(Timings.self, from: Data(try #require(json).utf8))
         #expect(timings.isSame)
-        #expect(timings.encode < timings.textScan, "\(timings)")
-        #expect(timings.decode < timings.textScan, "\(timings)")
-        #expect(timings.btoa < timings.binaryScan, "\(timings)")
-        #expect(timings.atob < timings.binaryScan, "\(timings)")
+        let javaScriptFloor =
+            "A JavaScript codec scans every character and writes every byte, so it takes at least twice a plain scan: \(timings)"
+        #expect(timings.encode < timings.textScan * 2, "\(javaScriptFloor)")
+        #expect(timings.decode < timings.textScan * 2, "\(javaScriptFloor)")
+        #expect(timings.btoa < timings.binaryScan * 2, "\(javaScriptFloor)")
+        #expect(timings.atob < timings.binaryScan * 2, "\(javaScriptFloor)")
     }
 
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {

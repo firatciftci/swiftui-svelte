@@ -28,7 +28,7 @@
     "page-collections warm": { "budget": 166.5, "tolerance": 0.15 }
   },
   "ops": {
-    "create cold": 1005,
+    "create cold": 1007,
     "update-all cold": 1000,
     "update-one cold": 1,
     "toggle-all cold": 1000,

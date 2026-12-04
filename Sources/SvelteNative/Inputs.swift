@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if os(macOS)
+    import AppKit
+#endif
+
 enum Inputs {
     static func role(_ name: String?) -> ButtonRole? {
         switch name {
