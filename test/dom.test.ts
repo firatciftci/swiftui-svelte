@@ -604,6 +604,50 @@ describe("svelteNativeWeb()", () => {
   }, 60_000);
 });
 
+const serverFiles = ["+page.server.ts", "+layout.server.ts", "+server.ts"];
+
+function routed(diagnostics: Array<Diagnostic>): Array<Diagnostic> {
+  return diagnostics.map(({ level, message }) => ({
+    level,
+    message: message.slice(message.indexOf("src/routes/")),
+  }));
+}
+
+describe("svelteNativeWeb() server files", () => {
+  const builds = new Map<string, Array<Array<Diagnostic>>>();
+
+  beforeAll(async () => {
+    await Promise.all(
+      serverFiles.map(async (name) => {
+        const files = {
+          "src/App.svelte": "<p>App</p>\n",
+          "src/routes/+page.svelte": "<p>Home</p>\n",
+          [`src/routes/${name}`]: "export function load() {\n  return {};\n}\n",
+        };
+        const builtFor = await Promise.all([
+          diagnosticsOf("native", files),
+          diagnosticsOf("web", files),
+        ]);
+        builds.set(
+          name,
+          builtFor.map((diagnostics) => routed(diagnostics)),
+        );
+      }),
+    );
+  }, 120_000);
+
+  it.each(serverFiles)("rejects %s as the native build does", (name) => {
+    const [native, web] = builds.get(name) ?? [];
+    expect(native).toEqual([
+      {
+        level: "error",
+        message: `src/routes/${name} can't run, because a Svelte Native app has no server. Load data in +page.ts or +layout.ts, and call your own API with fetch.`,
+      },
+    ]);
+    expect(web).toEqual(native);
+  });
+});
+
 const imported =
   '<script>\n  import { platform } from "@sveltenative/core/platform";\n</script>\n';
 
