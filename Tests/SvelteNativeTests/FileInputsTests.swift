@@ -74,3 +74,51 @@ struct FileInputsTests {
         #expect(result.errors.first?.hasPrefix("Missing.csv couldn't be opened:") == true)
     }
 }
+
+@MainActor
+@Suite(.serialized) struct SaveFilePickerTests {
+    private func chosen(_ name: String) -> URL {
+        FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString)-\(name)")
+    }
+
+    @Test func rejectsASecondPickerWhileOneIsOpenAndLetsTheFirstResolve() async throws {
+        let first = chosen("first.txt")
+        var release: CheckedContinuation<URL, any Error>?
+        let pending = Task { @MainActor in
+            try await SaveFilePicker.pick(nil) { _ in try await withCheckedThrowingContinuation { release = $0 } }
+        }
+        while release == nil { await Task.yield() }
+        var second: NativeModuleError?
+        do {
+            _ = try await SaveFilePicker.pick(nil) { _ in self.chosen("second.txt") }
+        } catch let error as NativeModuleError {
+            second = error
+        }
+        #expect(second?.code == "aborted")
+        release?.resume(returning: first)
+        let saved = try await pending.value
+        #expect(saved.name == first.lastPathComponent)
+        #expect(SaveFilePicker.destinations.count == 1)
+    }
+
+    @Test func allowsAnotherPickerOnceTheFirstSettles() async throws {
+        let one = try await SaveFilePicker.pick(nil) { _ in self.chosen("one.txt") }
+        let two = try await SaveFilePicker.pick(nil) { _ in self.chosen("two.txt") }
+        #expect(one.token != two.token)
+    }
+
+    @Test func keepsOnlyTheLatestSavedDestination() async throws {
+        let one = try await SaveFilePicker.pick(nil) { _ in self.chosen("one.txt") }
+        let two = try await SaveFilePicker.pick(nil) { _ in self.chosen("two.txt") }
+        #expect(SaveFilePicker.destinations.keys.sorted() == [two.token])
+        #expect(SaveFilePicker.destinations[one.token] == nil)
+    }
+
+    @Test func storesNothingWhenThePickerIsCanceled() async throws {
+        let before = SaveFilePicker.destinations
+        await #expect(throws: NativeModuleError.self) {
+            _ = try await SaveFilePicker.pick(nil) { _ in throw NativeModuleError(code: "aborted", message: "canceled") }
+        }
+        #expect(SaveFilePicker.destinations == before)
+    }
+}

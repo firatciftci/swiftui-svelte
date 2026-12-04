@@ -16,7 +16,8 @@ enum SaveFilePicker {
         let name: String
     }
 
-    private static var destinations: Dictionary<Int, URL> = [:]
+    static var destinations: Dictionary<Int, URL> = [:]
+    private static var isPicking = false
     private static var lastToken = 0
 
     static var module: NativeModule {
@@ -43,13 +44,25 @@ enum SaveFilePicker {
         return url
     }
 
-    private static func pick(_ options: Options?) async throws -> Saved {
+    static func pick(_ options: Options?, presenting present: (URL) async throws -> URL = present) async throws -> Saved {
+        guard !isPicking else {
+            throw NativeModuleError(code: "aborted", message: "A save dialog is already open.")
+        }
+        isPicking = true
+        defer { isPicking = false }
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let placeholder = folder.appending(path: fileName(options))
+        try Data().write(to: placeholder)
+        let url = try await present(placeholder)
+        lastToken += 1
+        destinations = [lastToken: url]
+        return Saved(token: lastToken, name: url.lastPathComponent)
+    }
+
+    private static func present(_ placeholder: URL) async throws -> URL {
         #if os(iOS) || os(visionOS)
-            let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            defer { try? FileManager.default.removeItem(at: folder) }
-            let placeholder = folder.appending(path: fileName(options))
-            try Data().write(to: placeholder)
             guard let presenter = BuiltInModules.topViewController(in: nil) else {
                 throw NativeModuleError(code: "unavailable", message: "There's no window to show the save dialog in.")
             }
@@ -61,9 +74,7 @@ enum SaveFilePicker {
                 presenter.present(controller, animated: true)
             }
             withExtendedLifetime(delegate) {}
-            lastToken += 1
-            destinations[lastToken] = url
-            return Saved(token: lastToken, name: url.lastPathComponent)
+            return url
         #else
             throw NativeModuleError(code: "unavailable", message: "showSaveFilePicker() isn't available on this platform.")
         #endif
