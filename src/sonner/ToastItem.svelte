@@ -112,6 +112,20 @@
         : { x: 0, y: towardEdge(translation.y) };
   }
 
+  function springBack(): void {
+    withAnimation(() => (offset = { x: 0, y: 0 }), {
+      type: "spring",
+      duration: 300,
+    });
+  }
+
+  function onPointerCancel(): void {
+    dragStart = null;
+    axis = null;
+    isDragging = false;
+    springBack();
+  }
+
   function onPointerUp(): void {
     dragStart = null;
     const lockedAxis = axis;
@@ -120,10 +134,7 @@
     isDragging = false;
 
     if (distance < 45 && speed <= 110) {
-      withAnimation(() => (offset = { x: 0, y: 0 }), {
-        type: "spring",
-        duration: 300,
-      });
+      springBack();
       return;
     }
 
@@ -217,20 +228,15 @@
   scale={stackScale}
   scaleanchor={isBottom ? "bottom" : "top"}
 >
-  {#if platform === "ios"}
-    <hstack
-      onpointerdown={toast.dismissible === false ? undefined : onPointerDown}
-      onpointermove={toast.dismissible === false ? undefined : onPointerMove}
-      onpointerup={toast.dismissible === false ? undefined : onPointerUp}
-      ios:drag-distance={4}
-    >
-      {@render card()}
-    </hstack>
+  {#if toast.dismissible === false}
+    {@render card()}
   {:else}
     <hstack
-      onpointerdown={toast.dismissible === false ? undefined : onPointerDown}
-      onpointermove={toast.dismissible === false ? undefined : onPointerMove}
-      onpointerup={toast.dismissible === false ? undefined : onPointerUp}
+      style="touch-action:none"
+      onpointerdown={onPointerDown}
+      onpointermove={onPointerMove}
+      onpointerup={onPointerUp}
+      onpointercancel={onPointerCancel}
     >
       {@render card()}
     </hstack>

@@ -1,5 +1,8 @@
+import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { toast, useSonner } from "@sveltenative/core/sonner";
+import { dispatch, findAll, mountComponent, reset, settle } from "./bridge.ts";
+import Toasts from "./components/Toasts.svelte";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -92,5 +95,86 @@ describe("sonner", () => {
   it("exposes the active toasts through useSonner", () => {
     toast("görünür");
     expect(useSonner().toasts.map((item) => item.title)).toEqual(["görünür"]);
+  });
+});
+
+async function update(change: () => void): Promise<void> {
+  change();
+  flushSync();
+  await settle();
+}
+
+function toastHandle(): ReturnType<typeof findAll>[number] | undefined {
+  return findAll("hstack").find((node) => {
+    const listens = node.attributes.get("listens");
+    return Array.isArray(listens) && listens.includes("pointer");
+  });
+}
+
+async function dragToast(
+  phases: Array<readonly ["down" | "move" | "up" | "cancel", number]>,
+): Promise<void> {
+  const handle = toastHandle();
+  for (const [phase, y] of phases)
+    await update(() =>
+      dispatch(handle, "pointer", {
+        phase,
+        location: { x: 20, y: 10 },
+        client: { x: 200, y },
+      }),
+    );
+}
+
+describe("sonner toasts", () => {
+  let unmount: (() => void) | undefined;
+
+  async function render(): Promise<void> {
+    reset();
+    unmount = mountComponent(Toasts);
+    await update(() => {});
+  }
+
+  afterEach(() => {
+    unmount?.();
+    unmount = undefined;
+  });
+
+  it("holds the scroll views around a toast while a finger drags it", async () => {
+    await render();
+    await update(() => toast("Copied"));
+    expect(toastHandle()?.attributes.get("touchaction")).toBe("none");
+  });
+
+  it("dismisses a toast dragged toward its edge", async () => {
+    await render();
+    await update(() => toast("Copied"));
+    await dragToast([
+      ["down", 400],
+      ["move", 430],
+      ["move", 470],
+      ["up", 470],
+    ]);
+    await update(() => vi.advanceTimersByTime(200));
+    expect(toast.getActiveToasts()).toEqual([]);
+  });
+
+  it("springs a toast back when the host cancels its drag and still closes it after its duration", async () => {
+    await render();
+    await update(() => toast("Copied"));
+    await dragToast([
+      ["down", 400],
+      ["move", 415],
+      ["cancel", 415],
+    ]);
+    expect(
+      new Set(
+        findAll("hstack")
+          .map((node) => node.attributes.get("offset"))
+          .filter((offset) => offset != null)
+          .map((offset) => JSON.stringify(offset)),
+      ),
+    ).toEqual(new Set(['{"x":0,"y":0}']));
+    await update(() => vi.advanceTimersByTime(4000));
+    expect(toast.getActiveToasts()).toEqual([]);
   });
 });
