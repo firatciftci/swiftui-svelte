@@ -26,12 +26,12 @@
         bind:value={password}
       />
     </vstack>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" onclick={() => (field = "email")}
         >Edit email</button
       >
       <button variant="bordered" onclick={() => (field = null)}>Done</button>
-    </hstack>
+    </div>
     <p testid="focus-result" font="caption" color="secondary">
       Focused: {field ?? "none"}
     </p>

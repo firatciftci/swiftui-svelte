@@ -102,10 +102,10 @@
         />
       </div>
       <div class="relative">
-        <hstack spacing={8}>
+        <div class="flex items-center gap-2 w-fit">
           <p>Inbox</p>
           <sn-icon name="sf:tray" anchorname="inbox" />
-        </hstack>
+        </div>
         <p
           class="absolute -top-2 -right-2"
           positionanchor="inbox"

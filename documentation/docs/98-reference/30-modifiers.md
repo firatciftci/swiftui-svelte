@@ -19,7 +19,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `ios:image-scale` | `"small" \| "medium" \| "large"`                       | Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too.                                                                                                                                                                                                      |
 
 ```svelte
-<vstack alignment="leading" spacing={8} padding>
+<div class="flex flex-col items-start gap-2 w-fit p-4">
   <p font="largeTitle">Large title</p>
   <p font="headline" weight="black">Black headline</p>
   <p testid="fixed-rounded" size={28} design="rounded">Rounded at 28 points</p>
@@ -41,16 +41,16 @@ Every element takes these attributes, except the few whose entries say they don'
     Section label in capitals
   </p>
   <p textcase="capitalize">every word starts with a capital</p>
-  <vstack alignment="leading" spacing={4} textcase="lowercase">
+  <div class="flex flex-col items-start gap-1 w-fit" textcase="lowercase">
     <p>LOWERCASE FROM THE STACK</p>
     <p textcase="none">Except This One</p>
-  </vstack>
-  <hstack spacing={16}>
+  </div>
+  <div class="flex items-center gap-4 w-fit">
     <sn-label title="Small" icon="sf:star.fill" ios:image-scale="small" />
     <sn-label title="Medium" icon="sf:star.fill" />
     <sn-label title="Large" icon="sf:star.fill" ios:image-scale="large" />
-  </hstack>
-</vstack>
+  </div>
+</div>
 ```
 
 ## Color and style
@@ -114,19 +114,23 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       Shadow
     </p>
-    <hstack spacing={16}>
+    <div class="flex items-center gap-4 w-fit">
       <p padding background="yellow" radius={16} cornerstyle="continuous">
         Continuous
       </p>
       <p padding background="yellow" radius={16} cornerstyle="circular">
         Circular
       </p>
-    </hstack>
-    <hstack testid="faded-and-blurred" spacing={16}>
+    </div>
+    <div class="flex items-center gap-4 w-fit" testid="faded-and-blurred">
       <p opacity={0.4}>Faded</p>
       <p blur={2}>Blurred</p>
-    </hstack>
-    <hstack testid="color-effects" spacing={8} font="subheadline">
+    </div>
+    <div
+      class="flex items-center gap-2 w-fit"
+      testid="color-effects"
+      font="subheadline"
+    >
       <p padding={8} background="orange" radius={8} brightness={0.3}>
         Brighter
       </p>
@@ -145,9 +149,9 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         Multiplied
       </p>
-    </hstack>
-    <hstack testid="filter-swatches" spacing={12} alignment="top">
-      <vstack spacing={4}>
+    </div>
+    <div class="flex items-start gap-3 w-fit" testid="filter-swatches">
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -159,8 +163,8 @@ Every element takes these attributes, except the few whose entries say they don'
           }}
         />
         <p font="caption2">Original</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -173,8 +177,8 @@ Every element takes these attributes, except the few whose entries say they don'
           grayscale
         />
         <p font="caption2">Grayscale</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -187,8 +191,8 @@ Every element takes these attributes, except the few whose entries say they don'
           saturation={1.8}
         />
         <p font="caption2">Saturated</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -201,10 +205,10 @@ Every element takes these attributes, except the few whose entries say they don'
           contrast={0.5}
         />
         <p font="caption2">Low contrast</p>
-      </vstack>
-    </hstack>
-    <hstack testid="filter-swatches" spacing={12} alignment="top">
-      <vstack spacing={4}>
+      </div>
+    </div>
+    <div class="flex items-start gap-3 w-fit" testid="filter-swatches">
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -217,8 +221,8 @@ Every element takes these attributes, except the few whose entries say they don'
           huerotation={120}
         />
         <p font="caption2">Hue +120°</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -231,8 +235,8 @@ Every element takes these attributes, except the few whose entries say they don'
           colorinvert
         />
         <p font="caption2">Inverted</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -245,8 +249,8 @@ Every element takes these attributes, except the few whose entries say they don'
           ios:luminance-to-alpha
         />
         <p font="caption2">Luminance</p>
-      </vstack>
-    </hstack>
+      </div>
+    </div>
     <hstack
       spacing={16}
       padding
@@ -324,9 +328,9 @@ Every element takes these attributes, except the few whose entries say they don'
         A drawing group cuts off what's outside its frame
       </p>
     </hstack>
-    <hstack compositinggroup opacity={0.5}>
+    <div class="flex items-center gap-2 w-fit" compositinggroup opacity={0.5}>
       <span color="red">Grouped</span> <span color="blue">spans</span>
-    </hstack>
+    </div>
     <button variant="prominent" tint="green" ios:control-size="large">
       Large green button
     </button>
@@ -470,10 +474,10 @@ Every element takes these attributes, except the few whose entries say they don'
         />
       </div>
       <div class="relative">
-        <hstack spacing={8}>
+        <div class="flex items-center gap-2 w-fit">
           <p>Inbox</p>
           <sn-icon name="sf:tray" anchorname="inbox" />
-        </hstack>
+        </div>
         <p
           class="absolute -top-2 -right-2"
           positionanchor="inbox"
@@ -554,7 +558,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 <div class="overflow-y-auto">
   <vstack spacing={32} padding>
-    <hstack spacing={32}>
+    <div class="flex items-center gap-8 w-fit">
       <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
       <roundedrectangle
         fill="pink"
@@ -570,7 +574,7 @@ Every element takes these attributes, except the few whose entries say they don'
         scale={{ x: 1.2, y: 0.8 }}
         scaleanchor="bottom"
       />
-    </hstack>
+    </div>
     <div
       class="relative"
       width={200}
@@ -601,9 +605,10 @@ Every element takes these attributes, except the few whose entries say they don'
       clipshape="circle"
       alt="Svelte Native logo"
     />
-    <hstack spacing={64} padding={{ vertical: 20 }}>
-      <vstack spacing={32}>
-        <vstack
+    <div class="flex items-center gap-16 w-fit py-5">
+      <div class="flex flex-col items-center gap-8 w-fit">
+        <div
+          class="flex flex-col items-center justify-center gap-0.5"
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -611,11 +616,12 @@ Every element takes these attributes, except the few whose entries say they don'
           aria-label="Circle that overflows its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </vstack>
+        </div>
         <p font="caption">Not clipped</p>
-      </vstack>
-      <vstack spacing={32}>
-        <vstack
+      </div>
+      <div class="flex flex-col items-center gap-8 w-fit">
+        <div
+          class="flex flex-col items-center justify-center gap-0.5"
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -624,19 +630,20 @@ Every element takes these attributes, except the few whose entries say they don'
           aria-label="Circle clipped to its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </vstack>
+        </div>
         <p font="caption">Clipped</p>
-      </vstack>
-    </hstack>
+      </div>
+    </div>
     <div
       class="overflow-x-auto"
       snap="view"
       indicators={false}
       ios:safe-area-padding={{ horizontal: 16 }}
     >
-      <hstack testid="transform-cards" spacing={12}>
+      <div class="flex items-center gap-3 w-fit" testid="transform-cards">
         {#each cards as color (color)}
-          <vstack
+          <div
+            class="flex flex-col items-center justify-center gap-0.5"
             width={160}
             height={100}
             background={color}
@@ -650,15 +657,19 @@ Every element takes these attributes, except the few whose entries say they don'
             >
               {color}
             </p>
-          </vstack>
+          </div>
         {/each}
-      </hstack>
+      </div>
     </div>
-    <hstack padding ios:content-shape="rectangle" onclick={() => taps++}>
+    <div
+      class="flex items-center gap-2 w-full p-4"
+      ios:content-shape="rectangle"
+      onclick={() => taps++}
+    >
       <p>Tap anywhere in this row</p>
       <div class="flex-1"></div>
       <p>{taps}</p>
-    </hstack>
+    </div>
   </vstack>
 </div>
 ```
@@ -714,10 +725,10 @@ Every element takes these attributes, except the few whose entries say they don'
       </p>
     {/each}
   </hstack>
-  <hstack>
+  <div class="flex items-center gap-2 w-fit">
     <button variant="bordered" onclick={() => items.push(next++)}>Add</button>
     <button variant="bordered" onclick={() => items.shift()}>Remove</button>
-  </hstack>
+  </div>
   <button
     variant="prominent"
     onclick={() => withAnimation(() => (saved = !saved), "bouncy")}
@@ -778,7 +789,7 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     Sprung
   </p>
-  <vstack spacing={12} namespace>
+  <div class="flex flex-col items-center gap-3 w-fit" namespace>
     {#if shifted}
       <p
         matchedid="badge"
@@ -802,8 +813,8 @@ Every element takes these attributes, except the few whose entries say they don'
         Badge
       </p>
     {/if}
-  </vstack>
-  <hstack spacing={16}>
+  </div>
+  <div class="flex items-center gap-4 w-fit">
     <button variant="bordered" onclick={() => count--}>−</button>
     <p
       testid="rolling-count"
@@ -823,7 +834,7 @@ Every element takes these attributes, except the few whose entries say they don'
         contenttransition="symbol"
       ></sn-icon>
     </button>
-  </hstack>
+  </div>
   <button
     variant="bordered"
     onclick={() =>
@@ -895,23 +906,22 @@ Every element takes these attributes, except the few whose entries say they don'
     </p>
   {/if}
   <button testid="zoom-card" onclick={() => (zoomed = true)}>
-    <hstack
-      spacing={12}
-      padding={16}
+    <div
+      class="flex items-center gap-3 w-fit p-4"
       background="indigo"
       radius={16}
       matchedtransitionsource="trip"
     >
       <sn-icon name="sf:airplane" font="title2" color="white"></sn-icon>
       <p font="headline" color="white">Zoom into a sheet</p>
-    </hstack>
+    </div>
   </button>
   <dialog bind:open={zoomed} navigationtransition={{ zoom: "trip" }}>
-    <vstack spacing={12} padding>
+    <div class="flex flex-col items-center gap-3 w-fit p-4">
       <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
       <p font="title">Zoomed in</p>
       <button variant="bordered" onclick={() => (zoomed = false)}>Close</button>
-    </vstack>
+    </div>
   </dialog>
   {#if saved}
     <p
@@ -971,9 +981,9 @@ Every element takes these attributes, except the few whose entries say they don'
 <div class="overflow-y-auto">
   <vstack spacing={20} padding>
     <p font="headline">{last}</p>
-    <vstack
+    <div
+      class="flex flex-col items-center gap-0.5 box-content p-4"
       testid="press-card"
-      padding
       width={200}
       background="mint"
       radius={8}
@@ -983,7 +993,7 @@ Every element takes these attributes, except the few whose entries say they don'
       onclick={() => (taps += 1)}
     >
       <p>Press the card</p>
-    </vstack>
+    </div>
     <p testid="press-result" font="caption" color="secondary">
       Taps: {taps}, widest: {widest}
     </p>
@@ -1021,7 +1031,7 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       {hovered}
     </p>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <p
         padding
         background="yellow"
@@ -1039,13 +1049,13 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         Hold me
       </p>
-    </hstack>
-    <vstack
+    </div>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 touch-none"
       width={240}
       height={120}
       background="quaternarySystemFill"
       radius={16}
-      class="touch-none"
       onpointerdown={(event) =>
         (dragStart = { x: event.clientX, y: event.clientY })}
       onpointermove={(event) => {
@@ -1061,8 +1071,9 @@ Every element takes these attributes, except the few whose entries say they don'
       }}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
-    </vstack>
-    <vstack
+    </div>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 w-fit"
       testid="touch-box"
       minwidth={240}
       minheight={80}
@@ -1073,13 +1084,13 @@ Every element takes these attributes, except the few whose entries say they don'
       onpointercancel={() => touches.push("canceled by scrolling")}
     >
       <p>Touch here</p>
-    </vstack>
+    </div>
     <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
     <button onclick={() => (covered = true)}>Cover the touch box</button>
     <dialog bind:open={covered}>
-      <vstack padding>
+      <div class="flex flex-col items-center gap-0.5 w-fit p-4">
         <button onclick={() => (covered = false)}>Close</button>
-      </vstack>
+      </div>
     </dialog>
     {#if !vanished}
       <p
@@ -1106,15 +1117,15 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         <p>Touch here</p>
       </vstack>
-      <vstack
+      <div
+        class="flex flex-col items-center gap-0.5 absolute inset-y-0 right-0"
         testid="layered-cover"
-        class="absolute inset-y-0 right-0"
         width={120}
         background="orange"
         radius={16}
       >
         <p>Cover</p>
-      </vstack>
+      </div>
     </div>
     <p testid="layered-state">Touches under the layer: {layeredTouches}</p>
     <vstack
@@ -1127,7 +1138,11 @@ Every element takes these attributes, except the few whose entries say they don'
       <p>Touch the empty space</p>
     </vstack>
     <p testid="hollow-state">Touches on the empty space: {hollowTouches}</p>
-    <vstack width={240} height={80}>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5"
+      width={240}
+      height={80}
+    >
       <circleshape
         {@attach knob}
         ios:drag-distance={0}
@@ -1136,8 +1151,9 @@ Every element takes these attributes, except the few whose entries say they don'
         height={40}
         offset={knob.translation}
       />
-    </vstack>
-    <vstack
+    </div>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5"
       width={240}
       height={160}
       background="quaternarySystemFill"
@@ -1160,9 +1176,9 @@ Every element takes these attributes, except the few whose entries say they don'
         scale={zoom}
         rotation={angle}
       />
-    </vstack>
+    </div>
     <div class="overflow-x-auto" height={56} indicators={false}>
-      <hstack spacing={8} padding>
+      <div class="flex items-center gap-2 w-fit p-4">
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
             padding
@@ -1183,7 +1199,7 @@ Every element takes these attributes, except the few whose entries say they don'
             {item}
           </p>
         {/each}
-      </hstack>
+      </div>
     </div>
     <p font="caption" color="secondary">Last chip seen: {shown}</p>
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
@@ -1197,11 +1213,11 @@ Every element takes these attributes, except the few whose entries say they don'
         Press or hover
       </p>
     </button>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" ios:hover-effect="lift">Lift</button>
       <button variant="bordered" ios:hover-effect="highlight">Highlight</button>
       <button variant="bordered" ios:hover-effect={false}>No effect</button>
-    </hstack>
+    </div>
   </vstack>
 </div>
 ```
@@ -1253,7 +1269,7 @@ Every element takes these attributes, except the few whose entries say they don'
       class="overflow-x-auto"
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
-      <hstack spacing={8} padding>
+      <div class="flex items-center gap-2 w-fit p-4">
         <circleshape
           testid="knob"
           touchaction="none"
@@ -1270,7 +1286,7 @@ Every element takes these attributes, except the few whose entries say they don'
         {#each Array.from({ length: 10 }, (_, index) => index + 1) as item (item)}
           <p padding background="quaternarySystemFill" radius={8}>{item}</p>
         {/each}
-      </hstack>
+      </div>
     </div>
     <p testid="knob-result" font="caption" color="secondary">
       Knob distance: {knob}, scroll distance: {scrolled}
@@ -1288,8 +1304,8 @@ Every element takes these attributes, except the few whose entries say they don'
       <option value="high">High</option>
       <option value="simultaneous">Simultaneous</option>
     </select>
-    <vstack
-      padding
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
       background="mint"
       radius={8}
       ios:gesture={{ priority }}
@@ -1304,7 +1320,7 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         Tap the inner card
       </p>
-    </vstack>
+    </div>
     <p testid="nested-result" font="caption" color="secondary">
       Outer taps: {outer}, inner taps: {inner}
     </p>
@@ -1433,10 +1449,10 @@ Every element takes these attributes, except the few whose entries say they don'
       <button role="destructive" onclick={() => basket.splice(0)}>
         <sn-label title="Empty the basket" icon="sf:trash" />
       </button>
-      <vstack slot="preview" spacing={8} padding={24}>
+      <div class="flex flex-col items-center gap-2 w-fit p-6" slot="preview">
         <sn-icon name="sf:basket.fill" font="largeTitle" color="accent" />
         <p font="headline">{basket.length} in the basket</p>
-      </vstack>
+      </div>
     </sn-context-menu>
   </vstack>
   <p testid="basket-highlights" font="caption" color="secondary">
@@ -1476,19 +1492,20 @@ Every element takes these attributes, except the few whose entries say they don'
 <div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Shortcuts</p>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
         >Save</button
       >
       <button variant="bordered" shortcut="cancel" onclick={() => (closes += 1)}
         >Close</button
       >
-    </hstack>
+    </div>
     <p testid="shortcut-result" font="caption" color="secondary">
       Saves: {saves}, closes: {closes}
     </p>
     <p font="headline">Key presses</p>
-    <hstack
+    <div
+      class="flex items-center gap-2 w-fit p-4"
       testid="track"
       focusable
       focused={trackFocused}
@@ -1505,12 +1522,11 @@ Every element takes these attributes, except the few whose entries say they don'
           event.key,
         ].join("+");
       }}
-      padding
       background={trackFocused ? "mint" : "quaternarySystemFill"}
       radius={8}
     >
       <p>Press ← or → to move: {position}</p>
-    </hstack>
+    </div>
     <button variant="bordered" onclick={() => (trackFocused = true)}
       >Focus the track</button
     >
@@ -1581,12 +1597,12 @@ Every element takes these attributes, except the few whose entries say they don'
         bind:value={password}
       />
     </vstack>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" onclick={() => (field = "email")}
         >Edit email</button
       >
       <button variant="bordered" onclick={() => (field = null)}>Done</button>
-    </hstack>
+    </div>
     <p testid="focus-result" font="caption" color="secondary">
       Focused: {field ?? "none"}
     </p>
@@ -1754,14 +1770,13 @@ Every element takes these attributes, except the few whose entries say they don'
   }
 </script>
 
-<vstack
-  alignment="leading"
-  spacing={16}
-  padding
+<div
+  class="flex flex-col items-start gap-4 w-full p-4"
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <vstack
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit"
     ios:accessibility-focused={isTitleFocused}
     onaccessibilityfocusedchange={({ detail: focused }) =>
       (isTitleFocused = focused)}
@@ -1769,8 +1784,9 @@ Every element takes these attributes, except the few whose entries say they don'
     <p font="title2" weight="bold" role="heading" aria-level={1}>
       Accessibility
     </p>
-  </vstack>
-  <hstack
+  </div>
+  <div
+    class="flex items-center gap-2 w-fit"
     testid="rating"
     font="title"
     role="slider"
@@ -1789,8 +1805,9 @@ Every element takes these attributes, except the few whose entries say they don'
         />
       </button>
     {/each}
-  </hstack>
-  <hstack
+  </div>
+  <div
+    class="flex items-center gap-2 w-fit"
     testid="favorite"
     aria-description="Adds the article to your favorites"
     ios:input-labels={["Favorite", "Heart"]}
@@ -1804,8 +1821,9 @@ Every element takes these attributes, except the few whose entries say they don'
     <sn-actions>
       <button onclick={() => (shared = true)}>Share</button>
     </sn-actions>
-  </hstack>
-  <hstack
+  </div>
+  <div
+    class="flex items-center gap-2 w-fit"
     testid="remember"
     role="checkbox"
     aria-checked={remember}
@@ -1813,8 +1831,8 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     <sn-icon name={remember ? "sf:checkmark.square.fill" : "sf:square"} />
     <p>Remember me</p>
-  </hstack>
-  <hstack spacing={8}>
+  </div>
+  <div class="flex items-center gap-2 w-fit">
     {#each ["S", "M", "L"] as choice (choice)}
       <button
         variant="bordered"
@@ -1824,20 +1842,20 @@ Every element takes these attributes, except the few whose entries say they don'
         {choice}
       </button>
     {/each}
-  </hstack>
+  </div>
   <button variant="bordered" onclick={() => (showsCard = true)}>
     Show a modal card
   </button>
   {#if showsCard}
-    <vstack
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
       testid="modal-card"
       aria-modal="true"
-      padding
       background="secondarySystemBackground"
     >
       <p>VoiceOver stays inside this card until you close it.</p>
       <button onclick={() => (showsCard = false)}>Close</button>
-    </vstack>
+    </div>
   {/if}
   <p style="reading-order: -1">VoiceOver reads this line first.</p>
   <sn-icon name="sf:sparkles" aria-hidden="true" />
@@ -1862,19 +1880,19 @@ Every element takes these attributes, except the few whose entries say they don'
   <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
-  <vstack spacing={4}>
+  <div class="flex flex-col items-center gap-1 w-fit">
     <p ios:rotor="Warnings" color="#c2410c">Battery is low</p>
     <p>Backup finished</p>
     <p ios:rotor="Warnings" aria-label="Storage almost full" color="#c2410c">
       Storage: 95%
     </p>
-  </vstack>
-  <hstack spacing={24}>
+  </div>
+  <div class="flex items-center gap-6 w-full">
     <p ios:linked-group="total" weight="semibold">Total</p>
     <div class="flex-1"></div>
     <p testid="total-amount" ios:linked-group="total">$12.50</p>
-  </hstack>
-</vstack>
+  </div>
+</div>
 ```
 
 ## List rows
@@ -1966,25 +1984,25 @@ Every element takes these attributes, except the few whose entries say they don'
       <p>Japanese dates</p>
       <input type="date" value="2026-03-14" lang="ja-JP" />
     </label>
-    <hstack dir="rtl" spacing={8}>
+    <div class="flex items-center gap-2 w-fit" dir="rtl">
       <p>1</p>
       <p>2</p>
       <p>3</p>
-    </hstack>
+    </div>
     <p testid="pinned-size" ios:dynamic-type-size="xxxLarge">
       Extra large text
     </p>
     <p testid="capped-size" ios:dynamic-type-size={{ max: "large" }}>
       Never larger than Large
     </p>
-    <vstack
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
       colorscheme="dark"
-      padding
       background="systemBackground"
       radius={12}
     >
       <p>Always dark</p>
-    </vstack>
+    </div>
     <label
       ><input
         type="checkbox"
@@ -1992,7 +2010,7 @@ Every element takes these attributes, except the few whose entries say they don'
         onchange={(event) => (locked = event.currentTarget.checked)}
       />Lock</label
     >
-    <vstack disabled={locked}>
+    <div class="flex flex-col items-center gap-0.5 w-fit" disabled={locked}>
       <button
         variant="bordered"
         ios:sensory-feedback="success"
@@ -2001,7 +2019,7 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         Tap for a haptic ({taps})
       </button>
-    </vstack>
+    </div>
     <input
       testid="note-field"
       placeholder="Scroll to hide the keyboard"
@@ -2042,16 +2060,15 @@ Every element takes these attributes, except the few whose entries say they don'
         onchange={(event) => (loading = event.currentTarget.checked)}
       />Show placeholders</label
     >
-    <vstack
-      alignment="leading"
-      spacing={6}
+    <div
+      class="flex flex-col items-start gap-1.5 w-fit"
       ios:redacted={loading ? "placeholder" : false}
       testid="order"
     >
       <p font="headline">Order #1042</p>
       <p color="secondary">Three items, arriving Tuesday</p>
       <p ios:unredacted font="caption" color="secondary">Updated just now</p>
-    </vstack>
+    </div>
     <label
       ><input
         type="checkbox"
@@ -2100,8 +2117,8 @@ Every element takes these attributes, except the few whose entries say they don'
     ios:background-extension-effect
     alt="Svelte Native logo"
   />
-  <vstack
-    padding={32}
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit p-8"
     background={{
       linear: ["teal", "indigo"],
       start: "topLeading",
@@ -2149,7 +2166,7 @@ Every element takes these attributes, except the few whose entries say they don'
         {/if}
       </hstack>
     </ios:glass-effect>
-  </vstack>
+  </div>
 </vstack>
 ```
 
@@ -2166,7 +2183,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let shakes = $state(0);
 </script>
 
-<vstack testid="sequence-demos" spacing={32} padding>
+<div class="flex flex-col items-center gap-8 w-fit p-4" testid="sequence-demos">
   <button
     testid="bounce-button"
     variant="prominent"
@@ -2180,7 +2197,7 @@ Every element takes these attributes, except the few whose entries say they don'
       trigger: bounces,
     }}>Bounce</button
   >
-  <vstack spacing={12}>
+  <div class="flex flex-col items-center gap-3 w-fit">
     <p
       testid="shake-label"
       keyframes={{
@@ -2198,8 +2215,8 @@ Every element takes these attributes, except the few whose entries say they don'
     <button testid="shake-button" variant="bordered" onclick={() => shakes++}
       >Shake</button
     >
-  </vstack>
-  <hstack spacing={8}>
+  </div>
+  <div class="flex items-center gap-2 w-fit">
     <sn-icon
       name="sf:heart.fill"
       color="pink"
@@ -2211,8 +2228,8 @@ Every element takes these attributes, except the few whose entries say they don'
       ]}
     />
     <p color="secondary">Pulses on its own</p>
-  </hstack>
-</vstack>
+  </div>
+</div>
 ```
 
 ## Metal shaders
@@ -2238,7 +2255,7 @@ Every element takes these attributes, except the few whose entries say they don'
       />
       <p font="caption" color="secondary">Color shader: duotone</p>
     </vstack>
-    <vstack spacing={8}>
+    <div class="flex flex-col items-center gap-2 w-fit">
       <p
         font="largeTitle"
         weight="bold"
@@ -2255,7 +2272,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <p font="caption" color="secondary">
         Distortion shader: a wave that moves over time
       </p>
-    </vstack>
+    </div>
     <vstack spacing={8}>
       <img
         src="asset:Logo"
@@ -2282,7 +2299,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let action = $state("none");
 </script>
 
-<vstack spacing={16} padding>
+<div class="flex flex-col items-center gap-4 w-fit p-4">
   <button
     variant="bordered"
     ios:popover-tip={{
@@ -2299,7 +2316,7 @@ Every element takes these attributes, except the few whose entries say they don'
   <p testid="popover-tip-action" font="footnote" color="secondary">
     Action: {action}
   </p>
-</vstack>
+</div>
 ```
 
 ## Toolbar roles and customization
@@ -2315,7 +2332,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let style = $state("Plain");
 </script>
 
-<vstack ios:toolbar-role="editor" spacing={8}>
+<div class="flex flex-col items-center gap-2 w-fit" ios:toolbar-role="editor">
   <p font="largeTitle" weight="bold">{count}</p>
   <p testid="text-style">Style: {style}</p>
   <sn-toolbar visibilitypriority="high">
@@ -2334,7 +2351,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <sn-label title="Underline" icon="sf:underline"></sn-label>
     </button>
   </sn-toolbar>
-</vstack>
+</div>
 ```
 
 ## Search suggestions
@@ -2381,11 +2398,11 @@ Every element takes these attributes, except the few whose entries say they don'
   let width = $state(120);
 </script>
 
-<vstack class="card">
+<div class="flex flex-col items-center gap-0.5 w-fit card">
   <p class="title">Styled by a style block</p>
   <p>A descendant selector colors this text</p>
   <button class="action" onclick={() => {}}>Hover or press</button>
-</vstack>
+</div>
 <p style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute
 </p>
@@ -2397,11 +2414,12 @@ Every element takes these attributes, except the few whose entries say they don'
   oninput={(event) => (width = event.currentTarget.valueAsNumber)}
 />
 <p>Bar width</p>
-<vstack
+<div
+  class="flex flex-col items-center gap-0.5 w-fit"
   aria-hidden="true"
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
-></vstack>
+></div>
 <p testid="slider-caption" class="caption">
   The bar's width changes with the slider
 </p>
@@ -2455,7 +2473,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `boxsizing` | `"content-box" \| "border-box"` | How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`.                                                                                                                                               |
 
 ```svelte
-<hstack class="items-center gap-2">
+<div class="flex items-center w-fit mx-auto gap-2">
   <button
     class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
     onclick={() => {}}
@@ -2478,7 +2496,7 @@ Every element takes these attributes, except the few whose entries say they don'
       label="Contact us"
     />
   </button>
-</hstack>
+</div>
 <div
   testid="tailwind-text"
   class="@container mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
@@ -2500,42 +2518,48 @@ Every element takes these attributes, except the few whose entries say they don'
     Borders take space, like padding
   </p>
 </div>
-<hstack testid="tailwind-filters" class="mt-2 items-start gap-3">
-  <vstack class="items-center gap-1">
-    <vstack
-      class="h-12 w-12 rounded-lg bg-red-500"
+<div class="flex items-start w-fit mt-2 gap-3" testid="tailwind-filters">
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500"
       testid="original-tile"
       aria-label="Red tile"
-    />
+    ></div>
     <p class="text-xs">Original</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack
-      class="h-12 w-12 rounded-lg bg-red-500 grayscale"
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 grayscale"
       testid="grayscale-tile"
       aria-label="Red tile in grayscale"
-    />
+    ></div>
     <p class="text-xs">grayscale</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500 saturate-50" />
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 saturate-50"
+    ></div>
     <p class="text-xs">saturate-50</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500 hue-rotate-90" />
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 hue-rotate-90"
+    ></div>
     <p class="text-xs">hue-rotate-90</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500 invert" />
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 invert"
+    ></div>
     <p class="text-xs">invert</p>
-  </vstack>
-</hstack>
+  </div>
+</div>
 <div class="relative mt-2">
-  <hstack class="gap-4">
+  <div class="flex items-center w-fit gap-4">
     <circleshape fill="orange" width={64} height={64} />
     <circleshape fill="teal" width={64} height={64} />
     <circleshape fill="purple" width={64} height={64} />
-  </hstack>
+  </div>
   <p
     class="absolute inset-x-0 top-4 mx-auto w-fit rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
     testid="frosted-glass"
@@ -2558,8 +2582,8 @@ Every element takes these attributes, except the few whose entries say they don'
   import { theme } from "../../theme.ts";
 </script>
 
-<vstack
-  class="gap-3 rounded-xl corner-squircle bg-neutral-100 p-4 dark:bg-neutral-900"
+<div
+  class="flex flex-col items-center w-fit gap-3 rounded-xl corner-squircle bg-neutral-100 p-4 dark:bg-neutral-900"
 >
   <p class="text-neutral-800 dark:text-neutral-50">Native variants</p>
   <p class="ios:text-blue-600 android:text-green-600 web:text-red-600">
@@ -2571,7 +2595,7 @@ Every element takes these attributes, except the few whose entries say they don'
     Bold with Increase Contrast
   </p>
   <p class="label-color">Label color from platformColor</p>
-  <hstack class="items-center gap-2">
+  <div class="flex items-center w-fit gap-2">
     <button
       class="cursor-pointer rounded-full bg-brand-500 p-2 text-white elevation-md ripple-brand-500"
       onclick={() => {}}
@@ -2579,14 +2603,14 @@ Every element takes these attributes, except the few whose entries say they don'
       <sn-icon name="sf:star.fill" size={16} label="favorite" />
     </button>
     <p color={theme.colorBrand700}>Brand color from the theme</p>
-  </hstack>
-  <vstack class="hairline rounded-lg p-3">
+  </div>
+  <div class="flex flex-col items-center gap-0.5 w-fit hairline rounded-lg p-3">
     <p
       testid="hairline-note"
       class="text-sm text-neutral-600 dark:text-neutral-300"
     >
       Hairline border
     </p>
-  </vstack>
-</vstack>
+  </div>
+</div>
 ```

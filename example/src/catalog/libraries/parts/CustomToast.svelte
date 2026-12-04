@@ -3,9 +3,8 @@
     $props();
 </script>
 
-<hstack
-  spacing={12}
-  padding={{ horizontal: 16, vertical: 12 }}
+<div
+  class="flex items-center gap-3 w-full px-4 py-3"
   radius={20}
   ios:glass-effect={{ tint: "purple" }}
   background="regularMaterial"
@@ -16,4 +15,4 @@
   <button variant="plain" onclick={closeToast}>
     <sn-icon name="sf:xmark" font="footnote" weight="semibold"></sn-icon>
   </button>
-</hstack>
+</div>

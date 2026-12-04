@@ -17,7 +17,7 @@
   <ios:tab-accessory
     onplacementchange={({ detail: value }) => (placement = value)}
   >
-    <hstack spacing={8}>
+    <div class="flex items-center gap-2 w-fit">
       <sn-icon name="sf:play.fill" />
       <p testid="now-playing-track">Track 1</p>
       {#if placement === "expanded"}
@@ -26,6 +26,6 @@
       <p testid="accessory-placement" font="caption" color="secondary">
         {placement ?? "unknown"}
       </p>
-    </hstack>
+    </div>
   </ios:tab-accessory>
 </sn-tabs>

@@ -147,7 +147,7 @@
                 else stack = [...stack, item];
               }}
             >
-              <hstack>
+              <div class="flex items-center gap-2 w-full">
                 <p
                   color="primary"
                   design={item.key === item.title ? "monospaced" : "default"}
@@ -163,7 +163,7 @@
                   weight="semibold"
                   color="tertiaryLabel"
                 />
-              </hstack>
+              </div>
             </button>
           {/each}
         </sn-section>

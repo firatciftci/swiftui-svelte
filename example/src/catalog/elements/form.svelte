@@ -38,10 +38,10 @@
   <button type="reset">Reset</button>
   <button type="button" onclick={() => (taps += 1)}>Tap</button>
   <p>Taps: {taps}</p>
-  <hstack>
+  <div class="flex items-center gap-2 w-fit">
     <button type="button" onclick={() => (pair += "A")}>Left</button>
     <button type="button" onclick={() => (pair += "B")}>Right</button>
-  </hstack>
+  </div>
   <p>Pair: {pair}</p>
   <p>Submitted: {submitted}</p>
   <p>Resets: {resets}</p>

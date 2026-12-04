@@ -1,4 +1,4 @@
-<vstack spacing={16}>
+<div class="flex flex-col items-center gap-4 w-fit">
   <roundedrectangle
     cornerradius={16}
     fill="secondarySystemBackground"
@@ -39,4 +39,4 @@
     width={160}
     height={100}
   />
-</vstack>
+</div>

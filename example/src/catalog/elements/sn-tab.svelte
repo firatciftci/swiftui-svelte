@@ -15,14 +15,14 @@
     >
   </sn-tab>
   <sn-tab title="Archive" icon="lucide:archive">
-    <vstack spacing={12}>
+    <div class="flex flex-col items-center gap-3 w-fit">
       <p color="secondary">Nothing archived</p>
       {#if !hasDrafts}
         <button variant="bordered" onclick={() => (hasDrafts = true)}>
           Add a Drafts tab
         </button>
       {/if}
-    </vstack>
+    </div>
   </sn-tab>
   <sn-tab title="Search" icon="sf:magnifyingglass" role="search">
     <p color="secondary">Search your mail</p>

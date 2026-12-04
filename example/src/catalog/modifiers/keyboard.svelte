@@ -14,19 +14,20 @@
 <div class="overflow-y-auto">
   <vstack spacing={16} padding alignment="leading">
     <p font="headline">Shortcuts</p>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
         >Save</button
       >
       <button variant="bordered" shortcut="cancel" onclick={() => (closes += 1)}
         >Close</button
       >
-    </hstack>
+    </div>
     <p testid="shortcut-result" font="caption" color="secondary">
       Saves: {saves}, closes: {closes}
     </p>
     <p font="headline">Key presses</p>
-    <hstack
+    <div
+      class="flex items-center gap-2 w-fit p-4"
       testid="track"
       focusable
       focused={trackFocused}
@@ -43,12 +44,11 @@
           event.key,
         ].join("+");
       }}
-      padding
       background={trackFocused ? "mint" : "quaternarySystemFill"}
       radius={8}
     >
       <p>Press ← or → to move: {position}</p>
-    </hstack>
+    </div>
     <button variant="bordered" onclick={() => (trackFocused = true)}
       >Focus the track</button
     >

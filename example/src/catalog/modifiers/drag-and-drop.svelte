@@ -71,10 +71,10 @@
       <button role="destructive" onclick={() => basket.splice(0)}>
         <sn-label title="Empty the basket" icon="sf:trash" />
       </button>
-      <vstack slot="preview" spacing={8} padding={24}>
+      <div class="flex flex-col items-center gap-2 w-fit p-6" slot="preview">
         <sn-icon name="sf:basket.fill" font="largeTitle" color="accent" />
         <p font="headline">{basket.length} in the basket</p>
-      </vstack>
+      </div>
     </sn-context-menu>
   </vstack>
   <p testid="basket-highlights" font="caption" color="secondary">

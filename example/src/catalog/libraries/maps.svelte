@@ -57,7 +57,7 @@
       <option value="hybrid">Hybrid</option>
     </select>
   </label>
-  <hstack spacing={8}>
+  <div class="flex items-center gap-2 w-fit">
     {#each places as place (place.name)}
       <button
         variant="bordered"
@@ -67,5 +67,5 @@
         }}>{place.name}</button
       >
     {/each}
-  </hstack>
+  </div>
 </vstack>

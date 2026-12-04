@@ -15,7 +15,7 @@
   let outcome = $state("none");
 </script>
 
-<vstack spacing={12}>
+<div class="flex flex-col items-center gap-3 w-fit">
   <button variant="bordered" onclick={() => (sheet = true)}>
     Show the sheet
   </button>
@@ -69,7 +69,7 @@
     Write a note
   </button>
   <p testid="draft-outcome" color="secondary">{outcome}</p>
-</vstack>
+</div>
 
 <dialog
   bind:open={sheet}
@@ -77,11 +77,11 @@
   dragindicator="visible"
   presentationbackground={{ glass: "regular" }}
 >
-  <vstack spacing={12} padding>
+  <div class="flex flex-col items-center gap-3 w-fit p-4">
     <p font="title2" weight="semibold">A sheet</p>
     <p color="secondary">Drag it up, or swipe it away.</p>
     <button onclick={() => (sheet = false)}>Done</button>
-  </vstack>
+  </div>
 </dialog>
 
 <dialog
@@ -90,10 +90,10 @@
   closedby="none"
   presentationbackground="clear"
 >
-  <vstack spacing={16} padding>
+  <div class="flex flex-col items-center gap-4 w-fit p-4">
     <p font="title2" weight="semibold">A full-screen cover</p>
     <button variant="prominent" onclick={() => (cover = false)}>Close</button>
-  </vstack>
+  </div>
 </dialog>
 
 <dialog bind:open={clearing} role="alertdialog">

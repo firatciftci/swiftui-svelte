@@ -16,7 +16,7 @@
 
 <div class="relative size-full">
   <div class="overflow-y-auto">
-    <vstack spacing={12} padding>
+    <div class="flex flex-col items-center gap-3 w-fit p-4">
       <button
         variant="bordered"
         onclick={() =>
@@ -41,7 +41,7 @@
         A dialog opened with present() closes when you tap outside it, unless it
         isn't dismissible. Its onclose runs after it has faded out.
       </p>
-    </vstack>
+    </div>
   </div>
   <Presenter />
 </div>

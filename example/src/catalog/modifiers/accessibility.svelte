@@ -15,14 +15,13 @@
   }
 </script>
 
-<vstack
-  alignment="leading"
-  spacing={16}
-  padding
+<div
+  class="flex flex-col items-start gap-4 w-full p-4"
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <vstack
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit"
     ios:accessibility-focused={isTitleFocused}
     onaccessibilityfocusedchange={({ detail: focused }) =>
       (isTitleFocused = focused)}
@@ -30,8 +29,9 @@
     <p font="title2" weight="bold" role="heading" aria-level={1}>
       Accessibility
     </p>
-  </vstack>
-  <hstack
+  </div>
+  <div
+    class="flex items-center gap-2 w-fit"
     testid="rating"
     font="title"
     role="slider"
@@ -50,8 +50,9 @@
         />
       </button>
     {/each}
-  </hstack>
-  <hstack
+  </div>
+  <div
+    class="flex items-center gap-2 w-fit"
     testid="favorite"
     aria-description="Adds the article to your favorites"
     ios:input-labels={["Favorite", "Heart"]}
@@ -65,8 +66,9 @@
     <sn-actions>
       <button onclick={() => (shared = true)}>Share</button>
     </sn-actions>
-  </hstack>
-  <hstack
+  </div>
+  <div
+    class="flex items-center gap-2 w-fit"
     testid="remember"
     role="checkbox"
     aria-checked={remember}
@@ -74,8 +76,8 @@
   >
     <sn-icon name={remember ? "sf:checkmark.square.fill" : "sf:square"} />
     <p>Remember me</p>
-  </hstack>
-  <hstack spacing={8}>
+  </div>
+  <div class="flex items-center gap-2 w-fit">
     {#each ["S", "M", "L"] as choice (choice)}
       <button
         variant="bordered"
@@ -85,20 +87,20 @@
         {choice}
       </button>
     {/each}
-  </hstack>
+  </div>
   <button variant="bordered" onclick={() => (showsCard = true)}>
     Show a modal card
   </button>
   {#if showsCard}
-    <vstack
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
       testid="modal-card"
       aria-modal="true"
-      padding
       background="secondarySystemBackground"
     >
       <p>VoiceOver stays inside this card until you close it.</p>
       <button onclick={() => (showsCard = false)}>Close</button>
-    </vstack>
+    </div>
   {/if}
   <p style="reading-order: -1">VoiceOver reads this line first.</p>
   <sn-icon name="sf:sparkles" aria-hidden="true" />
@@ -123,16 +125,16 @@
   <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
-  <vstack spacing={4}>
+  <div class="flex flex-col items-center gap-1 w-fit">
     <p ios:rotor="Warnings" color="#c2410c">Battery is low</p>
     <p>Backup finished</p>
     <p ios:rotor="Warnings" aria-label="Storage almost full" color="#c2410c">
       Storage: 95%
     </p>
-  </vstack>
-  <hstack spacing={24}>
+  </div>
+  <div class="flex items-center gap-6 w-full">
     <p ios:linked-group="total" weight="semibold">Total</p>
     <div class="flex-1"></div>
     <p testid="total-amount" ios:linked-group="total">$12.50</p>
-  </hstack>
-</vstack>
+  </div>
+</div>

@@ -59,7 +59,7 @@
   });
 </script>
 
-<vstack spacing={12} padding alignment="leading">
+<div class="flex flex-col items-start gap-3 w-fit p-4">
   <button onclick={allow}>Allow notifications</button>
   <button onclick={notify}>Notify me in 2 seconds</button>
   <p>Permission: {permission}</p>
@@ -67,4 +67,4 @@
   <p>Scheduled: {scheduled}</p>
   <p>Last error: {error}</p>
   <p>Last tap: {lastTap}</p>
-</vstack>
+</div>

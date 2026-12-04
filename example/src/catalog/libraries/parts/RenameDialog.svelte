@@ -22,8 +22,8 @@
     variant="roundedBorder"
     bind:value={name}
   />
-  <hstack spacing={12}>
+  <div class="flex items-center gap-3 w-fit">
     <button variant="bordered" onclick={() => present(confirm)}>Cancel</button>
     <button variant="prominent" onclick={presentation.close}>Save</button>
-  </hstack>
+  </div>
 </DialogCard>

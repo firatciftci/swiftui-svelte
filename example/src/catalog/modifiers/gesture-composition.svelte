@@ -37,7 +37,7 @@
       class="overflow-x-auto"
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
-      <hstack spacing={8} padding>
+      <div class="flex items-center gap-2 w-fit p-4">
         <circleshape
           testid="knob"
           touchaction="none"
@@ -54,7 +54,7 @@
         {#each Array.from({ length: 10 }, (_, index) => index + 1) as item (item)}
           <p padding background="quaternarySystemFill" radius={8}>{item}</p>
         {/each}
-      </hstack>
+      </div>
     </div>
     <p testid="knob-result" font="caption" color="secondary">
       Knob distance: {knob}, scroll distance: {scrolled}
@@ -72,8 +72,8 @@
       <option value="high">High</option>
       <option value="simultaneous">Simultaneous</option>
     </select>
-    <vstack
-      padding
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
       background="mint"
       radius={8}
       ios:gesture={{ priority }}
@@ -88,7 +88,7 @@
       >
         Tap the inner card
       </p>
-    </vstack>
+    </div>
     <p testid="nested-result" font="caption" color="secondary">
       Outer taps: {outer}, inner taps: {inner}
     </p>

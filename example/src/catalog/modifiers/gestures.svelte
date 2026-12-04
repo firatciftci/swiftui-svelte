@@ -22,9 +22,9 @@
 <div class="overflow-y-auto">
   <vstack spacing={20} padding>
     <p font="headline">{last}</p>
-    <vstack
+    <div
+      class="flex flex-col items-center gap-0.5 box-content p-4"
       testid="press-card"
-      padding
       width={200}
       background="mint"
       radius={8}
@@ -34,7 +34,7 @@
       onclick={() => (taps += 1)}
     >
       <p>Press the card</p>
-    </vstack>
+    </div>
     <p testid="press-result" font="caption" color="secondary">
       Taps: {taps}, widest: {widest}
     </p>
@@ -72,7 +72,7 @@
     >
       {hovered}
     </p>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <p
         padding
         background="yellow"
@@ -90,13 +90,13 @@
       >
         Hold me
       </p>
-    </hstack>
-    <vstack
+    </div>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 touch-none"
       width={240}
       height={120}
       background="quaternarySystemFill"
       radius={16}
-      class="touch-none"
       onpointerdown={(event) =>
         (dragStart = { x: event.clientX, y: event.clientY })}
       onpointermove={(event) => {
@@ -112,8 +112,9 @@
       }}
     >
       <circleshape fill="blue" width={48} height={48} offset={drag} />
-    </vstack>
-    <vstack
+    </div>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 w-fit"
       testid="touch-box"
       minwidth={240}
       minheight={80}
@@ -124,13 +125,13 @@
       onpointercancel={() => touches.push("canceled by scrolling")}
     >
       <p>Touch here</p>
-    </vstack>
+    </div>
     <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
     <button onclick={() => (covered = true)}>Cover the touch box</button>
     <dialog bind:open={covered}>
-      <vstack padding>
+      <div class="flex flex-col items-center gap-0.5 w-fit p-4">
         <button onclick={() => (covered = false)}>Close</button>
-      </vstack>
+      </div>
     </dialog>
     {#if !vanished}
       <p
@@ -157,15 +158,15 @@
       >
         <p>Touch here</p>
       </vstack>
-      <vstack
+      <div
+        class="flex flex-col items-center gap-0.5 absolute inset-y-0 right-0"
         testid="layered-cover"
-        class="absolute inset-y-0 right-0"
         width={120}
         background="orange"
         radius={16}
       >
         <p>Cover</p>
-      </vstack>
+      </div>
     </div>
     <p testid="layered-state">Touches under the layer: {layeredTouches}</p>
     <vstack
@@ -178,7 +179,11 @@
       <p>Touch the empty space</p>
     </vstack>
     <p testid="hollow-state">Touches on the empty space: {hollowTouches}</p>
-    <vstack width={240} height={80}>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5"
+      width={240}
+      height={80}
+    >
       <circleshape
         {@attach knob}
         ios:drag-distance={0}
@@ -187,8 +192,9 @@
         height={40}
         offset={knob.translation}
       />
-    </vstack>
-    <vstack
+    </div>
+    <div
+      class="flex flex-col items-center justify-center gap-0.5"
       width={240}
       height={160}
       background="quaternarySystemFill"
@@ -211,9 +217,9 @@
         scale={zoom}
         rotation={angle}
       />
-    </vstack>
+    </div>
     <div class="overflow-x-auto" height={56} indicators={false}>
-      <hstack spacing={8} padding>
+      <div class="flex items-center gap-2 w-fit p-4">
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
             padding
@@ -234,7 +240,7 @@
             {item}
           </p>
         {/each}
-      </hstack>
+      </div>
     </div>
     <p font="caption" color="secondary">Last chip seen: {shown}</p>
     <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
@@ -248,10 +254,10 @@
         Press or hover
       </p>
     </button>
-    <hstack spacing={12}>
+    <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" ios:hover-effect="lift">Lift</button>
       <button variant="bordered" ios:hover-effect="highlight">Highlight</button>
       <button variant="bordered" ios:hover-effect={false}>No effect</button>
-    </hstack>
+    </div>
   </vstack>
 </div>

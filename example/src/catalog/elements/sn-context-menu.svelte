@@ -3,10 +3,9 @@
   let opened = $state("Nothing opened yet");
 </script>
 
-<vstack spacing={16} padding alignment="leading">
-  <hstack
-    spacing={8}
-    padding
+<div class="flex flex-col items-start gap-4 w-fit p-4">
+  <div
+    class="flex items-center gap-2 w-fit p-4"
     background="secondarySystemBackground"
     radius={12}
   >
@@ -21,10 +20,10 @@
         <sn-label title="Delete" icon="sf:trash" />
       </button>
     </sn-context-menu>
-  </hstack>
-  <vstack
+  </div>
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit p-4"
     testid="photo"
-    padding
     background="secondarySystemBackground"
     radius={12}
   >
@@ -33,11 +32,15 @@
       <button onclick={() => (opened = "Opened Beach.jpg")}>
         <sn-label title="Open" icon="sf:arrow.up.forward.app" />
       </button>
-      <vstack slot="preview" spacing={8} padding={24} width={260}>
+      <div
+        class="flex flex-col items-center gap-2 box-content p-6"
+        slot="preview"
+        width={260}
+      >
         <sn-icon name="sf:photo" font="largeTitle" color="accent" />
         <p font="headline">Beach.jpg</p>
-      </vstack>
+      </div>
     </sn-context-menu>
-  </vstack>
+  </div>
   <p testid="menu-status">{pinned ? "Pinned" : "Not pinned"}, {opened}</p>
-</vstack>
+</div>

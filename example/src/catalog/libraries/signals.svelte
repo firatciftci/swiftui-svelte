@@ -54,13 +54,13 @@
       >
         {@render content()}
       </div>
-      <vstack class="absolute inset-x-0 top-0">
-        <vstack
-          maxwidth="infinity"
+      <div
+        class="flex flex-col items-center gap-0.5 w-full absolute inset-x-0 top-0"
+      >
+        <div
+          class="flex flex-col items-center justify-center gap-3 self-stretch box-content p-4"
           height={header}
           background="#1d4ed8"
-          spacing={12}
-          padding
         >
           <p
             testid="signals-title"
@@ -71,12 +71,12 @@
           >
             Swipe the card
           </p>
-          <vstack
+          <div
+            class="flex flex-col items-center justify-center gap-0.5 w-fit box-content p-2"
             testid="signals-card"
             {@attach card}
             minwidth={120}
             minheight={72}
-            padding={8}
             background="white"
             radius={12}
             offset={card.translation}
@@ -84,9 +84,9 @@
             opacity={1 - clamp(Math.abs(card.translation.x) / 300, 0, 0.6)}
           >
             <p font="headline">Swipes: {swipes}</p>
-          </vstack>
-        </vstack>
-      </vstack>
+          </div>
+        </div>
+      </div>
     {:else}
       <div
         class="absolute inset-0 overflow-y-auto"
@@ -95,13 +95,13 @@
       >
         {@render content()}
       </div>
-      <vstack class="absolute inset-x-0 top-0">
-        <vstack
-          maxwidth="infinity"
+      <div
+        class="flex flex-col items-center gap-0.5 w-full absolute inset-x-0 top-0"
+      >
+        <div
+          class="flex flex-col items-center justify-center gap-3 self-stretch box-content p-4"
           height={interpolate(scrolled, [0, 160], [180, 88])}
           background="#1d4ed8"
-          spacing={12}
-          padding
         >
           <p
             testid="signals-title"
@@ -112,12 +112,11 @@
           >
             Swipe the card
           </p>
-          <vstack
+          <div
+            class="flex flex-col items-center justify-center gap-0.5 w-fit box-content p-2 touch-pan-y"
             testid="signals-card"
-            class="touch-pan-y"
             minwidth={120}
             minheight={72}
-            padding={8}
             background="white"
             radius={12}
             offset={moved}
@@ -139,9 +138,9 @@
             }}
           >
             <p font="headline">Swipes: {swipes}</p>
-          </vstack>
-        </vstack>
-      </vstack>
+          </div>
+        </div>
+      </div>
     {/if}
   </div>
 </div>

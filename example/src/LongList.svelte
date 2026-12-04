@@ -41,13 +41,13 @@
 
 {#snippet controls()}
   <safeareainset edge="bottom">
-    <hstack padding background="thinMaterial">
+    <div class="flex items-center gap-2 w-full p-4" background="thinMaterial">
       <button disabled={scrolling} onclick={scrollThrough}>
         Scroll through 3,000 rows
       </button>
       <div class="flex-1"></div>
       <p>{memory === "" ? "Not measured" : memory}</p>
-    </hstack>
+    </div>
   </safeareainset>
 {/snippet}
 

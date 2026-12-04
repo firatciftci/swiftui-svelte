@@ -21,10 +21,13 @@
     bind:enabled={isEnabled}
     onavailabilitychange={({ detail: available }) => (isAvailable = available)}
   >
-    <vstack padding background="indigo">
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
+      background="indigo"
+    >
       <p testid="accessory-content" font="largeTitle" color="white">
         Up next: Quarterly review
       </p>
-    </vstack>
+    </div>
   </ios:scene-accessory>
 </vstack>

@@ -259,7 +259,7 @@
     <sn-list onrefresh={refresh}>
       <vstack alignment="leading" spacing={8}>
         <p font="headline">Counter</p>
-        <hstack spacing={16}>
+        <div class="flex items-center gap-4 w-fit">
           <button onclick={() => withAnimation(() => count--, "bouncy")}>
             <sn-icon
               name="sf:minus.circle.fill"
@@ -271,7 +271,7 @@
           <button onclick={() => withAnimation(() => count++, "bouncy")}>
             <sn-icon name="sf:plus.circle.fill" label="Increase" font="title" />
           </button>
-        </hstack>
+        </div>
         <progress value={Math.min(Math.max(count, 0), 10)} max={10} />
         <p font="caption" color="secondary">Running for {seconds}s</p>
         {#if returns > 0}
@@ -305,8 +305,8 @@
         {/if}
       </vstack>
 
-      <hstack
-        spacing={12}
+      <div
+        class="flex items-center gap-3 w-full"
         {@attach () => {
           const controller = new AbortController();
           untrack(() => loadStars(controller.signal));
@@ -330,7 +330,7 @@
             radius={8}
           />
         </div>
-        <vstack alignment="leading" spacing={2}>
+        <div class="flex flex-col items-start gap-0.5 w-fit">
           <p font="headline" selectable>sveltejs/svelte</p>
           {#if fetchError != null}
             <p font="caption" color="red" lines={2}>{fetchError}</p>
@@ -348,12 +348,12 @@
                 ? "Refreshed once"
                 : `Refreshed ${refreshes} times`}
           </p>
-        </vstack>
+        </div>
         <div class="flex-1"></div>
         <button variant="borderless" onclick={() => loadStars()}>
           <sn-icon name="sf:arrow.clockwise" label="Refresh" />
         </button>
-      </hstack>
+      </div>
 
       <button variant="automatic" onclick={() => (showSheet = true)}>
         Show a sheet
@@ -365,9 +365,15 @@
           class="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-2 p-1"
         >
           {#each swatches as color, index (color)}
-            <vstack width={44} height={44} background={color} radius={10}>
+            <div
+              class="flex flex-col items-center justify-center gap-0.5"
+              width={44}
+              height={44}
+              background={color}
+              radius={10}
+            >
               <p font="caption" weight="bold" color="white">{index + 1}</p>
-            </vstack>
+            </div>
           {/each}
         </div>
         <div
@@ -378,7 +384,7 @@
           <p design="monospaced">vstack</p>
           <p design="monospaced">div lazy</p>
         </div>
-        <hstack spacing={8} testid="shapes">
+        <div class="flex items-center gap-2 w-fit" testid="shapes">
           <roundedrectangle
             cornerradius={10}
             fill={{
@@ -424,8 +430,8 @@
             width={40}
             height={40}
           />
-        </hstack>
-        <hstack spacing={20} testid="transforms" padding={{ vertical: 6 }}>
+        </div>
+        <div class="flex items-center gap-5 w-fit py-1.5" testid="transforms">
           <p
             background="orange"
             color="white"
@@ -453,7 +459,7 @@
           >
             Raised
           </p>
-        </hstack>
+        </div>
         <rectangle
           fill={{ linear: ["mint", "teal"], start: "leading", end: "trailing" }}
           aspectratio={4}
@@ -464,7 +470,7 @@
         <p font="caption" color="secondary" testid="ratio">
           {Math.round(ratioSize.width)} × {Math.round(ratioSize.height)} pt at 4:1
         </p>
-        <hstack spacing={14} padding={{ vertical: 6 }}>
+        <div class="flex items-center gap-3.5 w-fit py-1.5">
           <p
             background="white"
             color="black"
@@ -487,7 +493,7 @@
             width={32}
             height={32}
           />
-        </hstack>
+        </div>
         <hstack spacing={12}>
           <label>
             <input
@@ -515,17 +521,11 @@
           background="#8E8E9314"
           radius={10}
         >
-          <vstack
-            alignment="leading"
-            spacing={8}
-            padding={10}
-            maxwidth="infinity"
-            framealignment="leading"
-          >
+          <div class="flex flex-col items-start gap-2 w-full p-2.5">
             {#each [1, 2, 3, 4, 5, 6] as row (row)}
               <p>Row {row}</p>
             {/each}
-          </vstack>
+          </div>
           <safeareainset edge="bottom">
             <p
               testid="inset-footer"
@@ -546,13 +546,19 @@
           onresize={({ detail: size }) =>
             (carouselWidth = Math.round(size.width))}
         >
-          <hstack spacing={12}>
+          <div class="flex items-center gap-3 w-fit">
             {#each swatches as color, index (color)}
-              <vstack width={140} height={72} background={color} radius={12}>
+              <div
+                class="flex flex-col items-center justify-center gap-0.5"
+                width={140}
+                height={72}
+                background={color}
+                radius={12}
+              >
                 <p weight="bold" color="white">Card {index + 1}</p>
-              </vstack>
+              </div>
             {/each}
-          </hstack>
+          </div>
         </div>
         <p font="caption" color="secondary">
           Scrolled {carouselOffset} pt across a {carouselWidth} pt carousel
@@ -635,7 +641,7 @@
 
       <details bind:open={showsInputs}>
         <summary>Inputs</summary>
-        <hstack spacing={12}>
+        <div class="flex items-center gap-3 w-fit">
           <button variant="glass">Glass</button>
           <button variant="glassProminent" bordershape="capsule">
             Prominent glass
@@ -648,13 +654,13 @@
           >
             <sn-icon name="sf:heart.fill" label="Heart" />
           </button>
-        </hstack>
-        <hstack spacing={12}>
+        </div>
+        <div class="flex items-center gap-3 w-fit">
           <button variant="bordered" repeat onclick={() => repeats++}>
             Hold to repeat
           </button>
           <p testid="repeats" color="secondary">Repeated {repeats} times</p>
-        </hstack>
+        </div>
         <label>
           <input type="checkbox" bind:checked={isFavorite} testid="favorite" />
           <sn-label
@@ -758,10 +764,10 @@
           Highlight color
           <input type="color" bind:value={highlight} />
         </label>
-        <hstack spacing={8}>
+        <div class="flex items-center gap-2 w-fit">
           <circleshape fill={highlight} width={20} height={20} />
           <p testid="highlight" font="caption" color="secondary">{highlight}</p>
-        </hstack>
+        </div>
         <meter value={0.6} current="60%">
           <p>Storage</p>
         </meter>
@@ -774,7 +780,7 @@
           </meter>
         </hstack>
         <label>Version <output>1.0.0</output></label>
-        <hstack spacing={16}>
+        <div class="flex items-center gap-4 w-fit">
           <sn-menu
             title="Actions"
             icon="sf:ellipsis.circle"
@@ -827,7 +833,7 @@
             <button onclick={() => (lastAction = "Photo")}>Photo</button>
             <button onclick={() => (lastAction = "File")}>File</button>
           </sn-menu>
-        </hstack>
+        </div>
         <p testid="last-action" font="caption" color="secondary">
           {lastAction == null ? "No action yet" : `Last action: ${lastAction}`}
         </p>
@@ -890,7 +896,7 @@
         </button>
 
         <dialog bind:open={showsCover} presentation="full-screen">
-          <vstack spacing={16} padding>
+          <div class="flex flex-col items-center gap-4 w-fit p-4">
             <sn-icon name="sf:rectangle.inset.filled" font="largeTitle" />
             <p font="title2" weight="semibold">A full-screen cover</p>
             <p color="secondary" alignment="center">
@@ -899,7 +905,7 @@
             <button variant="prominent" onclick={() => (showsCover = false)}>
               Close
             </button>
-          </vstack>
+          </div>
         </dialog>
         <dialog
           bind:open={showsShortSheet}
@@ -961,8 +967,8 @@
 
       <details bind:open={showsAccessibility}>
         <summary>Accessibility</summary>
-        <hstack
-          spacing={4}
+        <div
+          class="flex items-center gap-1 w-fit"
           testid="rating"
           role="slider"
           aria-label="Rating"
@@ -996,42 +1002,40 @@
             <button onclick={() => (rating = 0)}>Clear rating</button>
             <button onclick={() => (rating = 5)}>Rate 5 stars</button>
           </sn-actions>
-        </hstack>
+        </div>
         <button onclick={() => announce(`Rated ${rating} of 5 stars`)}>
           Announce the rating
         </button>
-        <vstack
-          alignment="leading"
-          spacing={6}
+        <div
+          class="flex flex-col items-start gap-1.5 w-fit"
           testid="grouped"
           aria-label="Grouped controls"
         >
           <p font="headline" role="heading" aria-level={2}>Grouped controls</p>
-          <hstack spacing={12}>
+          <div class="flex items-center gap-3 w-fit">
             <button variant="bordered" testid="grouped-first">First</button>
             <button variant="bordered" testid="grouped-second">Second</button>
-          </hstack>
-        </vstack>
+          </div>
+        </div>
       </details>
 
       <details bind:open={showsEnvironment}>
         <summary>Environment</summary>
-        <vstack
+        <div
+          class="flex flex-col items-center gap-0.5 w-full p-4"
           colorscheme="dark"
           background="secondarySystemBackground"
-          padding
           radius={12}
-          maxwidth="infinity"
           testid="dark-card"
         >
           <p color="primary">This card always uses dark mode</p>
-        </vstack>
-        <hstack spacing={16}>
+        </div>
+        <div class="flex items-center gap-4 w-fit">
           <p testid="regular-text">Regular text</p>
           <p ios:dynamic-type-size="accessibility2" testid="large-text">
             Large text
           </p>
-        </hstack>
+        </div>
         <ios:glass-effect spacing={24}>
           <hstack spacing={24} padding={8}>
             <sn-icon
@@ -1069,10 +1073,10 @@
 
       <details bind:open={showsGestures}>
         <summary>Gestures</summary>
-        <vstack
+        <div
+          class="flex flex-col items-center justify-center gap-0.5 w-full"
           testid="gesture-card"
           height={120}
-          maxwidth="infinity"
           ios:content-shape="rectangle"
           ios:tap-count={2}
           onclick={(event) =>
@@ -1117,9 +1121,8 @@
             }
           }}
         >
-          <vstack
-            maxwidth="infinity"
-            maxheight="infinity"
+          <div
+            class="flex flex-col items-center justify-center gap-0.5 w-full flex-1"
             background="indigo"
             radius={16}
             offset={cardOffset}
@@ -1129,8 +1132,8 @@
             <p color="white" weight="semibold" alignment="center" padding>
               Double tap, long press, drag, pinch, or rotate this card
             </p>
-          </vstack>
-        </vstack>
+          </div>
+        </div>
         <p font="caption" color="secondary" testid="last-gesture">
           Last gesture: {lastGesture}
         </p>
@@ -1213,7 +1216,7 @@
       detents={["medium", "large"]}
       dragindicator="visible"
     >
-      <vstack spacing={12} padding>
+      <div class="flex flex-col items-center gap-3 w-fit p-4">
         <p font="headline">Inspector</p>
         <p color="secondary">
           On iPad, this opens as a column beside the content.
@@ -1221,10 +1224,10 @@
         <button onclick={() => (showsInspector = false)}>
           Hide the inspector
         </button>
-      </vstack>
+      </div>
     </sn-inspector>
     <dialog detents={["medium", "large"]} bind:open={showSheet}>
-      <vstack spacing={16} padding>
+      <div class="flex flex-col items-center gap-4 w-fit p-4">
         <sn-icon name="sf:sparkles" font="largeTitle" color="accent" />
         <p font="title2" weight="semibold">Hello from a sheet</p>
         <p color="secondary">
@@ -1251,7 +1254,7 @@
         <button variant="prominent" onclick={() => (showSheet = false)}>
           Done
         </button>
-      </vstack>
+      </div>
     </dialog>
   </sn-screen>
 

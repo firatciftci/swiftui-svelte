@@ -10,12 +10,12 @@
   title="Discard the new name?"
   message="The list keeps its old name."
 >
-  <vstack spacing={8}>
+  <div class="flex flex-col items-center gap-2 w-fit">
     <button variant="bordered" onclick={presentation.close}
       >Keep the new name</button
     >
     <button variant="prominent" role="destructive" onclick={ondiscard}>
       Discard it
     </button>
-  </vstack>
+  </div>
 </DialogCard>

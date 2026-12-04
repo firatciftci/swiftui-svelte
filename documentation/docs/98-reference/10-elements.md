@@ -241,14 +241,14 @@ A `Tab` that appears in the nearest `sn-tabs`.
     >
   </sn-tab>
   <sn-tab title="Archive" icon="lucide:archive">
-    <vstack spacing={12}>
+    <div class="flex flex-col items-center gap-3 w-fit">
       <p color="secondary">Nothing archived</p>
       {#if !hasDrafts}
         <button variant="bordered" onclick={() => (hasDrafts = true)}>
           Add a Drafts tab
         </button>
       {/if}
-    </vstack>
+    </div>
   </sn-tab>
   <sn-tab title="Search" icon="sf:magnifyingglass" role="search">
     <p color="secondary">Search your mail</p>
@@ -335,7 +335,7 @@ This element doesn't take modifiers.
   <ios:tab-accessory
     onplacementchange={({ detail: value }) => (placement = value)}
   >
-    <hstack spacing={8}>
+    <div class="flex items-center gap-2 w-fit">
       <sn-icon name="sf:play.fill" />
       <p testid="now-playing-track">Track 1</p>
       {#if placement === "expanded"}
@@ -344,7 +344,7 @@ This element doesn't take modifiers.
       <p testid="accessory-placement" font="caption" color="secondary">
         {placement ?? "unknown"}
       </p>
-    </hstack>
+    </div>
   </ios:tab-accessory>
 </sn-tabs>
 ```
@@ -425,7 +425,7 @@ A `ToolbarSpacer` that separates toolbar items on iOS 26 and later.
 This element doesn't take modifiers.
 
 ```svelte
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit">
   <p color="secondary">The bottom toolbar has two groups.</p>
   <sn-toolbar placement="bottom">
     <button><sn-icon name="sf:square.and.arrow.up" label="Share" /></button>
@@ -435,7 +435,7 @@ This element doesn't take modifiers.
     <button><sn-icon name="sf:heart" label="Like" /></button>
     <button><sn-icon name="sf:bookmark" label="Save" /></button>
   </sn-toolbar>
-</vstack>
+</div>
 ```
 
 ### `sn-search`
@@ -546,7 +546,7 @@ A `dialog` that the nearest screen, tab, or dialog presents while it has `open`,
   let outcome = $state("none");
 </script>
 
-<vstack spacing={12}>
+<div class="flex flex-col items-center gap-3 w-fit">
   <button variant="bordered" onclick={() => (sheet = true)}>
     Show the sheet
   </button>
@@ -600,7 +600,7 @@ A `dialog` that the nearest screen, tab, or dialog presents while it has `open`,
     Write a note
   </button>
   <p testid="draft-outcome" color="secondary">{outcome}</p>
-</vstack>
+</div>
 
 <dialog
   bind:open={sheet}
@@ -608,11 +608,11 @@ A `dialog` that the nearest screen, tab, or dialog presents while it has `open`,
   dragindicator="visible"
   presentationbackground={{ glass: "regular" }}
 >
-  <vstack spacing={12} padding>
+  <div class="flex flex-col items-center gap-3 w-fit p-4">
     <p font="title2" weight="semibold">A sheet</p>
     <p color="secondary">Drag it up, or swipe it away.</p>
     <button onclick={() => (sheet = false)}>Done</button>
-  </vstack>
+  </div>
 </dialog>
 
 <dialog
@@ -621,10 +621,10 @@ A `dialog` that the nearest screen, tab, or dialog presents while it has `open`,
   closedby="none"
   presentationbackground="clear"
 >
-  <vstack spacing={16} padding>
+  <div class="flex flex-col items-center gap-4 w-fit p-4">
     <p font="title2" weight="semibold">A full-screen cover</p>
     <button variant="prominent" onclick={() => (cover = false)}>Close</button>
-  </vstack>
+  </div>
 </dialog>
 
 <dialog bind:open={clearing} role="alertdialog">
@@ -743,10 +743,9 @@ This element doesn't take modifiers.
   let opened = $state("Nothing opened yet");
 </script>
 
-<vstack spacing={16} padding alignment="leading">
-  <hstack
-    spacing={8}
-    padding
+<div class="flex flex-col items-start gap-4 w-fit p-4">
+  <div
+    class="flex items-center gap-2 w-fit p-4"
     background="secondarySystemBackground"
     radius={12}
   >
@@ -761,10 +760,10 @@ This element doesn't take modifiers.
         <sn-label title="Delete" icon="sf:trash" />
       </button>
     </sn-context-menu>
-  </hstack>
-  <vstack
+  </div>
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit p-4"
     testid="photo"
-    padding
     background="secondarySystemBackground"
     radius={12}
   >
@@ -773,14 +772,18 @@ This element doesn't take modifiers.
       <button onclick={() => (opened = "Opened Beach.jpg")}>
         <sn-label title="Open" icon="sf:arrow.up.forward.app" />
       </button>
-      <vstack slot="preview" spacing={8} padding={24} width={260}>
+      <div
+        class="flex flex-col items-center gap-2 box-content p-6"
+        slot="preview"
+        width={260}
+      >
         <sn-icon name="sf:photo" font="largeTitle" color="accent" />
         <p font="headline">Beach.jpg</p>
-      </vstack>
+      </div>
     </sn-context-menu>
-  </vstack>
+  </div>
   <p testid="menu-status">{pinned ? "Pinned" : "Not pinned"}, {opened}</p>
-</vstack>
+</div>
 ```
 
 ### `sn-drag-image`
@@ -796,12 +799,11 @@ This element doesn't take modifiers.
   let moved = $state("Drag the ticket onto the board");
 </script>
 
-<vstack spacing={16} padding alignment="leading">
-  <hstack
+<div class="flex flex-col items-start gap-4 w-full p-4">
+  <div
+    class="flex items-center gap-2 w-fit p-4"
     testid="ticket"
     role="group"
-    spacing={8}
-    padding
     background="orange"
     radius={8}
     draggable="true"
@@ -819,10 +821,9 @@ This element doesn't take modifiers.
         radius={16}
       />
     </sn-drag-image>
-  </hstack>
-  <vstack
-    padding
-    maxwidth="infinity"
+  </div>
+  <div
+    class="flex flex-col items-center justify-center gap-0.5 self-stretch box-content p-4"
     minheight={120}
     background="secondarySystemBackground"
     radius={12}
@@ -830,8 +831,8 @@ This element doesn't take modifiers.
       (moved = `Moved ${event.dataTransfer?.getData("text/plain") ?? ""} to the board`)}
   >
     <p testid="board-status">{moved}</p>
-  </vstack>
-</vstack>
+  </div>
+</div>
 ```
 
 ### `sn-actions`
@@ -847,29 +848,28 @@ This element doesn't take modifiers.
   let status = $state("Unread");
 </script>
 
-<vstack spacing={16} padding alignment="leading">
-  <hstack
+<div class="flex flex-col items-start gap-4 w-fit p-4">
+  <div
+    class="flex items-center gap-3 w-fit p-4"
     testid="message"
     role="group"
-    spacing={12}
-    padding
     background="secondarySystemBackground"
     radius={12}
   >
     <sn-icon name="sf:envelope" />
-    <vstack alignment="leading">
+    <div class="flex flex-col items-start gap-0.5 w-fit">
       <p weight="semibold">Weekly report</p>
       <p color="secondary">{status}</p>
-    </vstack>
+    </div>
     <sn-actions>
       <button onclick={() => (status = "Read")}>Mark as read</button>
       <button onclick={() => (status = "Archived")}>Archive</button>
     </sn-actions>
-  </hstack>
+  </div>
   <p color="secondary">
     To pick an action, turn on VoiceOver and swipe up or down on the message.
   </p>
-</vstack>
+</div>
 ```
 
 ### `ios:scene-accessory`
@@ -910,11 +910,14 @@ This element doesn't take modifiers.
     bind:enabled={isEnabled}
     onavailabilitychange={({ detail: available }) => (isAvailable = available)}
   >
-    <vstack padding background="indigo">
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
+      background="indigo"
+    >
       <p testid="accessory-content" font="largeTitle" color="white">
         Up next: Quarterly review
       </p>
-    </vstack>
+    </div>
   </ios:scene-accessory>
 </vstack>
 ```
@@ -995,11 +998,11 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
       <p class="rounded-lg bg-blue-700 px-2.5 py-1.5 text-white">{tag}</p>
     {/each}
   </div>
-  <hstack>
+  <div class="flex items-center gap-2 w-full">
     <p>Total</p>
     <div class="flex-1"></div>
     <p class="font-semibold" testid="total-price">$42.00</p>
-  </hstack>
+  </div>
   <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
     <p class="font-semibold">Plan</p>
     <p class="font-semibold" testid="price-heading">Price</p>
@@ -1211,17 +1214,11 @@ This element doesn't take modifiers.
 </script>
 
 <div class="overflow-y-auto">
-  <vstack
-    alignment="leading"
-    spacing={8}
-    padding
-    maxwidth="infinity"
-    framealignment="leading"
-  >
+  <div class="flex flex-col items-start gap-2 w-full p-4">
     {#each rows as row (row)}
       <p>Row {row}</p>
     {/each}
-  </vstack>
+  </div>
   <safeareabar edge="bottom">
     <button
       testid="checkout-button"
@@ -1253,17 +1250,11 @@ This element doesn't take modifiers.
 </script>
 
 <div class="overflow-y-auto">
-  <vstack
-    alignment="leading"
-    spacing={8}
-    padding
-    maxwidth="infinity"
-    framealignment="leading"
-  >
+  <div class="flex flex-col items-start gap-2 w-full p-4">
     {#each rows as row (row)}
       <p>Row {row}</p>
     {/each}
-  </vstack>
+  </div>
   <safeareainset edge="bottom">
     <p
       testid="pinned-note"
@@ -1421,11 +1412,15 @@ This element doesn't take modifiers.
 ```svelte
 <ios:arrangement variant="overlay" maxheight={320} padding>
   <primary overlayedge="bottom">
-    <hstack spacing={24} padding background="regularMaterial" radius={16}>
+    <div
+      class="flex items-center gap-6 w-fit p-4"
+      background="regularMaterial"
+      radius={16}
+    >
       <sn-icon name="sf:backward.fill" />
       <sn-icon name="sf:pause.fill" font="title" />
       <sn-icon name="sf:forward.fill" />
-    </hstack>
+    </div>
   </primary>
   <secondary overlayedge="top" ios:fixed-size="vertical">
     <p
@@ -1505,14 +1500,17 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
     <p tag={task}>{task}</p>
   {/each}
   <safeareainset edge="bottom">
-    <hstack spacing={12} padding background="systemBackground">
+    <div
+      class="flex items-center gap-3 w-fit p-4"
+      background="systemBackground"
+    >
       <button variant="bordered" onclick={() => (topTask = "Task 25")}
         >Show task 25</button
       >
       <p testid="list-top" font="caption" color="secondary">
         Top: {topTask ?? "none"}
       </p>
-    </hstack>
+    </div>
   </safeareainset>
 </sn-list>
 <sn-toolbar>
@@ -1734,7 +1732,7 @@ This element doesn't take modifiers.
 
 <sn-list>
   {#each messages as message (message)}
-    <hstack>
+    <div class="flex items-center gap-2 w-full">
       <p>{message}</p>
       {#if flagged.includes(message)}
         <div class="flex-1"></div>
@@ -1754,7 +1752,7 @@ This element doesn't take modifiers.
           <sn-label title="Flag" icon="sf:flag" />
         </button>
       </sn-swipe-actions>
-    </hstack>
+    </div>
   {/each}
 </sn-list>
 ```
@@ -1842,10 +1840,10 @@ A `Form`: a screen with the grouped look of the Settings app that a `button` wit
   <button type="reset">Reset</button>
   <button type="button" onclick={() => (taps += 1)}>Tap</button>
   <p>Taps: {taps}</p>
-  <hstack>
+  <div class="flex items-center gap-2 w-fit">
     <button type="button" onclick={() => (pair += "A")}>Left</button>
     <button type="button" onclick={() => (pair += "B")}>Right</button>
-  </hstack>
+  </div>
   <p>Pair: {pair}</p>
   <p>Submitted: {submitted}</p>
   <p>Resets: {resets}</p>
@@ -2127,8 +2125,8 @@ An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon draw
   let shown = $state(true);
 </script>
 
-<vstack alignment="leading" spacing={20}>
-  <hstack spacing={20} font="largeTitle">
+<div class="flex flex-col items-start gap-5 w-fit">
+  <div class="flex items-center gap-5 w-fit" font="largeTitle">
     <sn-icon name="sf:heart" variant="circle fill" color="pink" />
     <sn-icon name="sf:wifi" value={0.5} label="Wi-Fi at half strength" />
     <sn-icon
@@ -2142,9 +2140,9 @@ An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon draw
     <button onclick={() => rings++}>
       <sn-icon name="sf:star" effect="scale" trigger={rings} label="Grow" />
     </button>
-  </hstack>
+  </div>
   <p font="headline">Icon sets</p>
-  <hstack spacing={20} font="largeTitle">
+  <div class="flex items-center gap-5 w-fit" font="largeTitle">
     <sn-icon name="favorite" label="Favorite" />
     <sn-icon name="lucide:heart" size={34} color="pink" label="Lucide heart" />
     <sn-icon
@@ -2174,8 +2172,8 @@ An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon draw
       color="pink"
       label="Heart, with an SF Symbol on iOS"
     />
-  </hstack>
-  <hstack spacing={20}>
+  </div>
+  <div class="flex items-center gap-5 w-fit">
     <button testid="appear-toggle" onclick={() => (shown = !shown)}
       >Show or hide</button
     >
@@ -2198,8 +2196,8 @@ An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon draw
         label="Bounce each layer"
       />
     </button>
-  </hstack>
-</vstack>
+  </div>
+</div>
 ```
 
 ### `sn-label`
@@ -2214,7 +2212,7 @@ A `Label` shows a title with an icon, which it takes from its `icon` attribute o
 | `variant` | `"automatic" \| "titleOnly" \| "iconOnly" \| "titleAndIcon"` | What the label shows: `automatic`, `titleOnly`, `iconOnly`, or `titleAndIcon`.                                                                                                                             |
 
 ```svelte
-<vstack alignment="leading" spacing={12}>
+<div class="flex flex-col items-start gap-3 w-fit">
   <sn-label title="Favorites" icon="sf:star.fill" />
   <sn-label title="Inbox" icon="lucide:inbox" />
   <sn-label testid="logo-label" title="Svelte Native" src="asset:Logo" />
@@ -2224,7 +2222,7 @@ A `Label` shows a title with an icon, which it takes from its `icon` attribute o
     </sn-icon>
   </sn-label>
   <sn-label title="Alerts" icon="sf:bell" variant="iconOnly" />
-</vstack>
+</div>
 ```
 
 ### `iframe`
@@ -2386,9 +2384,8 @@ A `Button`: runs `onclick` when tapped.
   </button>
   <button onclick={() => count++}>
     <div class="relative inline-flex">
-      <hstack
-        spacing={8}
-        padding={{ horizontal: 16, vertical: 12 }}
+      <div
+        class="flex items-center gap-2 w-fit px-4 py-3"
         background="white"
         radius={12}
         shadow={{ color: "#00000033", radius: 6, y: 3 }}
@@ -2397,7 +2394,7 @@ A `Button`: runs `onclick` when tapped.
       >
         <p color="black" pressed={{ color: "red" }}>Nested press</p>
         <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />
-      </hstack>
+      </div>
       <rectangle
         class="absolute inset-0"
         background="clear"
@@ -2452,7 +2449,7 @@ A `ShareLink`: opens the share sheet for its `item` when tapped.
   );
 </script>
 
-<vstack spacing={16} alignment="leading">
+<div class="flex flex-col items-start gap-4 w-fit">
   <sn-share
     item="https://svelte.dev"
     subject="Svelte"
@@ -2472,7 +2469,7 @@ A `ShareLink`: opens the share sheet for its `item` when tapped.
     item={[notes, swatch, "https://svelte.dev"]}
     title="Share the notes, the swatch, and the link"
   />
-</vstack>
+</div>
 ```
 
 ### `sn-menu`
@@ -2493,7 +2490,7 @@ A `Menu`: opens a menu of its children when tapped.
   let action = $state("none yet");
 </script>
 
-<vstack spacing={12}>
+<div class="flex flex-col items-center gap-3 w-fit">
   <sn-menu title="Options" icon="sf:ellipsis.circle">
     <button onclick={() => (action = "Duplicate")}>
       <sn-label title="Duplicate" icon="sf:plus.square.on.square" />
@@ -2517,7 +2514,7 @@ A `Menu`: opens a menu of its children when tapped.
     </button>
   </sn-menu>
   <p font="caption" color="secondary">Last action: {action}</p>
-</vstack>
+</div>
 ```
 
 ### `ios:tip`
@@ -2534,7 +2531,7 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
   let saved = $state(false);
 </script>
 
-<vstack spacing={16} padding alignment="leading">
+<div class="flex flex-col items-start gap-4 w-fit p-4">
   <ios:tip
     testid="favorites-tip"
     tip={{
@@ -2551,7 +2548,7 @@ A `TipView`: shows a TipKit tip inline, with a button that closes it.
     <sn-label title="Save to favorites" icon="sf:star"></sn-label>
   </button>
   <p testid="tip-action" font="footnote" color="secondary">Action: {action}</p>
-</vstack>
+</div>
 ```
 
 ### `input`
@@ -2965,7 +2962,7 @@ A `RoundedRectangle` shape.
 | `cornerradius` | `number`                        | The corner radius in points. Defaults to 8.                                                                                             |
 
 ```svelte
-<vstack spacing={16}>
+<div class="flex flex-col items-center gap-4 w-fit">
   <roundedrectangle
     cornerradius={16}
     fill="secondarySystemBackground"
@@ -3006,7 +3003,7 @@ A `RoundedRectangle` shape.
     width={160}
     height={100}
   />
-</vstack>
+</div>
 ```
 
 ### `unevenroundedrectangle`
@@ -3056,7 +3053,7 @@ A `Circle` shape.
 | `fillrule`     | `"nonzero" \| "evenodd"`        | How the fill decides which areas are inside the shape: `nonzero` or `evenodd`.                                                          |
 
 ```svelte
-<hstack spacing={16}>
+<div class="flex items-center gap-4 w-fit">
   <circleshape
     stroke="teal"
     linewidth={4}
@@ -3066,7 +3063,7 @@ A `Circle` shape.
     height={100}
   />
   <circleshape strokeborder="teal" linewidth={4} width={100} height={100} />
-</hstack>
+</div>
 ```
 
 ### `ellipseshape`
@@ -3191,8 +3188,8 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
 | `spacing` | `number` | The distance in points at which nearby glass shapes blend into one. |
 
 ```svelte
-<vstack
-  padding={32}
+<div
+  class="flex flex-col items-center gap-0.5 w-fit p-8"
   background={{
     linear: ["teal", "indigo"],
     start: "topLeading",
@@ -3225,5 +3222,5 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
       />
     </hstack>
   </ios:glass-effect>
-</vstack>
+</div>
 ```

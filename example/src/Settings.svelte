@@ -126,10 +126,10 @@
 
       <sn-section footer={m.device_footer()}>
         <header>
-          <hstack spacing={6}>
+          <div class="flex items-center gap-1.5 w-fit">
             <sn-icon name="sf:iphone" />
             <p>{m.device_header()}</p>
-          </hstack>
+          </div>
         </header>
         {@render row(m.appearance(), env.colorScheme)}
         {@render row(m.text_size(), env.dynamicTypeSize)}
@@ -156,9 +156,9 @@
 </sn-stack>
 
 {#snippet row(label: string, value: string)}
-  <hstack>
+  <div class="flex items-center gap-2 w-full">
     <p>{label}</p>
     <div class="flex-1"></div>
     <p color="secondary">{value}</p>
-  </hstack>
+  </div>
 {/snippet}

@@ -30,10 +30,10 @@
       </p>
     {/each}
   </hstack>
-  <hstack>
+  <div class="flex items-center gap-2 w-fit">
     <button variant="bordered" onclick={() => items.push(next++)}>Add</button>
     <button variant="bordered" onclick={() => items.shift()}>Remove</button>
-  </hstack>
+  </div>
   <button
     variant="prominent"
     onclick={() => withAnimation(() => (saved = !saved), "bouncy")}
@@ -94,7 +94,7 @@
   >
     Sprung
   </p>
-  <vstack spacing={12} namespace>
+  <div class="flex flex-col items-center gap-3 w-fit" namespace>
     {#if shifted}
       <p
         matchedid="badge"
@@ -118,8 +118,8 @@
         Badge
       </p>
     {/if}
-  </vstack>
-  <hstack spacing={16}>
+  </div>
+  <div class="flex items-center gap-4 w-fit">
     <button variant="bordered" onclick={() => count--}>−</button>
     <p
       testid="rolling-count"
@@ -139,7 +139,7 @@
         contenttransition="symbol"
       ></sn-icon>
     </button>
-  </hstack>
+  </div>
   <button
     variant="bordered"
     onclick={() =>
@@ -211,23 +211,22 @@
     </p>
   {/if}
   <button testid="zoom-card" onclick={() => (zoomed = true)}>
-    <hstack
-      spacing={12}
-      padding={16}
+    <div
+      class="flex items-center gap-3 w-fit p-4"
       background="indigo"
       radius={16}
       matchedtransitionsource="trip"
     >
       <sn-icon name="sf:airplane" font="title2" color="white"></sn-icon>
       <p font="headline" color="white">Zoom into a sheet</p>
-    </hstack>
+    </div>
   </button>
   <dialog bind:open={zoomed} navigationtransition={{ zoom: "trip" }}>
-    <vstack spacing={12} padding>
+    <div class="flex flex-col items-center gap-3 w-fit p-4">
       <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
       <p font="title">Zoomed in</p>
       <button variant="bordered" onclick={() => (zoomed = false)}>Close</button>
-    </vstack>
+    </div>
   </dialog>
   {#if saved}
     <p

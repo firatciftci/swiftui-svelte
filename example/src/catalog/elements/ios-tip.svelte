@@ -3,7 +3,7 @@
   let saved = $state(false);
 </script>
 
-<vstack spacing={16} padding alignment="leading">
+<div class="flex flex-col items-start gap-4 w-fit p-4">
   <ios:tip
     testid="favorites-tip"
     tip={{
@@ -20,4 +20,4 @@
     <sn-label title="Save to favorites" icon="sf:star"></sn-label>
   </button>
   <p testid="tip-action" font="footnote" color="secondary">Action: {action}</p>
-</vstack>
+</div>

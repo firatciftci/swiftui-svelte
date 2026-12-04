@@ -50,11 +50,11 @@
       <p class="rounded-lg bg-blue-700 px-2.5 py-1.5 text-white">{tag}</p>
     {/each}
   </div>
-  <hstack>
+  <div class="flex items-center gap-2 w-full">
     <p>Total</p>
     <div class="flex-1"></div>
     <p class="font-semibold" testid="total-price">$42.00</p>
-  </hstack>
+  </div>
   <div class="grid grid-cols-[auto_auto] justify-items-start gap-x-6 gap-y-2">
     <p class="font-semibold">Plan</p>
     <p class="font-semibold" testid="price-heading">Price</p>

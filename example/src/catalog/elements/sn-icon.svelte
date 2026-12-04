@@ -3,8 +3,8 @@
   let shown = $state(true);
 </script>
 
-<vstack alignment="leading" spacing={20}>
-  <hstack spacing={20} font="largeTitle">
+<div class="flex flex-col items-start gap-5 w-fit">
+  <div class="flex items-center gap-5 w-fit" font="largeTitle">
     <sn-icon name="sf:heart" variant="circle fill" color="pink" />
     <sn-icon name="sf:wifi" value={0.5} label="Wi-Fi at half strength" />
     <sn-icon
@@ -18,9 +18,9 @@
     <button onclick={() => rings++}>
       <sn-icon name="sf:star" effect="scale" trigger={rings} label="Grow" />
     </button>
-  </hstack>
+  </div>
   <p font="headline">Icon sets</p>
-  <hstack spacing={20} font="largeTitle">
+  <div class="flex items-center gap-5 w-fit" font="largeTitle">
     <sn-icon name="favorite" label="Favorite" />
     <sn-icon name="lucide:heart" size={34} color="pink" label="Lucide heart" />
     <sn-icon
@@ -50,8 +50,8 @@
       color="pink"
       label="Heart, with an SF Symbol on iOS"
     />
-  </hstack>
-  <hstack spacing={20}>
+  </div>
+  <div class="flex items-center gap-5 w-fit">
     <button testid="appear-toggle" onclick={() => (shown = !shown)}
       >Show or hide</button
     >
@@ -74,5 +74,5 @@
         label="Bounce each layer"
       />
     </button>
-  </hstack>
-</vstack>
+  </div>
+</div>

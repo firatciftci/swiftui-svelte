@@ -7,7 +7,7 @@
 </script>
 
 <div class="relative size-full">
-  <vstack spacing={12} padding>
+  <div class="flex flex-col items-center gap-3 w-fit p-4">
     <button variant="bordered" onclick={() => toast("Link copied")}>
       Message
     </button>
@@ -65,6 +65,6 @@
     <button variant="borderless" role="cancel" onclick={() => toast.dismiss()}>
       Dismiss all
     </button>
-  </vstack>
+  </div>
   <Toaster richColors closeButton />
 </div>

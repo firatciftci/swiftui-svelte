@@ -176,19 +176,19 @@
   <sn-screen title="Benchmark">
     {#if page}
       <div class="overflow-y-auto">
-        <vstack alignment="leading" spacing={12} padding>
+        <div class="flex flex-col items-start gap-3 w-fit p-4">
           <p font="headline">{status}</p>
           {#each entries as entry (entry.id)}
-            <vstack alignment="leading" spacing={4}>
+            <div class="flex flex-col items-start gap-1 w-fit">
               <p font="headline">{entry.title}</p>
               <p color="secondary">{entry.body}</p>
-              <hstack spacing={6}>
+              <div class="flex items-center gap-1.5 w-fit">
                 <sn-icon name="sf:book" />
                 <p font="caption">Source {entry.id}</p>
-              </hstack>
-            </vstack>
+              </div>
+            </div>
           {/each}
-        </vstack>
+        </div>
       </div>
     {:else}
       <sn-list>

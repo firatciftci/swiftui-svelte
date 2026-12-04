@@ -16,7 +16,7 @@
   );
 </script>
 
-<vstack spacing={16} alignment="leading">
+<div class="flex flex-col items-start gap-4 w-fit">
   <sn-share
     item="https://svelte.dev"
     subject="Svelte"
@@ -36,4 +36,4 @@
     item={[notes, swatch, "https://svelte.dev"]}
     title="Share the notes, the swatch, and the link"
   />
-</vstack>
+</div>

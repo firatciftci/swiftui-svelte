@@ -1,4 +1,4 @@
-<vstack alignment="leading" spacing={8} padding>
+<div class="flex flex-col items-start gap-2 w-fit p-4">
   <p font="largeTitle">Large title</p>
   <p font="headline" weight="black">Black headline</p>
   <p testid="fixed-rounded" size={28} design="rounded">Rounded at 28 points</p>
@@ -20,13 +20,13 @@
     Section label in capitals
   </p>
   <p textcase="capitalize">every word starts with a capital</p>
-  <vstack alignment="leading" spacing={4} textcase="lowercase">
+  <div class="flex flex-col items-start gap-1 w-fit" textcase="lowercase">
     <p>LOWERCASE FROM THE STACK</p>
     <p textcase="none">Except This One</p>
-  </vstack>
-  <hstack spacing={16}>
+  </div>
+  <div class="flex items-center gap-4 w-fit">
     <sn-label title="Small" icon="sf:star.fill" ios:image-scale="small" />
     <sn-label title="Medium" icon="sf:star.fill" />
     <sn-label title="Large" icon="sf:star.fill" ios:image-scale="large" />
-  </hstack>
-</vstack>
+  </div>
+</div>

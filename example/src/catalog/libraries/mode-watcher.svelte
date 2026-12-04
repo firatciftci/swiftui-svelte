@@ -16,7 +16,7 @@
 
 <ModeWatcher />
 
-<vstack spacing={12} padding>
+<div class="flex flex-col items-center gap-3 w-fit p-4">
   {#each options as option (option.value)}
     <button
       variant={userPrefersMode.current === option.value
@@ -33,4 +33,4 @@
   <p font="footnote" color="secondary">
     The device is set to {systemPrefersMode.current ?? "light"} mode.
   </p>
-</vstack>
+</div>

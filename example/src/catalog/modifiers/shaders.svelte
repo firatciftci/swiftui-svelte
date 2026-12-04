@@ -14,7 +14,7 @@
       />
       <p font="caption" color="secondary">Color shader: duotone</p>
     </vstack>
-    <vstack spacing={8}>
+    <div class="flex flex-col items-center gap-2 w-fit">
       <p
         font="largeTitle"
         weight="bold"
@@ -31,7 +31,7 @@
       <p font="caption" color="secondary">
         Distortion shader: a wave that moves over time
       </p>
-    </vstack>
+    </div>
     <vstack spacing={8}>
       <img
         src="asset:Logo"

@@ -28,19 +28,23 @@
     >
       Shadow
     </p>
-    <hstack spacing={16}>
+    <div class="flex items-center gap-4 w-fit">
       <p padding background="yellow" radius={16} cornerstyle="continuous">
         Continuous
       </p>
       <p padding background="yellow" radius={16} cornerstyle="circular">
         Circular
       </p>
-    </hstack>
-    <hstack testid="faded-and-blurred" spacing={16}>
+    </div>
+    <div class="flex items-center gap-4 w-fit" testid="faded-and-blurred">
       <p opacity={0.4}>Faded</p>
       <p blur={2}>Blurred</p>
-    </hstack>
-    <hstack testid="color-effects" spacing={8} font="subheadline">
+    </div>
+    <div
+      class="flex items-center gap-2 w-fit"
+      testid="color-effects"
+      font="subheadline"
+    >
       <p padding={8} background="orange" radius={8} brightness={0.3}>
         Brighter
       </p>
@@ -59,9 +63,9 @@
       >
         Multiplied
       </p>
-    </hstack>
-    <hstack testid="filter-swatches" spacing={12} alignment="top">
-      <vstack spacing={4}>
+    </div>
+    <div class="flex items-start gap-3 w-fit" testid="filter-swatches">
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -73,8 +77,8 @@
           }}
         />
         <p font="caption2">Original</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -87,8 +91,8 @@
           grayscale
         />
         <p font="caption2">Grayscale</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -101,8 +105,8 @@
           saturation={1.8}
         />
         <p font="caption2">Saturated</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -115,10 +119,10 @@
           contrast={0.5}
         />
         <p font="caption2">Low contrast</p>
-      </vstack>
-    </hstack>
-    <hstack testid="filter-swatches" spacing={12} alignment="top">
-      <vstack spacing={4}>
+      </div>
+    </div>
+    <div class="flex items-start gap-3 w-fit" testid="filter-swatches">
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -131,8 +135,8 @@
           huerotation={120}
         />
         <p font="caption2">Hue +120°</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -145,8 +149,8 @@
           colorinvert
         />
         <p font="caption2">Inverted</p>
-      </vstack>
-      <vstack spacing={4}>
+      </div>
+      <div class="flex flex-col items-center gap-1 w-fit">
         <rectangle
           width={56}
           height={56}
@@ -159,8 +163,8 @@
           ios:luminance-to-alpha
         />
         <p font="caption2">Luminance</p>
-      </vstack>
-    </hstack>
+      </div>
+    </div>
     <hstack
       spacing={16}
       padding
@@ -238,9 +242,9 @@
         A drawing group cuts off what's outside its frame
       </p>
     </hstack>
-    <hstack compositinggroup opacity={0.5}>
+    <div class="flex items-center gap-2 w-fit" compositinggroup opacity={0.5}>
       <span color="red">Grouped</span> <span color="blue">spans</span>
-    </hstack>
+    </div>
     <button variant="prominent" tint="green" ios:control-size="large">
       Large green button
     </button>

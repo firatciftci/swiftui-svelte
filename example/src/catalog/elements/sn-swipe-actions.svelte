@@ -11,7 +11,7 @@
 
 <sn-list>
   {#each messages as message (message)}
-    <hstack>
+    <div class="flex items-center gap-2 w-full">
       <p>{message}</p>
       {#if flagged.includes(message)}
         <div class="flex-1"></div>
@@ -31,6 +31,6 @@
           <sn-label title="Flag" icon="sf:flag" />
         </button>
       </sn-swipe-actions>
-    </hstack>
+    </div>
   {/each}
 </sn-list>

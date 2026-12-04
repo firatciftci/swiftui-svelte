@@ -83,12 +83,12 @@
       bind:files={documents}
     />
     {#each documents ?? [] as file (file.name)}
-      <vstack spacing={2} alignment="leading">
+      <div class="flex flex-col items-start gap-0.5 w-fit">
         <p testid="imported-name" font="headline">{file.name}</p>
         {#await file.slice(0, 120).text() then text}
           <p testid="imported-text">{text}</p>
         {/await}
-      </vstack>
+      </div>
     {/each}
   </vstack>
   <vstack spacing={12} alignment="leading">

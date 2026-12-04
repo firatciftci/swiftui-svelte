@@ -2,11 +2,11 @@
   let width = $state(120);
 </script>
 
-<vstack class="card">
+<div class="flex flex-col items-center gap-0.5 w-fit card">
   <p class="title">Styled by a style block</p>
   <p>A descendant selector colors this text</p>
   <button class="action" onclick={() => {}}>Hover or press</button>
-</vstack>
+</div>
 <p style="padding: 8px; background-color: lavender; border-radius: 8px">
   Styled by a style attribute
 </p>
@@ -18,11 +18,12 @@
   oninput={(event) => (width = event.currentTarget.valueAsNumber)}
 />
 <p>Bar width</p>
-<vstack
+<div
+  class="flex flex-col items-center gap-0.5 w-fit"
   aria-hidden="true"
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
-></vstack>
+></div>
 <p testid="slider-caption" class="caption">
   The bar's width changes with the slider
 </p>

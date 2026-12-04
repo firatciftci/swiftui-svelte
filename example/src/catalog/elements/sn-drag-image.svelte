@@ -2,12 +2,11 @@
   let moved = $state("Drag the ticket onto the board");
 </script>
 
-<vstack spacing={16} padding alignment="leading">
-  <hstack
+<div class="flex flex-col items-start gap-4 w-full p-4">
+  <div
+    class="flex items-center gap-2 w-fit p-4"
     testid="ticket"
     role="group"
-    spacing={8}
-    padding
     background="orange"
     radius={8}
     draggable="true"
@@ -25,10 +24,9 @@
         radius={16}
       />
     </sn-drag-image>
-  </hstack>
-  <vstack
-    padding
-    maxwidth="infinity"
+  </div>
+  <div
+    class="flex flex-col items-center justify-center gap-0.5 self-stretch box-content p-4"
     minheight={120}
     background="secondarySystemBackground"
     radius={12}
@@ -36,5 +34,5 @@
       (moved = `Moved ${event.dataTransfer?.getData("text/plain") ?? ""} to the board`)}
   >
     <p testid="board-status">{moved}</p>
-  </vstack>
-</vstack>
+  </div>
+</div>

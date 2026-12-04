@@ -3,7 +3,7 @@
   let style = $state("Plain");
 </script>
 
-<vstack ios:toolbar-role="editor" spacing={8}>
+<div class="flex flex-col items-center gap-2 w-fit" ios:toolbar-role="editor">
   <p font="largeTitle" weight="bold">{count}</p>
   <p testid="text-style">Style: {style}</p>
   <sn-toolbar visibilitypriority="high">
@@ -22,4 +22,4 @@
       <sn-label title="Underline" icon="sf:underline"></sn-label>
     </button>
   </sn-toolbar>
-</vstack>
+</div>

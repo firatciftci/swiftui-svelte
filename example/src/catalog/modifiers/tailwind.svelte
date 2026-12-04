@@ -1,4 +1,4 @@
-<hstack class="items-center gap-2">
+<div class="flex items-center w-fit mx-auto gap-2">
   <button
     class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
     onclick={() => {}}
@@ -21,7 +21,7 @@
       label="Contact us"
     />
   </button>
-</hstack>
+</div>
 <div
   testid="tailwind-text"
   class="@container mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
@@ -43,42 +43,48 @@
     Borders take space, like padding
   </p>
 </div>
-<hstack testid="tailwind-filters" class="mt-2 items-start gap-3">
-  <vstack class="items-center gap-1">
-    <vstack
-      class="h-12 w-12 rounded-lg bg-red-500"
+<div class="flex items-start w-fit mt-2 gap-3" testid="tailwind-filters">
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500"
       testid="original-tile"
       aria-label="Red tile"
-    />
+    ></div>
     <p class="text-xs">Original</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack
-      class="h-12 w-12 rounded-lg bg-red-500 grayscale"
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 grayscale"
       testid="grayscale-tile"
       aria-label="Red tile in grayscale"
-    />
+    ></div>
     <p class="text-xs">grayscale</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500 saturate-50" />
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 saturate-50"
+    ></div>
     <p class="text-xs">saturate-50</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500 hue-rotate-90" />
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 hue-rotate-90"
+    ></div>
     <p class="text-xs">hue-rotate-90</p>
-  </vstack>
-  <vstack class="items-center gap-1">
-    <vstack class="h-12 w-12 rounded-lg bg-red-500 invert" />
+  </div>
+  <div class="flex flex-col items-center w-fit gap-1">
+    <div
+      class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500 invert"
+    ></div>
     <p class="text-xs">invert</p>
-  </vstack>
-</hstack>
+  </div>
+</div>
 <div class="relative mt-2">
-  <hstack class="gap-4">
+  <div class="flex items-center w-fit gap-4">
     <circleshape fill="orange" width={64} height={64} />
     <circleshape fill="teal" width={64} height={64} />
     <circleshape fill="purple" width={64} height={64} />
-  </hstack>
+  </div>
   <p
     class="absolute inset-x-0 top-4 mx-auto w-fit rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
     testid="frosted-glass"

@@ -6,11 +6,11 @@
 </script>
 
 <DialogCard title="Discard this draft?" message="You can't undo this.">
-  <hstack spacing={12}>
+  <div class="flex items-center gap-3 w-fit">
     <button variant="bordered" onclick={presentation.close}>Keep editing</button
     >
     <button variant="prominent" role="destructive" onclick={presentation.close}>
       Discard
     </button>
-  </hstack>
+  </div>
 </DialogCard>

@@ -15,25 +15,25 @@
       <p>Japanese dates</p>
       <input type="date" value="2026-03-14" lang="ja-JP" />
     </label>
-    <hstack dir="rtl" spacing={8}>
+    <div class="flex items-center gap-2 w-fit" dir="rtl">
       <p>1</p>
       <p>2</p>
       <p>3</p>
-    </hstack>
+    </div>
     <p testid="pinned-size" ios:dynamic-type-size="xxxLarge">
       Extra large text
     </p>
     <p testid="capped-size" ios:dynamic-type-size={{ max: "large" }}>
       Never larger than Large
     </p>
-    <vstack
+    <div
+      class="flex flex-col items-center gap-0.5 w-fit p-4"
       colorscheme="dark"
-      padding
       background="systemBackground"
       radius={12}
     >
       <p>Always dark</p>
-    </vstack>
+    </div>
     <label
       ><input
         type="checkbox"
@@ -41,7 +41,7 @@
         onchange={(event) => (locked = event.currentTarget.checked)}
       />Lock</label
     >
-    <vstack disabled={locked}>
+    <div class="flex flex-col items-center gap-0.5 w-fit" disabled={locked}>
       <button
         variant="bordered"
         ios:sensory-feedback="success"
@@ -50,7 +50,7 @@
       >
         Tap for a haptic ({taps})
       </button>
-    </vstack>
+    </div>
     <input
       testid="note-field"
       placeholder="Scroll to hide the keyboard"
@@ -91,16 +91,15 @@
         onchange={(event) => (loading = event.currentTarget.checked)}
       />Show placeholders</label
     >
-    <vstack
-      alignment="leading"
-      spacing={6}
+    <div
+      class="flex flex-col items-start gap-1.5 w-fit"
       ios:redacted={loading ? "placeholder" : false}
       testid="order"
     >
       <p font="headline">Order #1042</p>
       <p color="secondary">Three items, arriving Tuesday</p>
       <p ios:unredacted font="caption" color="secondary">Updated just now</p>
-    </vstack>
+    </div>
     <label
       ><input
         type="checkbox"

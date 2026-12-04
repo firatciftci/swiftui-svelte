@@ -3,7 +3,7 @@
   let shakes = $state(0);
 </script>
 
-<vstack testid="sequence-demos" spacing={32} padding>
+<div class="flex flex-col items-center gap-8 w-fit p-4" testid="sequence-demos">
   <button
     testid="bounce-button"
     variant="prominent"
@@ -17,7 +17,7 @@
       trigger: bounces,
     }}>Bounce</button
   >
-  <vstack spacing={12}>
+  <div class="flex flex-col items-center gap-3 w-fit">
     <p
       testid="shake-label"
       keyframes={{
@@ -35,8 +35,8 @@
     <button testid="shake-button" variant="bordered" onclick={() => shakes++}
       >Shake</button
     >
-  </vstack>
-  <hstack spacing={8}>
+  </div>
+  <div class="flex items-center gap-2 w-fit">
     <sn-icon
       name="sf:heart.fill"
       color="pink"
@@ -48,5 +48,5 @@
       ]}
     />
     <p color="secondary">Pulses on its own</p>
-  </hstack>
-</vstack>
+  </div>
+</div>

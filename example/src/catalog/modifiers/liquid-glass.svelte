@@ -12,8 +12,8 @@
     ios:background-extension-effect
     alt="Svelte Native logo"
   />
-  <vstack
-    padding={32}
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit p-8"
     background={{
       linear: ["teal", "indigo"],
       start: "topLeading",
@@ -61,5 +61,5 @@
         {/if}
       </hstack>
     </ios:glass-effect>
-  </vstack>
+  </div>
 </vstack>

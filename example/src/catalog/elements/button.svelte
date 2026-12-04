@@ -47,9 +47,8 @@
   </button>
   <button onclick={() => count++}>
     <div class="relative inline-flex">
-      <hstack
-        spacing={8}
-        padding={{ horizontal: 16, vertical: 12 }}
+      <div
+        class="flex items-center gap-2 w-fit px-4 py-3"
         background="white"
         radius={12}
         shadow={{ color: "#00000033", radius: 6, y: 3 }}
@@ -58,7 +57,7 @@
       >
         <p color="black" pressed={{ color: "red" }}>Nested press</p>
         <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />
-      </hstack>
+      </div>
       <rectangle
         class="absolute inset-0"
         background="clear"

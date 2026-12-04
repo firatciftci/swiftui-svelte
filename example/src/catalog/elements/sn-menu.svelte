@@ -3,7 +3,7 @@
   let action = $state("none yet");
 </script>
 
-<vstack spacing={12}>
+<div class="flex flex-col items-center gap-3 w-fit">
   <sn-menu title="Options" icon="sf:ellipsis.circle">
     <button onclick={() => (action = "Duplicate")}>
       <sn-label title="Duplicate" icon="sf:plus.square.on.square" />
@@ -27,4 +27,4 @@
     </button>
   </sn-menu>
   <p font="caption" color="secondary">Last action: {action}</p>
-</vstack>
+</div>

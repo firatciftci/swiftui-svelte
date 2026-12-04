@@ -110,12 +110,15 @@
           <button role="destructive" onclick={() => removeTodo(todo.id)}>
             <sn-label title="Delete" icon="sf:trash"></sn-label>
           </button>
-          <vstack slot="preview" alignment="leading" spacing={6} padding={20}>
+          <div
+            class="flex flex-col items-start gap-1.5 w-fit p-5"
+            slot="preview"
+          >
             <p font="headline">{todo.title}</p>
             <p font="subheadline" color="secondary">
               {todo.done ? "Done" : "Not done yet"}
             </p>
-          </vstack>
+          </div>
         </sn-context-menu>
       </hstack>
     {/each}

@@ -2,7 +2,7 @@
   let action = $state("none");
 </script>
 
-<vstack spacing={16} padding>
+<div class="flex flex-col items-center gap-4 w-fit p-4">
   <button
     variant="bordered"
     ios:popover-tip={{
@@ -19,4 +19,4 @@
   <p testid="popover-tip-action" font="footnote" color="secondary">
     Action: {action}
   </p>
-</vstack>
+</div>

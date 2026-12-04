@@ -3,17 +3,11 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack
-    alignment="leading"
-    spacing={8}
-    padding
-    maxwidth="infinity"
-    framealignment="leading"
-  >
+  <div class="flex flex-col items-start gap-2 w-full p-4">
     {#each rows as row (row)}
       <p>Row {row}</p>
     {/each}
-  </vstack>
+  </div>
   <safeareainset edge="bottom">
     <p
       testid="pinned-note"

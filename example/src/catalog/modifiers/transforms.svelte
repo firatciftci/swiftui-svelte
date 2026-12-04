@@ -5,7 +5,7 @@
 
 <div class="overflow-y-auto">
   <vstack spacing={32} padding>
-    <hstack spacing={32}>
+    <div class="flex items-center gap-8 w-fit">
       <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
       <roundedrectangle
         fill="pink"
@@ -21,7 +21,7 @@
         scale={{ x: 1.2, y: 0.8 }}
         scaleanchor="bottom"
       />
-    </hstack>
+    </div>
     <div
       class="relative"
       width={200}
@@ -52,9 +52,10 @@
       clipshape="circle"
       alt="Svelte Native logo"
     />
-    <hstack spacing={64} padding={{ vertical: 20 }}>
-      <vstack spacing={32}>
-        <vstack
+    <div class="flex items-center gap-16 w-fit py-5">
+      <div class="flex flex-col items-center gap-8 w-fit">
+        <div
+          class="flex flex-col items-center justify-center gap-0.5"
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -62,11 +63,12 @@
           aria-label="Circle that overflows its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </vstack>
+        </div>
         <p font="caption">Not clipped</p>
-      </vstack>
-      <vstack spacing={32}>
-        <vstack
+      </div>
+      <div class="flex flex-col items-center gap-8 w-fit">
+        <div
+          class="flex flex-col items-center justify-center gap-0.5"
           width={60}
           height={60}
           background="quaternarySystemFill"
@@ -75,19 +77,20 @@
           aria-label="Circle clipped to its box"
         >
           <circleshape fill="orange" width={50} height={50} scale={2} />
-        </vstack>
+        </div>
         <p font="caption">Clipped</p>
-      </vstack>
-    </hstack>
+      </div>
+    </div>
     <div
       class="overflow-x-auto"
       snap="view"
       indicators={false}
       ios:safe-area-padding={{ horizontal: 16 }}
     >
-      <hstack testid="transform-cards" spacing={12}>
+      <div class="flex items-center gap-3 w-fit" testid="transform-cards">
         {#each cards as color (color)}
-          <vstack
+          <div
+            class="flex flex-col items-center justify-center gap-0.5"
             width={160}
             height={100}
             background={color}
@@ -101,14 +104,18 @@
             >
               {color}
             </p>
-          </vstack>
+          </div>
         {/each}
-      </hstack>
+      </div>
     </div>
-    <hstack padding ios:content-shape="rectangle" onclick={() => taps++}>
+    <div
+      class="flex items-center gap-2 w-full p-4"
+      ios:content-shape="rectangle"
+      onclick={() => taps++}
+    >
       <p>Tap anywhere in this row</p>
       <div class="flex-1"></div>
       <p>{taps}</p>
-    </hstack>
+    </div>
   </vstack>
 </div>
