@@ -24,8 +24,12 @@ targets:
           - JavaScript/**
       - path: BenchHost/JavaScript
         type: folder
+      - path: ../../fixtures/media
+        type: folder
     dependencies:
       - package: SvelteNative
+      - package: SvelteNative
+        product: SvelteNativeMaps
     preBuildScripts:
       - name: Bundle the JavaScript for the app
         basedOnDependencyAnalysis: false

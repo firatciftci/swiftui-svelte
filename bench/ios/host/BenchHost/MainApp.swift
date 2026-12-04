@@ -1,4 +1,5 @@
 import SvelteNative
+import SvelteNativeMaps
 import SwiftUI
 
 @main
@@ -13,7 +14,7 @@ struct BenchHostApp: App {
 
     var body: some Scene {
         WindowGroup {
-            SvelteView(source: Self.source)
+            SvelteView(source: Self.source, components: SvelteMaps.components)
                 .colorSchemeScope(.window)
         }
     }

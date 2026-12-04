@@ -123,7 +123,7 @@ export default antfu({
   },
 }).append(
   {
-    files: ["example/**", "bench/vite.config.ts", "*.config.ts", "*.config.js"],
+    files: ["example/**", "bench/**", "*.config.ts", "*.config.js"],
     rules: {
       "no-restricted-imports": "off",
       "ts/explicit-function-return-type": "off",

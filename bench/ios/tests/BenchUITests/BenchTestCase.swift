@@ -3,12 +3,11 @@ import XCTest
 class BenchTestCase: XCTestCase {
     static let bundleIdentifier = ProcessInfo.processInfo.environment["BENCH_BUNDLE_ID"] ?? ""
 
-    var app = XCUIApplication()
+    lazy var app = XCUIApplication(bundleIdentifier: Self.bundleIdentifier)
 
     override func setUp() {
         continueAfterFailure = false
         precondition(!Self.bundleIdentifier.isEmpty, "Set BENCH_BUNDLE_ID to the bundle identifier of the app under test.")
-        app = XCUIApplication(bundleIdentifier: Self.bundleIdentifier)
         app.launchArguments = ["-benchReset"]
         app.launch()
     }
@@ -58,7 +57,27 @@ class BenchTestCase: XCTestCase {
     }
 
     func tap(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
-        expectElement(identifier, file: file, line: line).tap()
+        let target = expectElement(identifier, file: file, line: line)
+        let notNow = app.buttons["Not Now"]
+        if !target.isHittable, notNow.exists {
+            notNow.tap()
+            _ = notNow.waitForNonExistence(timeout: 5)
+        }
+        if target.elementType == .switch {
+            revealAboveKeyboard(target)
+            target.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -24, dy: 0)).tap()
+        } else {
+            target.tap()
+        }
+    }
+
+    private func revealAboveKeyboard(_ target: XCUIElement) {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return }
+        let top = keyboard.frame.minY - 64
+        guard target.frame.maxY > top else { return }
+        let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: top - 24))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: top - 24 - target.frame.maxY)))
     }
 
     func type(_ text: String, into identifier: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -69,7 +88,7 @@ class BenchTestCase: XCTestCase {
 
     func replaceText(in identifier: String, with text: String, file: StaticString = #filePath, line: UInt = #line) {
         let field = expectElement(identifier, file: file, line: line)
-        field.tap()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
         let current = (field.value as? String) ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         field.typeText(text)
@@ -88,6 +107,6 @@ class BenchTestCase: XCTestCase {
     private func expectProperty(_ property: String, of identifier: String, equals expected: String, file: StaticString, line: UInt) {
         let target = expectElement(identifier, file: file, line: line)
         let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "\(property) == %@", expected), object: target)
-        XCTAssertEqual(XCTWaiter().wait(for: [matches], timeout: 10), .completed, "\(identifier) should have \(property) \"\(expected)\", but it reads \"\(target.label)\"", file: file, line: line)
+        XCTAssertEqual(XCTWaiter().wait(for: [matches], timeout: 10), .completed, "\(identifier) should have \(property) \"\(expected)\", but it reads \"\(target.value(forKey: property).map { "\($0)" } ?? "")\"", file: file, line: line)
     }
 }
