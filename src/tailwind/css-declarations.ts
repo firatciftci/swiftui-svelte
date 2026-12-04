@@ -48,12 +48,3 @@ export function parseDeclarations(text: string): Array<Declaration> {
   }
   return declarations;
 }
-
-export function canonicalStyle(text: string): string {
-  return parseDeclarations(text)
-    .map(
-      ({ property, value, important }) =>
-        `${property}:${value}${important ? "!important" : ""}`,
-    )
-    .join(";");
-}

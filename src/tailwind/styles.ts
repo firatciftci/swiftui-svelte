@@ -2,9 +2,10 @@ import type { SourceMap } from "magic-string";
 import type { Plugin } from "vite";
 import MagicString from "magic-string";
 import type { Rule } from "./runtime.ts";
-import { canonicalStyle, parseDeclarations } from "./css-declarations.ts";
+import { parseDeclarations } from "./css-declarations.ts";
 import { styleRules } from "./css-rules.ts";
 import { hasNativeStyle } from "./native-style.ts";
+import { styleKey } from "./runtime.ts";
 import { compileStylesheet } from "./stylesheet.ts";
 
 const CSS_IMPORT = /import\s*["']([^"']+\?svelte&type=style&lang\.css)["'];?/;
@@ -66,7 +67,7 @@ function inlineRules(
     const { rules, problems } = styleRules(parseDeclarations(text), {
       order: 0,
     });
-    compiled[canonicalStyle(text)] = rules;
+    compiled[styleKey(text)] = rules;
     for (const { declaration, reason } of problems)
       warn(`"${declaration}" isn't supported by Svelte Native: ${reason}.`);
   }

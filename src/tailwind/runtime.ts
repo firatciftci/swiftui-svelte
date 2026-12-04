@@ -118,14 +118,17 @@ export function registerStyles(
 type StyleMapping = { rules: Array<Rule>; problems: Array<string> };
 type StyleMapper = (text: string) => StyleMapping;
 
+export function styleKey(text: string): string {
+  return text.trim().replaceAll(/\s+/g, " ");
+}
+
 const INLINE_ORDER = 1e15;
 const INLINE_LIMIT = 500;
 const inline: {
-  canonical: (text: string) => string;
   mapper?: StyleMapper;
   fixed: Map<string, Array<Rule>>;
   mapped: Map<string, StyleMapping | null>;
-} = { canonical: (text) => text.trim(), fixed: new Map(), mapped: new Map() };
+} = { fixed: new Map(), mapped: new Map() };
 
 export function registerInlineStyles(
   styles: Record<string, Array<Rule>>,
@@ -135,11 +138,7 @@ export function registerInlineStyles(
   inline.mapped.clear();
 }
 
-export function registerStyleMapper(
-  canonical: (text: string) => string,
-  mapper: StyleMapper,
-): void {
-  inline.canonical = canonical;
+export function registerStyleMapper(mapper: StyleMapper): void {
   inline.mapper = mapper;
   inline.mapped.clear();
 }
@@ -175,7 +174,7 @@ export function inlineToken(text: string): {
   token: string | null;
   problems: Array<string>;
 } {
-  const key = inline.canonical(text);
+  const key = styleKey(text);
   if (key === "") return { token: null, problems: [] };
   const mapping = inlineMapping(key);
   if (mapping == null)
