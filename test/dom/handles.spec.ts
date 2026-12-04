@@ -13,6 +13,7 @@ declare global {
     search: HTMLElement | null | undefined;
     clicks: Array<{ name: string; target: EventTarget | null }>;
     inputs: Array<EventTarget | null>;
+    farewells: Array<string | undefined>;
   };
 }
 
@@ -208,5 +209,18 @@ test.describe("bind:this on native elements in a keyed each", () => {
         };
       });
     expect(result).toEqual({ search: null, isOwn: true });
+  });
+
+  test("onDestroy still reads the bound element, as with HTML elements", async ({
+    page,
+  }) => {
+    await page.goto("/handles/rows");
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await page.getByTestId("toggle-farewell").click();
+    await expect(page.getByTestId("farewell")).toHaveCount(0);
+    const farewells = await page.evaluate(
+      () => globalThis.rowHandles.farewells,
+    );
+    expect(farewells).toEqual(["Farewell"]);
   });
 });

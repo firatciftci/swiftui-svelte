@@ -1,21 +1,24 @@
 <script lang="ts">
   import { useScreen } from "@sveltenative/core/kit";
+  import Farewell from "../../../Farewell.svelte";
 
   const screen = useScreen();
   screen.title = "Rows";
 
   let names = $state(["Ada", "Grace", "Edsger"]);
   let isShown = $state(true);
+  let isFarewellShown = $state(true);
   let query = $state("");
   let search: HTMLElement | null | undefined = $state();
   const rows: Array<HTMLElement | null | undefined> = $state([]);
   const plain: Array<HTMLElement | null | undefined> = $state([]);
   const clicks: Array<{ name: string; target: EventTarget | null }> = [];
   const inputs: Array<EventTarget | null> = [];
+  const farewells: Array<string | undefined> = [];
 
   $effect(() => {
     Object.assign(globalThis, {
-      rowHandles: { rows, plain, search, clicks, inputs },
+      rowHandles: { rows, plain, search, clicks, inputs, farewells },
     });
   });
 </script>
@@ -38,6 +41,14 @@
     <button testid="forget-search" onclick={() => (search = null)}
       >Forget search</button
     >
+    <button
+      testid="toggle-farewell"
+      onclick={() => (isFarewellShown = !isFarewellShown)}
+      >Toggle farewell</button
+    >
+    {#if isFarewellShown}
+      <Farewell record={(text) => farewells.push(text)} />
+    {/if}
     {#if isShown}
       <div testid="rows">
         {#each names as name, index (name)}

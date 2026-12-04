@@ -23,8 +23,10 @@ export function bindThis(binding: ThisBinding | undefined): Attachment {
       });
     });
     return () => {
-      if (parts != null && binding.get(...parts) === element)
-        binding.set(null, ...parts);
+      queueMicrotask(() => {
+        if (parts != null && binding.get(...parts) === element)
+          binding.set(null, ...parts);
+      });
     };
   };
 }
