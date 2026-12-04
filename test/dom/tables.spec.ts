@@ -26,7 +26,7 @@ async function bodyRows(table: Locator): Promise<Array<string>> {
   return table
     .locator("tbody > tr")
     .evaluateAll((rows) =>
-      rows.map((row) => row.querySelector("td")?.textContent?.trim() ?? ""),
+      rows.map((row) => row.querySelector("td")?.textContent.trim() ?? ""),
     );
 }
 

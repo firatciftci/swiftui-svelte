@@ -32,6 +32,46 @@ export class RowSelection {
     this.#change = options.change;
   }
 
+  #extend(
+    rows: ReadonlyArray<Tag | undefined>,
+    index: number,
+    origin: number,
+  ): void {
+    const isOurs = isSame(this.tags, this.#emitted);
+    const base = isOurs ? this.#base : this.#present(rows);
+    if (!isOurs) this.#anchor = base[0];
+    const anchor = this.#anchor == null ? -1 : rows.indexOf(this.#anchor);
+    const from = anchor === -1 ? origin : anchor;
+    const chosen = new Set(base);
+    const range = rows.slice(Math.min(from, index), Math.max(from, index) + 1);
+    for (const tag of range) {
+      if (tag != null) chosen.add(tag);
+    }
+    if (!isOurs) this.#base = base;
+    if (anchor === -1) this.#anchor = rows[from];
+    this.#emitted = this.#ordered(rows, chosen);
+    this.#emit(this.#emitted);
+  }
+
+  #present(rows: ReadonlyArray<Tag | undefined>): Array<Tag> {
+    return this.#ordered(rows, new Set(this.tags));
+  }
+
+  #ordered(
+    rows: ReadonlyArray<Tag | undefined>,
+    chosen: ReadonlySet<Tag>,
+  ): Array<Tag> {
+    return [
+      ...new Set(
+        rows.filter((tag): tag is Tag => tag != null && chosen.has(tag)),
+      ),
+    ];
+  }
+
+  #emit(next: Selected): void {
+    if (!isSame(this.#value(), next)) this.#change(next);
+  }
+
   get multiple(): boolean {
     return this.#multiple();
   }
@@ -78,47 +118,5 @@ export class RowSelection {
     this.#base = this.#ordered(rows, new Set(rows.filter(isTag)));
     this.#emitted = this.#base;
     this.#emit(this.#base);
-  }
-
-  #extend(
-    rows: ReadonlyArray<Tag | undefined>,
-    index: number,
-    origin: number,
-  ): void {
-    const isOurs = isSame(this.tags, this.#emitted);
-    const base = isOurs ? this.#base : this.#present(rows);
-    if (!isOurs) this.#anchor = base[0];
-    const anchor = this.#anchor == null ? -1 : rows.indexOf(this.#anchor);
-    const from = anchor === -1 ? origin : anchor;
-    const chosen = new Set(base);
-    for (const tag of rows.slice(
-      Math.min(from, index),
-      Math.max(from, index) + 1,
-    )) {
-      if (tag != null) chosen.add(tag);
-    }
-    if (!isOurs) this.#base = base;
-    if (anchor === -1) this.#anchor = rows[from];
-    this.#emitted = this.#ordered(rows, chosen);
-    this.#emit(this.#emitted);
-  }
-
-  #present(rows: ReadonlyArray<Tag | undefined>): Array<Tag> {
-    return this.#ordered(rows, new Set(this.tags));
-  }
-
-  #ordered(
-    rows: ReadonlyArray<Tag | undefined>,
-    chosen: ReadonlySet<Tag>,
-  ): Array<Tag> {
-    return [
-      ...new Set(
-        rows.filter((tag): tag is Tag => tag != null && chosen.has(tag)),
-      ),
-    ];
-  }
-
-  #emit(next: Selected): void {
-    if (!isSame(this.#value(), next)) this.#change(next);
   }
 }

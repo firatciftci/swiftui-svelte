@@ -1,10 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type {
-    DetailHandler,
-    NativeElements,
-    TableSort,
-  } from "../../elements.ts";
+  import type { DetailHandler, NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { Selected, Tag } from "../selection.ts";
   import { bindThis } from "../bind-this.svelte.ts";
