@@ -108,7 +108,7 @@ export type Layer =
       message: string;
     };
 
-type View = {
+export type View = {
   status: number;
   error: AppError | null;
   steps: Array<Data>;
@@ -116,6 +116,13 @@ type View = {
 };
 
 const emptyView: View = { status: 200, error: null, steps: [], chain: [] };
+
+export type RootLoad =
+  | { kind: "loaded"; data: Data; deps: Set<string>; url: URL | null }
+  | { kind: "redirect"; redirect: Redirect }
+  | { kind: "failed"; view: View };
+
+const redirectLimit = 20;
 
 type Saved = { path: string; state: Data };
 
@@ -183,8 +190,10 @@ export class Router {
   tab = $state(0);
   modal: Entry | null = $state.raw(null);
   rootData: Data = $state.raw({});
+  rootState: "unloaded" | "loaded" | "failed" = $state("unloaded");
   navigating: Navigation | null = $state.raw(null);
   rootDeps = new SvelteSet<string>();
+  rootURL: URL | null = null;
   animation: AnimationOptions = true;
   tabs: ReadonlyArray<string> = [];
 
@@ -237,6 +246,20 @@ export class Router {
 
   get top(): Entry | null {
     return this.modal ?? this.stack.at(-1) ?? null;
+  }
+
+  adopt(root: Extract<RootLoad, { kind: "loaded" }>): void {
+    this.rootData = root.data;
+    this.rootDeps = new SvelteSet(root.deps);
+    this.rootURL = root.url;
+    this.rootState = "loaded";
+  }
+
+  needsRoot(url: URL): boolean {
+    return (
+      this.rootState !== "loaded" ||
+      (this.rootURL != null && !isSameLocation(this.rootURL, url))
+    );
   }
 
   visits(): Array<Entry> {
@@ -366,6 +389,27 @@ function merge(base: Data, steps: Array<Data>): Data {
   return merged;
 }
 
+const trackedKeys = new Set<PropertyKey>([
+  "href",
+  "pathname",
+  "search",
+  "searchParams",
+  "toString",
+  "toJSON",
+]);
+
+function trackable(url: URL, onRead: () => void): URL {
+  return new Proxy(url, {
+    get(target, key) {
+      if (trackedKeys.has(key)) onRead();
+      const value: unknown = Reflect.get(target, key);
+      if (typeof value !== "function") return value;
+      return (...args: Array<unknown>): unknown =>
+        Reflect.apply(value, target, args);
+    },
+  });
+}
+
 async function loadSteps(
   steps: Array<{ load?: LayoutLoad }>,
   base: Data,
@@ -374,6 +418,7 @@ async function loadSteps(
   routeId: string,
   deps: Set<string>,
   fetcher: typeof fetch = fetch,
+  eventURL = url,
 ): Promise<{
   data: Array<Data>;
   failure: { step: number; cause: unknown } | null;
@@ -383,7 +428,7 @@ async function loadSteps(
     try {
       const result = await load?.({
         params,
-        url,
+        url: eventURL,
         route: { id: routeId },
         fetch: async (input, init) => {
           const target = input instanceof Request ? input.url : input;
@@ -548,11 +593,23 @@ async function assemble(
   return failureView(route, failure.step, 500, error, data, params);
 }
 
+function rootErrorView(status: number, error: AppError): View {
+  return {
+    status,
+    error,
+    steps: [],
+    chain: [
+      { kind: "error", component: undefined, status, message: error.message },
+    ],
+  };
+}
+
 export async function loadRoot(
   url: URL,
   fetcher: typeof fetch = fetch,
-): Promise<{ data: Data; deps: SvelteSet<string> } | null> {
+): Promise<RootLoad> {
   const deps = new SvelteSet<string>();
+  const usage = { isURLRead: false };
   const { data, failure } = await loadSteps(
     [root],
     {},
@@ -561,20 +618,80 @@ export async function loadRoot(
     "/",
     deps,
     fetcher,
+    trackable(url, () => (usage.isURLRead = true)),
   );
-  if (failure != null) {
-    console.warn(failure.cause);
+  if (failure == null) {
+    return {
+      kind: "loaded",
+      data: data[0] ?? {},
+      deps,
+      url: usage.isURLRead ? url : null,
+    };
+  }
+  if (isRedirect(failure.cause))
+    return { kind: "redirect", redirect: failure.cause };
+  if (isHttpError(failure.cause)) {
+    return {
+      kind: "failed",
+      view: rootErrorView(failure.cause.status, failure.cause.body),
+    };
+  }
+  const matched = matchRoute(url);
+  const error = await unexpected(
+    failure.cause,
+    { params: {}, route: { id: matched?.route.id ?? null }, url },
+    500,
+    "Internal Error",
+  );
+  return { kind: "failed", view: rootErrorView(500, error) };
+}
+
+export function failedEntry(url: URL, view: View): Entry {
+  const matched = matchRoute(url);
+  const entry = new Entry(
+    ++counters.keys,
+    url,
+    matched?.route ?? null,
+    matched?.params ?? {},
+  );
+  entry.view = view;
+  return entry;
+}
+
+async function rootFailure(
+  router: Router,
+  url: URL,
+  isInvalidating: boolean,
+): Promise<Entry | Redirect | null> {
+  if (!isInvalidating && !router.needsRoot(url)) return null;
+  const loaded = await loadRoot(url);
+  if (loaded.kind === "loaded") {
+    router.adopt(loaded);
     return null;
   }
-  return { data: data[0] ?? {}, deps };
+  router.rootState = "unloaded";
+  return loaded.kind === "redirect"
+    ? loaded.redirect
+    : failedEntry(url, loaded.view);
 }
 
 export async function reloadRoot(): Promise<void> {
   const router = currentRouter();
-  const loaded = await loadRoot(router.top?.url ?? new SvelteURL(origin));
-  if (loaded == null) return;
-  router.rootData = loaded.data;
-  router.rootDeps = loaded.deps;
+  const top = router.top;
+  const url = top?.url ?? appURL("/");
+  const failure = await rootFailure(router, url, true);
+  if (failure instanceof Redirect) {
+    await navigate(
+      redirectURL(failure.location, url),
+      "goto",
+      { replaceState: true },
+      1,
+    );
+  } else if (failure != null && top === router.top) {
+    router.rootState = "failed";
+    if (top == null) router.commit(failure, false, router.destination(url));
+    else router.swap(top, failure);
+  }
 }
 
 export function matchRoute(
@@ -630,40 +747,44 @@ export async function navigate(
   const { promise: complete, resolve: finish } = Promise.withResolvers<void>();
   router.navigating = { from, to, type, willUnload: false, complete };
 
-  const refreshes: Array<Promise<void>> = [];
-  if (options.invalidateAll === true) {
-    preloads.clear();
-    await reloadRoot();
-    for (const entry of router.visits()) refreshes.push(refresh(entry));
-  }
+  const isInvalidating = options.invalidateAll === true;
+  if (isInvalidating) preloads.clear();
+  const failure = await rootFailure(router, url, isInvalidating);
+  const isRootFailure = failure != null;
+  const refreshes =
+    isInvalidating && !isRootFailure
+      ? router.visits().map(async (entry) => refresh(entry))
+      : [];
   const tab = router.destination(url);
   const root = router.tabRoot(url);
   const preloaded = preloads.get(url.href);
   preloads.clear();
-  const visited = root ?? (await (preloaded ?? visit(url, matched)));
+  const settled = await capRedirects(
+    failure ?? root ?? (await (preloaded ?? visit(url, matched))),
+    url,
+    redirects,
+    isRootFailure,
+  );
   if (current !== counters.serial) {
     finish();
-  } else if (visited === root) {
+  } else if (settled === root) {
     router.reveal(root);
     router.navigating = null;
     finish();
     arrive(from, to, type);
-  } else if (visited instanceof Redirect) {
+  } else if (settled instanceof Redirect) {
     router.navigating = null;
     finish();
-    if (redirects < 10) {
-      await navigate(
-        redirectURL(visited.location, url),
-        type,
-        { ...options, invalidateAll: false },
-        redirects + 1,
-      );
-    } else {
-      console.warn("Too many redirects");
-    }
+    await navigate(
+      redirectURL(settled.location, url),
+      type,
+      { ...options, invalidateAll: isInvalidating && isRootFailure },
+      redirects + 1,
+    );
   } else {
-    visited.state = options.state ?? {};
-    router.commit(visited, options.replaceState ?? false, tab);
+    settled.state = options.state ?? {};
+    if (isRootFailure) router.rootState = "failed";
+    router.commit(settled, options.replaceState ?? false, tab);
     router.navigating = null;
     finish();
     arrive(from, to, type);
@@ -671,9 +792,31 @@ export async function navigate(
   await Promise.all(refreshes);
 }
 
+async function capRedirects(
+  visited: Entry | Redirect,
+  url: URL,
+  redirects: number,
+  isRoot: boolean,
+): Promise<Entry | Redirect> {
+  if (!(visited instanceof Redirect) || redirects < redirectLimit)
+    return visited;
+  const error = await unexpected(
+    new Error(`Redirect loop while navigating to ${url.pathname}${url.search}`),
+    { params: {}, route: { id: null }, url },
+    500,
+    "Internal Error",
+  );
+  return failedEntry(
+    url,
+    isRoot
+      ? rootErrorView(500, error)
+      : failureView(null, -1, 500, error, [], {}),
+  );
+}
+
 async function open(url: URL): Promise<Entry | null> {
   let location = url;
-  for (let redirects = 0; redirects <= 10; redirects += 1) {
+  for (let redirects = 0; redirects <= redirectLimit; redirects += 1) {
     const visited = await visit(location);
     if (!(visited instanceof Redirect)) return visited;
     location = redirectURL(visited.location, location);

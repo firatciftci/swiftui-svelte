@@ -166,7 +166,7 @@
   {/if}
 {/snippet}
 
-{#if RootLayout != null}
+{#if RootLayout != null && router.rootState !== "failed"}
   <RootLayout data={router.rootData} params={{}}>
     {@render content()}
   </RootLayout>

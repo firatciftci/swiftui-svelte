@@ -40,10 +40,10 @@ export function start(
     return !isWeb || hosts().includes(url.host);
   };
   void Promise.resolve(appHooks.init?.())
-    .then(async () => reloadRoot())
     .then(async () => {
       const hasHome = matchRoute(appURL("/")) != null;
       const roots = !hasHome || tabs.length > 0 ? tabs : ["/"];
+      if (roots.length === 0) await reloadRoot();
       for (const path of roots) {
         await navigate(appURL(path), "enter");
       }

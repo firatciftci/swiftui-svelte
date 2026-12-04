@@ -1,10 +1,10 @@
 import { createContext } from "svelte";
-import { SvelteMap, SvelteSet } from "svelte/reactivity";
+import { SvelteMap } from "svelte/reactivity";
 import { hooks as appHooks } from "virtual:sveltenative/routes";
-import type { Entry, Router } from "../kit/client.svelte.ts";
-import type { Data } from "../kit/types.ts";
+import type { Entry, RootLoad, Router } from "../kit/client.svelte.ts";
 import {
   appURL,
+  failedEntry,
   loadRoot,
   matchRoute,
   navigate,
@@ -24,8 +24,7 @@ import {
 } from "./history.ts";
 
 export type Prepared = {
-  rootData: Data;
-  rootDeps: Set<string>;
+  root: Exclude<RootLoad, { kind: "redirect" }>;
   target: Entry;
   parents: ReadonlyMap<string, Entry>;
 };
@@ -67,26 +66,35 @@ export async function prepare(
     await (client.initialized ??= Promise.resolve(appHooks.init?.()));
   const url = toRouter(location);
   const root = await loadRoot(url, fetcher);
-  const rootData = root?.data ?? {};
+  if (root.kind === "redirect") return away(root.redirect, url);
+  if (root.kind === "failed")
+    return {
+      root,
+      target: failedEntry(url, root.view),
+      parents: new SvelteMap(),
+    };
   const candidates = ancestors(url)
     .map((path) => appURL(path))
     .filter((candidate) => matchRoute(candidate) != null);
   const [target, ...visited] = await Promise.all([
-    visit(url, matchRoute(url), rootData, fetcher),
+    visit(url, matchRoute(url), root.data, fetcher),
     ...candidates.map(async (candidate) =>
-      visit(candidate, matchRoute(candidate), rootData, fetcher),
+      visit(candidate, matchRoute(candidate), root.data, fetcher),
     ),
   ]);
-  if (target instanceof Redirect)
-    return new Redirect(
-      target.status,
-      pathOf(redirectURL(target.location, url)),
-    );
+  if (target instanceof Redirect) return away(target, url);
   const parents = new SvelteMap<string, Entry>();
   for (const parent of visited) {
     if (!(parent instanceof Redirect)) parents.set(parent.url.pathname, parent);
   }
-  return { rootData, rootDeps: root?.deps ?? new SvelteSet(), target, parents };
+  return { root, target, parents };
+}
+
+function away(redirect: Redirect, url: URL): Redirect {
+  return new Redirect(
+    redirect.status,
+    pathOf(redirectURL(redirect.location, url)),
+  );
 }
 
 export function provideRequest(request: RequestScope): void {
@@ -96,12 +104,13 @@ export function provideRequest(request: RequestScope): void {
 
 function assemble(
   router: Router,
-  { rootData, target, parents }: Prepared,
+  { root, target, parents }: Prepared,
   roots: ReadonlyArray<string>,
 ): void {
   router.navigating = null;
   router.modal = null;
-  router.rootData = rootData;
+  if (root.kind === "loaded") router.adopt(root);
+  else router.rootState = "failed";
   router.stacks = roots.length > 0 ? roots.map(() => []) : [[]];
   const tab = router.destination(target.url);
   const rootPath = roots[tab];
@@ -240,7 +249,6 @@ export function start(
   routing.hosts = () =>
     typeof location === "undefined" ? hosts() : [...hosts(), location.host];
   assemble(router, prepared, roots);
-  router.rootDeps = new SvelteSet(prepared.rootDeps);
   if (typeof window === "undefined" || client.isStarted) return;
   client.isStarted = true;
   follow(router, roots);
