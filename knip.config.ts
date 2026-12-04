@@ -33,6 +33,7 @@ const config: KnipConfig = {
         "src/dom/elements/*.svelte",
         "src/dom/host/routes/**/*.{svelte,ts}",
         "test/dom/vite.config.ts",
+        "bench/vite.config.ts",
         "test/dom/src/main.ts",
         "test/dom/src/routes/**/*.{svelte,ts}",
         "test/icons/fixtures/Sample.svelte",

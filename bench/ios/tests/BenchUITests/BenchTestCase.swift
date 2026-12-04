@@ -1,0 +1,93 @@
+import XCTest
+
+class BenchTestCase: XCTestCase {
+    static let bundleIdentifier = ProcessInfo.processInfo.environment["BENCH_BUNDLE_ID"] ?? ""
+
+    var app = XCUIApplication()
+
+    override func setUp() {
+        continueAfterFailure = false
+        precondition(!Self.bundleIdentifier.isEmpty, "Set BENCH_BUNDLE_ID to the bundle identifier of the app under test.")
+        app = XCUIApplication(bundleIdentifier: Self.bundleIdentifier)
+        app.launchArguments = ["-benchReset"]
+        app.launch()
+    }
+
+    override func tearDown() {
+        app.terminate()
+    }
+
+    func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    @discardableResult
+    func expectElement(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let target = element(identifier)
+        XCTAssertTrue(target.waitForExistence(timeout: 10), "\(identifier) never appeared", file: file, line: line)
+        return target
+    }
+
+    func expectAbsent(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element(identifier).waitForNonExistence(timeout: 10), "\(identifier) should not exist", file: file, line: line)
+    }
+
+    func expectLabel(_ identifier: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) {
+        expectProperty("label", of: identifier, equals: expected, file: file, line: line)
+    }
+
+    func expectValue(_ identifier: String, _ expected: String, file: StaticString = #filePath, line: UInt = #line) {
+        expectProperty("value", of: identifier, equals: expected, file: file, line: line)
+    }
+
+    func expectSelected(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        let target = expectElement(identifier, file: file, line: line)
+        let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == YES"), object: target)
+        XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 10), .completed, "\(identifier) should be selected", file: file, line: line)
+    }
+
+    func expectEnabled(_ identifier: String, _ enabled: Bool, file: StaticString = #filePath, line: UInt = #line) {
+        let target = expectElement(identifier, file: file, line: line)
+        let format = enabled ? "enabled == YES" : "enabled == NO"
+        let state = XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: target)
+        XCTAssertEqual(XCTWaiter().wait(for: [state], timeout: 10), .completed, "\(identifier) should be \(enabled ? "enabled" : "disabled")", file: file, line: line)
+    }
+
+    func expectSwitch(_ identifier: String, on: Bool, file: StaticString = #filePath, line: UInt = #line) {
+        expectValue(identifier, on ? "1" : "0", file: file, line: line)
+    }
+
+    func tap(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        expectElement(identifier, file: file, line: line).tap()
+    }
+
+    func type(_ text: String, into identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        let field = expectElement(identifier, file: file, line: line)
+        field.tap()
+        field.typeText(text)
+    }
+
+    func replaceText(in identifier: String, with text: String, file: StaticString = #filePath, line: UInt = #line) {
+        let field = expectElement(identifier, file: file, line: line)
+        field.tap()
+        let current = (field.value as? String) ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        field.typeText(text)
+    }
+
+    func swipeLeft(on identifier: String, file: StaticString = #filePath, line: UInt = #line) {
+        expectElement(identifier, file: file, line: line).swipeLeft()
+    }
+
+    func relaunchKeepingState() {
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+    }
+
+    private func expectProperty(_ property: String, of identifier: String, equals expected: String, file: StaticString, line: UInt) {
+        let target = expectElement(identifier, file: file, line: line)
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "\(property) == %@", expected), object: target)
+        XCTAssertEqual(XCTWaiter().wait(for: [matches], timeout: 10), .completed, "\(identifier) should have \(property) \"\(expected)\", but it reads \"\(target.label)\"", file: file, line: line)
+    }
+}
