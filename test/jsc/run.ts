@@ -49,7 +49,7 @@ async function bundle(): Promise<string> {
 
 export async function benchmark({
   count = 1000,
-  rounds = 5,
+  rounds = 9,
 }: { count?: number; rounds?: number } = {}): Promise<Record<string, Sample>> {
   const directory = mkdtempSync(path.join(tmpdir(), "sveltenative-jsc-"));
   try {

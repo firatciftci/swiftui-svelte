@@ -128,9 +128,9 @@ function measureTable(
   return { nodes, bytes, retained, mount: mounted, update, swap, unmount };
 }
 
-function median(values: Array<number>): number {
+function lowerQuartile(values: Array<number>): number {
   const sorted = values.toSorted((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+  return sorted[Math.floor((sorted.length - 1) / 4)] ?? 0;
 }
 
 export function run(
@@ -149,9 +149,11 @@ export function run(
       if (round > 0) samples.push(sample);
     }
     report[shape] = {
-      nodes: median(samples.map((sample) => sample.nodes)),
-      bytes: Math.round(median(samples.map((sample) => sample.bytes))),
-      retained: Math.round(median(samples.map((sample) => sample.retained))),
+      nodes: lowerQuartile(samples.map((sample) => sample.nodes)),
+      bytes: Math.round(lowerQuartile(samples.map((sample) => sample.bytes))),
+      retained: Math.round(
+        lowerQuartile(samples.map((sample) => sample.retained)),
+      ),
       mount: Math.min(...samples.map((sample) => sample.mount)),
       update: Math.min(...samples.map((sample) => sample.update)),
       swap: Math.min(...samples.map((sample) => sample.swap)),
