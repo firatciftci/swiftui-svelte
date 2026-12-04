@@ -94,6 +94,19 @@ struct NodeStoreTests {
         #expect(texts(moved) == ["b", "c"])
     }
 
+    @Test func knowsWhetherAnyElementCarriesARotorEntry() {
+        let store = store([7, "rotor"])
+        #expect(!store.hasRotors)
+        store.apply(batch([4, 2, 5, "Headings"]))
+        #expect(store.hasRotors)
+        store.apply(batch([5, 2, 5]))
+        #expect(!store.hasRotors)
+        store.apply(batch([1, 1, 0, 6, 0, 0, 1, 7, 0, 1, 5, "Headings", 0]))
+        #expect(store.hasRotors)
+        store.apply(batch([3, 6]))
+        #expect(!store.hasRotors)
+    }
+
     @Test func removesASubtree() {
         let store = store([3, 2])
         #expect(store.root?.children.isEmpty == true)

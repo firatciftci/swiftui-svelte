@@ -161,10 +161,12 @@ struct RotorEntry: Equatable, Identifiable {
 
 struct RotorHost: ViewModifier {
     let node: Node
+    @Environment(SvelteRuntime.self) private var runtime
     @Environment(\.transitionNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        content.modifier(Rotors(rotors: ArraySlice(Accessibility.rotors(in: node)), namespace: namespace))
+        let rotors = runtime.store.hasRotors ? Accessibility.rotors(in: node) : []
+        content.modifier(Rotors(rotors: ArraySlice(rotors), namespace: namespace))
     }
 }
 

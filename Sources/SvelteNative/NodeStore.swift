@@ -9,6 +9,7 @@ final class NodeStore {
     private(set) var bundleProtocolVersion: Int?
     private(set) var isCompatible = true
     private(set) var error: String?
+    private(set) var hasRotors = false
     @ObservationIgnored private var nodes: [Int: Node] = [:]
     @ObservationIgnored private var names: Array<String> = []
     @ObservationIgnored private var dirty: Set<Int> = []
@@ -23,6 +24,9 @@ final class NodeStore {
     @ObservationIgnored private var needsHosting = false
     @ObservationIgnored private(set) var hostingPasses = 0
     @ObservationIgnored private var feedbackIDs: Set<Int> = []
+    @ObservationIgnored private var rotorIDs: Set<Int> = [] {
+        didSet { if hasRotors == rotorIDs.isEmpty { hasRotors = !rotorIDs.isEmpty } }
+    }
     @ObservationIgnored private var ownedNames: [String: Set<String>] = [:]
     @ObservationIgnored private var prerendered: Set<Int> = []
     @ObservationIgnored private var prerenderedMount: Int?
@@ -35,7 +39,11 @@ final class NodeStore {
     init(diagnostics: Diagnostics = Diagnostics()) {
         self.diagnostics = diagnostics
         signals = Signals(diagnostics: diagnostics)
-        signals.write = { [weak self] key, value in self?.nodes[key.node]?.setOwnAttribute(key.attribute, value) }
+        signals.write = { [weak self] key, value in
+            guard let self, let node = nodes[key.node] else { return }
+            node.setOwnAttribute(key.attribute, value)
+            trackRotor(node, attribute: key.attribute)
+        }
     }
 
     var nodeCount: Int { nodes.count }
@@ -62,6 +70,7 @@ final class NodeStore {
         hostIDs.formIntersection(prerendered)
         needsHosting = false
         feedbackIDs = []
+        rotorIDs.formIntersection(prerendered)
         self.ownedNames = ownedNames
         signals.reset()
     }
@@ -200,6 +209,7 @@ final class NodeStore {
                 let value = signals.apply(Signals.Key(node: id, attribute: name), value)
                 if name == "signals" { signals.register(id, value) }
                 node.setOwnAttribute(name, value)
+                trackRotor(node, attribute: name)
                 revise(node)
                 if node.isPositioned, let parent = node.parentID.flatMap({ nodes[$0] }) { parent.positionChild() }
                 if node.name == "dialog", Presenting.styles.contains(name) { registerKind(of: node) }
@@ -226,6 +236,11 @@ final class NodeStore {
         forget(node)
         if node.kind == .fragment { roots = roots.filter { $0.value !== node } }
         if let mount = prerenderedMount, roots[mount] == nil { finishHydration() }
+    }
+
+    private func trackRotor(_ node: Node, attribute: String = "rotor") {
+        guard attribute == "rotor" else { return }
+        if node.attributes["rotor"] != nil { rotorIDs.insert(node.id) } else { rotorIDs.remove(node.id) }
     }
 
     private func revise(_ node: Node) {
@@ -263,6 +278,7 @@ final class NodeStore {
             attributes[attribute] = signals.apply(Signals.Key(node: record.id, attribute: attribute), value)
         }
         node.setOwnAttributes(attributes)
+        trackRotor(node)
         for (attribute, value) in attributes {
             AttributeChecks.check(attribute, value, on: node, diagnostics: diagnostics)
         }
@@ -297,6 +313,7 @@ final class NodeStore {
         nodes[node.id] = nil
         signals.forget(node.id)
         if presentationIDs.remove(node.id) != nil { needsHosting = true }
+        rotorIDs.remove(node.id)
         var childID = node.firstID
         while let id = childID, let child = nodes[id] {
             childID = child.nextID
@@ -561,6 +578,7 @@ extension NodeStore {
         for name in edited[record.id] ?? [] { attributes[name] = node.attributes[name] }
         node.declare(record.declared)
         node.setOwnAttributes(attributes)
+        trackRotor(node)
         for (attribute, value) in record.attributes {
             AttributeChecks.check(attribute, value, on: node, diagnostics: diagnostics)
         }
@@ -584,6 +602,7 @@ extension NodeStore {
         for id in prerendered {
             nodes[id] = nil
             if presentationIDs.remove(id) != nil { needsHosting = true }
+            rotorIDs.remove(id)
         }
         hydration = claimed
         prerendered = []
