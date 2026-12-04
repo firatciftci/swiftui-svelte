@@ -8,6 +8,8 @@ interface Style {
   lineJoin: VectorShape["lineJoin"];
   fillRule: VectorShape["fillRule"];
   opacity: number;
+  fillOpacity: number;
+  strokeOpacity: number;
   transform: Matrix;
 }
 
@@ -41,6 +43,8 @@ const root: Style = {
   lineJoin: "miter",
   fillRule: "nonzero",
   opacity: 1,
+  fillOpacity: 1,
+  strokeOpacity: 1,
   transform: identity,
 };
 
@@ -149,6 +153,10 @@ function styleOf(
     lineJoin,
     fillRule: fillRule === "evenodd" ? "evenodd" : "nonzero",
     opacity: parent.opacity * Number(attributes.get("opacity") ?? 1),
+    fillOpacity: Number(attributes.get("fill-opacity") ?? parent.fillOpacity),
+    strokeOpacity: Number(
+      attributes.get("stroke-opacity") ?? parent.strokeOpacity,
+    ),
     transform: combine(
       parent.transform,
       transformOf(attributes.get("transform"), name),
@@ -239,6 +247,15 @@ function attributesOf(raw: string): Map<string, string> {
   const attributes = new Map<string, string>();
   for (const [, name = "", double, single] of raw.matchAll(attributePattern))
     attributes.set(name, double ?? single ?? "");
+  const declarations = (attributes.get("style") ?? "").split(";");
+  for (const declaration of declarations) {
+    const colon = declaration.indexOf(":");
+    if (colon !== -1)
+      attributes.set(
+        declaration.slice(0, colon).trim(),
+        declaration.slice(colon + 1).trim(),
+      );
+  }
   return attributes;
 }
 
@@ -270,10 +287,28 @@ function shapeOf(
   attributes: Map<string, string>,
   parent: Style,
   name: string,
-): VectorShape | undefined {
+): Array<VectorShape> {
   const d = pathData(tag, attributes);
-  if (d == null) return undefined;
-  return { d, ...styleOf(parent, attributes, name) };
+  if (d == null) return [];
+  const { fillOpacity, strokeOpacity, ...style } = styleOf(
+    parent,
+    attributes,
+    name,
+  );
+  const hasFill = style.fill !== "none";
+  const hasStroke = style.stroke !== "none";
+  if (!hasFill || !hasStroke || fillOpacity === strokeOpacity)
+    return [
+      {
+        d,
+        ...style,
+        opacity: style.opacity * (hasFill ? fillOpacity : strokeOpacity),
+      },
+    ];
+  return [
+    { d, ...style, stroke: "none", opacity: style.opacity * fillOpacity },
+    { d, ...style, fill: "none", opacity: style.opacity * strokeOpacity },
+  ];
 }
 
 function unsupported(
@@ -322,8 +357,9 @@ function useShape(
     ...style,
     transform: combine(style.transform, offset),
   };
-  const shape = shapeOf(target.tag, target.attributes, placed, walk.name);
-  if (shape != null) walk.shapes.push(shape);
+  walk.shapes.push(
+    ...shapeOf(target.tag, target.attributes, placed, walk.name),
+  );
 }
 
 function openTag(walk: Walk, tag: Tag): void {
@@ -348,8 +384,7 @@ function openTag(walk: Walk, tag: Tag): void {
     return;
   }
   if (!shapeTags.has(tag.name)) throw unsupported(walk.name, tag.name, false);
-  const shape = shapeOf(tag.name, attributes, parent, walk.name);
-  if (shape != null) walk.shapes.push(shape);
+  walk.shapes.push(...shapeOf(tag.name, attributes, parent, walk.name));
 }
 
 export function parseVector(markup: string, name: string): VectorIcon {

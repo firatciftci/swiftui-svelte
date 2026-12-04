@@ -2404,7 +2404,7 @@ export interface NativeElements {
   };
   /** An icon from an icon set: an SF Symbol on Apple platforms, or a vector icon drawn as a native path. */
   "sn-icon": Modifiers & {
-    /** The icon, as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or an alias such as `favorite`. A name without a set uses the platform's default set. Without `name`, the `sn-icon` draws its children instead, which is how an `sn-label` gets an icon you draw yourself. */
+    /** You can give the icon as `set:name` such as `lucide:heart`, `sf:heart.fill`, or `app:logo`, or as an alias such as `favorite`. A name without a set has to be an alias or appear in the plugin's `icons.include`, in which case it resolves in the platform's default set. If the plugin has no `icons` option, that default set is `sf` on iOS and `material-symbols` on Android and the web. Without `name`, the `sn-icon` draws its children instead, which is how an `sn-label` gets an icon you draw yourself. */
     name?: IconName;
     /** The icon on iOS, when it differs from `name`, such as `sf:heart.fill`. */
     ios?: IconName;

@@ -1,5 +1,5 @@
 import type { AST } from "svelte/compiler";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "svelte/compiler";
 import type {
@@ -285,16 +285,6 @@ function slotOf(
   return attribute === "name" ? "name" : platformOf(attribute);
 }
 
-function useIn(
-  slot: "name" | IconPlatform,
-  name: string,
-  where: string,
-): IconUse {
-  return slot === "name"
-    ? { name, overrides: {}, where }
-    : { overrides: { [slot]: name }, where };
-}
-
 function usesOf(
   element: AST.RegularElement,
   where: string,
@@ -302,45 +292,86 @@ function usesOf(
 ): Array<IconUse> {
   const line = source.slice(0, element.start).split("\n").length;
   const at = `${where}:${line}`;
-  const use: IconUse = { overrides: {}, where: at };
-  const alternatives: Array<IconUse> = [];
+  let uses: Array<IconUse> = [{ overrides: {}, where: at }];
   for (const attribute of element.attributes) {
     if (attribute.type !== "Attribute") continue;
     const slot = slotOf(element, attribute.name);
-    const [text, ...others] = staticTexts(attribute.value);
-    if (slot == null || text == null) continue;
-    if (slot === "name") use.name = text;
-    else use.overrides[slot] = text;
-    for (const other of others) alternatives.push(useIn(slot, other, at));
+    const texts = staticTexts(attribute.value);
+    if (slot == null || texts.length === 0) continue;
+    uses = texts.flatMap((text) =>
+      uses.map((use) =>
+        slot === "name"
+          ? { ...use, name: text }
+          : { ...use, overrides: { ...use.overrides, [slot]: text } },
+      ),
+    );
   }
-  return [use, ...alternatives];
+  return uses;
+}
+
+function usesInFile(file: string, root: string): Array<IconUse> {
+  const source = readFileSync(file, "utf8");
+  let ast: unknown;
+  try {
+    ast = parse(source, { modern: true });
+  } catch {
+    return [];
+  }
+  const where = path.relative(root, file);
+  const uses = iconElements(ast).flatMap((element) =>
+    usesOf(element, where, source),
+  );
+  const fragment =
+    typeof ast === "object" && ast != null && "fragment" in ast
+      ? ast.fragment
+      : undefined;
+  const at = (start: number): string =>
+    `${where}:${String(source.slice(0, start).split("\n").length)}`;
+  return [...uses, ...propertyUses(fragment, at)];
+}
+
+export function iconScanner(
+  folder: string,
+  root: string,
+): {
+  uses: () => Array<IconUse>;
+  refresh: (file: string) => void;
+  reset: () => void;
+} {
+  const files = new Map<string, Array<IconUse>>();
+  let isScanned = false;
+  const read = (file: string): void => {
+    if (existsSync(file)) files.set(file, usesInFile(file, root));
+    else files.delete(file);
+  };
+  const reset = (): void => {
+    files.clear();
+    isScanned = false;
+  };
+  return {
+    uses() {
+      if (!isScanned) {
+        const entries = readdirSync(folder, {
+          encoding: "utf8",
+          recursive: true,
+        });
+        for (const entry of entries)
+          if (entry.endsWith(".svelte")) read(path.join(folder, entry));
+        isScanned = true;
+      }
+      const all: Array<IconUse> = [];
+      for (const found of files.values()) all.push(...found);
+      return all;
+    },
+    refresh(file) {
+      if (isScanned && file.endsWith(".svelte")) read(file);
+    },
+    reset,
+  };
 }
 
 export function scanIconUses(folder: string, root: string): Array<IconUse> {
-  const uses: Array<IconUse> = [];
-  const entries = readdirSync(folder, { encoding: "utf8", recursive: true });
-  for (const entry of entries) {
-    if (!entry.endsWith(".svelte")) continue;
-    const file = path.join(folder, entry);
-    const source = readFileSync(file, "utf8");
-    let ast: unknown;
-    try {
-      ast = parse(source, { modern: true });
-    } catch {
-      continue;
-    }
-    const where = path.relative(root, file);
-    for (const element of iconElements(ast))
-      uses.push(...usesOf(element, where, source));
-    const fragment =
-      typeof ast === "object" && ast != null && "fragment" in ast
-        ? ast.fragment
-        : undefined;
-    const at = (start: number): string =>
-      `${where}:${String(source.slice(0, start).split("\n").length)}`;
-    uses.push(...propertyUses(fragment, at));
-  }
-  return uses;
+  return iconScanner(folder, root).uses();
 }
 
 export function includedUses(include: Array<string>): Array<IconUse> {

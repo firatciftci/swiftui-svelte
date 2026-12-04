@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { IconsOptions, VectorIcon } from "../src/icons/types.ts";
@@ -7,6 +8,7 @@ import {
   iconContext,
   iconProblems,
   iconRegistry,
+  iconScanner,
   iconsModule,
   iconTypes,
   includedUses,
@@ -116,6 +118,27 @@ describe("icon sets", () => {
       fill: "none",
       stroke: "#ff0000",
       strokeWidth: 0.5,
+    });
+  });
+
+  it("folder sets keep style attributes and fill and stroke opacity", () => {
+    const [styled, rect, split, stroked] = vectorOf("app:styled", "web").shapes;
+    expect(styled).toMatchObject({
+      fill: "#00ff00",
+      stroke: "#0000ff",
+      strokeWidth: 2,
+      opacity: 0.5,
+    });
+    expect(rect).toMatchObject({ fill: "#ff0000", opacity: 0.4 });
+    expect(split).toMatchObject({
+      fill: "#ff00ff",
+      stroke: "none",
+      opacity: 0.25,
+    });
+    expect(stroked).toMatchObject({
+      fill: "none",
+      stroke: "#00ffff",
+      opacity: 0.75,
     });
   });
 
@@ -270,5 +293,70 @@ describe("iconTypes", () => {
     expect(types).toContain('"lucide:star"');
     expect(types).toContain(`\`app:\${string}\``);
     expect(types).not.toContain(`\`fontawesome:\${string}\``);
+  });
+});
+
+function temporaryProject(files: Record<string, string>): string {
+  const directory = mkdtempSync(path.join(tmpdir(), "sn-icons-"));
+  for (const [name, source] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(directory, name)), { recursive: true });
+    writeFileSync(path.join(directory, name), source);
+  }
+  return directory;
+}
+
+describe("conditional icon names", () => {
+  const directory = temporaryProject({
+    "A.svelte": `<sn-icon name={on ? "sf:heart.fill" : "sf:star.fill"} android="lucide:bell" web="lucide:bell"></sn-icon>`,
+    "B.svelte": `<sn-icon name="lucide:heart" ios={on ? "sf:pin" : "sf:pin.fill"}></sn-icon>`,
+  });
+
+  it("every branch keeps the platform overrides of its element", () => {
+    const uses = scanIconUses(directory, directory);
+    expect(iconProblems(context, uses)).toEqual([]);
+    expect(Object.keys(iconRegistry(context, uses, [], "android"))).toEqual([
+      "lucide:bell",
+      "lucide:heart",
+    ]);
+    expect(
+      Object.keys(iconRegistry(context, uses, [], "ios")).toSorted((a, b) =>
+        a.localeCompare(b),
+      ),
+    ).toEqual(["sf:heart.fill", "sf:pin", "sf:pin.fill", "sf:star.fill"]);
+  });
+});
+
+describe("iconScanner", () => {
+  it("a refresh rereads only the file that changed", () => {
+    const directory = temporaryProject({
+      "A.svelte": `<sn-icon name="lucide:heart"></sn-icon>`,
+      "B.svelte": `<sn-icon name="lucide:star"></sn-icon>`,
+    });
+    const scanner = iconScanner(directory, directory);
+    const names = (): Array<string | undefined> =>
+      scanner
+        .uses()
+        .map((use) => use.name)
+        .toSorted((a = "", b = "") => a.localeCompare(b));
+    expect(names()).toEqual(["lucide:heart", "lucide:star"]);
+    writeFileSync(
+      path.join(directory, "A.svelte"),
+      `<sn-icon name="lucide:bell"></sn-icon>`,
+    );
+    writeFileSync(
+      path.join(directory, "B.svelte"),
+      `<sn-icon name="lucide:moon"></sn-icon>`,
+    );
+    scanner.refresh(path.join(directory, "A.svelte"));
+    expect(names()).toEqual(["lucide:bell", "lucide:star"]);
+    scanner.refresh(path.join(directory, "C.svelte"));
+    writeFileSync(
+      path.join(directory, "C.svelte"),
+      `<sn-icon name="lucide:sun"></sn-icon>`,
+    );
+    scanner.refresh(path.join(directory, "C.svelte"));
+    expect(names()).toEqual(["lucide:bell", "lucide:star", "lucide:sun"]);
+    scanner.reset();
+    expect(names()).toEqual(["lucide:bell", "lucide:moon", "lucide:sun"]);
   });
 });

@@ -20,10 +20,10 @@ import {
   iconContext,
   iconProblems,
   iconRegistry,
+  iconScanner,
   iconsModule,
   iconTypes,
   includedUses,
-  scanIconUses,
 } from "./icons/resolve.ts";
 import { materialSymbols, sf } from "./icons/sets.ts";
 import { annotate } from "./locations.ts";
@@ -127,11 +127,11 @@ export function svelteNative({
     default: { [platform]: platform === "ios" ? "sf" : "material-symbols" },
   };
   const iconSets = iconContext(iconOptions);
+  let scanner: ReturnType<typeof iconScanner> | undefined;
+  const scan = (): ReturnType<typeof iconScanner> =>
+    (scanner ??= iconScanner(source(), root));
   const iconsTable = (): { code: string; problems: Array<string> } => {
-    const uses = [
-      ...scanIconUses(source(), root),
-      ...includedUses(iconOptions.include ?? []),
-    ];
+    const uses = [...scan().uses(), ...includedUses(iconOptions.include ?? [])];
     return {
       code: iconsModule(
         iconRegistry(iconSets, uses, iconOptions.include ?? [], platform),
@@ -315,6 +315,7 @@ export function svelteNative({
       requireRunes(config.plugins);
     },
     buildStart() {
+      scan().reset();
       syncTypes(logger);
       if (!existsSync(path.resolve(root, entry))) {
         throw new Error(
@@ -429,6 +430,7 @@ export function svelteNative({
         )
           syncTypes(server.config.logger);
         if (!file.endsWith(".svelte") || !file.startsWith(source())) return;
+        scan().refresh(file);
         const { code, problems } = iconsTable();
         const graph = server.environments[nativeEnvironment]?.moduleGraph;
         const module = graph?.getModuleById(`\0${iconsId}`);
