@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import modifiers from "../modifiers.ts";
 
   const {
@@ -12,31 +10,28 @@
     style,
     disabled,
     children,
-    sn_label,
-    sn_this,
+    label,
     ...rest
   }: NativeElements["sn-control-group"] & {
     children?: Snippet;
-    sn_label?: Snippet;
-    sn_this?: ThisBinding;
+    label?: Snippet;
   } = $props();
 
   const id = $props.id();
 </script>
 
 <div
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-control-group", className]}
   {style}
   {...modifiers.disabled(disabled)}
   role="group"
-  aria-label={sn_label == null ? title : undefined}
-  aria-labelledby={sn_label == null ? undefined : `${id}-label`}
+  aria-label={label == null ? title : undefined}
+  aria-labelledby={label == null ? undefined : `${id}-label`}
   data-testid={testid}
 >
-  {#if sn_label != null}
-    <span class="sn-visually-hidden" id="{id}-label">{@render sn_label()}</span>
+  {#if label != null}
+    <span class="sn-visually-hidden" id="{id}-label">{@render label()}</span>
   {/if}
   {@render children?.()}
 </div>

@@ -3,8 +3,6 @@
   import { onDestroy } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { getInspectorHost, hasInspectorHost } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
@@ -25,12 +23,10 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
   }: NativeElements["sn-inspector"] & {
     presented?: boolean;
     children?: Snippet;
-    sn_this?: ThisBinding;
   } = $props();
 
   const narrow = new MediaQuery("width < 48rem", false);
@@ -57,7 +53,6 @@
 
 {#snippet column()}
   <aside
-    {@attach bindThis(sn_this)}
     {...modifiers.forwarded(rest)}
     class={["sn-inspector", className]}
     style={[modifiers.columnWidth(columnwidth), style]
@@ -84,7 +79,7 @@
       class={className}
       {style}
       {disabled}
-      {sn_this}
+      {...modifiers.forwarded(rest)}
       oncancel={dismiss}
     >
       {@render children?.()}

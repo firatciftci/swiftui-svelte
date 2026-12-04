@@ -2,10 +2,8 @@
   import type { Snippet } from "svelte";
   import { onDestroy, tick, untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { Below, ScreenHandle } from "../context.svelte.ts";
   import { getRouteStack, hasRouteStack } from "../../kit/route-stack.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import {
     columnStyle,
     getScreen,
@@ -30,13 +28,11 @@
     style,
     disabled,
     children,
-    sn_this,
-    sn_column,
+    column,
     ...rest
   }: NativeElements["sn-stack"] & {
     children?: Snippet;
-    sn_this?: ThisBinding;
-    sn_column?: number;
+    column?: number;
   } = $props();
 
   let element: HTMLDivElement | undefined = $state();
@@ -71,18 +67,18 @@
       return stack.screens[stack.top]?.title ?? "";
     },
     get column() {
-      return sn_column;
+      return column;
     },
     focus: () => stack.screens[stack.top]?.focus(),
   };
   if (split != null) onDestroy(split.add(handle));
 
   function below(): Below | null {
-    const column = split?.depthOf(handle) ?? 0;
-    if (split == null || column < 1) return null;
+    const depth = split?.depthOf(handle) ?? 0;
+    if (split == null || depth < 1) return null;
     return {
-      title: split.at(column - 1)?.title ?? "",
-      back: () => split.back(column - 1),
+      title: split.at(depth - 1)?.title ?? "",
+      back: () => split.back(depth - 1),
     };
   }
 
@@ -128,7 +124,6 @@
 
 <div
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-stack", className]}
   style={split == null ? style : columnStyle(columnwidth, style)}

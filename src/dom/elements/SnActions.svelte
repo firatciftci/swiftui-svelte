@@ -1,7 +1,8 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import Passthrough from "./Passthrough.svelte";
 
-  const { sn_tag }: { sn_tag?: string } = $props();
+  const { children: _, ...attachments }: { children?: Snippet } = $props();
 </script>
 
-<Passthrough {sn_tag} />
+<Passthrough name="sn-actions" {...attachments} />

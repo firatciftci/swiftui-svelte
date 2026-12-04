@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
-  const { sn_tag, children }: { sn_tag: string; children?: Snippet } = $props();
+  const { name, children }: { name: string; children?: Snippet } = $props();
 </script>
 
 {#if import.meta.env.DEV}
@@ -10,9 +10,9 @@
     href="https://github.com/sveltenative/sveltenative/blob/main/documentation/docs/20-web/10-web-differences.md#elements-without-a-web-version"
     target="_blank"
     rel="noreferrer"
-    data-sn-placeholder={sn_tag}
+    data-sn-placeholder={name}
   >
-    <code>&lt;{sn_tag}&gt;</code> has no web version
+    <code>&lt;{name}&gt;</code> has no web version
   </a>
 {/if}
 {@render children?.()}

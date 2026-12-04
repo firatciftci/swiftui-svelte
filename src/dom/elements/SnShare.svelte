@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import modifiers from "../modifiers.ts";
   import { copiedText, isEmpty, shareData, sharedItems } from "../share.ts";
   import { strings } from "../strings.ts";
@@ -18,12 +16,10 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
   }: Omit<NativeElements["sn-share"], "item"> & {
     item?: unknown;
     children?: Snippet;
-    sn_this?: ThisBinding;
   } = $props();
 
   let canShare = $state(true);
@@ -98,7 +94,6 @@
 </script>
 
 <button
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   type="button"
   class={["sn-share", className]}

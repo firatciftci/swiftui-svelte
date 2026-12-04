@@ -1,12 +1,12 @@
 const folder = `${import.meta.dirname.replaceAll("\\", "/")}/web/`;
 const shared = ["x", "y", "series", "color", "opacity", "label"];
 const marks = {
-  barmark: [...shared, "stacking", "radius"],
-  linemark: [...shared, "interpolation", "symbol", "linewidth"],
-  pointmark: [...shared, "symbol", "size"],
-  areamark: [...shared, "stacking", "interpolation"],
-  rulemark: ["x", "y", "color", "opacity", "label", "linewidth"],
-  sectormark: [
+  bar: [...shared, "stacking", "radius"],
+  line: [...shared, "interpolation", "symbol", "linewidth"],
+  point: [...shared, "symbol", "size"],
+  area: [...shared, "stacking", "interpolation"],
+  rule: ["x", "y", "color", "opacity", "label", "linewidth"],
+  sector: [
     "angle",
     "series",
     "color",
@@ -38,9 +38,10 @@ export const charts = [
       "onsectorselectionchange",
     ],
   },
-  ...Object.entries(marks).map(([name, attributes]) => ({
-    name,
+  ...Object.entries(marks).map(([mark, attributes]) => ({
+    name: `${mark}mark`,
     component: `${folder}Mark.svelte`,
     attributes,
+    props: { mark },
   })),
 ];

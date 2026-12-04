@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import {
     getScreen,
     hasScreen,
@@ -21,12 +19,8 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-link"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-link"] & { children?: Snippet } = $props();
 
   let element: HTMLButtonElement | undefined = $state();
 
@@ -37,7 +31,6 @@
 
 <button
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   type="button"
   class={["sn-link", className]}

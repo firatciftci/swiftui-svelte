@@ -1,10 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { onMount, setContext, untrack } from "svelte";
-  import type { ThisBinding } from "@sveltenative/core/dom/addon";
   import type { NativeElements } from "@sveltenative/core/elements";
   import {
-    bindThis,
     colorOf,
     emit,
     isSet,
@@ -36,12 +34,8 @@
     style,
     disabled,
     children,
-    sn_this,
-  }: NativeElements["chart"] & {
-    children?: Snippet;
-    sn_tag?: string;
-    sn_this?: ThisBinding;
-  } = $props();
+    ...rest
+  }: NativeElements["chart"] & { children?: Snippet } = $props();
 
   const entries: Array<ChartEntry> = [];
   let snapshot = $state.raw<ReadonlyArray<ChartEntry>>([]);
@@ -177,7 +171,7 @@
 
 <div
   bind:this={root}
-  {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-chart", className]}
   {style}
   data-testid={testid}

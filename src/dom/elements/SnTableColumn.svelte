@@ -1,19 +1,12 @@
 <script lang="ts">
   import { onDestroy, untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { ColumnHandle } from "../table.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import modifiers from "../modifiers.ts";
   import { getTable } from "../table.svelte.ts";
 
-  const {
-    id,
-    title,
-    width,
-    sn_this,
-    ...rest
-  }: NativeElements["sn-table-column"] & { sn_this?: ThisBinding } = $props();
+  const { id, title, width, ...rest }: NativeElements["sn-table-column"] =
+    $props();
 
   const table = getTable();
   const handle: ColumnHandle = {};
@@ -24,7 +17,6 @@
 </script>
 
 <th
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   {@attach (node) => untrack(() => table.place(handle, node))}
   class="sn-table-column"

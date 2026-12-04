@@ -1,15 +1,14 @@
 import type { Attachment } from "svelte/attachments";
 import { untrack } from "svelte";
 
-export type ThisBinding = {
+type ThisBinding = {
   get: (...parts: Array<unknown>) => unknown;
   set: (element: Element | null, ...parts: Array<unknown>) => void;
   parts?: () => Array<unknown>;
 };
 
-export function bindThis(binding: ThisBinding | undefined): Attachment {
+export default function bindThis(binding: ThisBinding): Attachment {
   return (element) => {
-    if (binding == null) return;
     let parts: Array<unknown> | undefined;
     $effect.pre(() => {
       const previous = parts;

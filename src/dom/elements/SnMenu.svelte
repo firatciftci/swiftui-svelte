@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { hasMenu, setMenu } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
@@ -18,13 +16,11 @@
     style,
     disabled,
     children,
-    sn_label,
-    sn_this,
+    label,
     ...rest
   }: NativeElements["sn-menu"] & {
     children?: Snippet;
-    sn_label?: Snippet;
-    sn_this?: ThisBinding;
+    label?: Snippet;
   } = $props();
 
   const id = $props.id();
@@ -197,7 +193,6 @@
 
 <div
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-menu", className]}
   {style}
@@ -226,8 +221,8 @@
         }}
     onkeydown={onTriggerKey}
   >
-    {#if sn_label != null}
-      {@render sn_label()}
+    {#if label != null}
+      {@render label()}
     {:else}
       {#if icon != null}<SnIcon name={icon} />{/if}
       {#if title != null}<span

@@ -13,9 +13,7 @@
   import { on } from "svelte/events";
   import { MediaQuery } from "svelte/reactivity";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { Detent } from "../modifiers.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import {
     getScreen,
     hasScreen,
@@ -44,12 +42,8 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["dialog"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["dialog"] & { children?: Snippet } = $props();
 
   const id = $props.id();
   const anchorName = `--sn-anchor-${id}`;
@@ -443,7 +437,6 @@
 <svelte:element
   this={"dialog"}
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   {...attributes}
   {...typeof window === "undefined" && open ? { open: true } : {}}

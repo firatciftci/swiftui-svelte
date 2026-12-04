@@ -8,6 +8,7 @@ import {
   shouldMove,
   spanOf,
   styleFor,
+  stylesOf,
   targetOf,
   wrapLongitude,
   zoomFor,
@@ -182,6 +183,24 @@ describe("map styles", () => {
     expect(none.warning).toMatch(/plain background.*maps\(\{ style \}\)/);
   });
 
+  it("reads the style URLs from the config that maps() registers", () => {
+    expect(stylesOf({ style: "/style.json" })).toBe("/style.json");
+    expect(stylesOf({ style: { imagery: "/imagery.json" } })).toEqual({
+      imagery: "/imagery.json",
+    });
+    for (const config of [
+      undefined,
+      null,
+      { style: null },
+      { style: "" },
+      { style: 3 },
+      { style: ["/style.json"] },
+      { style: { satellite: "/s.json" } },
+      { style: { imagery: 3 } },
+    ])
+      expect(stylesOf(config)).toBeUndefined();
+  });
+
   it("takes style URLs only from maps() and rejects anything else", () => {
     const [view] = maps({ style: "/style.json" });
     expect(view?.config).toEqual({ style: "/style.json" });
@@ -195,7 +214,7 @@ describe("map styles", () => {
 });
 
 describe("the web preprocess with the maps components", () => {
-  it("passes the style config only from maps() and lowers only modifiers", async () => {
+  it("keeps the style config out of the markup and lowers only modifiers", async () => {
     const processed = await svelteNativeWebPreprocess({
       components: maps({ style: "/style.json" }),
     }).markup?.({
@@ -205,10 +224,10 @@ describe("the web preprocess with the maps components", () => {
     });
     const code = processed?.code ?? "";
     expect(code).toContain(
-      '<SvelteNative_mapview sn_tag="mapview" sn_config={{"style":"/style.json"}} latitude={41} longitude={29} span={0.2} style="height: 300px" testid="map">',
+      '<SvelteNative_mapview latitude={41} longitude={29} span={0.2} style="height: 300px" testid="map">',
     );
     expect(code).toContain(
-      '<SvelteNative_mapmarker sn_tag="mapmarker" title="Istanbul" latitude={41} longitude={29} symbol="mappin" />',
+      '<SvelteNative_mapmarker title="Istanbul" latitude={41} longitude={29} symbol="mappin" />',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code, { generate })).not.toThrow();

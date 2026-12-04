@@ -1,9 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { DetailHandler, NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { Selected, Tag } from "../selection.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers, { isSet } from "../modifiers.ts";
   import { RowSelection } from "../selection.ts";
@@ -20,8 +18,7 @@
     style,
     disabled,
     children,
-    sn_columns,
-    sn_this,
+    columns,
     ...rest
   }: Omit<
     NativeElements["sn-table"],
@@ -31,8 +28,7 @@
     selection?: Tag | null | Array<Tag>;
     onselectionchange?: DetailHandler<Tag | null> | DetailHandler<Array<Tag>>;
     children?: Snippet;
-    sn_columns?: Snippet;
-    sn_this?: ThisBinding;
+    columns?: Snippet;
   } = $props();
 
   let element: HTMLDivElement | undefined = $state();
@@ -65,7 +61,6 @@
 
 <div
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-table", className]}
   {style}
@@ -86,7 +81,7 @@
   >
     <thead>
       <tr {@attach table.observe}>
-        {@render sn_columns?.()}
+        {@render columns?.()}
       </tr>
     </thead>
     <tbody bind:this={table.body}>

@@ -1,6 +1,4 @@
 <script lang="ts">
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { getTimeline, hasTimeline } from "../context.svelte.ts";
   import { instantOf } from "../days.ts";
   import modifiers, { isSet } from "../modifiers.ts";
@@ -15,31 +13,23 @@
     class: className,
     style,
     disabled,
-    sn_style,
-    sn_this,
+    format,
     ...rest
   }: Record<string, unknown> & {
     class?: string;
     style?: string;
     testid?: string;
-    sn_style?: unknown;
-    sn_this?: ThisBinding;
+    format?: unknown;
   } = $props();
 
   const timeline = hasTimeline() ? getTimeline() : null;
   const drawn = new Date();
   let now = $state(drawn);
 
-  const isTicking = $derived(
-    typeof sn_style === "string" && ticking.has(sn_style),
-  );
+  const isTicking = $derived(typeof format === "string" && ticking.has(format));
   const date = $derived(instantOf(datetime) ?? timeline?.date ?? drawn);
   const text = $derived(
-    formatTime(date, now, {
-      style: sn_style,
-      date: dateStyle,
-      time: timeStyle,
-    }),
+    formatTime(date, now, { style: format, date: dateStyle, time: timeStyle }),
   );
 
   $effect(() => {
@@ -53,7 +43,6 @@
 <svelte:element
   this={"time"}
   {...rest}
-  {@attach bindThis(sn_this)}
   datetime={date.toISOString()}
   class={["sn-time", className, { "sn-time-tabular": isSet(monospaceddigit) }]}
   {style}

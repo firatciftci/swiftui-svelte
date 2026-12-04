@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
   import { strings } from "../strings.ts";
@@ -17,12 +15,8 @@
     presented = $bindable(false),
     onpresentedchange,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-search"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-search"] & { children?: Snippet } = $props();
 
   let element: HTMLElement | undefined = $state();
 
@@ -64,12 +58,7 @@
   }
 </script>
 
-<search
-  bind:this={element}
-  {@attach bindThis(sn_this)}
-  {...modifiers.forwarded(rest)}
-  class="sn-search"
->
+<search bind:this={element} {...modifiers.forwarded(rest)} class="sn-search">
   <form
     action=""
     onsubmit={(event) => {

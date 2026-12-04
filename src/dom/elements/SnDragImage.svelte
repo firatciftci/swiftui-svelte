@@ -1,15 +1,9 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import modifiers from "../modifiers.ts";
 
-  const {
-    children,
-    sn_this,
-    ...rest
-  }: { children?: Snippet; sn_this?: ThisBinding } = $props();
+  const { children, ...rest }: { children?: Snippet } = $props();
 
   const imagesTheDrag: Attachment<HTMLDivElement> = (image) => {
     const target = image.parentElement;
@@ -22,7 +16,6 @@
 </script>
 
 <div
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   {@attach imagesTheDrag}
   class="sn-drag-image"

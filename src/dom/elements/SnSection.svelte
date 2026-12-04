@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { editModeOf, hasMenu } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
@@ -21,17 +19,13 @@
     style,
     disabled,
     children,
-    sn_header,
-    sn_footer,
-    sn_actions,
-    sn_this,
+    actions,
     ...rest
-  }: NativeElements["sn-section"] & {
+  }: Omit<NativeElements["sn-section"], "header" | "footer"> & {
+    header?: string | Snippet;
+    footer?: string | Snippet;
     children?: Snippet;
-    sn_header?: Snippet;
-    sn_footer?: Snippet;
-    sn_actions?: Snippet;
-    sn_this?: ThisBinding;
+    actions?: Snippet;
   } = $props();
 
   let element: HTMLElement | undefined = $state();
@@ -53,7 +47,7 @@
   setRow(null);
   const isCollapsible = $derived(expanded != null || onexpandedchange != null);
   const isOpen = $derived(expanded ?? true);
-  const hasHeader = $derived(sn_header != null || header != null);
+  const hasHeader = $derived(header != null);
 
   function toggle(): void {
     expanded = !isOpen;
@@ -64,13 +58,12 @@
 {#if isMenu}
   <ul
     bind:this={element}
-    {@attach bindThis(sn_this)}
     {...modifiers.forwarded(rest)}
     class={["sn-menu-group", className]}
     {style}
     {...modifiers.disabled(disabled)}
     role="group"
-    aria-label={header}
+    aria-label={typeof header === "string" ? header : undefined}
     data-testid={testid}
   >
     {@render children?.()}
@@ -78,7 +71,6 @@
 {:else}
   <section
     bind:this={element}
-    {@attach bindThis(sn_this)}
     {...modifiers.forwarded(rest)}
     class={["sn-section", className]}
     {style}
@@ -95,11 +87,11 @@
             aria-controls="{id}-rows"
             onclick={toggle}
           >
-            {#if sn_header != null}{@render sn_header()}{:else}{header}{/if}
+            {#if typeof header === "function"}{@render header()}{:else}{header}{/if}
             <Glyph name={isOpen ? "expand" : "forward"} />
           </button>
-        {:else if sn_header != null}
-          {@render sn_header()}
+        {:else if typeof header === "function"}
+          {@render header()}
         {:else}
           {header}
         {/if}
@@ -113,13 +105,13 @@
       hidden={!isOpen}
     >
       {@render children?.()}
-      {#if sn_actions != null}
-        <li class="sn-section-actions-row">{@render sn_actions()}</li>
+      {#if actions != null}
+        <li class="sn-section-actions-row">{@render actions()}</li>
       {/if}
     </ul>
     {#if !isCollapsible}
-      {#if sn_footer != null}
-        <div class="sn-section-footer">{@render sn_footer()}</div>
+      {#if typeof footer === "function"}
+        <div class="sn-section-footer">{@render footer()}</div>
       {:else if footer != null}
         <p class="sn-section-footer">{footer}</p>
       {/if}

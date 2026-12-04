@@ -1,21 +1,16 @@
 <script lang="ts">
   import { getContext } from "svelte";
-  import type { ThisBinding } from "@sveltenative/core/dom/addon";
-  import { bindThis } from "@sveltenative/core/dom/addon";
+  import { modifiers } from "@sveltenative/core/dom/addon";
   import type { ChartEntry, ChartRegistry } from "./chart.ts";
   import { chartKey } from "./chart.ts";
 
-  const {
-    sn_tag,
-    sn_this,
-    ...attributes
-  }: Record<string, unknown> & { sn_tag: string; sn_this?: ThisBinding } =
+  const { mark, ...attributes }: Record<string, unknown> & { mark: string } =
     $props();
 
   const chart = getContext<ChartRegistry | undefined>(chartKey);
   const entry: ChartEntry = {
     get kind() {
-      return sn_tag;
+      return `${mark}mark`;
     },
     get attributes() {
       return attributes;
@@ -40,4 +35,4 @@
   }
 </script>
 
-<span hidden {@attach anchor} {@attach bindThis(sn_this)}></span>
+<span hidden {@attach anchor} {...modifiers.forwarded(attributes)}></span>

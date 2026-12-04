@@ -924,7 +924,7 @@ function appearance(values: Values): Declarations {
   const mask = maskOf(values.mask);
   return [
     ...background(values.background),
-    ...imageFit(values.sn_fit),
+    ...imageFit(values.fit),
     ...(radius == null
       ? []
       : ([

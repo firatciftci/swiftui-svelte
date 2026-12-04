@@ -117,7 +117,7 @@ describe("the web preprocess", () => {
       '<sn-label title="Unread"><sn-icon><span>●</span></sn-icon></sn-label>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnLabel title="Unread">{#snippet sn_icon()}<span>●</span>{/snippet}</SvelteNative_SnLabel>',
+      '<SvelteNative_SnLabel title="Unread">{#snippet icon()}<span>●</span>{/snippet}</SvelteNative_SnLabel>',
     );
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
@@ -126,7 +126,7 @@ describe("the web preprocess", () => {
     const code = await transform(
       '<sn-label title="Inbox"><sn-icon name="lucide:inbox" /></sn-label>',
     );
-    expect(code).toContain("{#snippet sn_icon()}");
+    expect(code).toContain("{#snippet icon()}");
     expect(code).toContain('name="lucide:inbox"');
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
@@ -136,7 +136,7 @@ describe("the web preprocess", () => {
       '<script>let items = [];</script><sn-list><sn-section footer="Two"><header><b>Mail</b></header>{#each items as item (item)}<a href="/{item}">{item}</a>{/each}</sn-section><sn-search></sn-search>{#if items.length === 0}<sn-empty />{/if}</sn-list>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnSection footer="Two">{#snippet sn_header()}<b>Mail</b>{/snippet}{#each items as item (item)}<SvelteNative_SnRow><a href="/{item}">{item}</a></SvelteNative_SnRow>{/each}</SvelteNative_SnSection>',
+      '<SvelteNative_SnSection footer="Two">{#snippet header()}<b>Mail</b>{/snippet}{#each items as item (item)}<SvelteNative_SnRow><a href="/{item}">{item}</a></SvelteNative_SnRow>{/each}</SvelteNative_SnSection>',
     );
     expect(code).toContain(
       "<SvelteNative_SnList><SvelteNative_SnRow><SvelteNative_SnSection",
@@ -190,10 +190,10 @@ describe("the web preprocess", () => {
       '<sn-list><sn-section header="Fruit"><p>Fig</p><sn-section-actions><button>Add</button></sn-section-actions></sn-section></sn-list><sn-control-group title="Zoom"><label>Size</label><button>In</button></sn-control-group>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnSection header="Fruit">{#snippet sn_actions()}<SvelteNative_SnSectionActions><button>Add</button></SvelteNative_SnSectionActions>{/snippet}<SvelteNative_SnRow><p>Fig</p></SvelteNative_SnRow></SvelteNative_SnSection>',
+      '<SvelteNative_SnSection header="Fruit">{#snippet actions()}<SvelteNative_SnSectionActions><button>Add</button></SvelteNative_SnSectionActions>{/snippet}<SvelteNative_SnRow><p>Fig</p></SvelteNative_SnRow></SvelteNative_SnSection>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnControlGroup title="Zoom">{#snippet sn_label()}Size{/snippet}<button>In</button></SvelteNative_SnControlGroup>',
+      '<SvelteNative_SnControlGroup title="Zoom">{#snippet label()}Size{/snippet}<button>In</button></SvelteNative_SnControlGroup>',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -204,7 +204,7 @@ describe("the web preprocess", () => {
       '<script>let actions;</script><sn-list><div><p>Row</p><sn-swipe-actions edge="leading" bind:this={actions}><button>Flag</button></sn-swipe-actions></div><sn-swipe-actions><button>Loose</button></sn-swipe-actions></sn-list>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnRow><div><p>Row</p><SvelteNative_SnSwipeActions edge="leading" sn_tag="sn-swipe-actions"><button>Flag</button></SvelteNative_SnSwipeActions></div></SvelteNative_SnRow><SvelteNative_SnSwipeActions><button>Loose</button></SvelteNative_SnSwipeActions>',
+      '<SvelteNative_SnRow><div><p>Row</p><SvelteNative_SnSwipeActions edge="leading" {@attach SvelteNative_bindThis({ get: () => actions, set: (SvelteNative_element) => (actions = SvelteNative_element) })}><button>Flag</button></SvelteNative_SnSwipeActions></div></SvelteNative_SnRow><SvelteNative_SnSwipeActions><button>Loose</button></SvelteNative_SnSwipeActions>',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -215,10 +215,24 @@ describe("the web preprocess", () => {
       '<script>let columns = ["Kind"]; let rows = [];</script><sn-table><sn-table-column id="name" title="Name" width={{ min: 160 }} />{#each columns as column (column)}<sn-table-column title={column} width={80} />{/each}{#each rows as row (row)}<sn-table-row tag={row}><span>{row}</span>{#if row}<b>Yes</b>{/if}</sn-table-row>{/each}</sn-table>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnTable>{#snippet sn_columns()}<SvelteNative_SnTableColumn id="name" title="Name" width={{ min: 160 }} />{#each columns as column (column)}<SvelteNative_SnTableColumn title={column} width={80} />{/each}{/snippet}',
+      '<SvelteNative_SnTable>{#snippet columns()}<SvelteNative_SnTableColumn id="name" title="Name" width={{ min: 160 }} />{#each columns as column (column)}<SvelteNative_SnTableColumn title={column} width={80} />{/each}{/snippet}',
     );
     expect(code).toContain(
       '<SvelteNative_SnTableRow tag={row}><td class="sn-cell"><span>{row}</span></td>{#if row}<td class="sn-cell"><b>Yes</b></td>{/if}</SvelteNative_SnTableRow>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("lets a slot child win over the attribute of the same name", async () => {
+    const code = await transform(
+      '<sn-section header="Plain" footer="Kept"><header><b>Rich</b></header><p>Fig</p></sn-section><sn-label icon="star" title="Star"><sn-icon><span>★</span></sn-icon></sn-label>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnSection  footer="Kept">{#snippet header()}<b>Rich</b>{/snippet}',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnLabel  title="Star">{#snippet icon()}<span>★</span>{/snippet}</SvelteNative_SnLabel>',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -229,7 +243,7 @@ describe("the web preprocess", () => {
       "<sn-menu><label><b>Sort</b></label><button>Newest</button></sn-menu>",
     );
     expect(code).toContain(
-      "<SvelteNative_SnMenu>{#snippet sn_label()}<b>Sort</b>{/snippet}<button>Newest</button></SvelteNative_SnMenu>",
+      "<SvelteNative_SnMenu>{#snippet label()}<b>Sort</b>{/snippet}<button>Newest</button></SvelteNative_SnMenu>",
     );
   });
 
@@ -269,7 +283,7 @@ describe("the web preprocess", () => {
       '<script>let page = "a";</script><sn-split bind:visibility={page}>\n  <sn-screen title="Side" />\n  <!-- detail -->\n  {#if page === "a"}<sn-screen title="A" />{:else}<sn-screen title="B" />{/if}\n</sn-split><sn-split>{#each [1, 2] as n (n)}<sn-screen title="{n}" />{/each}</sn-split>',
     );
     expect(code).toContain(
-      "<SvelteNative_SnSplit sn_columns={2} bind:visibility={page}>",
+      "<SvelteNative_SnSplit columns={2} bind:visibility={page}>",
     );
     expect(code).toContain("<SvelteNative_SnSplit>{#each");
     expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
@@ -280,13 +294,11 @@ describe("the web preprocess", () => {
       '<script>let wide = true;</script><sn-split>\n  <vstack />\n  {#if wide}<sn-screen title="Middle" />{/if}\n  <sn-stack><sn-screen title="Root" /></sn-stack>\n</sn-split>',
     );
     expect(code).toContain(
-      "<SvelteNative_SnSplit sn_columns={1 + (wide ? 1 : 0) + 1}>",
+      "<SvelteNative_SnSplit columns={1 + (wide ? 1 : 0) + 1}>",
     );
+    expect(code).toContain('<SvelteNative_SnScreen column={1} title="Middle"');
     expect(code).toContain(
-      '<SvelteNative_SnScreen sn_column={1} title="Middle"',
-    );
-    expect(code).toContain(
-      "<SvelteNative_SnStack sn_column={1 + (wide ? 1 : 0)}>",
+      "<SvelteNative_SnStack column={1 + (wide ? 1 : 0)}>",
     );
     expect(code).toContain('<SvelteNative_SnScreen title="Root"');
     expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
@@ -296,14 +308,11 @@ describe("the web preprocess", () => {
     const code = await transform(
       '<script>let open = $state(false); let wide = true;</script><sn-split>\n  <sn-screen title="Mailboxes" />\n  <sn-search />\n  {#if wide}<sn-toolbar />{/if}\n  <div class="absolute">Badge</div>\n  <div style="position: fixed">Banner</div>\n  <vstack removed />\n  <div slot="extra" />\n  <sn-screen title="Message" />\n  <dialog bind:open><p>Compose</p></dialog>\n</sn-split>',
     );
-    expect(code).toContain("<SvelteNative_SnSplit sn_columns={2}>");
-    expect(code).toContain(
-      '<SvelteNative_SnScreen sn_column={1} title="Message"',
-    );
-    const attached =
-      /\{#snippet sn_attachments\(\)\}([\s\S]*?)\{\/snippet\}/.exec(
-        code ?? "",
-      )?.[1];
+    expect(code).toContain("<SvelteNative_SnSplit columns={2}>");
+    expect(code).toContain('<SvelteNative_SnScreen column={1} title="Message"');
+    const attached = /\{#snippet attachments\(\)\}([\s\S]*?)\{\/snippet\}/.exec(
+      code ?? "",
+    )?.[1];
     for (const part of [
       "<SvelteNative_SnSearch",
       "{#if wide}<SvelteNative_SnToolbar",
@@ -323,13 +332,13 @@ describe("the web preprocess", () => {
       '<script lang="ts">\n  const style = "timer";\n  let hue = $state("red");\n</script>\n<time style="relative" color="red" />\n<time {style} color={hue} />\n<time style={"date"} testid="when" />',
     );
     expect(code).toContain(
-      '<SvelteNative_SnTime sn_style="relative" style="color: light-dark(#ff3b30, #ff453a)" />',
+      '<SvelteNative_SnTime format="relative" style="color: light-dark(#ff3b30, #ff453a)" />',
     );
     expect(code).toContain(
-      '<SvelteNative_SnTime sn_style={style} style={SvelteNative_modifiers.style(undefined, { "color": (hue) })} />',
+      '<SvelteNative_SnTime format={style} style={SvelteNative_modifiers.style(undefined, { "color": (hue) })} />',
     );
     expect(code).toContain(
-      '<SvelteNative_SnTime sn_style={"date"} testid="when" />',
+      '<SvelteNative_SnTime format={"date"} testid="when" />',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -342,7 +351,7 @@ describe("the web preprocess", () => {
     expect(code).toContain("import SvelteNative_SnDialog from");
     expect(code).toContain("import SvelteNative_SnInspector from");
     expect(code).toMatch(
-      /<SvelteNative_SnDialog bind:open sn_this=\{.*\} presentation="popover" style="padding-top: 8px; /,
+      /<SvelteNative_SnDialog bind:open \{@attach SvelteNative_bindThis\(.*\)\} presentation="popover" style="padding-top: 8px; /,
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -350,7 +359,9 @@ describe("the web preprocess", () => {
 
   it("passes native elements without a web version through", async () => {
     const code = await transform("<sn-gauge value={1}><p>One</p></sn-gauge>");
-    expect(code).toContain("<SvelteNative_Passthrough value={1}><p>One</p>");
+    expect(code).toContain(
+      '<SvelteNative_Passthrough name={"sn-gauge"} ><p>One</p>',
+    );
   });
 
   it("binds bind:this on native elements to their root element", async () => {
@@ -358,22 +369,22 @@ describe("the web preprocess", () => {
       '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n  const groups = [{ id: 1, rows: [{ name: "a" }] }];\n  const table: Array<{ links: Record<string, HTMLElement | undefined> }> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-tab-group bind:this={tip}><p>Share</p></sn-tab-group>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>\n{#each groups as { id, rows: cells }, group (id)}{#each cells as cell (cell)}<sn-link bind:this={table[group].links[cell.name]} />{/each}{/each}\n<sn-link bind:this={() => box, (value) => (box = value)} />',
     );
     expect(code).toContain(
-      "<SvelteNative_SnSearch sn_this={{ get: () => search, set: (sn_element) => (search = sn_element) }} bind:value={query} />",
+      "<SvelteNative_SnSearch {@attach SvelteNative_bindThis({ get: () => search, set: (SvelteNative_element) => (search = SvelteNative_element) })} bind:value={query} />",
     );
     expect(code).toContain(
-      '<SvelteNative_SnList sn_this={{ get: () => list, set: (sn_element) => (list = sn_element) }}>{#each ["a", "b"] as row, index (row)}<SvelteNative_SnRow><SvelteNative_SnLabel title={row} sn_this={{ get: (index) => rows?.[index], set: (sn_element, index) => (rows[index] = sn_element), parts: () => [index] }} /></SvelteNative_SnRow>{/each}</SvelteNative_SnList>',
+      '<SvelteNative_SnList {@attach SvelteNative_bindThis({ get: () => list, set: (SvelteNative_element) => (list = SvelteNative_element) })}>{#each ["a", "b"] as row, index (row)}<SvelteNative_SnRow><SvelteNative_SnLabel title={row} {@attach SvelteNative_bindThis({ get: (index) => rows?.[index], set: (SvelteNative_element, index) => (rows[index] = SvelteNative_element), parts: () => [index] })} /></SvelteNative_SnRow>{/each}</SvelteNative_SnList>',
     );
     expect(code).toContain(
-      "<SvelteNative_SnLink sn_this={{ get: (cell, group) => table?.[group]?.links?.[cell.name], set: (sn_element, cell, group) => (table[group].links[cell.name] = sn_element), parts: () => [cell, group] }} />",
+      "<SvelteNative_SnLink {@attach SvelteNative_bindThis({ get: (cell, group) => table?.[group]?.links?.[cell.name], set: (SvelteNative_element, cell, group) => (table[group].links[cell.name] = SvelteNative_element), parts: () => [cell, group] })} />",
     );
     expect(code).toContain(
-      "<SvelteNative_SnLink sn_this={{ get: () => (() => box)(), set: (sn_element) => (((value) => (box = value))(sn_element)) }} />",
+      "<SvelteNative_SnLink {@attach SvelteNative_bindThis({ get: () => (() => box)(), set: (SvelteNative_element) => (((value) => (box = value))(SvelteNative_element)) })} />",
     );
     expect(code).toContain(
-      '<SvelteNative_Placeholder sn_tag="sn-tab-group" ><p>Share</p>',
+      '<SvelteNative_Placeholder name={"sn-tab-group"} ><p>Share</p>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnActions sn_tag="sn-actions"><button>Archive</button>',
+      "<SvelteNative_SnActions {@attach SvelteNative_bindThis({ get: () => tip, set: (SvelteNative_element) => (tip = SvelteNative_element) })}><button>Archive</button>",
     );
     expect(code).toContain("<div bind:this={box}></div>");
     expect(code).not.toMatch(/<SvelteNative_[^>]*bind:this/);
@@ -401,7 +412,7 @@ describe("the web preprocess", () => {
     });
     const code = processed?.code ?? "";
     expect(code).toContain(
-      '<SvelteNative_Placeholder sn_tag="ios:glass-effect" />',
+      '<SvelteNative_Placeholder name={"ios:glass-effect"} />',
     );
     expect(code).not.toContain("ios:image-scale");
     expect(code).not.toContain("<p>Glass</p>");
@@ -413,11 +424,9 @@ describe("the web preprocess", () => {
     const code = await transform(
       '<script lang="ts">\n  let shape: HTMLElement | undefined = $state();\n</script>\n<rectangle bind:this={shape} fill="red" /><sn-bar><p>Bar</p></sn-bar>',
     );
+    expect(code).toContain('<SvelteNative_Placeholder name={"rectangle"}   />');
     expect(code).toContain(
-      '<SvelteNative_Placeholder sn_tag="rectangle"  fill="red" />',
-    );
-    expect(code).toContain(
-      '<SvelteNative_Placeholder sn_tag="sn-bar"><p>Bar</p></SvelteNative_Placeholder>',
+      '<SvelteNative_Placeholder name={"sn-bar"}><p>Bar</p></SvelteNative_Placeholder>',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -428,7 +437,7 @@ describe("the web preprocess", () => {
       '<script lang="ts">\n  let range = $state({ start: 0, end: 0 });\n  let row = $state(0);\n  let text = $state("");\n</script>\n<textarea bind:value={text} bind:selection={range}></textarea><p bind:scrollid={row}>Row</p>',
     );
     expect(code).toContain(
-      "<textarea bind:value={text} {@attach SvelteNative_controls.selection({ get: () => range, set: (sn_element) => (range = sn_element) })}></textarea>",
+      "<textarea bind:value={text} {@attach SvelteNative_controls.selection({ get: () => range, set: (SvelteNative_element) => (range = SvelteNative_element) })}></textarea>",
     );
     expect(code).toContain("<p >Row</p>");
     for (const generate of ["server", "client"] as const)
@@ -519,10 +528,10 @@ describe("the web preprocess", () => {
     );
     expect(code).toContain("import SvelteNative_behaviors from");
     expect(code).toContain(
-      '<div {@attach SvelteNative_behaviors.scroll({ id: { get: () => row, set: (sn_element) => (row = sn_element) }, disabled: () => (on), phase: true })} class="overflow-y-auto"   onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p {@attach SvelteNative_behaviors.tag(() => (item))} >Row</p>{/each}</div>',
+      '<div {@attach SvelteNative_behaviors.scroll({ id: { get: () => row, set: (SvelteNative_element) => (row = SvelteNative_element) }, disabled: () => (on), phase: true })} class="overflow-y-auto"   onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p {@attach SvelteNative_behaviors.tag(() => (item))} >Row</p>{/each}</div>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnVStack {@attach SvelteNative_behaviors.focus({ scope: { get: () => field, set: (sn_element) => (field = sn_element) } })} {@attach SvelteNative_behaviors.resize}  onresize={() => {}}><input {@attach SvelteNative_behaviors.focus({ id: () => "email", focused: { get: () => on, set: (sn_element) => (on = sn_element) } })}   /></SvelteNative_SnVStack>',
+      '<SvelteNative_SnVStack {@attach SvelteNative_behaviors.focus({ scope: { get: () => field, set: (SvelteNative_element) => (field = SvelteNative_element) } })} {@attach SvelteNative_behaviors.resize}  onresize={() => {}}><input {@attach SvelteNative_behaviors.focus({ id: () => "email", focused: { get: () => on, set: (SvelteNative_element) => (on = SvelteNative_element) } })}   /></SvelteNative_SnVStack>',
     );
     expect(code).toContain(
       "<SvelteNative_SnList {@attach SvelteNative_behaviors.scroll({ id: { get: () => undefined }, isNearest: true })} onscrollidchange={() => {}}>",
@@ -1342,11 +1351,12 @@ describe("the web preprocess with add-on components", () => {
         name: "barmark",
         component: "/addon/Mark.svelte",
         attributes: ["x", "y", "opacity", "label"],
+        props: { mark: "bar" },
       },
     ],
   });
 
-  it("imports the add-on's components, names each element, and lowers only modifiers", async () => {
+  it("imports the add-on's components, passes each one its fixed props, and lowers only modifiers", async () => {
     const processed = await added.markup?.({
       content:
         '<script>\n  let picked = $state(null);\n</script>\n<chart testid="sales" height={220} legend="bottom" bind:xselection={picked}><barmark x="Jan" y={3} opacity={0.5} label="Jan" /></chart>',
@@ -1360,10 +1370,10 @@ describe("the web preprocess with add-on components", () => {
       'import SvelteNative_barmark from "/addon/Mark.svelte";',
     );
     expect(code).toContain(
-      '<SvelteNative_chart sn_tag="chart" testid="sales" style="height: 220px" legend="bottom" bind:xselection={picked}>',
+      '<SvelteNative_chart testid="sales" style="height: 220px" legend="bottom" bind:xselection={picked}>',
     );
     expect(code).toContain(
-      '<SvelteNative_barmark sn_tag="barmark" x="Jan" y={3} opacity={0.5} label="Jan" />',
+      '<SvelteNative_barmark mark={"bar"} x="Jan" y={3} opacity={0.5} label="Jan" />',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code, { generate })).not.toThrow();
@@ -1820,27 +1830,25 @@ describe("the web preprocess for HTML controls", () => {
 
 describe("img fit styles", () => {
   it("maps each fit to the way iOS scales the image", () => {
-    expect(cssOf({ sn_fit: { fit: "fit", src: "a" } })).toBe(
+    expect(cssOf({ fit: { fit: "fit", src: "a" } })).toBe(
       "object-fit: contain",
     );
-    expect(cssOf({ sn_fit: { fit: "fill", src: "a" } })).toBe(
-      "object-fit: cover",
-    );
-    expect(cssOf({ sn_fit: { fit: "stretch", src: "a" } })).toBe(
+    expect(cssOf({ fit: { fit: "fill", src: "a" } })).toBe("object-fit: cover");
+    expect(cssOf({ fit: { fit: "stretch", src: "a" } })).toBe(
       "object-fit: fill",
     );
-    expect(cssOf({ sn_fit: { fit: "tile", src: "a.png" } })).toBe(
+    expect(cssOf({ fit: { fit: "tile", src: "a.png" } })).toBe(
       'object-fit: none; object-position: 0 0; background-image: url("a.png"); background-repeat: repeat; background-position: 0 0; background-origin: content-box',
     );
   });
 
   it("ignores an unknown fit and keeps a tile's source inside its URL", () => {
     for (const fit of ["cover; background: red", "toString", "__proto__", 1])
-      expect(cssOf({ sn_fit: { fit, src: "a" } })).toBe("");
-    expect(cssOf({ sn_fit: { fit: "tile", src: " " } })).toBe("");
-    expect(cssOf({ sn_fit: { fit: "tile", src: 7 } })).toBe("");
+      expect(cssOf({ fit: { fit, src: "a" } })).toBe("");
+    expect(cssOf({ fit: { fit: "tile", src: " " } })).toBe("");
+    expect(cssOf({ fit: { fit: "tile", src: 7 } })).toBe("");
     expect(
-      cssOf({ sn_fit: { fit: "tile", src: 'a") ; background: red; x("\n\\' } }),
+      cssOf({ fit: { fit: "tile", src: 'a") ; background: red; x("\n\\' } }),
     ).toContain(
       String.raw`background-image: url("a\22 ) ; background: red; x(\22 \a \5c ");`,
     );

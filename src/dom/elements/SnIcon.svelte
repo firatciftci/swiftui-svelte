@@ -3,8 +3,6 @@
   import iconOf from "virtual:sveltenative/dom-icons";
   import type { NativeElements } from "../../elements.ts";
   import type { Matrix } from "../../icons/types.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { dev } from "../kit-environment.ts";
   import modifiers from "../modifiers.ts";
 
@@ -18,12 +16,8 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-icon"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-icon"] & { children?: Snippet } = $props();
 
   const requested = $derived(web ?? name);
   const icon = $derived.by(() => {
@@ -47,7 +41,6 @@
 
 {#if icon != null}
   <svg
-    {@attach bindThis(sn_this)}
     {...modifiers.forwarded(rest)}
     class={["sn-icon", className]}
     {style}
@@ -75,7 +68,6 @@
   </svg>
 {:else}
   <span
-    {@attach bindThis(sn_this)}
     {...modifiers.forwarded(rest)}
     class={["sn-icon", className]}
     {style}

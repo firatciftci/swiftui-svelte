@@ -3,21 +3,15 @@
   import type { Snippet } from "svelte";
   import { onMount, setContext } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
-  import type { ThisBinding } from "@sveltenative/core/dom/addon";
   import type { NativeElements } from "@sveltenative/core/elements";
   import type { MapRegion } from "@sveltenative/maps";
   import {
-    bindThis,
+    configOf,
     emit,
     isSet,
     modifiers,
   } from "@sveltenative/core/dom/addon";
-  import type {
-    Coordinate,
-    MapContext,
-    MapStyleName,
-    MapStyles,
-  } from "./map.ts";
+  import type { Coordinate, MapContext, MapStyleName } from "./map.ts";
   import {
     blankStyle,
     coordinateOf,
@@ -26,6 +20,7 @@
     shouldMove,
     spanOf,
     styleFor,
+    stylesOf,
     targetOf,
     zoomFor,
   } from "./map.ts";
@@ -41,15 +36,8 @@
     style,
     disabled,
     children,
-    sn_this,
-    sn_config,
     ...rest
-  }: NativeElements["mapview"] & {
-    children?: Snippet;
-    sn_tag?: string;
-    sn_this?: ThisBinding;
-    sn_config?: { style: MapStyles | null };
-  } = $props();
+  }: NativeElements["mapview"] & { children?: Snippet } = $props();
 
   let root = $state<HTMLElement>();
   let canvas = $state<HTMLElement>();
@@ -60,10 +48,11 @@
   let hasMoved = false;
   const framed = new SvelteSet<Coordinate>();
 
+  const styles = stylesOf(configOf("mapview"));
   const name: MapStyleName = $derived(
     mapstyle === "imagery" || mapstyle === "hybrid" ? mapstyle : "standard",
   );
-  const chosen = $derived(styleFor(sn_config?.style ?? undefined, name));
+  const chosen = $derived(styleFor(styles, name));
   const target = $derived(targetOf(latitude, longitude, span));
 
   function project(
@@ -291,7 +280,6 @@
 
 <div
   bind:this={root}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-mapview", className]}
   {style}

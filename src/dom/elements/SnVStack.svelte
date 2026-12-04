@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import modifiers from "../modifiers.ts";
 
   const {
@@ -13,16 +11,11 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["vstack"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["vstack"] & { children?: Snippet } = $props();
 </script>
 
 <div
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-vstack", className]}
   style:gap={spacing == null ? undefined : `${String(spacing)}px`}

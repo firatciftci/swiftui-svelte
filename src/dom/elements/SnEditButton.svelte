@@ -1,7 +1,5 @@
 <script lang="ts">
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { editModeOf } from "../context.svelte.ts";
   import modifiers from "../modifiers.ts";
   import { strings } from "../strings.ts";
@@ -11,15 +9,13 @@
     class: className,
     style,
     disabled,
-    sn_this,
     ...rest
-  }: NativeElements["sn-edit-button"] & { sn_this?: ThisBinding } = $props();
+  }: NativeElements["sn-edit-button"] = $props();
 
   const mode = editModeOf();
 </script>
 
 <button
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   type="button"
   class={["sn-edit-button", className]}

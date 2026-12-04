@@ -121,6 +121,27 @@ export function shouldMove(
   return !(isCenterShown && isSpanShown);
 }
 
+const styleNames: ReadonlySet<string> = new Set([
+  "standard",
+  "imagery",
+  "hybrid",
+]);
+
+function isStyles(value: unknown): value is MapStyles {
+  if (typeof value === "string") return value !== "";
+  if (typeof value !== "object" || value == null || Array.isArray(value))
+    return false;
+  return Object.entries(value).every(
+    ([name, url]) => styleNames.has(name) && typeof url === "string",
+  );
+}
+
+export function stylesOf(config: unknown): MapStyles | undefined {
+  if (typeof config !== "object" || config == null || !("style" in config))
+    return undefined;
+  return isStyles(config.style) ? config.style : undefined;
+}
+
 export function styleFor(
   styles: MapStyles | undefined,
   name: MapStyleName,

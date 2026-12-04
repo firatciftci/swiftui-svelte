@@ -2,9 +2,7 @@
   import type { Snippet } from "svelte";
   import { onDestroy, untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { ScreenHandle } from "../context.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import {
     columnStyle,
     EditMode,
@@ -33,13 +31,11 @@
     style,
     disabled,
     children,
-    sn_this,
-    sn_column,
+    column,
     ...rest
   }: NativeElements["sn-screen"] & {
     children?: Snippet;
-    sn_this?: ThisBinding;
-    sn_column?: number;
+    column?: number;
   } = $props();
 
   const id = $props.id();
@@ -55,7 +51,7 @@
       return title;
     },
     get column() {
-      return sn_column;
+      return column;
     },
     focus: () => heading?.focus({ preventScroll: true }),
   };
@@ -135,7 +131,6 @@
 {/snippet}
 
 <section
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-screen", className]}
   style={split == null ? style : columnStyle(columnwidth, style)}

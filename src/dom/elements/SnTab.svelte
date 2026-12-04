@@ -2,9 +2,7 @@
   import type { Snippet } from "svelte";
   import { onDestroy } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { TabHandle } from "../context.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { EditMode, getTabs, setEditMode } from "../context.svelte.ts";
   import modifiers from "../modifiers.ts";
 
@@ -18,12 +16,8 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-tab"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-tab"] & { children?: Snippet } = $props();
 
   const id = $props.id();
   setEditMode(new EditMode());
@@ -54,7 +48,6 @@
 </script>
 
 <div
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-tab-panel", className]}
   {style}

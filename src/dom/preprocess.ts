@@ -63,18 +63,18 @@ export const elements: Readonly<Record<string, string>> = {
 };
 
 const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
-  ["sn-control-group", new Map([["label", "sn_label"]])],
-  ["sn-label", new Map([["sn-icon", "sn_icon"]])],
-  ["sn-menu", new Map([["label", "sn_label"]])],
+  ["sn-control-group", new Map([["label", "label"]])],
+  ["sn-label", new Map([["sn-icon", "icon"]])],
+  ["sn-menu", new Map([["label", "label"]])],
   [
     "sn-section",
     new Map([
-      ["header", "sn_header"],
-      ["footer", "sn_footer"],
-      ["sn-section-actions", "sn_actions"],
+      ["header", "header"],
+      ["footer", "footer"],
+      ["sn-section-actions", "actions"],
     ]),
   ],
-  ["sn-table", new Map([["sn-table-column", "sn_columns"]])],
+  ["sn-table", new Map([["sn-table-column", "columns"]])],
 ]);
 
 const platformElement = /^(?:ios|android):/;
@@ -104,6 +104,8 @@ const initialEditing = "SvelteNative_InitialEditing";
 const here = import.meta.dirname.split(path.sep).join("/");
 const folder = `${here}/elements`;
 const helper = "SvelteNative_modifiers";
+const bindThis = "SvelteNative_bindThis";
+const boundElement = "SvelteNative_element";
 const controlHelper = "SvelteNative_controls";
 const imagesHelper = "SvelteNative_images";
 const behaviorHelper = "SvelteNative_behaviors";
@@ -127,6 +129,7 @@ export type WebComponent = {
   component: string;
   attributes: ReadonlyArray<string>;
   icons?: ReadonlyArray<string>;
+  props?: Readonly<Record<string, unknown>>;
   config?: unknown;
 };
 
@@ -219,12 +222,13 @@ function rename(edit: Edit, element: Element, component: string): void {
   edit.used.set(local, added?.component ?? `${folder}/${component}.svelte`);
   const open = element.start + 1;
   edit.s.overwrite(open, open + element.name.length, local);
-  if (component === "Placeholder" || added != null)
-    edit.s.appendRight(open + element.name.length, ` sn_tag="${element.name}"`);
-  if (added?.config !== undefined)
+  const props: Array<[string, unknown]> = isStub(component)
+    ? [["name", element.name]]
+    : Object.entries(added?.props ?? {});
+  for (const [name, value] of props)
     edit.s.appendRight(
       open + element.name.length,
-      ` sn_config={${JSON.stringify(added.config)}}`,
+      ` ${name}={${JSON.stringify(value)}}`,
     );
   if (edit.content.slice(element.start, element.end).endsWith("/>")) return;
   const close = edit.content.lastIndexOf(`</${element.name}`, element.end - 1);
@@ -284,6 +288,10 @@ function hoist(
     groups.set(slot, [...(groups.get(slot) ?? []), slotContent(edit, child)]);
     edit.s.remove(child.start, child.end);
     moved.add(child);
+  }
+  for (const slot of groups.keys()) {
+    const attribute = attributeNamed(element, slot);
+    if (attribute != null) edit.s.remove(attribute.start, attribute.end);
   }
   const snippets = [...groups]
     .map(([slot, parts]) => `{#snippet ${slot}()}${parts.join("")}{/snippet}`)
@@ -418,17 +426,17 @@ function countColumns(edit: Edit, element: Element): void {
   if (first != null && attached.length > 0)
     edit.s.appendLeft(
       first.start,
-      `{#snippet sn_attachments()}${attached.join("")}{/snippet}`,
+      `{#snippet attachments()}${attached.join("")}{/snippet}`,
     );
   if (count == null) return;
   edit.s.appendRight(
     element.start + 1 + element.name.length,
-    ` sn_columns={${count}}`,
+    ` columns={${count}}`,
   );
   for (const [column, index] of columns)
     edit.s.appendRight(
       column.start + 1 + column.name.length,
-      ` sn_column={${index}}`,
+      ` column={${index}}`,
     );
 }
 
@@ -774,7 +782,7 @@ function lowerFit(edit: Edit, element: Element, lowering: Lowering): void {
     (fitted.value !== "tile" || source.value !== dynamic);
   lowering.removed.push(fit);
   lowering.values.push([
-    "sn_fit",
+    "fit",
     {
       source: `{ fit: ${fitted.source}, src: ${source.source} }`,
       value: isStatic ? { fit: fitted.value, src: source.value } : dynamic,
@@ -922,7 +930,7 @@ function lowerModifiers(edit: Edit, element: Element): void {
   edit.s.appendLeft(spread.end, ` ${text}`);
 }
 
-const elementless = new Set(["Passthrough", "SnActions", "SnSwipeActions"]);
+const elementless = new Set(["SnActions", "SnSwipeActions"]);
 
 type Behaviors = {
   edit: Edit;
@@ -1138,10 +1146,10 @@ function bindingOf(
       : `(${sourceOf(edit, getter)})()`;
   const set =
     setter == null
-      ? `${sourceOf(edit, expression)} = sn_element`
-      : `(${sourceOf(edit, setter)})(sn_element)`;
+      ? `${sourceOf(edit, expression)} = ${boundElement}`
+      : `(${sourceOf(edit, setter)})(${boundElement})`;
   const tracked = parts === "" ? "" : `, parts: () => [${parts}]`;
-  return `{ get: (${parts}) => ${get}, set: (sn_element${rest}) => (${set})${tracked} }`;
+  return `{ get: (${parts}) => ${get}, set: (${boundElement}${rest}) => (${set})${tracked} }`;
 }
 
 const domBindings = new Set([
@@ -1199,20 +1207,30 @@ function lowerBindings(edit: Edit, element: Element): void {
   }
 }
 
-function bindElement(edit: Edit, element: Element, component: string): void {
+function bindElement(edit: Edit, element: Element): void {
   for (const attribute of element.attributes) {
     if (attribute.type !== "BindDirective" || attribute.name !== "this")
       continue;
-    if (component === "Placeholder")
-      edit.s.remove(attribute.start, attribute.end);
-    else
-      edit.s.overwrite(
-        attribute.start,
-        attribute.end,
-        elementless.has(component)
-          ? `sn_tag=${JSON.stringify(element.name)}`
-          : `sn_this={${bindingOf(edit, attribute.expression)}}`,
-      );
+    edit.used.set(bindThis, `${here}/bind-this.svelte.ts`);
+    edit.s.overwrite(
+      attribute.start,
+      attribute.end,
+      `{@attach ${bindThis}(${bindingOf(edit, attribute.expression)})}`,
+    );
+  }
+}
+
+function isStub(component: string): boolean {
+  return component === "Placeholder" || component === "Passthrough";
+}
+
+function stub(edit: Edit, element: Element, component: string): void {
+  for (const attribute of element.attributes) {
+    const isKept =
+      component === "Passthrough" &&
+      (attribute.type === "AttachTag" ||
+        (attribute.type === "BindDirective" && attribute.name === "this"));
+    if (!isKept) edit.s.remove(attribute.start, attribute.end);
   }
 }
 
@@ -1220,8 +1238,8 @@ function renameTimeStyle(edit: Edit, element: Element): void {
   for (const attribute of element.attributes) {
     if (attribute.type !== "Attribute" || attribute.name !== "style") continue;
     if (edit.content.startsWith("style", attribute.start))
-      edit.s.overwrite(attribute.start, attribute.start + 5, "sn_style");
-    else edit.s.overwrite(attribute.start, attribute.end, "sn_style={style}");
+      edit.s.overwrite(attribute.start, attribute.start + 5, "format");
+    else edit.s.overwrite(attribute.start, attribute.end, "format={style}");
   }
 }
 
@@ -1230,7 +1248,7 @@ function placeholder(edit: Edit, element: Element): void {
   edit.s.overwrite(
     element.start,
     element.end,
-    `<SvelteNative_Placeholder sn_tag="${element.name}" />`,
+    `<SvelteNative_Placeholder name={${JSON.stringify(element.name)}} />`,
   );
 }
 
@@ -1249,11 +1267,17 @@ function transform(edit: Edit, element: Element): void {
   }
   removePlatformAttributes(edit, element);
   visit(edit, element.fragment);
+  const component = componentOf(edit, element.name);
+  if (component != null && isStub(component)) {
+    stub(edit, element, component);
+    if (component === "Passthrough") bindElement(edit, element);
+    rename(edit, element, component);
+    return;
+  }
   lowerImageSource(edit, element);
   lowerControl(edit, element);
   lowerModifiers(edit, element);
   lowerBehaviors(edit, element);
-  const component = componentOf(edit, element.name);
   if (component == null) {
     renameTestID(edit, element);
     lowerBindings(edit, element);
@@ -1266,7 +1290,7 @@ function transform(edit: Edit, element: Element): void {
   if (wrapper != null) wrapChildren(edit, element.fragment, moved, wrapper);
   if (element.name === "sn-split") countColumns(edit, element);
   else if (element.name === "time") renameTimeStyle(edit, element);
-  bindElement(edit, element, component);
+  bindElement(edit, element);
   rename(edit, element, component);
 }
 

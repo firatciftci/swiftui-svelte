@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import modifiers from "../modifiers.ts";
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
@@ -19,12 +17,8 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-empty"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-empty"] & { children?: Snippet } = $props();
 
   const isSearch = $derived(variant === "search");
   const heading = $derived(isSearch ? (title ?? strings.noResults) : title);
@@ -37,7 +31,6 @@
 </script>
 
 <div
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-empty", className]}
   {style}

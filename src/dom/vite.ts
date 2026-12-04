@@ -47,6 +47,7 @@ const library = path.dirname(import.meta.dirname);
 const host = path.join(import.meta.dirname, "host");
 const entryId = "virtual:sveltenative/entry";
 const iconsId = "virtual:sveltenative/dom-icons";
+const configId = "virtual:sveltenative/dom-config";
 const imagesId = "virtual:sveltenative/dom-images";
 const stylesId = "virtual:sveltenative/styles";
 const tailwindId = "virtual:sveltenative/tailwind";
@@ -227,6 +228,15 @@ function webIcons(
   };
 }
 
+function configModule(components: ReadonlyArray<WebComponent>): string {
+  const configs = Object.fromEntries(
+    components.flatMap((entry): Array<[string, unknown]> =>
+      entry.config === undefined ? [] : [[entry.name, entry.config]],
+    ),
+  );
+  return `const configs = ${JSON.stringify(configs)};\nexport default (element) => (Object.hasOwn(configs, element) ? configs[element] : undefined);\n`;
+}
+
 function appRootOf(user: UserConfig): string {
   if (user.root != null) return path.resolve(user.root);
   if ("configFile" in user && typeof user.configFile === "string")
@@ -402,6 +412,7 @@ export async function svelteNativeWeb({
       if (id === routesModuleId) return `\0${routesModuleId}`;
       if (id === stylesId) return `\0${stylesId}.js`;
       if (id === iconsId) return `\0${iconsId}`;
+      if (id === configId) return `\0${configId}`;
       if (id === imagesId) return `\0${imagesId}`;
       if (id === entryId) return entryFile;
       const appModule = appModules.exec(id.replaceAll("\\", "/"))?.[1];
@@ -420,6 +431,7 @@ export async function svelteNativeWeb({
     load(id) {
       if (id === `\0${routesModuleId}`) return routesModule(web, source);
       if (id === `\0${imagesId}`) return imagesModule(imageTable());
+      if (id === `\0${configId}`) return configModule(components);
       if (id === `\0${iconsId}`) {
         iconCode = icons.module(source, app);
         return iconCode;

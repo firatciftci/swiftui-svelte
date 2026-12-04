@@ -11,7 +11,7 @@
     title,
     symbol,
     tint,
-  }: NativeElements["mapmarker"] & { sn_tag?: string } = $props();
+  }: NativeElements["mapmarker"] = $props();
 
   const map = getContext<MapContext | undefined>(mapKey);
   const id = Symbol("mapmarker");

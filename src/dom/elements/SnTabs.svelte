@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { setTabs, TabsModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
@@ -17,12 +15,8 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-tabs"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-tabs"] & { children?: Snippet } = $props();
 
   let element: HTMLDivElement | undefined = $state();
 
@@ -80,7 +74,6 @@
 
 <div
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-tabs", className]}
   {style}

@@ -2,13 +2,16 @@
   import type { Snippet } from "svelte";
   import { dev } from "../kit-environment.ts";
 
-  const { children, sn_tag }: { children?: Snippet; sn_tag?: string } =
-    $props();
+  const {
+    name,
+    children,
+    ...attachments
+  }: { name: string; children?: Snippet } = $props();
 
   $effect(() => {
-    if (sn_tag != null && dev)
+    if (dev && Object.getOwnPropertySymbols(attachments).length > 0)
       console.warn(
-        `<${sn_tag}> has no web element, so bind:this on it stays undefined on the web.`,
+        `<${name}> has no web element, so bind:this on it stays undefined on the web.`,
       );
   });
 </script>

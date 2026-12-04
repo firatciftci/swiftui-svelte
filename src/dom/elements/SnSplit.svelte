@@ -3,8 +3,6 @@
   import { onDestroy, tick } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { presenterOf, setStack, SplitModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import { reconcile, register } from "../history.ts";
@@ -25,15 +23,13 @@
     style,
     disabled,
     children,
-    sn_this,
-    sn_columns,
-    sn_attachments,
+    columns,
+    attachments,
     ...rest
   }: NativeElements["sn-split"] & {
     children?: Snippet;
-    sn_this?: ThisBinding;
-    sn_columns?: number;
-    sn_attachments?: Snippet;
+    columns?: number;
+    attachments?: Snippet;
   } = $props();
 
   let element: HTMLDivElement | undefined = $state();
@@ -71,7 +67,7 @@
   setStack(model);
 
   function count(): number {
-    return model.columns?.length ?? sn_columns ?? model.screens.length;
+    return model.columns?.length ?? columns ?? model.screens.length;
   }
 
   function position(): number {
@@ -151,7 +147,6 @@
 
 <div
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-split", className]}
   {style}
@@ -171,7 +166,7 @@
   <div class="sn-columns" {@attach (node) => model.observe(node)}>
     {@render children?.()}
   </div>
-  {@render sn_attachments?.()}
+  {@render attachments?.()}
 </div>
 
 <style>

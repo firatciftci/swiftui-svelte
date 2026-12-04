@@ -2,9 +2,7 @@
   import type { Snippet } from "svelte";
   import { tick, untrack } from "svelte";
   import type { DetailHandler, NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { Day } from "../days.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import {
     addDays,
     addMonths,
@@ -36,7 +34,6 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
   }: Omit<
     NativeElements["sn-date-picker"],
@@ -46,7 +43,6 @@
     value?: unknown;
     onchange?: DetailHandler<string> | DetailHandler<Array<string>>;
     children?: Snippet;
-    sn_this?: ThisBinding;
   } = $props();
 
   let element: HTMLDivElement | undefined = $state();
@@ -199,7 +195,6 @@
 
 <div
   bind:this={element}
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-date-picker", className]}
   {style}

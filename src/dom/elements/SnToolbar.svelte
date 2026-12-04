@@ -1,20 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { getScreen, hasScreen } from "../context.svelte.ts";
   import modifiers from "../modifiers.ts";
 
   const {
     placement = "trailing",
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-toolbar"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-toolbar"] & { children?: Snippet } = $props();
 
   const screen = hasScreen() ? getScreen() : null;
   const side = $derived.by(() => {
@@ -42,7 +36,6 @@
 </script>
 
 <div
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class="sn-toolbar"
   data-placement={side}

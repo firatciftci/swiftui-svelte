@@ -1,8 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
-  import type { ThisBinding } from "../bind-this.svelte.ts";
-  import { bindThis } from "../bind-this.svelte.ts";
   import { setTimeline } from "../context.svelte.ts";
   import modifiers, { isSet } from "../modifiers.ts";
   import { intervalOf, startTicks, tickOf } from "../time.ts";
@@ -15,12 +13,8 @@
     style,
     disabled,
     children,
-    sn_this,
     ...rest
-  }: NativeElements["sn-timeline"] & {
-    children?: Snippet;
-    sn_this?: ThisBinding;
-  } = $props();
+  }: NativeElements["sn-timeline"] & { children?: Snippet } = $props();
 
   const interval = $derived(intervalOf(schedule));
   let date = $state(firstTick());
@@ -45,7 +39,6 @@
 </script>
 
 <div
-  {@attach bindThis(sn_this)}
   {...modifiers.forwarded(rest)}
   class={["sn-timeline", className]}
   {style}

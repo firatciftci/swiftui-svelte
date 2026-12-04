@@ -9,11 +9,8 @@
     edge,
     fullswipe,
     children,
-    sn_tag,
-  }: NativeElements["sn-swipe-actions"] & {
-    children?: Snippet;
-    sn_tag?: string;
-  } = $props();
+    ...attachments
+  }: NativeElements["sn-swipe-actions"] & { children?: Snippet } = $props();
 
   const row = rowOf();
   if (row != null)
@@ -28,4 +25,4 @@
     );
 </script>
 
-<Passthrough {sn_tag} />
+<Passthrough name="sn-swipe-actions" {...attachments} />
