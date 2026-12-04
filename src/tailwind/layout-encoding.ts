@@ -223,7 +223,9 @@ function encoded(kind: Kind, name: string, value: unknown): Encoded {
   }
 }
 
-const TAG_OF = new Map(TAGS.map(([name, tag, kind]) => [name, { tag, kind }]));
+export const TAG_OF = new Map(
+  TAGS.map(([name, tag, kind]) => [name, { tag, kind }]),
+);
 
 export function encodeLayout(style: LayoutStyle): Record<string, Encoded> {
   const segments: Record<string, Encoded> = {};

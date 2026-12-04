@@ -15,24 +15,24 @@ nonisolated enum BoxGrid {
     }
 
     static func isGrid(_ style: Array<Double>) -> Bool {
-        BoxScroll.segments(of: style).contains { $0.count == 2 && $0.first == 1 && $0.last == 2 }
+        BoxScroll.segments(of: style).contains { $0.count == 2 && $0.first == BoxTag.display && $0.last == 2 }
     }
 
     static func tail(of style: Array<Double>) -> [Double: ArraySlice<Double>] {
-        guard let last = BoxScroll.segments(of: style).last, let first = last.first, first >= 43 else { return [:] }
+        guard let last = BoxScroll.segments(of: style).last, let first = last.first, first >= BoxTag.gridTemplateRows else { return [:] }
         var found: [Double: ArraySlice<Double>] = [:]
         var index = last.startIndex
         while index < style.count {
             let tag = style[index]
             let end: Int
             switch tag {
-            case 43, 44:
+            case BoxTag.gridTemplateRows, BoxTag.gridTemplateColumns:
                 end = templateEnd(style, from: index + 1)
-            case 45, 46:
+            case BoxTag.gridAutoRows, BoxTag.gridAutoColumns:
                 end = index + 2 + 4 * Int(style[safe: index + 1] ?? 0)
-            case 47:
+            case BoxTag.gridAutoFlow:
                 end = index + 2
-            case 48...51:
+            case BoxTag.gridRowStart...BoxTag.gridColumnEnd:
                 end = index + 3
             default:
                 return found
@@ -94,7 +94,11 @@ nonisolated enum BoxGrid {
                 }
             case let .filling(tracks):
                 guard let track = tracks.first else { continue }
-                let minimum = track.minUnit == 1 ? track.min : track.maxUnit == 1 ? track.max : 10
+                guard track.minUnit == 1 || track.maxUnit == 1 else {
+                    result.append(GridItem(size(of: track), spacing: spacing))
+                    continue
+                }
+                let minimum = track.minUnit == 1 ? track.min : track.max
                 let maximum = track.maxUnit == 1 ? track.max : .infinity
                 result.append(GridItem(.adaptive(minimum: minimum, maximum: Swift.max(minimum, maximum)), spacing: spacing))
             }
@@ -117,7 +121,9 @@ nonisolated enum BoxGrid {
 
     static func spans(_ style: Array<Double>) -> Bool {
         let tail = tail(of: style)
-        return (48...51).contains { tail[Double($0)]?.first == 2 && (tail[Double($0)]?.last ?? 1) > 1 }
+        return stride(from: BoxTag.gridRowStart, through: BoxTag.gridColumnEnd, by: 1).contains {
+            tail[$0]?.first == 2 && (tail[$0]?.last ?? 1) > 1
+        }
     }
 }
 

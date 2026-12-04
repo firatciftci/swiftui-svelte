@@ -215,7 +215,7 @@ enum NodeShape {
 
     static func isGrowingGap(_ node: Node) -> Bool {
         node.name == "div" && node.children.isEmpty
-            && BoxScroll.segments(of: BoxStyle.declared(node)).contains { $0.first == 14 && ($0.last ?? 0) > 0 }
+            && BoxScroll.segments(of: BoxStyle.declared(node)).contains { $0.first == BoxTag.flexGrow && ($0.last ?? 0) > 0 }
     }
 
     private static func element(of node: Node, isBoxItem: Bool) -> any View {

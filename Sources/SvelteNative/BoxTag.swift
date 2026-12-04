@@ -1,0 +1,34 @@
+nonisolated enum BoxTag {
+    static let display: Double = 1
+    static let position: Double = 2
+    static let overflowX: Double = 4
+    static let overflowY: Double = 5
+    static let flexDirection: Double = 6
+    static let flexWrap: Double = 7
+    static let justifyContent: Double = 8
+    static let alignContent: Double = 9
+    static let alignItems: Double = 10
+    static let justifyItems: Double = 12
+    static let flexGrow: Double = 14
+    static let flexBasis: Double = 16
+    static let width: Double = 19
+    static let height: Double = 20
+    static let maxHeight: Double = 24
+    static let paddingTop: Double = 29
+    static let paddingStart: Double = 30
+    static let paddingBottom: Double = 31
+    static let paddingEnd: Double = 32
+    static let borderTop: Double = 33
+    static let borderStart: Double = 34
+    static let borderBottom: Double = 35
+    static let borderEnd: Double = 36
+    static let rowGap: Double = 41
+    static let columnGap: Double = 42
+    static let gridTemplateRows: Double = 43
+    static let gridTemplateColumns: Double = 44
+    static let gridAutoRows: Double = 45
+    static let gridAutoColumns: Double = 46
+    static let gridAutoFlow: Double = 47
+    static let gridRowStart: Double = 48
+    static let gridColumnEnd: Double = 51
+}

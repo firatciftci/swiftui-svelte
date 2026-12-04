@@ -59,14 +59,16 @@ private struct LazyRows: View {
             switch axis {
             case .horizontal where tail != nil:
                 LazyHGrid(
-                    rows: BoxGrid.gridItems(BoxGrid.template(tail?[43]), spacing: layout.rowGap), alignment: layout.vertical,
+                    rows: BoxGrid.gridItems(BoxGrid.template(tail?[BoxTag.gridTemplateRows]), spacing: layout.rowGap),
+                    alignment: layout.vertical,
                     spacing: layout.columnGap, pinnedViews: pinned
                 ) {
                     ForEach(rows) { NodeView(node: $0, flow: .horizontal, stretches: layout.stretches) }
                 }
             case .vertical where tail != nil:
                 LazyVGrid(
-                    columns: BoxGrid.gridItems(BoxGrid.template(tail?[44]), spacing: layout.columnGap), alignment: layout.horizontal,
+                    columns: BoxGrid.gridItems(BoxGrid.template(tail?[BoxTag.gridTemplateColumns]), spacing: layout.columnGap),
+                    alignment: layout.horizontal,
                     spacing: layout.rowGap, pinnedViews: pinned
                 ) {
                     ForEach(rows) { row in
@@ -116,16 +118,19 @@ nonisolated struct BoxScrollerKey: LayoutValueKey {
 }
 
 enum BoxScroll {
-    private static let contentTags: Set<Double> = [1, 6, 7, 8, 9, 10, 12, 29, 30, 31, 32, 41, 42]
-    private static let borderTags: ClosedRange<Double> = 33...36
-    nonisolated private static let tailTag: Double = 43
+    private static let contentTags: Set<Double> = [
+        BoxTag.display, BoxTag.flexDirection, BoxTag.flexWrap, BoxTag.justifyContent, BoxTag.alignContent,
+        BoxTag.alignItems, BoxTag.justifyItems, BoxTag.paddingTop, BoxTag.paddingStart, BoxTag.paddingBottom,
+        BoxTag.paddingEnd, BoxTag.rowGap, BoxTag.columnGap,
+    ]
+    private static let borderTags: ClosedRange<Double> = BoxTag.borderTop...BoxTag.borderEnd
 
     static func axes(of node: Node) -> Axis.Set {
         guard node.kind == .element, BoxElement.names.contains(node.name) else { return [] }
         var axes: Axis.Set = []
         for segment in segments(of: BoxStyle.declared(node)) where segment.count == 2 && segment.last == 3 {
-            if segment.first == 4 { axes.insert(.horizontal) }
-            if segment.first == 5 { axes.insert(.vertical) }
+            if segment.first == BoxTag.overflowX { axes.insert(.horizontal) }
+            if segment.first == BoxTag.overflowY { axes.insert(.vertical) }
         }
         return axes
     }
@@ -149,7 +154,9 @@ enum BoxScroll {
 
     static func fills(_ axes: Axis.Set, _ frame: Array<Double>) -> Axis.Set {
         guard axes.contains(.vertical) else { return [] }
-        let isSized = segments(of: frame).contains { [20, 24].contains($0.first) && $0.count == 3 && $0.dropFirst().first != 0 }
+        let isSized = segments(of: frame).contains {
+            [BoxTag.height, BoxTag.maxHeight].contains($0.first) && $0.count == 3 && $0.dropFirst().first != 0
+        }
         return isSized ? [] : .vertical
     }
 
@@ -159,7 +166,9 @@ enum BoxScroll {
             guard let tag = segment.first, borderTags.contains(tag), segment.count == 3, segment.dropFirst().first == 1 else { continue }
             edges[tag] = CGFloat(segment.last ?? 0)
         }
-        return EdgeInsets(top: edges[33] ?? 0, leading: edges[34] ?? 0, bottom: edges[35] ?? 0, trailing: edges[36] ?? 0)
+        return EdgeInsets(
+            top: edges[BoxTag.borderTop] ?? 0, leading: edges[BoxTag.borderStart] ?? 0, bottom: edges[BoxTag.borderBottom] ?? 0,
+            trailing: edges[BoxTag.borderEnd] ?? 0)
     }
 
     private static func split(_ style: Array<Double>) -> (frame: Array<Double>, content: Array<Double>) {
@@ -167,7 +176,7 @@ enum BoxScroll {
         var content: Array<Double> = []
         for segment in segments(of: style) {
             guard let tag = segment.first else { continue }
-            if tag >= tailTag || contentTags.contains(tag) {
+            if tag >= BoxTag.gridTemplateRows || contentTags.contains(tag) {
                 content += segment
             } else if !borderTags.contains(tag) {
                 frame += segment
@@ -189,16 +198,16 @@ enum BoxScroll {
                 guard let tag = segment.first, let value = segment.last else { continue }
                 let points = segment.count == 3 && segment.dropFirst().first == 1 ? CGFloat(value) : nil
                 switch tag {
-                case 10:
+                case BoxTag.alignItems:
                     stretches = value == 0 || value == 7
                     horizontal = value == 5 ? .center : value == 2 || value == 4 ? .trailing : .leading
                     vertical = value == 5 ? .center : value == 2 || value == 4 ? .bottom : .top
-                case 29: padding.top = points ?? padding.top
-                case 30: padding.leading = points ?? padding.leading
-                case 31: padding.bottom = points ?? padding.bottom
-                case 32: padding.trailing = points ?? padding.trailing
-                case 41: rowGap = points ?? rowGap
-                case 42: columnGap = points ?? columnGap
+                case BoxTag.paddingTop: padding.top = points ?? padding.top
+                case BoxTag.paddingStart: padding.leading = points ?? padding.leading
+                case BoxTag.paddingBottom: padding.bottom = points ?? padding.bottom
+                case BoxTag.paddingEnd: padding.trailing = points ?? padding.trailing
+                case BoxTag.rowGap: rowGap = points ?? rowGap
+                case BoxTag.columnGap: columnGap = points ?? columnGap
                 default: break
                 }
             }
@@ -215,7 +224,7 @@ enum BoxScroll {
     }
 
     static func isSticky(_ node: Node) -> Bool {
-        segments(of: BoxStyle.declared(node)).contains { $0.count == 2 && $0.first == 2 && $0.last == 3 }
+        segments(of: BoxStyle.declared(node)).contains { $0.count == 2 && $0.first == BoxTag.position && $0.last == 3 }
     }
 
     #if DEBUG
@@ -261,11 +270,11 @@ enum BoxScroll {
         var index = 0
         while index < style.count {
             let tag = style[index]
-            guard tag < tailTag else {
+            guard tag < BoxTag.gridTemplateRows else {
                 segments.append(style[index...])
                 break
             }
-            let end = min(index + (tag == 16 || tag >= 19 ? 3 : 2), style.count)
+            let end = min(index + (tag == BoxTag.flexBasis || tag >= BoxTag.width ? 3 : 2), style.count)
             segments.append(style[index..<end])
             index = end
         }

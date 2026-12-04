@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildClassTable } from "../src/tailwind/build.ts";
+import { TAG_OF } from "../src/tailwind/layout-encoding.ts";
 import { globalSubjects, lowerMarkup } from "../src/tailwind/lower.ts";
 import { fixtures } from "./layout/fixtures.ts";
 import { OUTPUT, resolveFixtures } from "./layout/harness.ts";
@@ -109,5 +110,29 @@ describe("lowering", async () => {
   it("leaves boxes alone when a stack can't match them frame for frame", () => {
     for (const source of markup.slice(1))
       expect(lowerMarkup(source, table)).toBeNull();
+  });
+});
+
+describe("box style tags", () => {
+  it("names every tag the Swift host reads with the number the encoder writes", () => {
+    const swift = readFileSync(
+      path.resolve(import.meta.dirname, "../Sources/SvelteNative/BoxTag.swift"),
+      "utf8",
+    );
+    let count = 0;
+    for (const [, name = "", tag] of swift.matchAll(
+      /static let (\w+): Double = (\d+)/g,
+    )) {
+      count += 1;
+      const property = name.replaceAll(
+        /[A-Z]/g,
+        (letter) => `-${letter.toLowerCase()}`,
+      );
+      expect({ property, tag: Number(tag) }).toEqual({
+        property,
+        tag: TAG_OF.get(property)?.tag,
+      });
+    }
+    expect(count).toBeGreaterThan(0);
   });
 });

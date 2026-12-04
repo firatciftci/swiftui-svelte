@@ -38,6 +38,15 @@ struct BoxGridTests {
         #expect(BoxGrid.gridItems([], spacing: 0).count == 1)
     }
 
+    @Test func repeatsAnAutoFillTrackWithoutAFixedSizeOnce() {
+        let items = BoxGrid.gridItems([.filling([BoxGrid.Track(maxUnit: 5, max: 1)])], spacing: 0)
+        #expect(items.count == 1)
+        guard case .flexible = items.first?.size else {
+            Issue.record("expected one flexible column")
+            return
+        }
+    }
+
     @Test func findsSpansOnACell() {
         #expect(BoxGrid.spans([50, 2, 2, 51, 2, 2]))
         #expect(!BoxGrid.spans([50, 2, 1, 51, 2, 1]))
