@@ -1293,6 +1293,19 @@ function disabledWithin(value: unknown): Attachment | false {
   return isSet(value) && disable;
 }
 
+export const buttonRoles: ReadonlySet<string> = new Set([
+  "destructive",
+  "cancel",
+  "confirm",
+  "close",
+]);
+
+function ariaRole(value: unknown): string | undefined {
+  return typeof value === "string" && !buttonRoles.has(value)
+    ? value
+    : undefined;
+}
+
 function isAttachment(value: unknown): value is Attachment {
   return typeof value === "function";
 }
@@ -1316,6 +1329,7 @@ function forwarded(
 
 export default {
   style,
+  ariaRole,
   forwarded,
   ownStyle,
   tabindex,

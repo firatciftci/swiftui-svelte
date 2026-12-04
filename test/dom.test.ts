@@ -256,6 +256,18 @@ describe("the web preprocess", () => {
     );
   });
 
+  it("keeps the ARIA roles of buttons that iOS reads as traits", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let on = $state(false);\n</script>\n<button role="switch" aria-checked={on}>Wi-Fi</button><button role="tab" aria-selected={on}>One</button><button role="close">Close</button>',
+    );
+    expect(code).toContain(
+      '<button role="switch" aria-checked={on}>Wi-Fi</button><button role="tab" aria-selected={on}>One</button><button data-role="close">Close</button>',
+    );
+    expect(modifierHelpers.ariaRole("link")).toBe("link");
+    expect(modifierHelpers.ariaRole("cancel")).toBeUndefined();
+    expect(modifierHelpers.ariaRole(undefined)).toBeUndefined();
+  });
+
   it("gives plain HTML the roles, names, and focus that iOS gives the same markup", async () => {
     const code = await transform(
       '<script lang="ts">\n  let kind = $state("cancel");\n</script>\n<div aria-label="Totals"><p>One</p></div><button role="destructive">Delete</button><button role={kind} aria-selected={true}>Keep</button><iframe src="https://example.com"></iframe><input type="file" /><div class="md:overflow-x-auto"><p>Wide</p></div><div role="slider" aria-label="Rating" aria-valuenow={3}><button>1</button></div>',
@@ -263,7 +275,7 @@ describe("the web preprocess", () => {
     expect(code).toContain('<div role="group" aria-label="Totals">');
     expect(code).toContain('<button data-role="destructive">Delete</button>');
     expect(code).toContain(
-      "<button data-role={(kind)} aria-pressed={(true)}>Keep</button>",
+      "<button role={SvelteNative_modifiers.ariaRole((kind))} data-role={(kind)} aria-pressed={(true)}>Keep</button>",
     );
     expect(code).toContain(
       '<iframe {@attach SvelteNative_controls.frame} src="https://example.com">',

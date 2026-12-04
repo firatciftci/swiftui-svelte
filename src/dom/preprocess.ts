@@ -13,6 +13,7 @@ import { checkPlatformElements } from "../platform.ts";
 import { isSplitColumn } from "./columns.ts";
 import { assetProblem, emptyImages } from "./image-table.ts";
 import modifierHelpers, {
+  buttonRoles,
   cssOf,
   isLowered,
   isSet,
@@ -743,6 +744,31 @@ function lowerControl(edit: Edit, element: Element): void {
   }
 }
 
+function lowerButtonRole(
+  edit: Edit,
+  element: Element,
+  role: Attribute | null,
+): void {
+  const text = role == null ? null : textOf(role);
+  const isAria = text != null && !buttonRoles.has(text);
+  if (role != null && !isAria) {
+    renameAttribute(edit, role, "data-role");
+    if (text == null)
+      append(
+        edit,
+        element,
+        `role={${helperOf(edit)}.ariaRole(${valueOf(edit, role).source})}`,
+      );
+  }
+  const selected = attributeNamed(element, "aria-selected");
+  if (
+    selected != null &&
+    !isAria &&
+    attributeNamed(element, "aria-pressed") == null
+  )
+    renameAttribute(edit, selected, "aria-pressed");
+}
+
 function lowerSemantics(edit: Edit, element: Element): void {
   if (!edit.isLowering) return;
   const hasAttribute = (name: string): boolean =>
@@ -760,10 +786,7 @@ function lowerSemantics(edit: Edit, element: Element): void {
       break;
     }
     case "button": {
-      if (role != null) renameAttribute(edit, role, "data-role");
-      const selected = attributeNamed(element, "aria-selected");
-      if (selected != null && !hasAttribute("aria-pressed"))
-        renameAttribute(edit, selected, "aria-pressed");
+      lowerButtonRole(edit, element, role);
       break;
     }
     case "iframe": {
