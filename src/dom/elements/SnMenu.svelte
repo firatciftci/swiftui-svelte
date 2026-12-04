@@ -34,6 +34,7 @@
   const itemSelector =
     '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
+  let element: HTMLDivElement | undefined = $state();
   let trigger: HTMLButtonElement | undefined = $state();
   let menu: HTMLDivElement | undefined = $state();
   let isOpen = $state(false);
@@ -194,6 +195,7 @@
 </script>
 
 <div
+  bind:this={element}
   {@attach bindThis(sn_this)}
   class={["sn-menu", className]}
   {style}
@@ -213,7 +215,7 @@
     popovertarget={onprimaryaction == null ? `${id}-menu` : undefined}
     onclick={onprimaryaction == null
       ? undefined
-      : () => emit(trigger, onprimaryaction, "primaryaction", null)}
+      : () => emit(element, onprimaryaction, "primaryaction", null)}
     oncontextmenu={onprimaryaction == null
       ? undefined
       : (event) => {

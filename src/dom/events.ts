@@ -11,5 +11,5 @@ export function emit<Detail>(
     handler(event as Parameters<DetailHandler<Detail>>[0]);
   };
   target.addEventListener(type, listener, { once: true });
-  target.dispatchEvent(new CustomEvent(type, { detail }));
+  target.dispatchEvent(new CustomEvent(type, { detail, bubbles: true }));
 }

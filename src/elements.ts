@@ -1638,7 +1638,7 @@ export type LinkElement = EventElement & {
 export type EventHandler<E extends Event = Event, Target = EventElement> = (
   event: E & { readonly currentTarget: Target; readonly target: EventElement },
 ) => void;
-/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, and whose `currentTarget` is the element the handler is on (events such as `onresize` or a `sn-` element's `onchange` don't bubble). */
+/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, whose `target` is the element the event came from, and whose `currentTarget` is the element the handler is on (an event from an `sn-` element bubbles up to the elements around it, and events such as `onresize` don't). */
 export type DetailHandler<Detail = null, Result = void> = (
   event: CustomEvent<Detail> & {
     readonly currentTarget: EventElement;
