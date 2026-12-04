@@ -101,6 +101,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <p
       padding
       background="yellow"
+      color="black"
       radius={8}
       border={{ color: "orange", width: 2 }}
     >
@@ -115,10 +116,22 @@ Every element takes these attributes, except the few whose entries say they don'
       Shadow
     </p>
     <div class="flex items-center gap-4 w-fit">
-      <p padding background="yellow" radius={16} cornerstyle="continuous">
+      <p
+        padding
+        background="yellow"
+        color="black"
+        radius={16}
+        cornerstyle="continuous"
+      >
         Continuous
       </p>
-      <p padding background="yellow" radius={16} cornerstyle="circular">
+      <p
+        padding
+        background="yellow"
+        color="black"
+        radius={16}
+        cornerstyle="circular"
+      >
         Circular
       </p>
     </div>
@@ -131,13 +144,31 @@ Every element takes these attributes, except the few whose entries say they don'
       testid="color-effects"
       font="subheadline"
     >
-      <p padding={8} background="orange" radius={8} brightness={0.3}>
+      <p
+        padding={8}
+        background="orange"
+        color="black"
+        radius={8}
+        brightness={0.3}
+      >
         Brighter
       </p>
-      <p padding={8} background="orange" radius={8} ios:lighten={0.125}>
+      <p
+        padding={8}
+        background="orange"
+        color="black"
+        radius={8}
+        ios:lighten={0.125}
+      >
         Lightened
       </p>
-      <p padding={8} background="orange" radius={8} ios:color-multiply="blue">
+      <p
+        padding={8}
+        background="orange"
+        color="black"
+        radius={8}
+        ios:color-multiply="blue"
+      >
         Tinted
       </p>
       <p
@@ -320,6 +351,7 @@ Every element takes these attributes, except the few whose entries say they don'
         height={50}
         framealignment="leading"
         background="green"
+        color="black"
         testid="clipped-group"
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
@@ -404,22 +436,36 @@ Every element takes these attributes, except the few whose entries say they don'
           </p>
         </hstack>
       </vstack>
-      <p testid="fixed-frame" width={200} height={44} background="mint">
+      <p
+        testid="fixed-frame"
+        width={200}
+        height={44}
+        background="mint"
+        color="black"
+      >
         200 by 44 points
       </p>
-      <p linebox={32} background="yellow">One line, 32 points tall</p>
-      <p ios:fixed-size ios:layout-priority={1} background="green">
+      <p linebox={32} background="yellow" color="black">
+        One line, 32 points tall
+      </p>
+      <p
+        ios:fixed-size
+        ios:layout-priority={1}
+        background="green"
+        color="black"
+      >
         Keeps its ideal size
       </p>
       <hstack spacing={8}>
-        <p shrink={false} background="orange">Never wraps</p>
-        <p grow background="brown">Takes the rest of the row</p>
+        <p shrink={false} background="orange" color="black">Never wraps</p>
+        <p grow background="brown" color="black">Takes the rest of the row</p>
       </hstack>
       <p
         maxwidth="infinity"
         framealignment="leading"
         padding={8}
         background="teal"
+        color="black"
       >
         Fills the width
       </p>
@@ -432,6 +478,7 @@ Every element takes these attributes, except the few whose entries say they don'
         ios:ideal-height={44}
         maxheight={60}
         background="cyan"
+        color="black"
       >
         Flexible frame
       </p>
@@ -650,7 +697,7 @@ Every element takes these attributes, except the few whose entries say they don'
           >
             <p
               font="headline"
-              color="white"
+              color="black"
               parallax={{ axis: "horizontal", factor: 0.3 }}
             >
               {color}
@@ -984,6 +1031,7 @@ Every element takes these attributes, except the few whose entries say they don'
       testid="press-card"
       width={200}
       background="mint"
+      color="black"
       radius={8}
       pressed={{ width: 280 }}
       onresize={({ detail: size }) =>
@@ -1001,6 +1049,7 @@ Every element takes these attributes, except the few whose entries say they don'
         class="col-start-1 row-start-1"
         padding
         background="yellow"
+        color="black"
         radius={8}
         onclick={() => (last = "Under the cover")}
       >
@@ -1033,6 +1082,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <p
         padding
         background="yellow"
+        color="black"
         radius={8}
         ios:tap-count={2}
         onclick={() => (last = "Double tap")}
@@ -1042,6 +1092,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <p
         padding
         background="orange"
+        color="black"
         radius={8}
         {@attach longpress(() => (last = "Long press"), { duration: 1000 })}
       >
@@ -1120,6 +1171,7 @@ Every element takes these attributes, except the few whose entries say they don'
         testid="layered-cover"
         width={120}
         background="orange"
+        color="black"
         radius={16}
       >
         <p>Cover</p>
@@ -1253,6 +1305,7 @@ Every element takes these attributes, except the few whose entries say they don'
       testid="conflict-card"
       padding
       background="mint"
+      color="black"
       radius={8}
       onclick={() => (taps += 1)}
       {@attach longpress(() => (presses += 1), { duration: 250 })}
@@ -1305,6 +1358,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <div
       class="flex flex-col items-center gap-0.5 w-fit p-4"
       background="mint"
+      color="black"
       radius={8}
       ios:gesture={{ priority }}
       onclick={() => (outer += 1)}
@@ -1313,6 +1367,7 @@ Every element takes these attributes, except the few whose entries say they don'
         testid="inner-card"
         padding
         background="yellow"
+        color="black"
         radius={8}
         onclick={() => (inner += 1)}
       >
@@ -1327,6 +1382,7 @@ Every element takes these attributes, except the few whose entries say they don'
       testid="lift-card"
       padding
       background={lifted ? "orange" : "yellow"}
+      color="black"
       radius={8}
       offset={lift}
       {@attach longpress(() => (lifted = true))}
@@ -1879,9 +1935,15 @@ Every element takes these attributes, except the few whose entries say they don'
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
   <div class="flex flex-col items-center gap-1 w-fit">
-    <p ios:rotor="Warnings" color="#c2410c">Battery is low</p>
+    <p ios:rotor="Warnings" color="light-dark(#c2410c, #fb923c)">
+      Battery is low
+    </p>
     <p>Backup finished</p>
-    <p ios:rotor="Warnings" aria-label="Storage almost full" color="#c2410c">
+    <p
+      ios:rotor="Warnings"
+      aria-label="Storage almost full"
+      color="light-dark(#c2410c, #fb923c)"
+    >
       Storage: 95%
     </p>
   </div>
@@ -2043,6 +2105,7 @@ Every element takes these attributes, except the few whose entries say they don'
         <p color="secondary" monospaceddigit>{guests}</p>
         <input
           type="number"
+          aria-label="Guests"
           value={guests}
           min={1}
           max={10}
@@ -2401,11 +2464,14 @@ Every element takes these attributes, except the few whose entries say they don'
   <p>A descendant selector colors this text</p>
   <button class="action" onclick={() => {}}>Hover or press</button>
 </div>
-<p style="padding: 8px; background-color: lavender; border-radius: 8px">
+<p
+  style="padding: 8px; background-color: lavender; border-radius: 8px; color: black"
+>
   Styled by a style attribute
 </p>
 <input
   type="range"
+  aria-label="Bar width"
   min={60}
   max={240}
   value={width}
@@ -2565,7 +2631,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </div>
 <p
   testid="uppercase-caption"
-  class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+  class="mt-2 text-xs font-semibold tracking-wide text-neutral-600 uppercase dark:text-neutral-400"
 >
   Uppercase with Tailwind
 </p>
@@ -2582,11 +2648,13 @@ Every element takes these attributes, except the few whose entries say they don'
   class="flex flex-col items-center w-fit gap-3 rounded-xl corner-squircle bg-neutral-100 p-4 dark:bg-neutral-900"
 >
   <p class="text-neutral-800 dark:text-neutral-50">Native variants</p>
-  <p class="ios:text-blue-600 android:text-green-600 web:text-red-600">
+  <p
+    class="ios:text-blue-600 android:text-green-600 web:text-red-700 dark:web:text-red-400"
+  >
     Blue on iOS, green on Android
   </p>
   <p
-    class="contrast-more:font-bold portrait:text-neutral-700 landscape:text-neutral-500 dark:portrait:text-neutral-300 dark:landscape:text-neutral-400"
+    class="contrast-more:font-bold portrait:text-neutral-700 landscape:text-neutral-600 dark:portrait:text-neutral-300 dark:landscape:text-neutral-400"
   >
     Bold with Increase Contrast
   </p>
@@ -2598,7 +2666,9 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       <sn-icon name="sf:star.fill" size={16} label="favorite" />
     </button>
-    <p color={theme.colorBrand700}>Brand color from the theme</p>
+    <p color="light-dark({theme.colorBrand700}, {theme.colorBrand500})">
+      Brand color from the theme
+    </p>
   </div>
   <div class="flex flex-col items-center gap-0.5 w-fit hairline rounded-lg p-3">
     <p class="text-sm text-neutral-600 dark:text-neutral-300">

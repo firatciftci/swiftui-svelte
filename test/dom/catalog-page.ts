@@ -1,5 +1,16 @@
 import type { Page } from "playwright/test";
 import { expect } from "playwright/test";
+import {
+  libraries,
+  modifierGroups,
+  sections,
+} from "../../example/src/catalog/sections.ts";
+
+export const pages = [
+  ...sections.flatMap((section) => section.elements),
+  ...libraries,
+  ...modifierGroups.map((group) => group.name),
+];
 
 function isDeliberateFailure(url: string): boolean {
   return URL.parse(url)?.hostname === "invalid.example";

@@ -1,18 +1,7 @@
 import process from "node:process";
 import { expect, test } from "playwright/test";
-import {
-  libraries,
-  modifierGroups,
-  sections,
-} from "../../example/src/catalog/sections.ts";
 import unsupported from "../../src/dom/unsupported.json" with { type: "json" };
-import { openPage } from "./catalog-page.ts";
-
-const pages = [
-  ...sections.flatMap((section) => section.elements),
-  ...libraries,
-  ...modifierGroups.map((group) => group.name),
-];
+import { openPage, pages } from "./catalog-page.ts";
 
 function isUnsupported(name: string): boolean {
   return (

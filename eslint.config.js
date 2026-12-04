@@ -202,6 +202,7 @@ export default antfu({
       "src/create.ts",
       "src/ios.ts",
       "svelte.config.js",
+      "test/dom/accessibility.spec.ts",
       "test/dom/catalog.spec.ts",
       "test/dom/catalog-behaviors.spec.ts",
       "test/dom/maps.spec.ts",

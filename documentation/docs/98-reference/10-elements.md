@@ -805,6 +805,7 @@ This element doesn't take modifiers.
     testid="ticket"
     role="group"
     background="orange"
+    color="black"
     radius={8}
     draggable="true"
     ondragstart={(event) =>
@@ -982,14 +983,14 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
   <header class="flex items-center gap-2">
     <div class="size-8 shrink-0 rounded-full bg-blue-500"></div>
     <p class="grow font-semibold">Ada Lovelace</p>
-    <p class="text-gray-500">1815</p>
+    <p class="text-gray-600 dark:text-gray-400">1815</p>
   </header>
   <section class="grid grid-cols-3 gap-2">
-    <div class="col-span-full rounded-md bg-gray-200 p-2">
+    <div class="col-span-full rounded-md bg-gray-200 p-2 dark:bg-gray-800">
       <p>Analyst</p>
     </div>
-    <div class="rounded-md bg-gray-200 p-2"><p>Poet</p></div>
-    <div class="col-span-2 rounded-md bg-gray-200 p-2">
+    <div class="rounded-md bg-gray-200 p-2 dark:bg-gray-800"><p>Poet</p></div>
+    <div class="col-span-2 rounded-md bg-gray-200 p-2 dark:bg-gray-800">
       <p>Mathematician</p>
     </div>
   </section>
@@ -1029,7 +1030,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
       <button variant="bordered">Save the draft</button>
       <button variant="prominent">Publish it now</button>
     </div>
-    <p testid="container-note" class="text-sm text-gray-500">
+    <p testid="container-note" class="text-sm text-gray-600 dark:text-gray-400">
       The buttons sit side by side when their container is at least 384 points
       wide.
     </p>
@@ -1053,7 +1054,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
         </p>
       {/each}
     </div>
-    <p class="text-gray-500" testid="tiles-created">
+    <p class="text-gray-600 dark:text-gray-400" testid="tiles-created">
       Tiles created: {created}
     </p>
   </div>
@@ -1943,6 +1944,7 @@ A label is the text of a control, or a row that holds one, and tapping the text 
   <input
     id="width"
     type="range"
+    aria-label="Width"
     min={0}
     max={100}
     value={width}
