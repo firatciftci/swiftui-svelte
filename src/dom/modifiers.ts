@@ -869,11 +869,45 @@ function typography(values: Values): Declarations {
   ];
 }
 
+const imageFits: ReadonlyMap<string, string> = new Map([
+  ["fit", "contain"],
+  ["fill", "cover"],
+  ["stretch", "fill"],
+]);
+
+function cssString(text: string): string {
+  let escaped = "";
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0;
+    escaped +=
+      character === '"' || character === "\\" || code === 0x7f || code < 0x20
+        ? `\\${code.toString(16)} `
+        : character;
+  }
+  return `"${escaped}"`;
+}
+
+function imageFit(value: unknown): Declarations {
+  if (!isRecord(value)) return [];
+  const { fit, src } = value;
+  if (fit !== "tile") return declared("object-fit", lookup(imageFits, fit));
+  if (typeof src !== "string" || src.trim() === "") return [];
+  return [
+    ["object-fit", "none"],
+    ["object-position", "0 0"],
+    ["background-image", `url(${cssString(src)})`],
+    ["background-repeat", "repeat"],
+    ["background-position", "0 0"],
+    ["background-origin", "content-box"],
+  ];
+}
+
 function appearance(values: Values): Declarations {
   const radius = numberOf(values.radius);
   const mask = maskOf(values.mask);
   return [
     ...background(values.background),
+    ...imageFit(values.sn_fit),
     ...(radius == null
       ? []
       : ([
@@ -1134,7 +1168,19 @@ function changed(element: Element, name: string | null, entry: Hold): void {
   enforce(element, entry);
 }
 
+function isExempt(root: Element, node: Node): boolean {
+  if (!(root instanceof HTMLFieldSetElement)) return false;
+  return root.querySelector(":scope > legend")?.contains(node) === true;
+}
+
 function block(event: Event): void {
+  const { currentTarget, target } = event;
+  if (
+    currentTarget instanceof Element &&
+    target instanceof Node &&
+    isExempt(currentTarget, target)
+  )
+    return;
   event.preventDefault();
   event.stopImmediatePropagation();
 }
@@ -1168,7 +1214,7 @@ class Disabling {
     const found = [...node.querySelectorAll(interactive)];
     if (node.matches(interactive)) found.unshift(node);
     for (const element of found) {
-      if (this.#owned.has(element)) continue;
+      if (this.#owned.has(element) || isExempt(this.#root, element)) continue;
       this.#owned.add(element);
       hold(element, this.#root);
     }
@@ -1193,7 +1239,11 @@ function disable(root: Element): () => void {
   const disabling = new Disabling(root);
   disabling.take(root);
   const { activeElement } = document;
-  if (activeElement instanceof HTMLElement && root.contains(activeElement))
+  if (
+    activeElement instanceof HTMLElement &&
+    root.contains(activeElement) &&
+    !isExempt(root, activeElement)
+  )
     activeElement.blur();
   const observer = new MutationObserver((records) => {
     disabling.update(records);
@@ -1222,11 +1272,16 @@ function disabled(
     : { [attachment]: false };
 }
 
+function disabledWithin(value: unknown): Attachment | false {
+  return isSet(value) && disable;
+}
+
 export default {
   style,
   ownStyle,
   tabindex,
   disabled,
+  disabledWithin,
   columnWidth,
   points,
   detent,

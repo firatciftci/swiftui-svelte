@@ -29,7 +29,7 @@ const config: KnipConfig = {
         "test/hmr/src/**/*.{svelte,ts}",
         "test/mapped/**/*.{svelte,ts}",
         "test/markup/*.svelte",
-        "src/dom/{app,renderer,kit.svelte,kit-environment}.ts",
+        "src/dom/{app,renderer,kit.svelte,kit-environment,controls.svelte}.ts",
         "src/dom/elements/*.svelte",
         "src/dom/host/routes/**/*.{svelte,ts}",
         "test/dom/vite.config.ts",

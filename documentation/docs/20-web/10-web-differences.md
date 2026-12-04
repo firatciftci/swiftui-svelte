@@ -28,6 +28,24 @@ Escape, or a click outside a sheet, popover, or action sheet, dismisses a dialog
 
 The elements with web versions ignore the attributes that exist only on iOS, such as the tokens and scopes of an `sn-search` or the `effect` of an `sn-icon`.
 
+## HTML controls
+
+On the web, HTML controls stay HTML elements, and their handlers receive the browser's own events, such as `input`, `change`, `submit`, and `reset`.
+
+A checkbox with `switch` has the `switch` role, which Safari draws as its own switch and other browsers draw with CSS. On the web, a checkbox without `switch` stays a checkbox, though iOS draws every checkbox as a toggle.
+
+A `select` with `variant="segmented"` shows its options as a row of segments, which screen readers announce as a radio group, and the arrow keys move the choice while skipping disabled options. The `select` itself stays in the form, so `bind:value`, the form's data, and the `input` and `change` events work as they do without a variant. `inline` shows every option in a list box, `wheel` shows five rows of one, and `menu`, `navigation`, and `automatic` use the browser's drop-down. A `select` with `multiple` shows every option unless its `variant` is `menu` or `navigation`; a `variant` that iOS doesn't know works like `automatic`.
+
+An `input type="number"` with a `format` shows its number as text in that format, using the separators of the user's locale from `Intl.NumberFormat`. When the field loses focus or the user presses Return, the web build reads the text the same way iOS does: it accepts the locale's group and decimal separators and the format's currency or percent sign, a blank field clears the value, and other text sets `validity.badInput` with the message "Enter a number." and keeps the last number. The input's `value` and the form's data hold the plain number, which the Up and Down Arrow keys step. The text field takes the focus and the keys, so `document.activeElement` is the text field, and `keydown` handlers on the input don't run. A `format` that isn't an object adds no formatting, and a currency without a three-letter code formats as a plain number. The browser checks `step` on a number input without a `format`, which iOS doesn't, so give it `step="any"` when it takes fractions.
+
+An `img` with `fit` sets its `object-fit`: `fit` contains the image, `fill` covers the box, `stretch` fills it, and `tile` repeats the image from the top-left corner. An `img` without `fit` contains its image, as a framed image does on iOS; a `fit` that iOS doesn't know adds no style.
+
+A `label` that holds an `input`, `select`, `textarea`, or `output` lays out as a row, with its text at the start and the control at the end, and an `output` shows in the secondary color.
+
+Since a `form` never navigates or reloads the page, read its data in `onsubmit` with `new FormData(event.currentTarget)`. Pressing Return in a field submits the form, as it does on iOS, and a reset fires `onreset` without restoring the controls' default values, so set the state the controls show in `onreset`.
+
+A `fieldset` with `disabled` disables the controls inside it, except the ones in its first `legend`, and gives the links and segmented selects inside it `aria-disabled` and a `tabindex` of -1, as `disabled` does on other elements.
+
 ## Icons
 
 `svelteNativeWeb()` takes the same `icons` option as `svelteNative()`, and an `sn-icon` draws as an inline SVG with paths from the same icon sets the native build draws. On the web, a name without a set resolves in Lucide unless the option names another default set for `web`, so add `@iconify-json/lucide` to the app's dev dependencies. SF Symbols draw only on Apple platforms, so an `sf:` name draws the icon of the alias whose `sf` name matches it, such as Lucide's heart for `sf:heart.fill` through the built-in `favorite` alias. When no alias matches, give the `sn-icon` a `web` name or add an alias to the `icons` option; otherwise the build fails with an error that names the icon and the file. An `sn-label`, `sn-menu`, `sn-empty`, or `sn-tab` takes only one `icon`, so an `sf:` name there needs an alias.

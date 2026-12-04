@@ -119,3 +119,102 @@ li.sn-row:not(:has(> .sn-row-control))
   ) {
   display: flex;
 }
+
+:where(.sn-app) :where(img) {
+  object-fit: contain;
+}
+
+:where(.sn-app) :where(input[data-sn-number]),
+:where(.sn-app) :where(select[data-sn-segmented]) {
+  display: none !important;
+}
+
+@supports not selector(::thumb) {
+  :where(.sn-app) :where(input[type="checkbox"][switch]) {
+    appearance: none;
+    flex: none;
+    inline-size: 3.1875rem;
+    block-size: 1.9375rem;
+    margin: 0;
+    border-radius: 999px;
+    background:
+      radial-gradient(
+          circle at 0.96875rem 50%,
+          #ffffff 0.8125rem,
+          transparent calc(0.8125rem + 0.5px)
+        )
+        no-repeat,
+      light-dark(rgb(120 120 128 / 0.16), rgb(120 120 128 / 0.32));
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.04);
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  :where(.sn-app) :where(input[type="checkbox"][switch]:checked) {
+    background:
+      radial-gradient(
+          circle at calc(100% - 0.96875rem) 50%,
+          #ffffff 0.8125rem,
+          transparent calc(0.8125rem + 0.5px)
+        )
+        no-repeat,
+      light-dark(#34c759, #30d158);
+  }
+
+  :where(.sn-app) :where(input[type="checkbox"][switch]:disabled) {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  :where(.sn-app) :where(input[type="checkbox"][switch]:dir(rtl)) {
+    scale: -1 1;
+  }
+}
+
+:where(.sn-app) :where(.sn-segmented) {
+  display: inline-flex;
+  padding: 0.125rem;
+  gap: 0.125rem;
+  border-radius: 0.5625rem;
+  background: var(--sn-fill);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+:where(.sn-app) :where(.sn-segment) {
+  flex: 1 1 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.4375rem;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+:where(.sn-app) :where(.sn-segment[aria-checked="true"]) {
+  background: light-dark(#ffffff, #636366);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.12);
+}
+
+:where(.sn-app) :where(.sn-segment[aria-disabled="true"]) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+:where(.sn-app)
+  :where(label:has(> :is(input, select, textarea, output, .sn-segmented))) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+:where(.sn-app)
+  :where(label > :is(input[type="checkbox"], input[type="radio"])) {
+  order: 1;
+}
+
+:where(.sn-app) :where(label > output) {
+  color: var(--sn-secondary-label);
+  text-align: end;
+}

@@ -23,4 +23,5 @@ export const strings = {
   reorderRow: (row: string) => (row === "" ? "Reorder" : `Reorder ${row}`),
   movedTo: (position: number, total: number) =>
     `Moved to row ${String(position)} of ${String(total)}`,
+  enterANumber: "Enter a number.",
 };

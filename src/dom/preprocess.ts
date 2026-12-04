@@ -95,8 +95,11 @@ const notRows = new Set([
 const here = import.meta.dirname.split(path.sep).join("/");
 const folder = `${here}/elements`;
 const helper = "SvelteNative_modifiers";
+const controlHelper = "SvelteNative_controls";
 
 const schema = new Set([...elementNames, ...Object.keys(markupElements)]);
+const controlPattern =
+  /<(?:form|fieldset)\b|\s(?:switch|format|variant|fit)[\s=/>]/;
 const loweredAttribute = new RegExp(
   String.raw`\s(?:${[...mapped].join("|")})[\s=/>]`,
 );
@@ -405,14 +408,14 @@ function valueOf(edit: Edit, attribute: Attribute): Value {
   if (value === true) return { source: "true", value: true };
   if (!Array.isArray(value)) {
     return {
-      source: `(${edit.content.slice(value.start + 1, value.end - 1)})`,
+      source: `(${sourceOf(edit, value.expression)})`,
       value: evaluate(value.expression),
     };
   }
   const parts = value.map((part) =>
     part.type === "Text"
       ? JSON.stringify(part.data)
-      : `String(${edit.content.slice(part.start + 1, part.end - 1)})`,
+      : `String(${sourceOf(edit, part.expression)})`,
   );
   const isStatic = value.every((part) => part.type === "Text");
   return {
@@ -439,6 +442,141 @@ function quoted(text: string): string {
 function helperOf(edit: Edit): string {
   edit.used.set(helper, `${here}/modifiers.ts`);
   return helper;
+}
+
+function controlsOf(edit: Edit): string {
+  edit.used.set(controlHelper, `${here}/controls.svelte.ts`);
+  return controlHelper;
+}
+
+function attributeNamed(element: Element, name: string): Attribute | null {
+  return (
+    element.attributes.find(
+      (attribute): attribute is Attribute =>
+        attribute.type === "Attribute" && attribute.name === name,
+    ) ?? null
+  );
+}
+
+const absent: Value = { source: "undefined", value: undefined };
+
+function lowerSwitch(edit: Edit, element: Element): void {
+  const attribute = attributeNamed(element, "switch");
+  if (attribute == null) return;
+  const value = valueOf(edit, attribute);
+  const type = attributeNamed(element, "type");
+  const typed = type == null ? absent : valueOf(edit, type);
+  const hasRole = attributeNamed(element, "role") != null;
+  if (value.value !== dynamic && typed.value !== dynamic) {
+    if (!isSet(value.value) || typed.value !== "checkbox")
+      edit.s.remove(attribute.start, attribute.end);
+    else if (!hasRole)
+      edit.s.overwrite(attribute.start, attribute.end, 'switch role="switch"');
+    return;
+  }
+  const controls = controlsOf(edit);
+  const role = hasRole
+    ? ""
+    : ` role={${controls}.switchRole(${value.source}, ${typed.source})}`;
+  edit.s.overwrite(
+    attribute.start,
+    attribute.end,
+    `switch={${controls}.on(${value.source}, ${typed.source})}${role}`,
+  );
+}
+
+function valueReadOf(edit: Edit, element: Element): string {
+  for (const attribute of element.attributes) {
+    if (attribute.type === "Attribute" && attribute.name === "value")
+      return valueOf(edit, attribute).source;
+    if (attribute.type !== "BindDirective" || attribute.name !== "value")
+      continue;
+    const { expression } = attribute;
+    if (expression.type !== "SequenceExpression")
+      return `(${optionalRead(edit, expression)})`;
+    return `(${sourceOf(edit, expression.expressions[0])})()`;
+  }
+  return "undefined";
+}
+
+function attach(
+  edit: Edit,
+  attribute: Attribute,
+  call: (source: string) => string,
+): void {
+  const { source } = valueOf(edit, attribute);
+  edit.s.overwrite(
+    attribute.start,
+    attribute.end,
+    `{@attach ${controlsOf(edit)}.${call(source)}}`,
+  );
+}
+
+function append(edit: Edit, element: Element, text: string): void {
+  edit.s.appendRight(element.start + 1 + element.name.length, ` ${text}`);
+}
+
+function lowerControl(edit: Edit, element: Element): void {
+  if (!edit.isLowering) return;
+  switch (element.name) {
+    case "input": {
+      lowerSwitch(edit, element);
+      const format = attributeNamed(element, "format");
+      if (format != null)
+        attach(edit, format, (source) => `number(() => ${source})`);
+      break;
+    }
+    case "select": {
+      const variant = attributeNamed(element, "variant");
+      const read = valueReadOf(edit, element);
+      if (variant != null)
+        attach(
+          edit,
+          variant,
+          (source) => `select(() => ${source}, () => ${read})`,
+        );
+      else if (attributeNamed(element, "multiple") != null)
+        append(
+          edit,
+          element,
+          `{@attach ${controlsOf(edit)}.select(() => undefined, () => ${read})}`,
+        );
+      break;
+    }
+    case "form": {
+      append(edit, element, `{@attach ${controlsOf(edit)}.form}`);
+      break;
+    }
+    case "fieldset": {
+      const disabled = attributeNamed(element, "disabled");
+      if (disabled != null)
+        append(
+          edit,
+          element,
+          `{@attach ${helperOf(edit)}.disabledWithin(${valueOf(edit, disabled).source})}`,
+        );
+      break;
+    }
+  }
+}
+
+function lowerFit(edit: Edit, element: Element, lowering: Lowering): void {
+  const fit = element.name === "img" ? attributeNamed(element, "fit") : null;
+  if (fit == null) return;
+  const src = attributeNamed(element, "src");
+  const fitted = valueOf(edit, fit);
+  const source = src == null ? absent : valueOf(edit, src);
+  const isStatic =
+    fitted.value !== dynamic &&
+    (fitted.value !== "tile" || source.value !== dynamic);
+  lowering.removed.push(fit);
+  lowering.values.push([
+    "sn_fit",
+    {
+      source: `{ fit: ${fitted.source}, src: ${source.source} }`,
+      value: isStatic ? { fit: fitted.value, src: source.value } : dynamic,
+    },
+  ]);
 }
 
 function tabindexOf(edit: Edit, value: Value): string | null {
@@ -546,6 +684,7 @@ function lowerModifiers(edit: Edit, element: Element): void {
     if (attribute.type === "Attribute" && isLowerable(element, attribute.name))
       lowerAttribute(edit, element, attribute, lowering);
   }
+  lowerFit(edit, element, lowering);
   const { removed, values, replacements } = lowering;
   const base = element.attributes.find(
     (attribute): attribute is Attribute =>
@@ -710,6 +849,7 @@ function transform(edit: Edit, element: Element): void {
     return;
   }
   visit(edit, element.fragment);
+  lowerControl(edit, element);
   lowerModifiers(edit, element);
   const component = componentOf(element.name);
   if (component == null) {
@@ -781,7 +921,8 @@ export function svelteNativeWebPreprocess(): PreprocessorGroup {
       if (
         !tags.test(content) &&
         !content.includes("testid") &&
-        !loweredAttribute.test(content)
+        !loweredAttribute.test(content) &&
+        !controlPattern.test(content)
       )
         return;
       const root = parse(content, { modern: true });

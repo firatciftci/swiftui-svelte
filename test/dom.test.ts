@@ -20,6 +20,7 @@ import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Platform } from "../src/platform.ts";
 import modifierHelpers, { cssOf } from "../src/dom/modifiers.ts";
+import { numberOptions, NumberText } from "../src/dom/number-text.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
 import { lucide } from "../src/icons/sets.ts";
@@ -1402,5 +1403,185 @@ describe("svelteNativeWeb() platform", () => {
     const web = message(builds.unguarded, "a web build");
     expect(web).toContain("<ios:glass-effect> is for iOS only, so BUILD");
     expect(web).toEqual(message(builds.android, "an Android build"));
+  });
+});
+
+describe("the web preprocess for HTML controls", () => {
+  it("gives a switch the switch role and drops one that is off or not on a checkbox", async () => {
+    expect(
+      await transform(
+        '<input type="checkbox" switch /><input type="checkbox" switch="false" /><input type="radio" switch /><input type="checkbox" switch role="checkbox" />',
+      ),
+    ).toBe(
+      '<input type="checkbox" switch role="switch" /><input type="checkbox"  /><input type="radio"  /><input type="checkbox" switch role="checkbox" />',
+    );
+  });
+
+  it("sets a dynamic switch and its role at run time", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let { on, type }: { on: unknown; type: string } = $props();\n</script>\n<input {type} switch={on} />',
+    );
+    expect(code).toContain(
+      "<input {type} switch={SvelteNative_controls.on((on), (type))} role={SvelteNative_controls.switchRole((on), (type))} />",
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+    expect(await renderOf(code, { on: true, type: "checkbox" })).toBe(
+      '<input type="checkbox" switch="" role="switch"/>',
+    );
+    for (const props of [
+      { on: false, type: "checkbox" },
+      { on: "false", type: "checkbox" },
+      { on: true, type: "radio" },
+    ])
+      expect(await renderOf(code, props)).toBe(`<input type="${props.type}"/>`);
+  });
+
+  it("attaches number formats, select variants, and forms, and keeps them out of the server's HTML", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let share = $state(0.25);\n  let sort = $state("a");\n  let many = $state<Array<string>>([]);\n  let { locked }: { locked: boolean } = $props();\n</script>\n<form><input type="number" format={{ style: "percent" }} bind:value={share} /><select variant="segmented" bind:value={sort}><option>a</option></select><select multiple bind:value={many}></select><fieldset disabled={locked}><legend>L</legend></fieldset></form>',
+    );
+    expect(code).toContain("<form {@attach SvelteNative_controls.form}>");
+    expect(code).toContain(
+      '<input type="number" {@attach SvelteNative_controls.number(() => ({ style: "percent" }))} bind:value={share} />',
+    );
+    expect(code).toContain(
+      '<select {@attach SvelteNative_controls.select(() => "segmented", () => (sort))} bind:value={sort}>',
+    );
+    expect(code).toContain(
+      "<select {@attach SvelteNative_controls.select(() => undefined, () => (many))} multiple bind:value={many}>",
+    );
+    expect(code).toContain(
+      "<fieldset {@attach SvelteNative_modifiers.disabledWithin((locked))} disabled={locked}>",
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+    const html = await renderOf(code, { locked: true });
+    expect(html).toContain('<input type="number" value="0.25"/>');
+    expect(html).toContain('<fieldset disabled=""><legend>');
+    expect(html).not.toMatch(/format|variant|aria-disabled/);
+  });
+
+  it("lowers an image's fit into its style", async () => {
+    expect(
+      await transform(
+        '<img src="a.png" fit="fill" alt="" /><img src="a.png" fit="cover; background: red" alt="" />',
+      ),
+    ).toBe(
+      '<img src="a.png" style="object-fit: cover" alt="" /><img src="a.png"  alt="" />',
+    );
+    const code = await transform(
+      '<script lang="ts">\n  let { src, fit }: { src: string; fit: string } = $props();\n</script>\n<img {src} {fit} alt="" />',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+    expect(await renderOf(code, { src: "a.png", fit: "stretch" })).toBe(
+      '<img src="a.png" style="object-fit: fill" alt=""/>',
+    );
+    expect(await renderOf(code, { src: "a.png", fit: "toString" })).toBe(
+      '<img src="a.png" alt=""/>',
+    );
+  });
+});
+
+describe("img fit styles", () => {
+  it("maps each fit to the way iOS scales the image", () => {
+    expect(cssOf({ sn_fit: { fit: "fit", src: "a" } })).toBe(
+      "object-fit: contain",
+    );
+    expect(cssOf({ sn_fit: { fit: "fill", src: "a" } })).toBe(
+      "object-fit: cover",
+    );
+    expect(cssOf({ sn_fit: { fit: "stretch", src: "a" } })).toBe(
+      "object-fit: fill",
+    );
+    expect(cssOf({ sn_fit: { fit: "tile", src: "a.png" } })).toBe(
+      'object-fit: none; object-position: 0 0; background-image: url("a.png"); background-repeat: repeat; background-position: 0 0; background-origin: content-box',
+    );
+  });
+
+  it("ignores an unknown fit and keeps a tile's source inside its URL", () => {
+    for (const fit of ["cover; background: red", "toString", "__proto__", 1])
+      expect(cssOf({ sn_fit: { fit, src: "a" } })).toBe("");
+    expect(cssOf({ sn_fit: { fit: "tile", src: " " } })).toBe("");
+    expect(cssOf({ sn_fit: { fit: "tile", src: 7 } })).toBe("");
+    expect(
+      cssOf({ sn_fit: { fit: "tile", src: 'a") ; background: red; x("\n\\' } }),
+    ).toContain(
+      String.raw`background-image: url("a\22 ) ; background: red; x(\22 \a \5c ");`,
+    );
+  });
+});
+
+describe("number formats", () => {
+  it("reads the format like the native NumberField", () => {
+    expect(numberOptions({ style: "currency", currency: "USD" })).toEqual({
+      style: "currency",
+      currency: "USD",
+    });
+    expect(numberOptions({ style: "percent" })).toEqual({
+      style: "percent",
+      maximumFractionDigits: 6,
+    });
+    expect(
+      numberOptions({ minimumFractionDigits: 30, maximumFractionDigits: 2 }),
+    ).toEqual({ minimumFractionDigits: 20, maximumFractionDigits: 20 });
+    expect(
+      numberOptions({ minimumFractionDigits: -1, maximumFractionDigits: 2 }),
+    ).toEqual({ minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  });
+
+  it("ignores a format that isn't an object and a currency that isn't a code", () => {
+    for (const format of ["currency", null, 4, ["percent"]])
+      expect(numberOptions(format)).toBeNull();
+    expect(numberOptions({ style: "currency", currency: "<b>" })).toEqual({
+      maximumFractionDigits: 6,
+    });
+    expect(numberOptions({ style: "currency" })).toEqual({
+      maximumFractionDigits: 6,
+    });
+  });
+
+  it("shows and parses numbers with the locale's separators", () => {
+    const german = new NumberText(
+      numberOptions({ maximumFractionDigits: 2 }) ?? {},
+      "de-DE",
+    );
+    expect(german.string(1234.5)).toBe("1.234,5");
+    expect(german.commit("1.234,5")).toEqual({ kind: "value", value: 1234.5 });
+    expect(german.commit("-12,75")).toEqual({ kind: "value", value: -12.75 });
+    expect(german.commit("1,234.5")).toEqual({ kind: "rejected" });
+    const american = new NumberText(
+      numberOptions({ maximumFractionDigits: 2 }) ?? {},
+      "en-US",
+    );
+    expect(american.commit("1,234.5")).toEqual({
+      kind: "value",
+      value: 1234.5,
+    });
+    const arabic = new NumberText(numberOptions({}) ?? {}, "ar-EG");
+    expect(arabic.commit(arabic.string(12.5))).toEqual({
+      kind: "value",
+      value: 12.5,
+    });
+  });
+
+  it("strips the currency and percent signs and rejects other letters", () => {
+    const dollars = new NumberText(
+      numberOptions({ style: "currency", currency: "USD" }) ?? {},
+      "en-US",
+    );
+    expect(dollars.string(-3)).toBe("-$3.00");
+    expect(dollars.commit("-$3.00")).toEqual({ kind: "value", value: -3 });
+    expect(dollars.commit("USD 4")).toEqual({ kind: "value", value: 4 });
+    expect(dollars.commit("  ")).toEqual({ kind: "cleared" });
+    for (const text of ["1e5", "12abc", "$", "1.2.3", "4-", "Infinity"])
+      expect(dollars.commit(text), text).toEqual({ kind: "rejected" });
+    const percent = new NumberText(
+      numberOptions({ style: "percent" }) ?? {},
+      "en-US",
+    );
+    expect(percent.commit("40%")).toEqual({ kind: "value", value: 0.4 });
+    expect(percent.commit("15")).toEqual({ kind: "value", value: 0.15 });
   });
 });
