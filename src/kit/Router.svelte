@@ -6,6 +6,7 @@
   import type { Entry } from "./client.svelte.ts";
   import { router } from "./client.svelte.ts";
   import EntryView from "./EntryView.svelte";
+  import RouteStack from "./RouteStack.svelte";
   import { start } from "./start.svelte.ts";
 
   const {
@@ -86,23 +87,25 @@
 {/snippet}
 
 {#snippet pushed(stack: Array<Entry>, tab: number)}
-  <sn-stack onpop={({ detail: depth }) => router.pop(depth, tab)}>
-    {#each stack as entry (entry.key)}
-      <sn-screen
-        title={entry.screen.title}
-        subtitle={entry.screen.subtitle}
-        backbuttonhidden={entry.screen.backButtonHidden}
-      >
-        <EntryView {entry} />
-        {#if entry === stack.at(-1) && tab === router.tab}
-          {#if modal == null}
-            {@render spinner()}
+  <RouteStack {stack}>
+    <sn-stack onpop={({ detail: depth }) => router.pop(depth, tab)}>
+      {#each stack as entry (entry.key)}
+        <sn-screen
+          title={entry.screen.title}
+          subtitle={entry.screen.subtitle}
+          backbuttonhidden={entry.screen.backButtonHidden}
+        >
+          <EntryView {entry} />
+          {#if entry === stack.at(-1) && tab === router.tab}
+            {#if modal == null}
+              {@render spinner()}
+            {/if}
+            {@render presentations()}
           {/if}
-          {@render presentations()}
-        {/if}
-      </sn-screen>
-    {/each}
-  </sn-stack>
+        </sn-screen>
+      {/each}
+    </sn-stack>
+  </RouteStack>
 {/snippet}
 
 {#snippet faded(stack: Array<Entry>, tab: number)}
