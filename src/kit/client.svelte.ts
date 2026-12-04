@@ -655,7 +655,7 @@ export async function navigate(
       await navigate(
         redirectURL(visited.location, url),
         type,
-        options,
+        { ...options, invalidateAll: false },
         redirects + 1,
       );
     } else {

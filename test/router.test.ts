@@ -647,6 +647,19 @@ describe("router", () => {
     }
   });
 
+  it("reruns the open screens once when an invalidateAll navigation redirects", async () => {
+    await goto("/items/1");
+    await tick();
+    const runs = Number(text("item")?.split(" ").at(-2));
+    await goto("/redirect?to=/items/2", { invalidateAll: true });
+    await tick();
+    expect(titles()).toEqual(["Home", "Item 1", "Item 2"]);
+    expect(items()).toEqual([
+      `Item 1 loaded ${runs + 1} times`,
+      `Item 2 loaded ${runs + 2} times`,
+    ]);
+  });
+
   it("replaces the refreshed screen in place when its load redirects", async () => {
     await goto("/moving");
     await goto("/items/1");
