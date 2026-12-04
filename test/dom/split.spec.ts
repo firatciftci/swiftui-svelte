@@ -14,8 +14,12 @@ async function open(page: Page, path = "/split"): Promise<Array<Error>> {
   return errors;
 }
 
-function column(page: Page, name: "sidebar" | "content" | "detail") {
+function column(page: Page, name: string) {
   return page.getByTestId("split").getByTestId(name);
+}
+
+function landmark(page: Page, role: "navigation" | "main") {
+  return page.getByTestId("split").locator(`[role="${role}"]`);
 }
 
 async function expectColumns(
@@ -282,5 +286,137 @@ test.describe("sn-split with a stack column", () => {
       page.getByRole("button", { name: "Back to Grace" }),
     ).toBeVisible();
     await expect(page.getByTestId("sidebar")).toBeVisible();
+  });
+});
+
+test.describe("sn-split with columns that aren't screens", () => {
+  test("a link in the sidebar shows a plain detail column when narrow", async ({
+    page,
+  }) => {
+    await page.setViewportSize(narrow);
+    const errors = await open(page, "/split/columns");
+    await expect(column(page, "sidebar")).toBeVisible();
+    await expect(column(page, "detail")).toBeHidden();
+    await page.getByTestId("place-paris").click();
+    await expect(page.getByTestId("columns-state")).toHaveText("detail");
+    await expect(column(page, "detail")).toBeVisible();
+    await expect(column(page, "sidebar")).toBeHidden();
+    await expect(page.getByTestId("place")).toHaveText("Paris");
+    expect(errors).toEqual([]);
+  });
+
+  test("compactcolumn set from outside adds a history entry that Back undoes", async ({
+    page,
+  }) => {
+    await page.setViewportSize(narrow);
+    await open(page, "/split/columns");
+    const start = await page.evaluate(() => history.length);
+    await page.getByTestId("set-detail").click();
+    await expect(column(page, "detail")).toBeVisible();
+    expect(await page.evaluate(() => history.length)).toBe(start + 1);
+    await page.goBack();
+    await expect(column(page, "sidebar")).toBeVisible();
+    await expect(column(page, "detail")).toBeHidden();
+    await expect(page.getByTestId("columns-state")).toHaveText("sidebar");
+  });
+
+  for (const [name, viewport] of [
+    ["wide", wide],
+    ["narrow", narrow],
+  ] as const) {
+    test.describe(`when ${name}`, () => {
+      test.use({ viewport });
+
+      test("the sidebar stays a navigation landmark after hydration", async ({
+        page,
+      }) => {
+        await open(page, "/split/columns");
+        await expect(
+          page.getByRole("navigation", { name: "Places" }),
+        ).toHaveAttribute("data-testid", "sidebar");
+        await expect(landmark(page, "main")).toHaveCount(0);
+      });
+
+      test("a stack in a dialog opened from a column isn't a column", async ({
+        page,
+      }) => {
+        await open(page, "/split/columns");
+        await page.getByTestId("set-detail").click();
+        await page.getByTestId("open-sheet").click();
+        await expect(page.getByTestId("sheet-text")).toBeVisible();
+        await expect(page.getByTestId("sheet-stack")).not.toHaveAttribute(
+          "role",
+          /.*/,
+        );
+        await expect(
+          page.getByTestId("sheet").getByRole("button", { name: /^Back/ }),
+        ).toHaveCount(0);
+        await expect(page.getByTestId("sidebar")).toHaveAttribute(
+          "role",
+          "navigation",
+        );
+        await expect(page.getByTestId("columns-state")).toHaveText("detail");
+      });
+
+      test("a column added or removed after mount updates the count and landmarks", async ({
+        page,
+      }) => {
+        await open(page, "/split/columns");
+        await page.getByTestId("toggle-notes").click();
+        await expect(landmark(page, "main")).toHaveAttribute(
+          "data-testid",
+          "notes",
+        );
+        await expect(landmark(page, "navigation")).toHaveAttribute(
+          "data-testid",
+          "sidebar",
+        );
+        await page.getByTestId("set-detail").click();
+        await expect(column(page, "notes")).toBeVisible();
+        if (name === "narrow")
+          await expect(column(page, "detail")).toBeHidden();
+        await page.getByTestId("toggle-notes").click();
+        await expect(column(page, "notes")).toHaveCount(0);
+        await expect(landmark(page, "main")).toHaveCount(0);
+        await expect(column(page, "detail")).toBeVisible();
+        await expect(landmark(page, "navigation")).toHaveAttribute(
+          "data-testid",
+          "sidebar",
+        );
+
+        await open(page, "/split/flipped");
+        await expect(landmark(page, "main")).toHaveAttribute(
+          "data-testid",
+          "detail",
+        );
+        await expect(landmark(page, "navigation")).toHaveCount(0);
+        await expect(column(page, "content")).not.toHaveAttribute("role", /.*/);
+        await page.getByTestId("toggle-wide").click();
+        await expect(column(page, "content")).toHaveCount(0);
+        await expect(landmark(page, "main")).toHaveAttribute(
+          "data-testid",
+          "detail",
+        );
+      });
+    });
+  }
+});
+
+test.describe("sn-split with columns that aren't screens, without JavaScript", () => {
+  test.use({ javaScriptEnabled: false, viewport: wide });
+
+  test("marks the same landmarks on the server", async ({ page }) => {
+    await page.goto("/split/columns");
+    await expect(
+      page.getByRole("navigation", { name: "Places" }),
+    ).toHaveAttribute("data-testid", "sidebar");
+    await expect(page.getByRole("main")).toHaveCount(0);
+    await page.goto("/split/flipped");
+    await expect(page.getByRole("main")).toHaveAttribute(
+      "data-testid",
+      "detail",
+    );
+    await expect(page.getByRole("navigation")).toHaveCount(0);
+    await expect(column(page, "content")).not.toHaveAttribute("role", /.*/);
   });
 });

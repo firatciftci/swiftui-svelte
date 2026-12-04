@@ -266,43 +266,94 @@ function wrapChildren(
   }
 }
 
-function columnsOf(fragment: AST.Fragment): number | null {
-  let count = 0;
-  for (const node of fragment.nodes) {
-    switch (node.type) {
-      case "Text":
-      case "Comment":
-      case "SnippetBlock": {
-        break;
-      }
-      case "RegularElement": {
-        if (!platformElement.test(node.name)) count += 1;
-        break;
-      }
-      case "Component":
-      case "SvelteComponent":
-      case "SvelteElement":
-      case "IfBlock":
-      case "KeyBlock":
-      case "AwaitBlock": {
-        count += 1;
-        break;
-      }
-      default: {
-        return null;
-      }
+const columnElements = new Set(["sn-screen", "sn-stack"]);
+
+function sum(left: string, right: string): string {
+  if (/^\d+$/.test(left) && /^\d+$/.test(right))
+    return String(Number(left) + Number(right));
+  if (left === "0") return right;
+  if (right === "0") return left;
+  return `${left} + ${right}`;
+}
+
+function ifColumns(
+  edit: Edit,
+  node: AST.IfBlock,
+  at: string,
+  columns: Map<Element, string>,
+): string | null {
+  const shown = columnsOf(edit, node.consequent, at, columns);
+  const hidden =
+    node.alternate == null ? "0" : columnsOf(edit, node.alternate, at, columns);
+  if (shown == null || hidden == null) return null;
+  return shown === hidden
+    ? shown
+    : `(${sourceOf(edit, node.test)} ? ${shown} : ${hidden})`;
+}
+
+function columnsAt(
+  edit: Edit,
+  node: AST.Fragment["nodes"][number],
+  at: string,
+  columns: Map<Element, string>,
+): string | null {
+  switch (node.type) {
+    case "Text":
+    case "Comment":
+    case "SnippetBlock": {
+      return "0";
     }
+    case "RegularElement": {
+      if (platformElement.test(node.name)) return "0";
+      if (columnElements.has(node.name)) columns.set(node, at);
+      return "1";
+    }
+    case "Component":
+    case "SvelteComponent":
+    case "SvelteElement":
+    case "AwaitBlock": {
+      return "1";
+    }
+    case "IfBlock": {
+      return ifColumns(edit, node, at, columns);
+    }
+    case "KeyBlock": {
+      return columnsOf(edit, node.fragment, at, columns);
+    }
+    default: {
+      return null;
+    }
+  }
+}
+
+function columnsOf(
+  edit: Edit,
+  fragment: AST.Fragment,
+  start: string,
+  columns: Map<Element, string>,
+): string | null {
+  let count = "0";
+  for (const node of fragment.nodes) {
+    const added = columnsAt(edit, node, sum(start, count), columns);
+    if (added == null) return null;
+    count = sum(count, added);
   }
   return count;
 }
 
 function countColumns(edit: Edit, element: Element): void {
-  const count = columnsOf(element.fragment);
+  const columns = new Map<Element, string>();
+  const count = columnsOf(edit, element.fragment, "0", columns);
   if (count == null) return;
   edit.s.appendRight(
     element.start + 1 + element.name.length,
-    ` sn_columns={${String(count)}}`,
+    ` sn_columns={${count}}`,
   );
+  for (const [column, index] of columns)
+    edit.s.appendRight(
+      column.start + 1 + column.name.length,
+      ` sn_column={${index}}`,
+    );
 }
 
 function renameTestID(edit: Edit, element: Element): void {

@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { onDestroy, onMount, tick } from "svelte";
+  import { onDestroy, tick } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { setStack, SplitModel } from "../context.svelte.ts";
+  import { presenterOf, setStack, SplitModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import { reconcile, register } from "../history.ts";
   import modifiers from "../modifiers.ts";
@@ -34,7 +34,6 @@
   } = $props();
 
   let element: HTMLDivElement | undefined = $state();
-  let isMounted = $state(false);
 
   const id = $props.id();
   const narrow = new MediaQuery("width < 48rem", false);
@@ -54,21 +53,22 @@
 
   const model: SplitModel = new SplitModel({
     back: (depth) => show(depth),
-    push: (_value, from) => show(Math.min(from + 1, count() - 1)),
+    push: (_value, from) => {
+      if (from >= 0) show(Math.min(from + 1, count() - 1));
+    },
     urlAt: () => undefined,
     top: position,
     landmark: (depth) => {
-      if (count() < 2) return undefined;
+      if (depth < 0 || count() < 2) return undefined;
       if (depth === 0) return "navigation";
       return depth === count() - 1 ? "main" : undefined;
     },
+    presenter: presenterOf(),
   });
   setStack(model);
 
   function count(): number {
-    return isMounted
-      ? model.screens.length
-      : (sn_columns ?? model.screens.length);
+    return model.columns?.length ?? sn_columns ?? model.screens.length;
   }
 
   function position(): number {
@@ -126,13 +126,9 @@
       }),
     );
     $effect(() => {
-      if (depth >= 0 && isMounted) reconcile(owner);
+      if (depth >= 0 && model.columns != null) reconcile(owner);
     });
   }
-
-  onMount(() => {
-    isMounted = true;
-  });
 
   let focused: number | null = null;
   $effect(() => {
@@ -146,7 +142,7 @@
       active === document.body ||
       (element?.contains(active) ?? false);
     if (!isInside) return;
-    void tick().then(() => model.screens[index]?.focus());
+    void tick().then(() => model.at(index)?.focus());
   });
 </script>
 
@@ -168,7 +164,7 @@
     aria-label={isSidebarShown ? strings.hideSidebar : strings.showSidebar}
     onclick={toggle}><Glyph name="sidebar" /></button
   >
-  <div class="sn-columns">
+  <div class="sn-columns" {@attach (node) => model.observe(node)}>
     {@render children?.()}
   </div>
 </div>

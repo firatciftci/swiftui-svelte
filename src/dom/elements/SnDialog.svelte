@@ -13,11 +13,7 @@
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { Detent } from "../modifiers.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import {
-    getPresenter,
-    hasPresenter,
-    setPresenter,
-  } from "../context.svelte.ts";
+  import { presenterOf, setPresenter } from "../context.svelte.ts";
   import modifiers, { isSet } from "../modifiers.ts";
   import { strings } from "../strings.ts";
 
@@ -50,7 +46,7 @@
   const id = $props.id();
   const anchorName = `--sn-anchor-${id}`;
   const narrow = new MediaQuery("width < 48rem", false);
-  const parent = hasPresenter() ? getPresenter() : null;
+  const parent = presenterOf();
 
   let element: HTMLDialogElement | undefined = $state();
   let isMounted = $state(false);

@@ -7,7 +7,11 @@ export function pathOf(url: URL): string {
   return `/${url.pathname.replace(/^\/+/, "")}${url.search}${url.hash}`;
 }
 
-export type ScreenHandle = { readonly title: string; focus: () => void };
+export type ScreenHandle = {
+  readonly title: string;
+  readonly column?: number;
+  focus: () => void;
+};
 
 export type Below = { readonly title: string; back: () => void };
 
@@ -70,21 +74,63 @@ export class StackModel {
       this.screens = ordered;
   }
 
+  nodeOf(screen: ScreenHandle): Element | undefined {
+    return this.#nodes.get(screen);
+  }
+
   depthOf(screen: ScreenHandle): number {
     return this.screens.indexOf(screen);
+  }
+
+  at(depth: number): ScreenHandle | undefined {
+    return this.screens[depth];
   }
 }
 
 export type Landmark = "navigation" | "main" | undefined;
 
+type Presenter = { readonly isOpen: boolean };
+
 export class SplitModel extends StackModel {
   readonly landmark: (depth: number) => Landmark;
+  readonly presenter: Presenter | null;
+  columns: Array<Element> | null = $state.raw(null);
 
   constructor(
-    options: StackOptions & { landmark: (depth: number) => Landmark },
+    options: StackOptions & {
+      landmark: (depth: number) => Landmark;
+      presenter: Presenter | null;
+    },
   ) {
     super(options);
     this.landmark = options.landmark;
+    this.presenter = options.presenter;
+  }
+
+  observe(container: Element): () => void {
+    const update = (): void => {
+      this.columns = [...container.children];
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(container, { childList: true });
+    return () => {
+      observer.disconnect();
+    };
+  }
+
+  override depthOf(screen: ScreenHandle): number {
+    if (this.columns == null) return screen.column ?? super.depthOf(screen);
+    const node = this.nodeOf(screen);
+    return node == null ? -1 : this.columns.indexOf(node);
+  }
+
+  override at(depth: number): ScreenHandle | undefined {
+    return this.screens.find((screen) => this.depthOf(screen) === depth);
+  }
+
+  columnOf(node: Element): number {
+    return this.columns?.findIndex((column) => column.contains(node)) ?? -1;
   }
 }
 
@@ -186,10 +232,10 @@ export class InspectorHost {
 
 export const [getInspectorHost, setInspectorHost, hasInspectorHost] =
   createContext<InspectorHost>();
-export const [getPresenter, setPresenter, hasPresenter] = createContext<{
-  readonly isOpen: boolean;
-}>();
-export const [getStack, setStack, hasStack] = createContext<StackModel>();
+const [getPresenter, setPresenter, hasPresenter] = createContext<Presenter>();
+export { setPresenter };
+const [getStack, setStack, hasStack] = createContext<StackModel>();
+export { hasStack, setStack };
 export const [getTabs, setTabs] = createContext<TabsModel>();
 export const [getScreen, setScreen, hasScreen] = createContext<{
   readonly hasBack: boolean;
@@ -201,3 +247,15 @@ export const [, setMenu, hasMenu] = createContext<true>();
 export const [getTimeline, setTimeline, hasTimeline] = createContext<{
   readonly date: Date;
 }>();
+
+export function presenterOf(): Presenter | null {
+  return hasPresenter() ? getPresenter() : null;
+}
+
+export function stackOf(): StackModel | null {
+  if (!hasStack()) return null;
+  const stack = getStack();
+  return stack instanceof SplitModel && stack.presenter !== presenterOf()
+    ? null
+    : stack;
+}

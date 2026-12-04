@@ -257,6 +257,23 @@ describe("the web preprocess", () => {
     expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
   });
 
+  it("places each split column by the element children before it", async () => {
+    const code = await transform(
+      '<script>let wide = true;</script><sn-split>\n  <vstack />\n  {#if wide}<sn-screen title="Middle" />{/if}\n  <sn-stack><sn-screen title="Root" /></sn-stack>\n</sn-split>',
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnSplit sn_columns={1 + (wide ? 1 : 0) + 1}>",
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnScreen sn_column={1} title="Middle"',
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnStack sn_column={1 + (wide ? 1 : 0)}>",
+    );
+    expect(code).toContain('<SvelteNative_SnScreen title="Root"');
+    expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
+  });
+
   it("keeps the style of a time as its date style apart from its modifiers", async () => {
     const code = await transform(
       '<script lang="ts">\n  const style = "timer";\n  let hue = $state("red");\n</script>\n<time style="relative" color="red" />\n<time {style} color={hue} />\n<time style={"date"} testid="when" />',

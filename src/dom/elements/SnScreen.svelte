@@ -8,14 +8,13 @@
   import {
     columnStyle,
     EditMode,
-    getStack,
-    hasStack,
     InspectorHost,
     pathOf,
     setEditMode,
     setInspectorHost,
     setScreen,
     SplitModel,
+    stackOf,
   } from "../context.svelte.ts";
   import modifiers from "../modifiers.ts";
   import { slide } from "../motion.ts";
@@ -35,22 +34,27 @@
     disabled,
     children,
     sn_this,
+    sn_column,
   }: NativeElements["sn-screen"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
+    sn_column?: number;
   } = $props();
 
   const id = $props.id();
   setEditMode(new EditMode());
   const inspectors = new InspectorHost();
   setInspectorHost(inspectors);
-  const stack = hasStack() ? getStack() : null;
+  const stack = stackOf();
   const split = stack instanceof SplitModel ? stack : null;
   let heading: HTMLHeadingElement | undefined = $state();
 
   const handle: ScreenHandle = {
     get title() {
       return title;
+    },
+    get column() {
+      return sn_column;
     },
     focus: () => heading?.focus({ preventScroll: true }),
   };
@@ -60,7 +64,7 @@
   const isTop = $derived(stack == null || split != null || depth === stack.top);
   const below = $derived(depth === 0 ? (stack?.below() ?? null) : null);
   const previous = $derived(
-    depth > 0 ? (stack?.screens[depth - 1]?.title ?? "") : (below?.title ?? ""),
+    depth > 0 ? (stack?.at(depth - 1)?.title ?? "") : (below?.title ?? ""),
   );
   const backURL = $derived(depth > 0 ? stack?.urlAt(depth - 1) : undefined);
   const hasBack = $derived((depth > 0 || below != null) && !backbuttonhidden);

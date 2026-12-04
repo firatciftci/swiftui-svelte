@@ -9,12 +9,12 @@
   import {
     columnStyle,
     getScreen,
-    getStack,
     hasScreen,
     hasStack,
     setStack,
     SplitModel,
     StackModel,
+    stackOf,
   } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import { reconcile, register } from "../history.ts";
@@ -31,16 +31,18 @@
     disabled,
     children,
     sn_this,
+    sn_column,
   }: NativeElements["sn-stack"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
+    sn_column?: number;
   } = $props();
 
   let element: HTMLDivElement | undefined = $state();
 
   const id = $props.id();
   const route = !hasStack() && hasRouteStack() ? getRouteStack() : null;
-  const outer = hasStack() ? getStack() : null;
+  const outer = stackOf();
   const split =
     outer instanceof SplitModel && !(hasScreen() && getScreen().isColumn)
       ? outer
@@ -67,6 +69,9 @@
     get title() {
       return stack.screens[stack.top]?.title ?? "";
     },
+    get column() {
+      return sn_column;
+    },
     focus: () => stack.screens[stack.top]?.focus(),
   };
   if (split != null) onDestroy(split.add(handle));
@@ -75,7 +80,7 @@
     const column = split?.depthOf(handle) ?? 0;
     if (split == null || column < 1) return null;
     return {
-      title: split.screens[column - 1]?.title ?? "",
+      title: split.at(column - 1)?.title ?? "",
       back: () => split.back(column - 1),
     };
   }

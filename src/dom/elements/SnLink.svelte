@@ -5,9 +5,9 @@
   import { bindThis } from "../bind-this.svelte.ts";
   import {
     getScreen,
-    getStack,
     hasScreen,
-    hasStack,
+    SplitModel,
+    stackOf,
   } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
@@ -29,7 +29,7 @@
 
   let element: HTMLButtonElement | undefined = $state();
 
-  const stack = hasStack() ? getStack() : null;
+  const stack = stackOf();
   const screen = hasScreen() ? getScreen() : null;
   const isLink = $derived(stack != null && value != null);
 </script>
@@ -44,7 +44,13 @@
   data-testid={testid}
   onclick={() => {
     emit(element, onclick, "click", null);
-    if (stack != null && value != null) stack.push(value, screen?.depth ?? 0);
+    if (stack == null || value == null) return;
+    stack.push(
+      value,
+      stack instanceof SplitModel && element != null
+        ? stack.columnOf(element)
+        : (screen?.depth ?? 0),
+    );
   }}
 >
   <span class="sn-link-content">{@render children?.()}</span>
