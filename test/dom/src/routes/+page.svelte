@@ -1,5 +1,6 @@
 <script lang="ts">
   import { useScreen } from "@sveltenative/core/kit";
+  import { messages } from "../messages.ts";
 
   const screen = useScreen();
   screen.title = "Inbox";
@@ -22,4 +23,9 @@
   </div>
   <button testid="count" onclick={() => (count += 1)}>Count: {count}</button>
   <a href="/settings">Settings</a>
+  {#each messages as message (message.id)}
+    <a href="/messages/{message.id}" testid="message-{message.id}"
+      >{message.from}: {message.subject}</a
+    >
+  {/each}
 </vstack>

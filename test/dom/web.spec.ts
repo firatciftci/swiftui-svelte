@@ -110,6 +110,7 @@ test.describe("hydration", () => {
     });
     await open(page, "/");
     await open(page, "/settings");
+    await open(page, "/messages/2/thread");
     expect(problems).toEqual([]);
   });
 });

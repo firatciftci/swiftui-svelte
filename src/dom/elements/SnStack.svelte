@@ -1,0 +1,86 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { onDestroy, tick } from "svelte";
+  import type { NativeElements } from "../../elements.ts";
+  import { getRouteStack, hasRouteStack } from "../../kit/route-stack.ts";
+  import { hasStack, setStack, StackModel } from "../context.svelte.ts";
+  import { emit } from "../events.ts";
+  import { reconcile, register } from "../history.ts";
+
+  let {
+    path = $bindable(),
+    onpop,
+    onpathchange,
+    testid,
+    class: className,
+    style,
+    children,
+  }: NativeElements["sn-stack"] & { children?: Snippet } = $props();
+
+  const id = $props.id();
+  const route = !hasStack() && hasRouteStack() ? getRouteStack() : null;
+  let element: HTMLDivElement | undefined = $state();
+
+  function change(next: Array<string | number>): void {
+    path = next;
+    emit(element, onpathchange, "pathchange", next);
+  }
+
+  const stack = new StackModel({
+    back: (depth) => {
+      if (path != null) change(path.slice(0, depth));
+      emit(element, onpop, "pop", depth);
+    },
+    push: (value) => change([...(path ?? []), value]),
+    urlAt: (depth) => route?.urlAt(depth),
+    top: () => route?.depth ?? path?.length,
+  });
+  setStack(stack);
+
+  if (route == null && typeof window !== "undefined") {
+    const owner = `stack:${id}`;
+    onDestroy(
+      register(owner, {
+        depth: () => stack.depth,
+        pop: (depth) => stack.back(depth),
+      }),
+    );
+    $effect(() => {
+      if (stack.depth >= 0) reconcile(owner);
+    });
+  }
+
+  let shown: number | null = null;
+  $effect(() => {
+    const depth = stack.top;
+    const previous = shown;
+    shown = depth;
+    if (previous == null || previous === depth) return;
+    const active = document.activeElement;
+    const isInside =
+      active == null ||
+      active === document.body ||
+      (element?.contains(active) ?? false);
+    if (!isInside) return;
+    void tick().then(() => stack.screens[depth]?.focus());
+  });
+</script>
+
+<div
+  bind:this={element}
+  class={["sn-stack", className]}
+  {style}
+  data-testid={testid}
+>
+  {@render children?.()}
+</div>
+
+<style>
+  .sn-stack {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    block-size: 100%;
+    overflow: hidden;
+    background: var(--sn-grouped);
+  }
+</style>

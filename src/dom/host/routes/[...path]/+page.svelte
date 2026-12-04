@@ -16,7 +16,7 @@
   onMount(syncEnvironment);
 </script>
 
-<div class="sn-app" data-sveltekit-reload>
+<div class="sn-app">
   {#if App != null}<App />{/if}
 </div>
 

@@ -1,4 +1,4 @@
-import { SvelteSet } from "svelte/reactivity";
+import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { hooks as appHooks } from "virtual:sveltenative/routes";
 import type { Entry } from "../kit/client.svelte.ts";
 import type { Data } from "../kit/types.ts";
@@ -6,18 +6,46 @@ import {
   appURL,
   loadRoot,
   matchRoute,
+  navigate,
   router,
   routing,
   visit,
 } from "../kit/client.svelte.ts";
 import { Redirect } from "../kit/errors.ts";
+import { onTraverse, reconcile, register, replaceURL } from "./history.ts";
 
-export type Prepared = { rootData: Data; rootDeps: Set<string>; entry: Entry };
+export type Prepared = {
+  rootData: Data;
+  rootDeps: Set<string>;
+  target: Entry;
+  parents: ReadonlyMap<string, Entry>;
+};
 
 const client = {
   initialized: null as Promise<void> | null,
   prepared: null as Prepared | null,
+  isStarted: false,
 };
+
+function toRouter(url: URL | string): URL {
+  const target = new URL(
+    url,
+    typeof location === "undefined" ? "http://localhost" : location.href,
+  );
+  return appURL(target.pathname + target.search + target.hash);
+}
+
+function toBrowser(url: URL | undefined): string | undefined {
+  if (url == null) return undefined;
+  return new URL(url.pathname + url.search + url.hash, location.href).href;
+}
+
+function ancestors(url: URL): Array<string> {
+  const segments = url.pathname.split("/").filter((segment) => segment !== "");
+  return segments
+    .map((_, index) => `/${segments.slice(0, index).join("/")}`)
+    .filter((path) => path !== url.pathname);
+}
 
 export async function prepare(
   location: URL,
@@ -25,17 +53,150 @@ export async function prepare(
 ): Promise<Prepared | Redirect> {
   if (typeof window !== "undefined")
     await (client.initialized ??= Promise.resolve(appHooks.init?.()));
-  const url = appURL(location.pathname + location.search + location.hash);
+  const url = toRouter(location);
   const root = await loadRoot(url, fetcher);
   const rootData = root?.data ?? {};
-  const entry = await visit(url, matchRoute(url), rootData, fetcher);
-  if (entry instanceof Redirect) return entry;
-  return { rootData, rootDeps: root?.deps ?? new SvelteSet<string>(), entry };
+  const candidates = ancestors(url)
+    .map((path) => appURL(path))
+    .filter((candidate) => matchRoute(candidate) != null);
+  const [target, ...visited] = await Promise.all([
+    visit(url, matchRoute(url), rootData, fetcher),
+    ...candidates.map(async (candidate) =>
+      visit(candidate, matchRoute(candidate), rootData, fetcher),
+    ),
+  ]);
+  if (target instanceof Redirect) return target;
+  const parents = new SvelteMap<string, Entry>();
+  for (const parent of visited) {
+    if (!(parent instanceof Redirect)) parents.set(parent.url.pathname, parent);
+  }
+  return { rootData, rootDeps: root?.deps ?? new SvelteSet(), target, parents };
 }
 
 export function adopt(prepared: Prepared): void {
   client.prepared = prepared;
 }
+
+function assemble(
+  { rootData, target, parents }: Prepared,
+  roots: ReadonlyArray<string>,
+): void {
+  router.navigating = null;
+  router.modal = null;
+  router.rootData = rootData;
+  router.tab = 0;
+  router.stacks = roots.length > 0 ? roots.map(() => []) : [[]];
+  const tab = router.destination(target.url);
+  const rootPath = roots[tab];
+  const base = rootPath == null ? undefined : parents.get(rootPath);
+  const isModal =
+    target.route?.page.presentation === "sheet" ||
+    target.route?.page.presentation === "fullScreen";
+  const isRoot = base == null || rootPath === target.url.pathname;
+  router.tab = tab;
+  if (isRoot) router.stacks = router.stacks.with(tab, [target]);
+  else if (isModal) {
+    router.stacks = router.stacks.with(tab, [base]);
+    router.modal = target;
+  } else router.stacks = router.stacks.with(tab, [base, target]);
+}
+
+async function fillTabs(roots: ReadonlyArray<string>): Promise<void> {
+  await Promise.all(
+    roots.map(async (path, tab) => {
+      if (router.stacks[tab]?.[0]?.url.pathname === path) return;
+      const entry = await visit(appURL(path));
+      if (entry instanceof Redirect) return;
+      router.stacks = router.stacks.with(tab, [
+        entry,
+        ...(router.stacks[tab] ?? []),
+      ]);
+    }),
+  );
+}
+
+function follow(roots: ReadonlyArray<string>): void {
+  for (const tab of router.stacks.keys()) {
+    register(`route:${String(tab)}`, {
+      depth: () => Math.max((router.stacks[tab]?.length ?? 1) - 1, 0),
+      pop: (depth) => {
+        if (router.tab !== tab) router.select(tab);
+        router.pop(depth, tab);
+      },
+      forward: (_depth, url) => void navigate(toRouter(url), "popstate"),
+      urlAt: (depth) => toBrowser(router.stacks[tab]?.[depth]?.url),
+    });
+  }
+  register("route:modal", {
+    depth: () => (router.modal == null ? 0 : 1),
+    pop: () => router.dismiss(),
+    forward: (_depth, url) => void navigate(toRouter(url), "popstate"),
+    urlAt: (depth) => (depth === 1 ? toBrowser(router.modal?.url) : undefined),
+  });
+  onTraverse((url, isKnown) => {
+    const tab = router.stacks.findIndex(
+      (stack) => toBrowser(stack.at(-1)?.url) === url.href,
+    );
+    if (tab !== -1) {
+      if (tab !== router.tab) router.select(tab);
+      return;
+    }
+    if (!isKnown)
+      void navigate(toRouter(url), "popstate", { replaceState: true });
+  });
+  $effect(() => {
+    for (const [tab, stack] of router.stacks.entries()) {
+      if (stack.length > 0) reconcile(`route:${String(tab)}`);
+    }
+    reconcile("route:modal");
+    const top = toBrowser(router.top?.url);
+    if (top != null) replaceURL(top);
+  });
+  void fillTabs(roots);
+}
+
+function isPlainClick(event: MouseEvent): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
+function onclick(event: MouseEvent): void {
+  if (
+    !client.isStarted ||
+    !isPlainClick(event) ||
+    !(event.target instanceof Element)
+  )
+    return;
+  const anchor = event.target.closest("a[href]");
+  if (!(anchor instanceof HTMLAnchorElement)) return;
+  if (anchor.target !== "" && anchor.target !== "_self") return;
+  if (
+    anchor.hasAttribute("download") ||
+    anchor.closest("[data-sveltekit-reload]") != null
+  )
+    return;
+  const url = new URL(anchor.href);
+  if (url.origin !== location.origin) return;
+  const isHashOnly =
+    url.hash !== "" &&
+    url.pathname === location.pathname &&
+    url.search === location.search;
+  if (isHashOnly) return;
+  event.preventDefault();
+  const marker = anchor.closest<HTMLElement>("[data-sveltekit-replacestate]");
+  const isReplaceState =
+    marker != null && marker.dataset.sveltekitReplacestate !== "off";
+  void navigate(toRouter(url), "link", { replaceState: isReplaceState });
+}
+
+if (typeof window !== "undefined")
+  document.documentElement.addEventListener("click", onclick);
 
 export function start(
   hosts: () => ReadonlyArray<string> = () => [],
@@ -43,16 +204,14 @@ export function start(
   tabs: ReadonlyArray<string> = [],
 ): void {
   const prepared = client.prepared;
+  const hasHome = matchRoute(appURL("/")) != null;
+  const roots = !hasHome || tabs.length > 0 ? tabs : ["/"];
   router.tabs = tabs;
   routing.hosts = () =>
     typeof location === "undefined" ? hosts() : [...hosts(), location.host];
-  router.navigating = null;
-  router.modal = null;
-  router.tab = 0;
-  router.stacks = tabs.length > 0 ? tabs.map(() => []) : [[]];
-  if (prepared == null) return;
-  router.rootData = prepared.rootData;
-  router.rootDeps = new SvelteSet(prepared.rootDeps);
-  router.tab = router.destination(prepared.entry.url);
-  router.stacks = router.stacks.with(router.tab, [prepared.entry]);
+  if (prepared != null) assemble(prepared, roots);
+  router.rootDeps = new SvelteSet(prepared?.rootDeps);
+  if (typeof window === "undefined" || client.isStarted) return;
+  client.isStarted = true;
+  follow(roots);
 }

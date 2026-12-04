@@ -6,4 +6,9 @@
   });
 </script>
 
-<Router />
+<Router
+  tabs={[
+    { href: "/", title: "Inbox" },
+    { href: "/settings", title: "Settings" },
+  ]}
+/>

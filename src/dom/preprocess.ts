@@ -11,7 +11,13 @@ const elements: Readonly<Record<string, string>> = {
   "sn-context-menu": "SnContextMenu",
   "sn-drag-image": "SnDragImage",
   "sn-label": "SnLabel",
+  "sn-link": "SnLink",
   "sn-screen": "SnScreen",
+  "sn-stack": "SnStack",
+  "sn-tab": "SnTab",
+  "sn-tabs": "SnTabs",
+  "sn-toolbar": "SnToolbar",
+  "sn-toolbar-spacer": "SnToolbarSpacer",
   vstack: "SnVStack",
   hstack: "SnHStack",
 };
