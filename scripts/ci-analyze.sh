@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 log=$1
-jobs=${2:-$(sysctl -n hw.ncpu)}
+jobs=${2:-4}
 root=$(pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
