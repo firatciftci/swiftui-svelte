@@ -18,6 +18,7 @@ import path from "node:path";
 import process from "node:process";
 import type { IconsOptions, VectorIcon } from "../icons/types.ts";
 import type { TailwindOptions } from "../tailwind/vite.ts";
+import type { ImagesOptions, ImageTable } from "./image-table.ts";
 import {
   iconContext,
   iconNames,
@@ -37,6 +38,7 @@ import {
 import { requireRunes } from "../runes-mode.ts";
 import { tailwindCheck } from "../tailwind/vite.ts";
 import { nativeFunction, webCSS } from "./css-functions.ts";
+import { imageFolders, imagesModule, readImages } from "./image-table.ts";
 import { svelteNativeWebPreprocess } from "./preprocess.ts";
 
 const extension = path.extname(import.meta.filename);
@@ -44,6 +46,7 @@ const library = path.dirname(import.meta.dirname);
 const host = path.join(import.meta.dirname, "host");
 const entryId = "virtual:sveltenative/entry";
 const iconsId = "virtual:sveltenative/dom-icons";
+const imagesId = "virtual:sveltenative/dom-images";
 const stylesId = "virtual:sveltenative/styles";
 const tailwindId = "virtual:sveltenative/tailwind";
 const appModules =
@@ -264,11 +267,13 @@ export async function svelteNativeWeb({
   svelte: svelteOptions = {},
   kit = {},
   icons: iconOptions,
+  images: imageOptions,
   platformMarkup,
 }: {
   entry?: string;
   tailwind?: TailwindOptions;
   icons?: IconsOptions;
+  images?: ImagesOptions;
   platformMarkup?: "error" | "placeholder";
   adapter?: Config["adapter"];
   svelte?: {
@@ -290,11 +295,19 @@ export async function svelteNativeWeb({
   const extensions = kit.moduleExtensions ?? [".js", ".ts"];
   const envDir = kit.env?.dir ?? "";
   const preprocess = [svelteOptions.preprocess ?? []].flat();
+  let images: ImageTable | undefined;
+  const imageTable = (): ImageTable => {
+    images ??= readImages(app, imageOptions);
+    return images;
+  };
   const kitPlugins = await sveltekit.sveltekit({
     ...kit,
     adapter,
     extensions: svelteOptions.extensions,
-    preprocess: [svelteNativeWebPreprocess({ platformMarkup }), ...preprocess],
+    preprocess: [
+      svelteNativeWebPreprocess({ platformMarkup, images: imageTable }),
+      ...preprocess,
+    ],
     env: {
       ...kit.env,
       dir: path.isAbsolute(envDir) ? envDir : path.join("..", "..", envDir),
@@ -323,7 +336,15 @@ export async function svelteNativeWeb({
             typeof user.envDir === "string"
               ? path.resolve(app, user.envDir)
               : (user.envDir ?? app),
-          server: { fs: { allow: [app, library] } },
+          server: {
+            fs: {
+              allow: [
+                app,
+                library,
+                ...Object.values(imageFolders(app, imageOptions)).flat(),
+              ],
+            },
+          },
           define: {
             __SVELTENATIVE_DEV__: JSON.stringify(command === "serve"),
             __SVELTENATIVE_VERSION__: JSON.stringify(String(Date.now())),
@@ -362,6 +383,7 @@ export async function svelteNativeWeb({
       if (id === routesModuleId) return `\0${routesModuleId}`;
       if (id === stylesId) return `\0${stylesId}.js`;
       if (id === iconsId) return `\0${iconsId}`;
+      if (id === imagesId) return `\0${imagesId}`;
       if (id === entryId) return entryFile;
       const appModule = appModules.exec(id.replaceAll("\\", "/"))?.[1];
       if (appModule != null && !isInsideKit(importer)) {
@@ -378,6 +400,7 @@ export async function svelteNativeWeb({
     },
     load(id) {
       if (id === `\0${routesModuleId}`) return routesModule(web, source);
+      if (id === `\0${imagesId}`) return imagesModule(imageTable());
       if (id === `\0${iconsId}`) {
         iconCode = icons.module(source, app);
         return iconCode;
@@ -418,12 +441,22 @@ export async function svelteNativeWeb({
         server.moduleGraph.invalidateModule(loaded);
         server.ws.send({ type: "full-reload" });
       };
-      server.watcher.add([source, host]);
+      const imageInputs = Object.values(imageFolders(app, imageOptions)).flat();
+      const refreshImages = (changed: string): void => {
+        if (imageInputs.every((folder) => !isInside(changed, folder))) return;
+        images = undefined;
+        const loaded = server.moduleGraph.getModuleById(`\0${imagesId}`);
+        if (loaded == null) return;
+        server.moduleGraph.invalidateModule(loaded);
+        server.ws.send({ type: "full-reload" });
+      };
+      server.watcher.add([source, host, ...imageInputs]);
       server.watcher.on("all", (_event, changed) => {
         if (isHostInput(changed, source))
           writeHost({ app, source, web, extensions });
         refreshRoutes(changed);
         refreshIcons(changed);
+        refreshImages(changed);
       });
     },
   };

@@ -140,6 +140,10 @@ li.sn-row:not(:has(> .sn-row-control))
   object-fit: contain;
 }
 
+img[data-sn-missing] {
+  visibility: hidden;
+}
+
 :where(.sn-app) :where(input[data-sn-number]),
 :where(.sn-app) :where(select[data-sn-segmented]) {
   display: none !important;

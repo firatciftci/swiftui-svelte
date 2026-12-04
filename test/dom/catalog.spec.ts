@@ -14,16 +14,7 @@ const pages = [
   ...modifierGroups.map((group) => group.name),
 ];
 
-const bundledImages = {
-  item: "dom-image-assets",
-  problem: /^error: Failed to load resource/,
-};
-
 const knownFailures = new Map<string, { item: string; problem: RegExp }>([
-  ["img", bundledImages],
-  ["transforms", bundledImages],
-  ["liquid-glass", bundledImages],
-  ["shaders", bundledImages],
   ["charts", { item: "dom-charts", problem: /^unknown element <\w+>$/ }],
   ["maps", { item: "dom-maps", problem: /^unknown element <\w+>$/ }],
 ]);
@@ -34,11 +25,16 @@ function isUnsupported(name: string): boolean {
   );
 }
 
+function isDeliberateFailure(url: string): boolean {
+  return URL.parse(url)?.hostname === "invalid.example";
+}
+
 test.use({ baseURL: process.env.SN_CATALOG_URL });
 
 async function openPage(page: Page, key: string): Promise<Array<string>> {
   const problems: Array<string> = [];
   page.on("console", (message) => {
+    if (isDeliberateFailure(message.location().url)) return;
     if (
       message.type() === "error" ||
       (message.type() === "warning" && message.text().includes("[svelte]"))
@@ -115,4 +111,18 @@ test("the mdsvex page renders its Markdown as HTML", async ({ page }) => {
     page.getByRole("heading", { name: "Markdown with mdsvex" }),
   ).toBeVisible();
   await expect(page.getByText("bold", { exact: true })).toBeVisible();
+});
+
+test("the img page draws its asset catalog and bundled images", async ({
+  page,
+}) => {
+  await openPage(page, "img");
+  for (const name of ["Svelte Native logo", "Downsampled logo"]) {
+    const image = page.getByRole("img", { name, exact: true });
+    await expect
+      .poll(async () =>
+        image.evaluate((element: HTMLImageElement) => element.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  }
 });

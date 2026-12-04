@@ -2,6 +2,7 @@ import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import path from "node:path";
 import { parse } from "svelte/compiler";
+import type { ImageTable } from "./image-table.ts";
 import {
   elements as elementAttributes,
   elementNames,
@@ -10,6 +11,7 @@ import {
 } from "../known.ts";
 import { checkPlatformElements } from "../platform.ts";
 import { isSplitColumn } from "./columns.ts";
+import { assetProblem, emptyImages } from "./image-table.ts";
 import modifierHelpers, {
   cssOf,
   isLowered,
@@ -103,6 +105,7 @@ const here = import.meta.dirname.split(path.sep).join("/");
 const folder = `${here}/elements`;
 const helper = "SvelteNative_modifiers";
 const controlHelper = "SvelteNative_controls";
+const imagesHelper = "SvelteNative_images";
 
 const schema = new Set([...elementNames, ...Object.keys(markupElements)]);
 const controlPattern =
@@ -185,6 +188,8 @@ type Edit = {
   isLowering: boolean;
   each: ReadonlySet<string>;
   platformMarkup: PlatformMarkup;
+  filename: string | undefined;
+  images: () => ImageTable;
 };
 
 function rename(edit: Edit, element: Element, component: string): void {
@@ -561,6 +566,11 @@ function controlsOf(edit: Edit): string {
   return controlHelper;
 }
 
+function imagesOf(edit: Edit): string {
+  edit.used.set(imagesHelper, `${here}/images.ts`);
+  return imagesHelper;
+}
+
 function attributeNamed(element: Element, name: string): Attribute | null {
   return (
     element.attributes.find(
@@ -672,12 +682,61 @@ function lowerControl(edit: Edit, element: Element): void {
   }
 }
 
+function checkAsset(edit: Edit, attribute: Attribute, value: Value): void {
+  if (typeof value.value !== "string") return;
+  const problem = assetProblem(edit.images(), value.value);
+  if (problem == null) return;
+  const before = edit.content.slice(0, attribute.start).split("\n");
+  const line = before.length;
+  const column = (before.at(-1)?.length ?? 0) + 1;
+  throw new Error(
+    `${edit.filename ?? "<unknown>"}:${String(line)}:${String(column)}: ${problem}`,
+  );
+}
+
+function isLookedUp(edit: Edit, value: Value): boolean {
+  return (
+    value.value === dynamic ||
+    (typeof value.value === "string" && edit.images().images.has(value.value))
+  );
+}
+
+function imageSourceOf(edit: Edit, element: Element): Value {
+  const src = attributeNamed(element, "src");
+  if (src == null) return absent;
+  const value = valueOf(edit, src);
+  if (element.name !== "img" || !isLookedUp(edit, value)) return value;
+  return { source: `${imagesOf(edit)}.url(${value.source})`, value: dynamic };
+}
+
+function lowerImageSource(edit: Edit, element: Element): void {
+  if (
+    !edit.isLowering ||
+    (element.name !== "img" && element.name !== "sn-label")
+  )
+    return;
+  const src = attributeNamed(element, "src");
+  if (src == null) return;
+  const value = valueOf(edit, src);
+  checkAsset(edit, src, value);
+  if (element.name !== "img" || !isLookedUp(edit, value)) return;
+  const helper = imagesOf(edit);
+  const srcset =
+    attributeNamed(element, "srcset") == null
+      ? ` srcset={${helper}.srcset(${value.source})}`
+      : "";
+  edit.s.overwrite(
+    src.start,
+    src.end,
+    `src={${helper}.src(${value.source})}${srcset} data-sn-missing={${helper}.missing(${value.source})}`,
+  );
+}
+
 function lowerFit(edit: Edit, element: Element, lowering: Lowering): void {
   const fit = element.name === "img" ? attributeNamed(element, "fit") : null;
   if (fit == null) return;
-  const src = attributeNamed(element, "src");
   const fitted = valueOf(edit, fit);
-  const source = src == null ? absent : valueOf(edit, src);
+  const source = imageSourceOf(edit, element);
   const isStatic =
     fitted.value !== dynamic &&
     (fitted.value !== "tile" || source.value !== dynamic);
@@ -1037,6 +1096,7 @@ function transform(edit: Edit, element: Element): void {
   }
   removePlatformAttributes(edit, element);
   visit(edit, element.fragment);
+  lowerImageSource(edit, element);
   lowerControl(edit, element);
   lowerModifiers(edit, element);
   const component = componentOf(element.name);
@@ -1181,7 +1241,11 @@ function addImports(edit: Edit, root: AST.Root): void {
 
 export function svelteNativeWebPreprocess({
   platformMarkup = "error",
-}: { platformMarkup?: PlatformMarkup } = {}): PreprocessorGroup {
+  images = () => emptyImages,
+}: {
+  platformMarkup?: PlatformMarkup;
+  images?: () => ImageTable;
+} = {}): PreprocessorGroup {
   return {
     name: "sveltenative-web",
     markup({ content, filename }) {
@@ -1193,6 +1257,7 @@ export function svelteNativeWebPreprocess({
         !content.includes("testid") &&
         !loweredAttribute.test(content) &&
         !content.includes("bind:") &&
+        !content.includes("<img") &&
         !controlPattern.test(content)
       )
         return;
@@ -1203,6 +1268,8 @@ export function svelteNativeWebPreprocess({
         used: new Map(),
         each: new Set(),
         platformMarkup,
+        filename,
+        images,
         isLowering:
           filename == null ||
           !path

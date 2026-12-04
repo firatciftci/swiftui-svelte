@@ -17,6 +17,7 @@ export default defineConfig({
     svelteNativeWeb({
       tailwind: { css: "src/app.css" },
       icons,
+      images: { resources: ["ios/SvelteHost/Resources"] },
       svelte: { extensions: [".svelte", ".md"] },
       platformMarkup: "placeholder",
     }),

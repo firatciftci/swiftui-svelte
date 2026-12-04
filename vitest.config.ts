@@ -17,6 +17,7 @@ import { pluginCacheKey } from "./test/plugin-cache.ts";
 
 const source = path.resolve("test/router/src");
 const src = path.join(import.meta.dirname, "src");
+const domImagesId = "virtual:sveltenative/dom-images";
 
 export default defineConfig({
   plugins: [
@@ -57,6 +58,12 @@ export default defineConfig({
         id === `\0${routesModuleId}`
           ? routesModule(import.meta.dirname, source)
           : loadLibrary(id),
+    },
+    {
+      name: "sveltenative-dom-images",
+      resolveId: (id) => (id === domImagesId ? `\0${domImagesId}` : undefined),
+      load: (id) =>
+        id === `\0${domImagesId}` ? "export default new Map();\n" : undefined,
     },
   ],
   oxc: { exclude: [/\.js$/, /\/template\/.+\.ts$/] },

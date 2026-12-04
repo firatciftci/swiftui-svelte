@@ -58,6 +58,20 @@ The build bundles only the icons that the app names in an icon attribute, such a
 
 An icon without a `label` is hidden from screen readers, as it is on iOS, and an icon with one is an image with that name. `size` sets the icon's width and height in pixels, `color` sets the color of every path that uses the current color, and `strokewidth` replaces the width of each stroke. The attributes that only SF Symbols use, such as `variant`, `rendering`, `colors`, and `effect`, have no effect on the web.
 
+## Images
+
+An `img` or `sn-label` whose `src` is an `asset:` name, such as `asset:Logo`, draws the same image set that iOS draws from the app's asset catalog. `svelteNativeWeb()` reads every `.xcassets` folder under `ios/`, or the folders that its `images.catalogs` option lists, and takes each image set's universal or iPhone images in the light appearance. The image's `srcset` lists each scale, such as `2x` and `3x`, so the browser picks the file that suits the screen's pixel ratio and draws it at the same size in points as iOS does. A folder in the catalog that provides a namespace adds its name, as in `asset:Icons/Badge`, and since browsers can't draw PDF or HEIC files, naming an image set that holds only those formats fails the build.
+
+A relative `src`, such as `photos/beach.jpg`, draws the image at that path inside one of the folders that the `images.resources` option lists (the folders whose files the app bundle holds), and a file named with `@2x` or `@3x` draws at that scale, as it does on iOS:
+
+```ts
+svelteNativeWeb({ images: { resources: ["ios/App/Resources"] } });
+```
+
+Any other relative path, and any URL such as an `https:` or `data:` URL, stays as the app wrote it, so the browser loads it from the app's `static` folder or from the network.
+
+The build copies these images into its assets under hashed file names, and an `asset:` name written in the markup that isn't in a catalog fails the build with an error that names both the name and the file. Because iOS also resolves a `src` that the app computes at run time, the build includes every image in the catalogs and the resources folders, and a computed `asset:` name that isn't among them draws nothing, as on iOS; while you develop, it also logs an error. Only the names in that table resolve, so a name such as `asset:../secret` or `asset:javascript:alert(1)` never turns into a URL.
+
 ## Platform elements
 
 In a web build, `platform` from `@sveltenative/core/platform` is `"web"`, and as in an Android build, an `ios:` or `android:` element or attribute fails the build with an error that names its line, unless it sits inside an `{#if}` that rules out the web, such as `{#if platform === "ios"}`, or in a file named for its platform, such as `Tip.ios.svelte`. The web build leaves those elements out, so they render nothing, and an import of `Foo.svelte` picks `Foo.web.svelte` when that file exists.

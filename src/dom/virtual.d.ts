@@ -4,6 +4,10 @@ declare module "virtual:sveltenative/dom-icons" {
   const iconOf: (name: string) => VectorIcon | undefined;
   export default iconOf;
 }
+declare module "virtual:sveltenative/dom-images" {
+  const images: ReadonlyMap<string, ReadonlyArray<readonly [string, number]>>;
+  export default images;
+}
 declare module "virtual:sveltenative/entry" {}
 declare module "virtual:sveltenative/styles" {}
 interface ImportMetaEnv {

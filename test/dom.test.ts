@@ -18,9 +18,12 @@ import { compile } from "svelte/compiler";
 import { render } from "svelte/server";
 import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { ImageTable } from "../src/dom/image-table.ts";
 import type { Platform } from "../src/platform.ts";
 import { attachments, isSplitColumn } from "../src/dom/columns.ts";
 import { webCSS } from "../src/dom/css-functions.ts";
+import { readImages } from "../src/dom/image-table.ts";
+import images from "../src/dom/images.ts";
 import modifierHelpers, { cssOf } from "../src/dom/modifiers.ts";
 import { numberOptions, NumberText } from "../src/dom/number-text.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
@@ -32,6 +35,19 @@ vi.mock(import("@sveltejs/kit/vite"), async (original) => {
   const actual = await original();
   return { ...actual, sveltekit: vi.fn(actual.sveltekit) };
 });
+
+vi.mock("virtual:sveltenative/dom-images", () => ({
+  default: new Map([
+    [
+      "asset:Logo",
+      [
+        ["/assets/logo@2x.png", 2],
+        ["/assets/logo@3x.png", 3],
+      ],
+    ],
+    ["photos/mono.png", [["/assets/mono.png", 1]]],
+  ]),
+}));
 
 const preprocessor = svelteNativeWebPreprocess();
 
@@ -915,13 +931,14 @@ type BuildOptions = {
   folder?: string;
   args?: Array<string>;
   kit?: string;
+  web?: string;
 };
 
 const configs = {
   native: ({ isStrict = false, platform = "ios" }: BuildOptions) =>
     `import { svelte } from "@sveltejs/vite-plugin-svelte";\nimport { tailwind } from ${JSON.stringify(path.join(repository, "src/tailwind/vite.ts"))};\nimport { svelteNative } from ${JSON.stringify(path.join(repository, "src/vite.ts"))};\nconst plugins = [svelte(), tailwind({ css: "src/app.css", strict: ${String(isStrict)} }), svelteNative({ entry: "src/main.ts", outFile: "out/app.js", platform: ${JSON.stringify(platform)} })];\n`,
-  web: ({ isStrict = false, kit = "{}" }: BuildOptions) =>
-    `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nconst plugins = await svelteNativeWeb({ tailwind: { css: "src/app.css", strict: ${String(isStrict)} }, kit: ${kit} });\n`,
+  web: ({ isStrict = false, kit = "{}", web = "{}" }: BuildOptions) =>
+    `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nconst plugins = await svelteNativeWeb({ tailwind: { css: "src/app.css", strict: ${String(isStrict)} }, kit: ${kit}, ...${web} });\n`,
 };
 
 const recorder = String.raw`import { appendFileSync } from "node:fs";
@@ -986,6 +1003,7 @@ async function buildOf(
         "out/**/*.js",
         ".sveltenative/web/.svelte-kit/output/**/*.js",
         ".sveltenative/web/.svelte-kit/output/**/*.css",
+        ".sveltenative/web/.svelte-kit/output/client/**/*.png",
       ],
       { cwd: app },
     )
@@ -1165,7 +1183,7 @@ const probe = {
     '<p data-testid="probe">{page.url.pathname}: {titles}</p>',
     "",
   ].join("\n"),
-  "vite.config.js": `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nimport { icons } from ${JSON.stringify(path.join(repository, "test/dom/icons.ts"))};\nexport default {\n  logLevel: "silent",\n  cacheDir: "node_modules/.vite",\n  ssr: { optimizeDeps: { noDiscovery: true } },\n  plugins: [await svelteNativeWeb({ kit: { compilerOptions: { experimental: { async: true } } }, entry: "src/probe.ts", icons })],\n  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },\n};\n`,
+  "vite.config.js": `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nimport { icons } from ${JSON.stringify(path.join(repository, "test/dom/icons.ts"))};\nimport { images } from ${JSON.stringify(path.join(repository, "test/dom/images.ts"))};\nexport default {\n  logLevel: "silent",\n  cacheDir: "node_modules/.vite",\n  ssr: { optimizeDeps: { noDiscovery: true } },\n  plugins: [await svelteNativeWeb({ kit: { compilerOptions: { experimental: { async: true } } }, entry: "src/probe.ts", icons, images })],\n  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },\n};\n`,
   "src/hooks.server.ts":
     'export async function handle({ event, resolve }) {\n  const response = await resolve(event);\n  response.headers.set("x-app-hook", "ran");\n  return response;\n}\n',
   "serve.js":
@@ -1241,6 +1259,22 @@ describe("the web host", () => {
     expect(html).toContain('<p data-testid="probe">');
     expect(host.errors).toContain('sn-icon: "<img src=');
     expect(host.errors).toContain("icons.include");
+  }, 60_000);
+
+  it("resolves asset names while developing and logs one that isn't in the catalog", async () => {
+    const response = await fetch(new URL("/images/assets", host.base));
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html).toMatch(
+      /srcset="[^"]*\/Assets\.xcassets\/Logo\.imageset\/logo@2x\.png[^"]* 2x, /,
+    );
+    expect(html).not.toContain('src="asset:');
+    expect(host.errors).toContain(
+      'img: "asset:../Logo" isn\'t an image set in the asset catalog, so it draws nothing.',
+    );
+    expect(host.errors).not.toContain(
+      "LogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogoLogo",
+    );
   }, 60_000);
 
   it("opens a deep link in its own tab after a request for another tab", async () => {
@@ -1794,5 +1828,340 @@ describe("number formats", () => {
     );
     expect(percent.commit("40%")).toEqual({ kind: "value", value: 0.4 });
     expect(percent.commit("15")).toEqual({ kind: "value", value: 0.15 });
+  });
+});
+
+const imageTable: ImageTable = {
+  images: new Map([
+    [
+      "asset:Logo",
+      [["/app/ios/App/Assets.xcassets/Logo.imageset/logo@2x.png", 2]],
+    ],
+    ["photos/mono.png", [["/app/ios/App/Resources/photos/mono.png", 1]]],
+  ]),
+  undrawable: new Map([["asset:Doc", "pdf"]]),
+  catalogs: ["ios/App/Assets.xcassets"],
+};
+const imagePreprocessor = svelteNativeWebPreprocess({
+  images: () => imageTable,
+});
+
+async function transformImages(content: string): Promise<string | undefined> {
+  const processed = await imagePreprocessor.markup?.({
+    content,
+    filename: "Test.svelte",
+  });
+  return processed?.code;
+}
+
+const hostileAssets = [
+  "asset:../Logo",
+  "asset:..%2fLogo",
+  "asset:Logo.imageset/logo@2x.png",
+  "asset:/etc/passwd",
+  "asset:javascript:alert(1)",
+  "asset:data:image/png;base64,AAAA",
+  "asset:__proto__",
+  "asset:constructor",
+  "asset:toString",
+];
+const outsideSources = [
+  "https://example.com/a.png",
+  "data:image/png;base64,AAAA",
+  "javascript:alert(1)",
+  "teapot.png",
+  "../photos/mono.png",
+  "..%2fphotos%2fmono.png",
+  "/photos/mono.png",
+  "Resources/photos/mono.png",
+  "",
+];
+
+describe("the web preprocess for img sources", () => {
+  it("looks up asset names, bundled paths, and dynamic sources in the image table", async () => {
+    const code = await transformImages(
+      '<script lang="ts">\n  let { name }: { name: string } = $props();\n</script>\n<img src="asset:Logo" alt="" />\n<img src="photos/mono.png" alt="" />\n<img src={name} alt="" />\n<sn-label title="Logo" src="asset:Logo" />\n',
+    );
+    expect(code).toContain(
+      '<img src={SvelteNative_images.src("asset:Logo")} srcset={SvelteNative_images.srcset("asset:Logo")} data-sn-missing={SvelteNative_images.missing("asset:Logo")} alt="" />',
+    );
+    expect(code).toContain('src={SvelteNative_images.src("photos/mono.png")}');
+    expect(code).toContain("src={SvelteNative_images.src((name))}");
+    expect(code).toContain(
+      "data-sn-missing={SvelteNative_images.missing((name))}",
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnLabel title="Logo" src="asset:Logo" />',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("leaves URLs and paths outside the bundle as the markup wrote them", async () => {
+    const markup = outsideSources
+      .map((src) => `<img src="${src}" alt="" />`)
+      .join("\n");
+    expect(await transformImages(markup)).toBeUndefined();
+  });
+
+  it("tiles an image from the table through its URL", async () => {
+    expect(
+      await transformImages('<img src="asset:Logo" fit="tile" alt="" />'),
+    ).toContain('src: SvelteNative_images.url("asset:Logo")');
+  });
+
+  it("fails on a missing or hostile asset name, naming it and the file", async () => {
+    for (const name of ["asset:Missing", ...hostileAssets])
+      await expect(
+        transformImages(`<p>One</p>\n<img src="${name}" alt="" />`),
+      ).rejects.toThrow(
+        `Test.svelte:2:6: ${JSON.stringify(name)} isn't an image set in ios/App/Assets.xcassets.`,
+      );
+    await expect(
+      transformImages('<sn-label title="Mail" src="asset:Missing" />'),
+    ).rejects.toThrow('Test.svelte:1:24: "asset:Missing" isn\'t an image set');
+    await expect(
+      transformImages('<img src="asset:Doc" alt="" />'),
+    ).rejects.toThrow(
+      '"asset:Doc" has only pdf images, which browsers can\'t draw.',
+    );
+    const long = `asset:${"a".repeat(100_000)}`;
+    let failure = "";
+    try {
+      await transformImages(`<img src="${long}" alt="" />`);
+    } catch (error) {
+      failure = String(error);
+    }
+    expect(failure).toContain(`"asset:${"a".repeat(74)}…" isn't an image set`);
+    expect(failure.length).toBeLessThan(400);
+  });
+
+  it("finds no image without an asset catalog", async () => {
+    await expect(transform('<img src="asset:Logo" alt="" />')).rejects.toThrow(
+      "the web build found no asset catalog under ios/",
+    );
+  });
+});
+
+describe("img sources on the web", () => {
+  it("resolves asset names and bundled paths from the build's image table", () => {
+    expect(images.src("asset:Logo")).toBeUndefined();
+    expect(images.srcset("asset:Logo")).toBe(
+      "/assets/logo@2x.png 2x, /assets/logo@3x.png 3x",
+    );
+    expect(images.url("asset:Logo")).toBe("/assets/logo@2x.png");
+    expect(images.missing("asset:Logo")).toBeUndefined();
+    expect(images.src("photos/mono.png")).toBe("/assets/mono.png");
+    expect(images.srcset("photos/mono.png")).toBeUndefined();
+  });
+
+  it("leaves URLs and paths outside the bundle as they are", () => {
+    for (const src of outsideSources) {
+      expect(images.src(src)).toBe(src);
+      expect(images.url(src)).toBe(src);
+      expect(images.srcset(src)).toBeUndefined();
+      expect(images.missing(src)).toBeUndefined();
+    }
+    expect(images.src(undefined)).toBeUndefined();
+    expect(images.src(null)).toBeNull();
+  });
+
+  it("draws nothing for an unknown or hostile asset name and logs it while developing", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const long = `asset:${"Logo".repeat(25_000)}`;
+    for (const name of ["asset:Missing", ...hostileAssets, long]) {
+      expect(images.src(name)).toBeUndefined();
+      expect(images.url(name)).toBeUndefined();
+      expect(images.srcset(name)).toBeUndefined();
+      expect(images.missing(name)).toBe(true);
+    }
+    expect(logged).toHaveBeenCalledWith(
+      'img: "asset:..%2fLogo" isn\'t an image set in the asset catalog, so it draws nothing.',
+    );
+    for (const [message] of logged.mock.calls)
+      expect(String(message).length).toBeLessThan(200);
+    logged.mockRestore();
+  });
+});
+
+function writeFiles(root: string, files: Record<string, string>): void {
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    writeFileSync(path.join(root, name), text);
+  }
+}
+
+function imageSet(images: Array<Record<string, unknown>>): string {
+  return JSON.stringify({ images, info: { version: 1 } });
+}
+
+const catalog = "ios/App/Assets.xcassets";
+
+describe("the web image table", () => {
+  it("reads the asset catalog and the bundle the way iOS picks their images", () => {
+    const scratch = path.join(repository, "build");
+    mkdirSync(scratch, { recursive: true });
+    const app = mkdtempSync(path.join(scratch, "images-"));
+    try {
+      writeFiles(app, {
+        [`${catalog}/Contents.json`]: "{}",
+        [`${catalog}/Logo.imageset/Contents.json`]: imageSet([
+          { idiom: "universal", scale: "1x" },
+          { filename: "logo@3x.png", idiom: "universal", scale: "3x" },
+          { filename: "logo@2x.png", idiom: "universal", scale: "2x" },
+          {
+            filename: "logo-dark@2x.png",
+            idiom: "universal",
+            scale: "2x",
+            appearances: [{ appearance: "luminosity", value: "dark" }],
+          },
+          { filename: "logo-ipad@2x.png", idiom: "ipad", scale: "2x" },
+        ]),
+        [`${catalog}/Phone.imageset/Contents.json`]: imageSet([
+          { filename: "phone-ipad.png", idiom: "ipad", scale: "1x" },
+          { filename: "phone@2x.png", idiom: "iphone", scale: "2x" },
+        ]),
+        [`${catalog}/Icons/Contents.json`]: JSON.stringify({
+          properties: { "provides-namespace": true },
+        }),
+        [`${catalog}/Icons/Badge.imageset/Contents.json`]: imageSet([
+          { filename: "badge.svg", idiom: "universal" },
+        ]),
+        [`${catalog}/Group/Plain.imageset/Contents.json`]: imageSet([
+          { filename: "plain.jpg", idiom: "universal", scale: "1x" },
+        ]),
+        [`${catalog}/Doc.imageset/Contents.json`]: imageSet([
+          { filename: "doc.pdf", idiom: "universal" },
+        ]),
+        [`${catalog}/AppIcon.appiconset/Contents.json`]: imageSet([
+          { filename: "icon.png", idiom: "universal", size: "1024x1024" },
+        ]),
+        [`${catalog}/Broken.imageset/Contents.json`]: "{",
+        "ios/build/Other.xcassets/Built.imageset/Contents.json": imageSet([
+          { filename: "built.png", idiom: "universal" },
+        ]),
+        "ios/App/Resources/photos/beach@3x.jpg": "",
+        "ios/App/Resources/photo.png": "",
+        "ios/App/Resources/raw.heic": "",
+        "ios/App/Resources/notes.txt": "",
+        "ios/App/Resources/.hidden/secret.png": "",
+      });
+      const set = (name: string): string => path.join(app, catalog, name);
+      const table = readImages(app, { resources: ["ios/App/Resources"] });
+      expect(table.catalogs).toEqual([catalog]);
+      expect(new Set(table.images.keys())).toEqual(
+        new Set([
+          "asset:Icons/Badge",
+          "asset:Logo",
+          "asset:Phone",
+          "asset:Plain",
+          "photo.png",
+          "photos/beach@3x.jpg",
+        ]),
+      );
+      expect(table.images.get("asset:Logo")).toEqual([
+        [set("Logo.imageset/logo@2x.png"), 2],
+        [set("Logo.imageset/logo@3x.png"), 3],
+      ]);
+      expect(table.images.get("asset:Phone")).toEqual([
+        [set("Phone.imageset/phone@2x.png"), 2],
+      ]);
+      expect(table.images.get("asset:Icons/Badge")).toEqual([
+        [set("Icons/Badge.imageset/badge.svg"), 1],
+      ]);
+      expect(table.images.get("photos/beach@3x.jpg")).toEqual([
+        [path.join(app, "ios/App/Resources/photos/beach@3x.jpg"), 3],
+      ]);
+      expect(Object.fromEntries(table.undrawable)).toEqual({
+        "asset:Doc": "pdf",
+      });
+      expect(() => readImages(app, { resources: ["ios/App/Missing"] })).toThrow(
+        "svelteNativeWeb(): images.resources names ios/App/Missing, which isn't a folder.",
+      );
+    } finally {
+      rmSync(app, { recursive: true, force: true });
+    }
+  });
+});
+
+const logoFile = (scale: string): string => `logo-${scale}-${"x".repeat(5000)}`;
+const catalogFiles = {
+  [`${catalog}/Contents.json`]: "{}",
+  [`${catalog}/Logo.imageset/Contents.json`]: imageSet([
+    { idiom: "universal", scale: "1x" },
+    { filename: "logo@2x.png", idiom: "universal", scale: "2x" },
+    { filename: "logo@3x.png", idiom: "universal", scale: "3x" },
+  ]),
+  [`${catalog}/Logo.imageset/logo@2x.png`]: logoFile("2x"),
+  [`${catalog}/Logo.imageset/logo@3x.png`]: logoFile("3x"),
+  [`${catalog}/Spare.imageset/Contents.json`]: imageSet([
+    { filename: "spare.png", idiom: "universal", scale: "1x" },
+  ]),
+  [`${catalog}/Spare.imageset/spare.png`]: logoFile("spare"),
+  "ios/App/Resources/photos/mono.png": logoFile("mono"),
+};
+
+describe("svelteNativeWeb() images", () => {
+  const builds = { resolved: emptyBuild, missing: emptyBuild };
+  const assets =
+    ".sveltenative/web/.svelte-kit/output/client/_app/immutable/assets";
+
+  beforeAll(async () => {
+    const [resolved, missing] = await Promise.all([
+      buildOf(
+        "web",
+        {
+          ...catalogFiles,
+          "src/App.svelte": [
+            '<script lang="ts">',
+            '  let name = $state("Spare");',
+            "</script>",
+            "",
+            '<img src="asset:Logo" alt="Logo" />',
+            '<img src="photos/mono.png" alt="" />',
+            '<img src={"asset:" + name} alt="" />',
+            '<button type="button" onclick={() => (name = "Logo")}>Swap</button>',
+            "",
+          ].join("\n"),
+        },
+        { web: '{ images: { resources: ["ios/App/Resources"] } }' },
+      ),
+      buildOf("web", {
+        ...catalogFiles,
+        "src/App.svelte": '<p>One</p>\n<img src="asset:Logoo" alt="" />\n',
+      }),
+    ]);
+    Object.assign(builds, { resolved, missing });
+  }, 120_000);
+
+  it("ships the asset catalog's and the bundle's images byte for byte", () => {
+    const { diagnostics, files, output } = builds.resolved;
+    expect(diagnostics).toEqual([]);
+    for (const name of ["logo@2x", "logo@3x", "spare", "mono"])
+      expect(files).toContainEqual(
+        expect.stringMatching(
+          new RegExp(
+            String.raw`^${assets.replaceAll(".", String.raw`\.`)}/${name}\.[\w-]+\.png$`,
+          ),
+        ),
+      );
+    for (const scale of ["2x", "3x", "spare", "mono"])
+      expect(output).toContain(logoFile(scale));
+  });
+
+  it("puts every image in the table that a src computed at run time reads", () => {
+    const { output } = builds.resolved;
+    for (const key of ["asset:Logo", "asset:Spare", "photos/mono.png"])
+      expect(output).toContain(`"${key}"`);
+    expect(output).not.toContain("Assets.xcassets");
+  });
+
+  it("fails the build on a missing asset, naming it and the file", () => {
+    const messages = builds.missing.diagnostics
+      .map((diagnostic) => diagnostic.message)
+      .join("\n");
+    expect(messages).toContain(
+      'App.svelte:2:6: "asset:Logoo" isn\'t an image set in ios/App/Assets.xcassets.',
+    );
   });
 });

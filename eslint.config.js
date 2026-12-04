@@ -293,7 +293,11 @@ export default antfu({
     },
   },
   {
-    files: ["src/web/events.ts", "src/dom/elements/SnIcon.svelte"],
+    files: [
+      "src/web/events.ts",
+      "src/dom/elements/SnIcon.svelte",
+      "src/dom/images.ts",
+    ],
     rules: { "no-console": "off" },
   },
   { files: ["src/web/es.ts"], rules: { "no-extend-native": "off" } },
