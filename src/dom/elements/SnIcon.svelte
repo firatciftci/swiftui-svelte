@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import icons from "virtual:sveltenative/dom-icons";
+  import iconOf from "virtual:sveltenative/dom-icons";
   import type { NativeElements } from "../../elements.ts";
   import { dev } from "../kit-environment.ts";
 
@@ -21,7 +21,7 @@
   } = $props();
 
   const requested = $derived(web ?? name);
-  const icon = $derived(requested == null ? undefined : icons[requested]);
+  const icon = $derived(requested == null ? undefined : iconOf(requested));
   const isFilled = $derived(
     (requested?.endsWith(".fill") ?? false) ||
       (variant?.split(" ").includes("fill") ?? false),

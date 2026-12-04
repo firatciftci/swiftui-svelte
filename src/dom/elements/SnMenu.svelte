@@ -27,7 +27,8 @@
   const isSubmenu = hasMenu();
   setMenu(true);
 
-  const itemRoles = new Set(["menuitem", "menuitemcheckbox", "menuitemradio"]);
+  const itemSelector =
+    '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
   let trigger: HTMLButtonElement | undefined = $state();
   let menu: HTMLDivElement | undefined = $state();
@@ -54,11 +55,9 @@
 
   function items(): Array<HTMLElement> {
     if (menu == null) return [];
-    return [...menu.querySelectorAll<HTMLElement>("[role]")].filter(
+    return [...menu.querySelectorAll<HTMLElement>(itemSelector)].filter(
       (element) =>
-        itemRoles.has(element.getAttribute("role") ?? "") &&
-        owned(element) &&
-        !element.matches(":disabled, [aria-disabled='true']"),
+        owned(element) && !element.matches(":disabled, [aria-disabled='true']"),
     );
   }
 
@@ -66,6 +65,12 @@
     const list = items();
     if (list.length === 0) return;
     list[(index + list.length) % list.length]?.focus();
+  }
+
+  function arrow(side: "start" | "end"): string {
+    const isRTL =
+      trigger != null && getComputedStyle(trigger).direction === "rtl";
+    return (side === "end") === isRTL ? "ArrowLeft" : "ArrowRight";
   }
 
   function place(): void {
@@ -121,13 +126,15 @@
       (item.textContent ?? "").trim().toLocaleLowerCase().startsWith(key),
     );
     match?.focus();
-    return match != null;
+    return true;
   }
 
   function onMenuKey(event: KeyboardEvent): void {
     const list = items();
     const index = list.indexOf(document.activeElement as HTMLElement);
-    switch (event.key) {
+    const key =
+      isSubmenu && event.key === arrow("start") ? "Escape" : event.key;
+    switch (key) {
       case "ArrowDown": {
         focusItem(index + 1);
         break;
@@ -162,11 +169,23 @@
 
   function onMenuClick(event: MouseEvent): void {
     if (!(event.target instanceof Element)) return;
-    const item = event.target.closest("[role]");
-    if (item == null || !owned(item)) return;
-    if (!itemRoles.has(item.getAttribute("role") ?? "")) return;
+    const item = event.target.closest(itemSelector);
+    if (item == null || menu?.contains(item) !== true) return;
     if (item.getAttribute("aria-haspopup") === "menu") return;
     close();
+  }
+
+  function onTriggerKey(event: KeyboardEvent): void {
+    if (isSubmenu) {
+      if (event.key !== arrow("end")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      open("first");
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    open(event.key === "ArrowDown" ? "first" : "last");
   }
 </script>
 
@@ -196,11 +215,7 @@
           event.preventDefault();
           open("first");
         }}
-    onkeydown={(event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      event.preventDefault();
-      open(event.key === "ArrowDown" ? "first" : "last");
-    }}
+    onkeydown={onTriggerKey}
   >
     {#if sn_label != null}
       {@render sn_label()}

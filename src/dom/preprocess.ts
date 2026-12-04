@@ -143,7 +143,7 @@ function rename(edit: Edit, element: Element, component: string): void {
   const open = element.start + 1;
   edit.s.overwrite(open, open + element.name.length, local);
   if (edit.content.slice(element.start, element.end).endsWith("/>")) return;
-  const close = edit.content.lastIndexOf(`</${element.name}`, element.end);
+  const close = edit.content.lastIndexOf(`</${element.name}`, element.end - 1);
   edit.s.overwrite(close + 2, close + 2 + element.name.length, local);
 }
 

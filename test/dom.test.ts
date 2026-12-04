@@ -17,6 +17,7 @@ import { compile } from "svelte/compiler";
 import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Platform } from "../src/platform.ts";
+import { iconsModule } from "../src/dom/icons.ts";
 import { cssOf } from "../src/dom/modifiers.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
@@ -101,6 +102,19 @@ describe("the web preprocess", () => {
     expect(code).toContain(
       "<SvelteNative_SnMenu>{#snippet sn_label()}<b>Sort</b>{/snippet}<button>Newest</button></SvelteNative_SnMenu>",
     );
+  });
+
+  it("renames a native element that closes right before its parent's closing tag", async () => {
+    const code = await transform(
+      '<sn-menu title="Mail"><sn-menu title="Move To"><button>Archive</button></sn-menu></sn-menu><sn-tabs><sn-tab title="Inbox"><p>One</p></sn-tab></sn-tabs>',
+    );
+    expect(code).toContain(
+      "<button>Archive</button></SvelteNative_SnMenu></SvelteNative_SnMenu>",
+    );
+    expect(code).toContain(
+      "<p>One</p></SvelteNative_SnTab></SvelteNative_SnTabs>",
+    );
+    expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
 
   it("turns a context menu into its web version", async () => {
@@ -534,6 +548,34 @@ const probe = {
   "serve.js":
     'import { createServer } from "vite";\n\nconst server = await createServer({ server: { port: 0 } });\nawait server.listen();\nprocess.stdout.write(server.resolvedUrls.local[0] + "\\n");\n',
 };
+
+describe("the web icon module", () => {
+  it("finds only the icons it holds, not the properties every object has", async () => {
+    const scratch = path.join(repository, "build");
+    mkdirSync(scratch, { recursive: true });
+    const root = mkdtempSync(path.join(scratch, "icons-"));
+    try {
+      writeFileSync(
+        path.join(root, "App.svelte"),
+        '<sn-icon name="lucide:heart" /><sn-icon name="constructor" />\n',
+      );
+      const file = path.join(root, "icons.js");
+      writeFileSync(file, iconsModule(repository, root));
+      const { default: iconOf } = (await import(file)) as {
+        default: (name: string) => unknown;
+      };
+      expect(iconOf("lucide:heart")).toEqual([
+        expect.stringContaining("<path"),
+        24,
+        24,
+      ]);
+      for (const name of ["constructor", "toString", "__proto__", "valueOf"])
+        expect(iconOf(name)).toBeUndefined();
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("the web host", () => {
   const host = { root: "", base: "", server: null as ChildProcess | null };

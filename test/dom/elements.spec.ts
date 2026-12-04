@@ -126,3 +126,129 @@ test.describe("menus, search, and lists", () => {
     await expect(page.getByTestId("mail-1")).toBeVisible();
   });
 });
+
+async function openMenus(page: Page): Promise<void> {
+  await page.goto("/menus");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+}
+
+test.describe("a nested menu without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the menu and its submenu open as popovers", async ({ page }) => {
+    await page.goto("/menus");
+    await page.getByRole("button", { name: "Actions" }).click();
+    const menu = page.getByRole("menu", { name: "Actions" });
+    await expect(menu).toBeVisible();
+    await menu.getByRole("button", { name: "Move To" }).click();
+    const submenu = page.getByRole("menu", { name: "Move To" });
+    await expect(submenu).toBeVisible();
+    await expect(menu).toBeVisible();
+    await expect(submenu.getByRole("button", { name: "Trash" })).toBeVisible();
+  });
+});
+
+test.describe("a nested menu", () => {
+  test("follows the submenu keyboard pattern", async ({ page }) => {
+    await openMenus(page);
+    const trigger = page.getByRole("button", { name: "Actions" });
+    const menu = page.getByRole("menu", { name: "Actions" });
+    const submenu = page.getByRole("menu", { name: "Move To" });
+    const moveTo = menu.getByRole("menuitem", { name: "Move To" });
+    await trigger.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.getByRole("menuitem", { name: "Reply" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(moveTo).toBeFocused();
+    await expect(moveTo).toHaveAttribute("aria-haspopup", "menu");
+    await page.keyboard.press("ArrowDown");
+    await expect(submenu).toBeHidden();
+    await expect(menu.getByRole("menuitem", { name: "Forward" })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(moveTo).toBeFocused();
+
+    await page.keyboard.press("ArrowRight");
+    await expect(submenu).toBeVisible();
+    await expect(moveTo).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      submenu.getByRole("menuitem", { name: "Archive" }),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(submenu).toBeHidden();
+    await expect(menu).toBeVisible();
+    await expect(moveTo).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(submenu).toBeVisible();
+    await expect(
+      submenu.getByRole("menuitem", { name: "Archive" }),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      submenu.getByRole("menuitem", { name: "Trash" }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(submenu).toBeHidden();
+    await expect(menu).toBeVisible();
+    await expect(moveTo).toBeFocused();
+
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      submenu.getByRole("menuitem", { name: "Archive" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(submenu).toBeHidden();
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.getByTestId("chosen")).toHaveText("Chosen: Archive");
+  });
+
+  test("opens and closes with the arrows mirrored right to left", async ({
+    page,
+  }) => {
+    await openMenus(page);
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
+    const menu = page.getByRole("menu", { name: "Actions" });
+    const submenu = page.getByRole("menu", { name: "Move To" });
+    const moveTo = menu.getByRole("menuitem", { name: "Move To" });
+    await page.getByRole("button", { name: "Actions" }).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(menu.getByRole("menuitem", { name: "Reply" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(moveTo).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(submenu).toBeHidden();
+    await page.keyboard.press("ArrowLeft");
+    await expect(
+      submenu.getByRole("menuitem", { name: "Archive" }),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(submenu).toBeHidden();
+    await expect(moveTo).toBeFocused();
+  });
+
+  test("choosing a submenu item closes every menu", async ({ page }) => {
+    await openMenus(page);
+    const trigger = page.getByRole("button", { name: "Actions" });
+    const menu = page.getByRole("menu", { name: "Actions" });
+    const submenu = page.getByRole("menu", { name: "Move To" });
+    await trigger.click();
+    await menu.getByRole("menuitem", { name: "Move To" }).click();
+    await submenu.getByRole("menuitem", { name: "Trash" }).click();
+    await expect(submenu).toBeHidden();
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.getByTestId("chosen")).toHaveText("Chosen: Trash");
+  });
+});
+
+test("search drops its pending text when it goes away", async ({ page }) => {
+  await openMenus(page);
+  await page.getByRole("searchbox", { name: "Search later" }).fill("gra");
+  await page.getByRole("button", { name: "Stop Searching" }).click();
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await page.waitForTimeout(600);
+  await expect(page.getByTestId("query")).toHaveText("Query:");
+});

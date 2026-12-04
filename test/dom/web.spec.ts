@@ -112,6 +112,7 @@ test.describe("hydration", () => {
     await open(page, "/settings");
     await open(page, "/messages/2/thread");
     await open(page, "/mail");
+    await open(page, "/menus");
     expect(problems).toEqual([]);
   });
 });

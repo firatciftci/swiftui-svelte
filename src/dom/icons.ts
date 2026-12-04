@@ -113,5 +113,5 @@ export function iconsModule(root: string, folder: string): string {
     const icon = set == null ? null : lookup(set, target.slice(separator + 1));
     if (icon != null) icons[name] = icon;
   }
-  return `export default ${JSON.stringify(icons)};\n`;
+  return `const icons = ${JSON.stringify(icons)};\nexport default (name) => (Object.hasOwn(icons, name) ? icons[name] : undefined);\n`;
 }

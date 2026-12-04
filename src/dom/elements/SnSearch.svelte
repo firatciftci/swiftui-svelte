@@ -26,6 +26,10 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   const label = $derived(prompt ?? strings.search);
 
+  $effect(() => () => {
+    clearTimeout(timer);
+  });
+
   function commit(): void {
     clearTimeout(timer);
     timer = undefined;

@@ -1,10 +1,8 @@
 declare module "virtual:sveltenative/dom-icons" {
-  const icons: Readonly<
-    Partial<
-      Record<string, readonly [body: string, width: number, height: number]>
-    >
-  >;
-  export default icons;
+  const iconOf: (
+    name: string,
+  ) => readonly [body: string, width: number, height: number] | undefined;
+  export default iconOf;
 }
 declare module "virtual:sveltenative/entry" {}
 declare module "virtual:sveltenative/styles" {}
