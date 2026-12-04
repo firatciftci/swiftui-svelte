@@ -225,6 +225,23 @@ describe("the web preprocess", () => {
     expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
   });
 
+  it("keeps the style of a time as its date style apart from its modifiers", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  const style = "timer";\n  let hue = $state("red");\n</script>\n<time style="relative" color="red" />\n<time {style} color={hue} />\n<time style={"date"} testid="when" />',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnTime sn_style="relative" style="color: light-dark(#ff3b30, #ff453a)" />',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnTime sn_style={style} style={SvelteNative_modifiers.style(undefined, { "color": (hue) })} />',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnTime sn_style={"date"} testid="when" />',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
   it("passes native elements without a web version through", async () => {
     const code = await transform("<sn-gauge value={1}><p>One</p></sn-gauge>");
     expect(code).toContain("<SvelteNative_Passthrough value={1}><p>One</p>");

@@ -176,3 +176,6 @@ export const [getScreen, setScreen, hasScreen] = createContext<{
   readonly depth: number;
 }>();
 export const [, setMenu, hasMenu] = createContext<true>();
+export const [getTimeline, setTimeline, hasTimeline] = createContext<{
+  readonly date: Date;
+}>();

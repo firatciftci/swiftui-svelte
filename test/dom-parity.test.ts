@@ -39,7 +39,6 @@ const nativeHTML = new Set([
   "select",
   "summary",
   "textarea",
-  "time",
   ...Object.keys(markupElements),
 ]);
 

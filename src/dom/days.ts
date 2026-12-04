@@ -42,7 +42,7 @@ export function parseDay(value: unknown): Day | null {
   return dayString(fromInstant(instant(day))) === value ? day : null;
 }
 
-function instantOf(value: unknown): Date | null {
+export function instantOf(value: unknown): Date | null {
   if (value instanceof Date)
     return Number.isNaN(value.getTime()) ? null : value;
   if (typeof value !== "string" || !instantPattern.test(value)) return null;

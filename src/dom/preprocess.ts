@@ -48,8 +48,10 @@ export const elements: Readonly<Record<string, string>> = {
   "sn-table-column": "SnTableColumn",
   "sn-table-row": "SnTableRow",
   "sn-tabs": "SnTabs",
+  "sn-timeline": "SnTimeline",
   "sn-toolbar": "SnToolbar",
   "sn-toolbar-spacer": "SnToolbarSpacer",
+  time: "SnTime",
   vstack: "SnVStack",
   hstack: "SnHStack",
 };
@@ -452,6 +454,10 @@ function disabledOf(edit: Edit, element: Element, value: Value): string | null {
 
 type Base = { text: string | null; source: string };
 
+function isCSS(element: Element, attribute: Attribute): boolean {
+  return attribute.name === "style" && element.name !== "time";
+}
+
 function baseOf(edit: Edit, element: Element): Base {
   let base: Base = { text: "", source: "undefined" };
   for (const attribute of element.attributes) {
@@ -464,7 +470,7 @@ function baseOf(edit: Edit, element: Element): Base {
         text: null,
         source: `${helperOf(edit)}.ownStyle((${props}), ${base.source})`,
       };
-    } else if (attribute.type === "Attribute" && attribute.name === "style") {
+    } else if (attribute.type === "Attribute" && isCSS(element, attribute)) {
       base = {
         text: textOf(attribute),
         source: valueOf(edit, attribute).source,
@@ -541,7 +547,7 @@ function lowerModifiers(edit: Edit, element: Element): void {
   const { removed, values, replacements } = lowering;
   const base = element.attributes.find(
     (attribute): attribute is Attribute =>
-      attribute.type === "Attribute" && attribute.name === "style",
+      attribute.type === "Attribute" && isCSS(element, attribute),
   );
   const anchor = base ?? removed[0];
   if (anchor == null || removed.length === 0) return;
@@ -687,6 +693,15 @@ function bindElement(edit: Edit, element: Element, component: string): void {
   }
 }
 
+function renameTimeStyle(edit: Edit, element: Element): void {
+  for (const attribute of element.attributes) {
+    if (attribute.type !== "Attribute" || attribute.name !== "style") continue;
+    if (edit.content.startsWith("style", attribute.start))
+      edit.s.overwrite(attribute.start, attribute.start + 5, "sn_style");
+    else edit.s.overwrite(attribute.start, attribute.end, "sn_style={style}");
+  }
+}
+
 function transform(edit: Edit, element: Element): void {
   if (platformElement.test(element.name)) {
     edit.s.remove(element.start, element.end);
@@ -705,6 +720,7 @@ function transform(edit: Edit, element: Element): void {
   const wrapper = wrappedChildren.get(element.name);
   if (wrapper != null) wrapChildren(edit, element.fragment, moved, wrapper);
   if (element.name === "sn-split") countColumns(edit, element);
+  else if (element.name === "time") renameTimeStyle(edit, element);
   bindElement(edit, element, component);
   rename(edit, element, component);
 }
