@@ -18,14 +18,22 @@ final class MemoryUITests: UITestCase {
             }
             app.buttons["Scroll through 3,000 rows"].tap()
             let measured = NSPredicate { _, _ in label.label.contains("→") }
-            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: measured, object: nil)], timeout: 120), .completed)
-            let values = label.label.dropLast(3).components(separatedBy: " → ").compactMap(Double.init)
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: measured, object: nil)], timeout: 120), .completed,
+                "\(title) never finished measuring: \(label.label)")
+            print("\(title): \(label.label)")
             attachScreenshot("\(title) after scrolling")
-            XCTAssertTrue(app.staticTexts["Row 3000"].exists, "\(title) didn't scroll")
-            XCTAssertEqual(values.count, 3)
-            if values.count == 3 {
-                XCTAssertLessThan(values[0], 500, "\(title) took \(values[0]) MB to open")
-                XCTAssertLessThan(values[2] - values[1], 80, "\(title) grew from \(values[1]) MB to \(values[2]) MB")
+            XCTAssertTrue(app.staticTexts["Row 3000"].exists, "\(title) didn't scroll to Row 3000: \(label.label)")
+            let values = label.label.dropLast(3).components(separatedBy: " → ").compactMap(Double.init)
+            XCTAssertEqual(values.count, 4, "\(title) reported \(label.label)")
+            if values.count == 4 {
+                let report =
+                    "\(title) opened at \(values[0]) MB, measured \(values[1]) MB after the first 300 rows, peaked at \(values[2]) MB, and ended at \(values[3]) MB after 3,000 rows"
+                XCTAssertLessThan(values[0], 500, "\(report); opening is limited to 500 MB")
+                XCTAssertLessThan(
+                    values[3] - values[1], 80,
+                    "\(report); it grew \((values[3] - values[1]).formatted(.number.precision(.fractionLength(1)))) MB, over the 80 MB limit"
+                )
             }
             app.navigationBars.buttons["Playground"].tap()
             waitFor(section)

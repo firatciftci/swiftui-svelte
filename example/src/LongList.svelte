@@ -1,52 +1,69 @@
 <script lang="ts">
-  import { tick } from "svelte";
   import { nativeModule } from "@sveltenative/core/native";
 
   const { kind }: { kind: "sn-list" | "div" } = $props();
   const diagnostics = nativeModule("diagnostics");
   const rows = Array.from({ length: 10_000 }, (_, index) => index + 1);
-  let marker = $state<HTMLElement | null>(null);
-  let target = $state(0);
+  const elements: Array<HTMLElement | null> = [];
+  let opened = $state<number | null>(null);
   let memory = $state("");
-  let opened = "";
   let scrolling = $state(false);
 
+  const wait = (ms: number) =>
+    new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+  async function settled() {
+    let lowest = Infinity;
+    for (let pass = 0; pass < 8; pass++) {
+      __nativeGC();
+      await wait(250);
+      lowest = Math.min(lowest, await diagnostics.memory());
+    }
+    return lowest;
+  }
+
   $effect(() => {
-    void diagnostics.memory().then((memory) => (opened = memory.toFixed(1)));
+    void diagnostics
+      .frame()
+      .then(settled)
+      .then((memory) => (opened = memory));
   });
+
+  async function scrollTo(row: number) {
+    elements[row]?.scrollIntoView({ block: "start" });
+    await wait(30);
+    await diagnostics.frame();
+  }
 
   async function scrollThrough() {
     scrolling = true;
-    const before = await diagnostics.memory();
-    for (let row = 20; row <= 3000; row += 20) {
-      target = row;
-      await tick();
-      marker?.scrollIntoView({ block: "start" });
-      await new Promise((resolve) => setTimeout(resolve, 30));
+    for (let row = 20; row <= 300; row += 20) await scrollTo(row);
+    const before = await settled();
+    let peak = before;
+    for (let row = 320; row <= 3000; row += 20) {
+      await scrollTo(row);
+      if (row % 300 === 0) peak = Math.max(peak, await diagnostics.memory());
     }
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const after = await diagnostics.memory();
-    memory = `${opened} → ${before.toFixed(1)} → ${after.toFixed(1)} MB`;
+    const after = await settled();
+    memory = `${[opened ?? 0, before, peak, after].map((value) => value.toFixed(1)).join(" → ")} MB`;
     scrolling = false;
   }
 </script>
 
 {#snippet line(row: number)}
-  {#if row === target}
-    <p bind:this={marker}>Row {row}</p>
-  {:else}
-    <p>Row {row}</p>
-  {/if}
+  <p bind:this={elements[row]}>Row {row}</p>
 {/snippet}
 
 {#snippet controls()}
   <sn-bar edge="bottom">
     <div class="flex items-center gap-2 w-full p-4" background="thinMaterial">
-      <button disabled={scrolling} onclick={scrollThrough}>
+      <button disabled={scrolling || opened == null} onclick={scrollThrough}>
         Scroll through 3,000 rows
       </button>
       <div class="flex-1"></div>
-      <p>{memory === "" ? "Not measured" : memory}</p>
+      <p>
+        {opened == null ? "Measuring" : memory === "" ? "Not measured" : memory}
+      </p>
     </div>
   </sn-bar>
 {/snippet}
