@@ -6,9 +6,13 @@ The web build renders the same components to HTML and CSS, but a few parts of th
 
 ## Elements without a web version
 
-These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-empty`, `sn-label`, `sn-icon`, `sn-context-menu`, `sn-drag-image`, `vstack`, and `hstack`. Every other `sn-` and `ios:` element renders only its children, and `sn-actions` renders nothing, because its actions are for VoiceOver.
+These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-empty`, `sn-label`, `sn-icon`, `sn-context-menu`, `sn-drag-image`, `vstack`, and `hstack`. Every other `sn-` element renders only its children, and `sn-actions` renders nothing, because its actions are for VoiceOver.
 
 The elements with web versions ignore the attributes that exist only on iOS, such as the tokens and scopes of an `sn-search` or the `effect` of an `sn-icon`.
+
+## Platform elements
+
+In a web build, `platform` from `@sveltenative/core/platform` is `"web"`, and as in an Android build, an `ios:` or `android:` element or attribute fails the build with an error that names its line, unless it sits inside an `{#if}` that rules out the web, such as `{#if platform === "ios"}`, or in a file named for its platform, such as `Tip.ios.svelte`. The web build leaves those elements out, so they render nothing, and an import of `Foo.svelte` picks `Foo.web.svelte` when that file exists.
 
 ## Modifier attributes
 
@@ -16,7 +20,7 @@ The web build turns most modifier attributes into CSS on the element itself, so 
 
 Some values draw nothing on the web: a negative `padding`, a `clipshape` path, a mesh gradient, a color's `.gradient`, and a linear gradient whose start and end points aren't opposite each other. Materials draw as a blurred, translucent fill, corners are circular rather than continuous, and a `circle` clip shape also clips the element's box shadow.
 
-The package's `src/dom/unsupported.json` lists the modifiers that have no effect on the web, along with the reason for each. They include every `ios:` attribute, the animation attributes such as `transition`, `phases`, and `matchedid`, and `pressed` and `hovered` (whose looks you can set with the `active:` and `hover:` classes), as well as `brightness`, `cornerstyle`, `framealignment`, `position`, `fontname`, and `fontfallbacks`.
+The package's `src/dom/unsupported.json` lists the modifiers that have no effect on the web, along with the reason for each. They include the animation attributes such as `transition`, `phases`, and `matchedid`, and `pressed` and `hovered` (whose looks you can set with the `active:` and `hover:` classes), as well as `brightness`, `cornerstyle`, `framealignment`, `position`, `fontname`, and `fontfallbacks`.
 
 ## Native modules
 

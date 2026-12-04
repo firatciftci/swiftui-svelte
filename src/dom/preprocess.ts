@@ -8,6 +8,7 @@ import {
   markupElements,
   modifiers as modifierNames,
 } from "../known.ts";
+import { checkPlatformElements } from "../platform.ts";
 import modifierHelpers, {
   attributeOf,
   cssOf,
@@ -48,6 +49,7 @@ const slots: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "sn-section": { header: "sn_header", footer: "sn_footer" },
 };
 
+const platformElement = /^(?:ios|android):/;
 const wrappers = new Set(["header", "footer", "label"]);
 const rowContainers = new Set(["sn-list", "sn-section"]);
 const notRows = new Set([
@@ -69,9 +71,7 @@ const loweredAttribute = new RegExp(
 
 function componentOf(name: string): string | null {
   if (Object.hasOwn(elements, name)) return elements[name] ?? null;
-  return name.startsWith("sn-") || name.startsWith("ios:")
-    ? "Passthrough"
-    : null;
+  return name.startsWith("sn-") ? "Passthrough" : null;
 }
 
 function isElement(node: Node): node is Element {
@@ -123,7 +123,7 @@ function slotOf(
 }
 
 const tags = new RegExp(
-  `<(?:sn-|ios:|${Object.keys(elements)
+  `<(?:sn-|ios:|android:|${Object.keys(elements)
     .filter((name) => !name.startsWith("sn-"))
     .join("|")})`,
 );
@@ -158,7 +158,7 @@ function isWrapper(element: Element): boolean {
 function isRow(node: Node): boolean {
   switch (node.type) {
     case "RegularElement": {
-      return !notRows.has(node.name) && !node.name.startsWith("ios:");
+      return !notRows.has(node.name) && !platformElement.test(node.name);
     }
     case "Component":
     case "SvelteComponent":
@@ -463,6 +463,10 @@ function bindElement(edit: Edit, element: Element, component: string): void {
 }
 
 function transform(edit: Edit, element: Element): void {
+  if (platformElement.test(element.name)) {
+    edit.s.remove(element.start, element.end);
+    return;
+  }
   visit(edit, element.fragment);
   lowerModifiers(edit, element);
   const component = componentOf(element.name);
@@ -515,6 +519,7 @@ export function svelteNativeWebPreprocess(): PreprocessorGroup {
   return {
     name: "sveltenative-web",
     markup({ content, filename }) {
+      checkPlatformElements(content, filename, "web");
       if (
         !tags.test(content) &&
         !content.includes("testid") &&

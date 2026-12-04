@@ -9,6 +9,7 @@ import {
 import { mapped, passedThrough } from "../src/dom/modifiers.ts";
 import { elements as components } from "../src/dom/preprocess.ts";
 import unsupported from "../src/dom/unsupported.json" with { type: "json" };
+import { checkPlatformElements } from "../src/platform.ts";
 
 const helpers = new Set(["Glyph", "Passthrough"]);
 
@@ -54,8 +55,21 @@ const files = new Set(
 const reasons: Readonly<Record<string, string>> = unsupported.elements;
 const modifierReasons: Readonly<Record<string, string>> = unsupported.modifiers;
 
+function isRejected(markup: string): boolean {
+  try {
+    checkPlatformElements(markup, "Parity.svelte", "web");
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 function isSupported(name: string): boolean {
-  return nativeHTML.has(name) || Object.hasOwn(components, name);
+  return (
+    nativeHTML.has(name) ||
+    Object.hasOwn(components, name) ||
+    isRejected(`<${name} />`)
+  );
 }
 
 describe("dom parity", () => {
@@ -97,7 +111,11 @@ describe("dom parity", () => {
 });
 
 function isModifierSupported(name: string): boolean {
-  return mapped.has(name) || passedThrough.has(name);
+  return (
+    mapped.has(name) ||
+    passedThrough.has(name) ||
+    isRejected(`<div ${name}></div>`)
+  );
 }
 
 describe("dom modifier parity", () => {

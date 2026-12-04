@@ -1,3 +1,4 @@
+import type { Plugin } from "vite";
 import { existsSync } from "node:fs";
 import { parse } from "svelte/compiler";
 
@@ -226,4 +227,23 @@ export function platformFile(file: string, target: Platform): string {
   if (!file.endsWith(".svelte") || suffixed.test(file)) return file;
   const candidate = `${file.slice(0, -".svelte".length)}.${target}.svelte`;
   return existsSync(candidate) ? candidate : file;
+}
+
+export function platformPlugin(target: Platform): Plugin {
+  return {
+    name: "sveltenative:platform",
+    resolveId: {
+      order: "pre",
+      async handler(id, importer, options) {
+        if (!id.endsWith(".svelte")) return null;
+        const resolved = await this.resolve(id, importer, {
+          ...options,
+          skipSelf: true,
+        });
+        if (resolved == null) return null;
+        return { ...resolved, id: platformFile(resolved.id, target) };
+      },
+    },
+    load: (id) => platformModule(id, target),
+  };
 }

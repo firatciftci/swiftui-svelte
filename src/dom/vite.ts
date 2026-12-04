@@ -5,6 +5,7 @@ import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import type { TailwindOptions } from "../tailwind/vite.ts";
+import { platformPlugin } from "../platform.ts";
 import {
   routesModule,
   routesModuleId,
@@ -209,6 +210,7 @@ export async function svelteNativeWeb({
   };
   return [
     plugin,
+    platformPlugin("web"),
     ...kitPlugins,
     ...(tailwind == null ? [] : [tailwindCheck(tailwind)]),
     ...(tailwindcss?.default() ?? []),

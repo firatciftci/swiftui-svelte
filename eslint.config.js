@@ -206,6 +206,7 @@ export default antfu({
       "src/tailwind/vite.ts",
       "src/vite.ts",
       "src/dom/vite.ts",
+      "src/platform.ts",
     ],
     rules: { "unicorn/no-this-outside-of-class": "off" },
   },

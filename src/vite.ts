@@ -38,11 +38,7 @@ import {
   sharedModulesPlugin,
 } from "./native-environment.ts";
 import { syncNativeTypes } from "./native-types.ts";
-import {
-  checkPlatformElements,
-  platformFile,
-  platformModule,
-} from "./platform.ts";
+import { checkPlatformElements, platformPlugin } from "./platform.ts";
 import { prerender } from "./prerender.ts";
 import {
   appAliases,
@@ -460,25 +456,9 @@ export function svelteNative({
       });
     },
   };
-  const platformPlugin: Plugin = {
-    name: "sveltenative:platform",
-    resolveId: {
-      order: "pre",
-      async handler(id, importer, options) {
-        if (!id.endsWith(".svelte")) return null;
-        const resolved = await this.resolve(id, importer, {
-          ...options,
-          skipSelf: true,
-        });
-        if (resolved == null) return null;
-        return { ...resolved, id: platformFile(resolved.id, platform) };
-      },
-    },
-    load: (id) => platformModule(id, platform),
-  };
   return [
     plugin,
-    platformPlugin,
+    platformPlugin(platform),
     ...styles(),
     sharedModulesPlugin(),
     devtoolsBridgePlugin(),

@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import {
   existsSync,
+  globSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -12,6 +13,7 @@ import process from "node:process";
 import { compile } from "svelte/compiler";
 import { resolveConfig } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
+import type { Platform } from "../src/platform.ts";
 import { cssOf } from "../src/dom/modifiers.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
@@ -123,7 +125,7 @@ describe("the web preprocess", () => {
 
   it("binds bind:this on native elements to their root element", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<ios:tip bind:this={tip}><p>Tip</p></ios:tip>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>',
+      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-share bind:this={tip}><p>Share</p></sn-share>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>',
     );
     expect(code).toContain(
       "<SvelteNative_SnSearch bind:element={search} bind:value={query} />",
@@ -132,13 +134,34 @@ describe("the web preprocess", () => {
       '<SvelteNative_SnList bind:element={list}>{#each ["a", "b"] as row, index (row)}<li class="sn-row"><SvelteNative_SnLabel title={row} bind:element={rows[index]} /></li>{/each}</SvelteNative_SnList>',
     );
     expect(code).toContain(
-      '<SvelteNative_Passthrough bind:element={tip} sn_tag="ios:tip">',
+      '<SvelteNative_Passthrough bind:element={tip} sn_tag="sn-share">',
     );
     expect(code).toContain(
       '<SvelteNative_SnActions bind:element={tip} sn_tag="sn-actions">',
     );
     expect(code).toContain("<div bind:this={box}></div>");
     expect(code).not.toMatch(/<SvelteNative_[^>]*bind:this/);
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("rejects a platform element that a web build reaches", async () => {
+    await expect(
+      transform(
+        "<vstack>\n  <ios:glass-effect><p>Glass</p></ios:glass-effect>\n</vstack>",
+      ),
+    ).rejects.toThrow(
+      "Test.svelte:2:4: <ios:glass-effect> is for iOS only, so a web build can't include it.",
+    );
+  });
+
+  it("leaves out platform elements in branches for other platforms", async () => {
+    const code = await transform(
+      '<script>\n  import { platform } from "@sveltenative/core/platform";\n</script>\n<sn-list>{#if platform === "ios"}<ios:tip><p>Tip</p></ios:tip>{:else if platform === "android"}<android:ripple />{:else}<p>Row</p>{/if}</sn-list>',
+    );
+    expect(code).toContain(
+      '{#if platform === "ios"}{:else if platform === "android"}{:else}<li class="sn-row"><p>Row</p></li>{/if}',
+    );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
   });
@@ -254,10 +277,12 @@ type Diagnostic = { level: string; message: string };
 
 const repository = path.resolve(import.meta.dirname, "..");
 
+type BuildOptions = { isStrict?: boolean; platform?: Platform };
+
 const configs = {
-  native: (isStrict: boolean) =>
-    `import { svelte } from "@sveltejs/vite-plugin-svelte";\nimport { tailwind } from ${JSON.stringify(path.join(repository, "src/tailwind/vite.ts"))};\nimport { svelteNative } from ${JSON.stringify(path.join(repository, "src/vite.ts"))};\nconst plugins = [svelte(), tailwind({ css: "src/app.css", strict: ${String(isStrict)} }), svelteNative({ entry: "src/main.ts", outFile: "out/app.js" })];\n`,
-  web: (isStrict: boolean) =>
+  native: ({ isStrict = false, platform = "ios" }: BuildOptions) =>
+    `import { svelte } from "@sveltejs/vite-plugin-svelte";\nimport { tailwind } from ${JSON.stringify(path.join(repository, "src/tailwind/vite.ts"))};\nimport { svelteNative } from ${JSON.stringify(path.join(repository, "src/vite.ts"))};\nconst plugins = [svelte(), tailwind({ css: "src/app.css", strict: ${String(isStrict)} }), svelteNative({ entry: "src/main.ts", outFile: "out/app.js", platform: ${JSON.stringify(platform)} })];\n`,
+  web: ({ isStrict = false }: BuildOptions) =>
     `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nconst plugins = await svelteNativeWeb({ tailwind: { css: "src/app.css", strict: ${String(isStrict)} } });\n`,
 };
 
@@ -271,19 +296,19 @@ export default {
 };
 `;
 
-async function diagnosticsOf(
+async function buildOf(
   target: keyof typeof configs,
   files: Record<string, string>,
-  isStrict = false,
-): Promise<Array<Diagnostic>> {
+  options: BuildOptions = {},
+): Promise<{ diagnostics: Array<Diagnostic>; output: string }> {
   const scratch = path.join(repository, "build");
   mkdirSync(scratch, { recursive: true });
-  const root = mkdtempSync(path.join(scratch, `classes-${target}-`));
+  const root = mkdtempSync(path.join(scratch, `app-${target}-`));
   const project: Record<string, string> = {
     "src/app.css": '@import "tailwindcss";\n',
     "src/main.ts":
       'import { mountApp } from "@sveltenative/core";\nimport App from "./App.svelte";\n\nmountApp(App);\n',
-    "vite.config.js": `${configs[target](isStrict)}${recorder}`,
+    "vite.config.js": `${configs[target](options)}${recorder}`,
     ...files,
   };
   for (const [name, text] of Object.entries(project)) {
@@ -301,9 +326,14 @@ async function diagnosticsOf(
         },
       );
     });
+    const output = globSync(["out/**/*.js", ".svelte-kit/output/**/*.js"], {
+      cwd: root,
+    })
+      .map((file) => readFileSync(path.join(root, file), "utf8"))
+      .join("\n");
     const log = path.join(root, "diagnostics.jsonl");
-    if (!existsSync(log)) return [];
-    return readFileSync(log, "utf8")
+    if (!existsSync(log)) return { diagnostics: [], output };
+    const diagnostics = readFileSync(log, "utf8")
       .trim()
       .split("\n")
       .map((line) => {
@@ -316,9 +346,19 @@ async function diagnosticsOf(
             .join("\n"),
         };
       });
+    return { diagnostics, output };
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+}
+
+async function diagnosticsOf(
+  target: keyof typeof configs,
+  files: Record<string, string>,
+  isStrict = false,
+): Promise<Array<Diagnostic>> {
+  const { diagnostics } = await buildOf(target, files, { isStrict });
+  return diagnostics;
 }
 
 const rejected = [
@@ -449,4 +489,80 @@ describe("svelteNativeWeb()", () => {
       ),
     ).rejects.toThrow("remove svelteNative() from this config");
   }, 60_000);
+});
+
+const imported =
+  '<script>\n  import { platform } from "@sveltenative/core/platform";\n</script>\n';
+
+const unguarded = {
+  "src/App.svelte": `${imported}<ios:glass-effect><p>Glass</p></ios:glass-effect>\n`,
+};
+
+describe("svelteNativeWeb() platform", () => {
+  const builds = {
+    web: { diagnostics: new Array<Diagnostic>(), output: "" },
+    unguarded: new Array<Diagnostic>(),
+    android: new Array<Diagnostic>(),
+  };
+
+  beforeAll(async () => {
+    const [web, unguardedWeb, android] = await Promise.all([
+      buildOf("web", {
+        "src/App.svelte": [
+          "<script>",
+          '  import { platform } from "@sveltenative/core/platform";',
+          '  import Greeting from "./Greeting.svelte";',
+          '  import { label } from "./label.ts";',
+          "</script>",
+          '{#if platform === "ios"}',
+          "  <ios:glass-effect><p>Only on iPhone</p></ios:glass-effect>",
+          "{:else}",
+          "  <p>Everywhere else</p>",
+          "{/if}",
+          "<p>{label}</p>",
+          "<Greeting />",
+          "",
+        ].join("\n"),
+        "src/label.ts":
+          'import { platform } from "@sveltenative/core/platform";\n\nexport const label = platform === "web" ? "Web label" : "Other label";\n',
+        "src/Greeting.svelte": "<p>Shared greeting</p>\n",
+        "src/Greeting.web.svelte": "<p>Web greeting</p>\n",
+      }),
+      buildOf("web", unguarded),
+      buildOf("native", unguarded, { platform: "android" }),
+    ]);
+    Object.assign(builds, {
+      web,
+      unguarded: unguardedWeb.diagnostics,
+      android: android.diagnostics,
+    });
+  }, 120_000);
+
+  it("sets platform to web and drops the other platforms' branches", () => {
+    const { diagnostics, output } = builds.web;
+    expect(diagnostics).toEqual([]);
+    expect(output).toContain("Web label");
+    expect(output).not.toContain("Other label");
+    expect(output).toContain("Everywhere else");
+    expect(output).not.toContain("Only on iPhone");
+    expect(output).not.toContain("ios:glass-effect");
+  });
+
+  it("picks the file named for the web", () => {
+    expect(builds.web.output).toContain("Web greeting");
+    expect(builds.web.output).not.toContain("Shared greeting");
+  });
+
+  it("fails an unguarded ios: element with the Android build's error", () => {
+    const message = (diagnostics: Array<Diagnostic>, build: string): string => {
+      expect(diagnostics.map(({ level }) => level)).toEqual(["error"]);
+      const found = /src\/App\.svelte:4:2: .*/.exec(
+        diagnostics[0]?.message ?? "",
+      );
+      return found?.[0].replace(build, "BUILD") ?? "";
+    };
+    const web = message(builds.unguarded, "a web build");
+    expect(web).toContain("<ios:glass-effect> is for iOS only, so BUILD");
+    expect(web).toEqual(message(builds.android, "an Android build"));
+  });
 });
