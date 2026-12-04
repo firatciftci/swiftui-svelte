@@ -633,6 +633,20 @@ describe("router", () => {
     expect(text("moving")).toBe(`Moving run ${first + 2}`);
   });
 
+  it("pushes the redirect target over the screen that navigated", async () => {
+    await goto("/moving");
+    moving.redirectTo = "/items/2";
+    try {
+      await goto("/items/1");
+      await goto("/moving");
+      await tick();
+      expect(titles()).toEqual(["Home", "Moving", "Item 1", "Item 2"]);
+      expect(page.url.pathname).toBe("/items/2");
+    } finally {
+      moving.redirectTo = null;
+    }
+  });
+
   it("replaces the refreshed screen in place when its load redirects", async () => {
     await goto("/moving");
     await goto("/items/1");

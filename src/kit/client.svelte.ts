@@ -648,7 +648,7 @@ export async function navigate(
       await navigate(
         new SvelteURL(visited.location, url),
         type,
-        { replaceState: true },
+        options,
         redirects + 1,
       );
     } else {
