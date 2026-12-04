@@ -19,17 +19,42 @@ struct AccessibilityTests {
     }
 
     @Test func gathersTheEntriesOfEachRotorInOrder() {
-        let battery = Accessibility.rotorEntries(of: element(2, ["rotor": "Warnings"], [text(3, "Low  battery")]))
-        let disk = Accessibility.rotorEntries(
-            of: element(5, ["rotor": ["Warnings", "Errors"], "aria-label": "Disk full"], [text(6, "Disk")]))
-        #expect(battery == [RotorEntry(id: 2, rotor: "Warnings", label: "Low battery")])
-        #expect(Accessibility.rotorEntries(of: element(7, [:], [text(8, "Saved")])).isEmpty)
-        let rotors = Accessibility.rotors(battery + disk + battery)
+        let battery = element(2, ["rotor": "Warnings"], [text(3, "Low  battery")])
+        let disk = element(5, ["rotor": ["Warnings", "Errors"], "aria-label": "Disk full"], [text(6, "Disk")])
+        let rotors = Accessibility.rotors(in: element(1, [:], [battery, element(4, [:], [disk]), element(7, [:], [text(8, "Saved")])]))
         #expect(rotors.map(\.name) == ["Warnings", "Errors"])
-        #expect(rotors.first?.entries.map(\.label) == ["Low battery", "Disk full"])
-        #expect(rotors.last?.entries == [RotorEntry(id: 5, rotor: "Errors", label: "Disk full")])
+        #expect(rotors.first?.entries == [RotorEntry(id: 2, label: "Low battery"), RotorEntry(id: 5, label: "Disk full")])
+        #expect(rotors.last?.entries == [RotorEntry(id: 5, label: "Disk full")])
         #expect(ModifierSet.byAttribute["rotor"] == [.accessible, .navigated])
         #expect(ModifierSet.byAttribute["linkedgroup"] == [.accessible, .navigated])
+    }
+
+    @Test func keepsEntriesNestedInALinkedGroupOrAnotherEntry() {
+        let inner = element(4, ["rotor": "Warnings"], [text(5, "Battery")])
+        let group = element(2, ["linkedgroup": "totals"], [element(3, [:], [inner])])
+        let outer = element(6, ["rotor": "Warnings", "aria-label": "Disk"], [element(7, ["rotor": "Errors"], [text(8, "Full")])])
+        let rotors = Accessibility.rotors(in: element(1, [:], [group, outer]))
+        #expect(rotors.map(\.name) == ["Warnings", "Errors"])
+        #expect(rotors.first?.entries.map(\.label) == ["Battery", "Disk"])
+        #expect(rotors.last?.entries == [RotorEntry(id: 7, label: "Full")])
+    }
+
+    @Test func keepsEntriesInLazyListRowsThatHaveNotLoaded() {
+        var rows: Array<Node> = []
+        for index in 0..<300 {
+            rows.append(element(10 + index * 2, index == 290 ? ["rotor": "Warnings"] : [:], [text(11 + index * 2, "Row \(index)")]))
+        }
+        let list = element(2, [:], rows, name: "sn-list")
+        #expect(Accessibility.rotors(in: element(1, [:], [list])).first?.entries == [RotorEntry(id: 590, label: "Row 290")])
+    }
+
+    @Test func leavesTheEntriesOfNestedScreensAndDialogsToThem() {
+        let screen = element(3, [:], [element(4, ["rotor": "Warnings"], [text(5, "Screen")])], name: "sn-screen")
+        let dialog = element(6, ["open": true], [element(7, ["rotor": "Warnings"], [text(8, "Dialog")])], name: "dialog")
+        let root = element(1, [:], [element(2, ["rotor": "Warnings"], [text(9, "Root")]), screen, dialog])
+        #expect(Accessibility.rotors(in: root).first?.entries.map(\.label) == ["Root"])
+        #expect(Accessibility.rotors(in: screen).first?.entries.map(\.label) == ["Screen"])
+        #expect(Accessibility.rotors(in: dialog).first?.entries.map(\.label) == ["Dialog"])
     }
 
     @Test func turnsTheButtonsOfSnActionsIntoActions() {

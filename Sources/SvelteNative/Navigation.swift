@@ -159,7 +159,9 @@ struct Screen: View {
 
     private var screen: any View {
         let attributes = node.attributes
-        var view: any View = Group { Children(node: node) }.modifier(RotorHost()).navigationTitle(attributes["title"]?.string ?? "")
+        var view: any View = Group { Children(node: node) }
+            .modifier(RotorHost(node: node))
+            .navigationTitle(attributes["title"]?.string ?? "")
         #if !os(visionOS)
             if let subtitle = attributes["subtitle"]?.string, #available(iOS 26, macOS 26, *) { view = view.navigationSubtitle(subtitle) }
         #endif

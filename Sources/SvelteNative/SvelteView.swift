@@ -229,7 +229,7 @@ private struct MountedView: View {
         switch phase {
         case let .mounted(root):
             NodeView(node: root)
-                .modifier(RotorHost())
+                .modifier(RotorHost(node: root))
                 .environment(\.queryContainers, QueryContainers(viewport: host.viewportSize.width > 0 ? host.viewportSize.width : nil))
                 .environment(\.transitionNamespace, transitions)
                 .typesettingLanguage(Self.appLanguage ?? Locale.Language(identifier: ""), isEnabled: Self.appLanguage != nil)

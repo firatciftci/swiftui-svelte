@@ -115,21 +115,29 @@ enum Accessibility {
         return Whitespace.normal.collapsed(label).trimmingCharacters(in: .whitespaces)
     }
 
-    static func rotorEntries(of node: Node) -> Array<RotorEntry> {
-        let label = node.attributes["aria-label"]?.string ?? label(of: node)
-        return names(node.attributes["rotor"]).map { RotorEntry(id: node.id, rotor: $0, label: label) }
+    private static let rotorHosts = Presenting.hoisted.union(["sn-screen"])
+
+    static func rotors(in host: Node) -> Array<(name: String, entries: Array<RotorEntry>)> {
+        var rotors: Array<(name: String, entries: Array<RotorEntry>)> = []
+        gatherRotors(in: host, into: &rotors)
+        return rotors
     }
 
-    static func rotors(_ entries: Array<RotorEntry>) -> Array<(name: String, entries: Array<RotorEntry>)> {
-        var rotors: Array<(name: String, entries: Array<RotorEntry>)> = []
-        for entry in entries {
-            if let index = rotors.firstIndex(where: { $0.name == entry.rotor }) {
-                if !rotors[index].entries.contains(entry) { rotors[index].entries.append(entry) }
-            } else {
-                rotors.append((entry.rotor, [entry]))
+    private static func gatherRotors(in node: Node, into rotors: inout Array<(name: String, entries: Array<RotorEntry>)>) {
+        for child in node.children where child.kind == .element && !rotorHosts.contains(child.name) {
+            let names = child.modifiers.contains(.navigated) ? names(child.attributes["rotor"]) : []
+            if !names.isEmpty {
+                let entry = RotorEntry(id: child.id, label: child.attributes["aria-label"]?.string ?? label(of: child))
+                for name in names {
+                    if let index = rotors.firstIndex(where: { $0.name == name }) {
+                        rotors[index].entries.append(entry)
+                    } else {
+                        rotors.append((name, [entry]))
+                    }
+                }
             }
+            gatherRotors(in: child, into: &rotors)
         }
-        return rotors
     }
 
     static func heading(of attributes: [String: JSONValue]) -> AccessibilityHeadingLevel? {
@@ -148,28 +156,15 @@ enum Accessibility {
 
 struct RotorEntry: Equatable, Identifiable {
     let id: Int
-    let rotor: String
     let label: String
 }
 
-struct RotorEntries: PreferenceKey {
-    static let defaultValue: Array<RotorEntry> = []
-
-    static func reduce(value: inout Array<RotorEntry>, nextValue: () -> Array<RotorEntry>) {
-        value += nextValue()
-    }
-}
-
 struct RotorHost: ViewModifier {
-    @State private var entries: Array<RotorEntry> = []
+    let node: Node
     @Environment(\.transitionNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        let rotors = Accessibility.rotors(entries)
-        content
-            .onPreferenceChange(RotorEntries.self) { entries = $0 }
-            .transformPreference(RotorEntries.self) { $0 = [] }
-            .modifier(Rotors(rotors: ArraySlice(rotors), namespace: namespace))
+        content.modifier(Rotors(rotors: ArraySlice(Accessibility.rotors(in: node)), namespace: namespace))
     }
 }
 
@@ -205,13 +200,12 @@ private struct AccessibleNavigation: ViewModifier {
     @Environment(\.transitionNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        let entries = Accessibility.rotorEntries(of: node)
+        let isEntry = !Accessibility.names(node.attributes["rotor"]).isEmpty
         content
-            .ifLet(entries.isEmpty ? nil : namespace) { $0.accessibilityRotorEntry(id: node.id, in: $1) }
+            .ifLet(isEntry ? namespace : nil) { $0.accessibilityRotorEntry(id: node.id, in: $1) }
             .ifLet(namespace.flatMap { namespace in node.attributes["linkedgroup"]?.string.map { ($0, namespace) } }) {
                 $0.accessibilityLinkedGroup(id: $1.0, in: $1.1)
             }
-            .preference(key: RotorEntries.self, value: entries)
     }
 }
 
