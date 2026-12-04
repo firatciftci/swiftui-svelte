@@ -1,5 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EventShim } from "@sveltenative/swiftui/web/events";
 import {
   byTestId,
   dispatch,
@@ -16,8 +17,8 @@ function label(): unknown {
   return byTestId("card")?.children[0]?.text;
 }
 
-async function touch(phase: string, x = 4): Promise<void> {
-  dispatch(byTestId("card"), "pointer", { phase, location: { x, y: 2 } });
+async function touch(phase: string, x = 4, testId = "card"): Promise<void> {
+  dispatch(byTestId(testId), "pointer", { phase, location: { x, y: 2 } });
   flushSync();
   await settle();
 }
@@ -26,6 +27,10 @@ async function wait(milliseconds: number): Promise<void> {
   vi.advanceTimersByTime(milliseconds);
   flushSync();
   await settle();
+}
+
+function isClickSwallowed(): boolean {
+  return !dispatchEvent(new EventShim("click", { cancelable: true }));
 }
 
 function captures(): Array<string> {
@@ -90,5 +95,29 @@ describe("longpress", () => {
     await wait(400);
     expect(label()).toBe("Presses 0 at 0");
     expect(captures()).toEqual([]);
+  });
+
+  it("swallows the click after each of two simultaneous long presses", async () => {
+    await touch("down");
+    await touch("down", 4, "other");
+    await wait(300);
+    await touch("up");
+    expect(isClickSwallowed()).toBe(true);
+    await wait(0);
+    await touch("up", 4, "other");
+    expect(isClickSwallowed()).toBe(true);
+    await wait(0);
+    expect(isClickSwallowed()).toBe(false);
+  });
+
+  it("keeps a held press's click swallow when another press starts", async () => {
+    await touch("down");
+    await wait(300);
+    await touch("down", 4, "other");
+    await touch("up");
+    expect(isClickSwallowed()).toBe(true);
+    await touch("up", 4, "other");
+    await wait(0);
+    expect(isClickSwallowed()).toBe(false);
   });
 });

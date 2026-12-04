@@ -7,8 +7,10 @@ function swallow(event: Event): void {
   event.stopImmediatePropagation();
 }
 
-function release(): void {
-  removeEventListener("click", swallow, true);
+function swallowNextClick(): () => void {
+  const listener = { handleEvent: swallow };
+  addEventListener("click", listener, { capture: true, once: true });
+  return () => removeEventListener("click", listener, true);
 }
 
 export function longpress(
@@ -22,7 +24,7 @@ export function longpress(
       latest: PointerEvent;
       timer: ReturnType<typeof setTimeout>;
     } | null = null;
-    let isHeld = false;
+    let release: (() => void) | null = null;
 
     const cancel = (): void => {
       if (press != null) clearTimeout(press.timer);
@@ -32,16 +34,15 @@ export function longpress(
       if (press == null) return;
       const { start, latest } = press;
       press = null;
-      isHeld = true;
       element.setPointerCapture(start.pointerId);
-      addEventListener("click", swallow, { capture: true, once: true });
+      release = swallowNextClick();
       handler(latest);
     };
     const down = (event: PointerEvent): void => {
       if (!event.isPrimary || event.button !== 0) return;
       cancel();
-      release();
-      isHeld = false;
+      release?.();
+      release = null;
       press = {
         start: event,
         latest: event,
@@ -59,18 +60,18 @@ export function longpress(
     };
     const end = (): void => {
       cancel();
-      if (!isHeld) return;
-      isHeld = false;
+      if (release == null) return;
       setTimeout(release, 0);
+      release = null;
     };
     const leave = (): void => {
       if (press?.start.pointerType === "mouse") cancel();
     };
     const keepMenu = (event: Event): void => {
-      if (isHeld || press != null) event.preventDefault();
+      if (release != null || press != null) event.preventDefault();
     };
     const keepTouch = (event: Event): void => {
-      if (isHeld) event.preventDefault();
+      if (release != null) event.preventDefault();
     };
 
     element.addEventListener("pointerdown", down);
@@ -82,7 +83,7 @@ export function longpress(
     element.addEventListener("touchmove", keepTouch, { passive: false });
     return () => {
       cancel();
-      release();
+      release?.();
       element.removeEventListener("pointerdown", down);
       element.removeEventListener("pointermove", move);
       element.removeEventListener("pointerup", end);

@@ -17,3 +17,4 @@
 >
   Presses {presses} at {at}
 </p>
+<p testid="other" {@attach longpress(() => {}, { duration: 300 })}>Other</p>

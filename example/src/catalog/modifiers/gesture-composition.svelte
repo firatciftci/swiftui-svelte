@@ -25,7 +25,7 @@
       background="mint"
       radius={8}
       onclick={() => (taps += 1)}
-      {@attach longpress(() => (presses += 1))}
+      {@attach longpress(() => (presses += 1), { duration: 250 })}
     >
       Tap or hold the card
     </p>

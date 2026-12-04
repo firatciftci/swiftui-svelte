@@ -12,12 +12,16 @@ final class GestureCompositionUITests: UITestCase {
         let card = app.staticTexts["conflict-card"]
         let result = app.staticTexts["conflict-result"]
         waitFor(card)
-        card.press(forDuration: 1.2)
-        XCTAssertTrue(result.waitForLabel("Taps: 0, long presses: 1"), "The long press also counted as a tap: \(result.label).")
-        sleep(1)
-        XCTAssertEqual(result.label, "Taps: 0, long presses: 1")
         card.tap()
-        XCTAssertTrue(result.waitForLabel("Taps: 1, long presses: 1"), "The tap didn't count: \(result.label).")
+        XCTAssertTrue(result.waitForLabel("Taps: 1, long presses: 0"), "The tap didn't count: \(result.label).")
+        sleep(1)
+        XCTAssertEqual(result.label, "Taps: 1, long presses: 0", "The tap also counted as a long press.")
+        card.press(forDuration: 0.4)
+        XCTAssertTrue(result.waitForLabel("Taps: 1, long presses: 1"), "The long press also counted as a tap: \(result.label).")
+        sleep(1)
+        XCTAssertEqual(result.label, "Taps: 1, long presses: 1", "The long press also counted as a tap.")
+        card.tap()
+        XCTAssertTrue(result.waitForLabel("Taps: 2, long presses: 1"), "The tap after a long press didn't count: \(result.label).")
     }
 
     func testLetsADragWinOverTheScrollViewAroundIt() {
