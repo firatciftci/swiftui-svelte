@@ -6,6 +6,11 @@ final class NotificationsUITests: UITestCase {
         app.launchArguments = ["-catalog", "notifications"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCTAssertTrue(
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label != %@", "Permission: ", "Permission: unknown"))
+                .firstMatch.appears(timeout: 180),
+            "The notification center never answered the app's settings request."
+        )
         app.buttons["Allow notifications"].tap()
         let allow = springboard.alerts.buttons["Allow"]
         if allow.waitForExistence(timeout: 10) { allow.tap() }
