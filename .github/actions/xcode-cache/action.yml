@@ -37,10 +37,14 @@ runs:
         CACHE: ${{ inputs.derived-data }}/CompilationCache.noindex
         LIMIT_MB: ${{ inputs.limit-mb }}
       run: |
-        stale=$(find "$CACHE/builtin" -maxdepth 1 -name 'v1.[0-9]*' | sort -t. -k2 -n | sed '$d')
-        if [ -n "$stale" ]; then
-          printf '%s\n' "$stale" | xargs rm -rf
+        if [ ! -d "$CACHE/builtin" ]; then
+          echo "There is no compilation cache to save."
+          exit 0
         fi
+        (
+          cd "$CACHE/builtin"
+          find . -maxdepth 1 -name 'v1.[0-9]*' | sed 's|^\./||' | sort -t. -k2 -n | sed '$d' | xargs rm -rf
+        )
         size_kb=$(du -sk "$CACHE" | cut -f1)
         echo "The compilation cache is $((size_kb / 1024)) MB."
         if [ "$size_kb" -le $((LIMIT_MB * 1024)) ]; then
