@@ -217,4 +217,23 @@ describe("development checks", () => {
     }
     expect(warn.mock.calls).toEqual([[message]]);
   });
+
+  it("warns once about an app svg that handles input and has no name", async () => {
+    const message = `<svg> handles user input but has no name, so VoiceOver announces it without saying what it does. Add an aria-label, an aria-labelledby, or a <title> child.`;
+    const cases: Array<[string, Record<string, unknown>]> = [
+      ["src/Chart.svelte:3:1", { clickable: true }],
+      ["src/Chart.svelte:3:1", { clickable: true }],
+      ["src/Toggle.svelte:3:1", { role: "button" }],
+      ["node_modules/lib/Chart.svelte:1:1", { clickable: true }],
+      ["src/Named.svelte:3:1", { clickable: true, label: "Chart" }],
+      ["src/Heading.svelte:3:1", { role: "heading" }],
+    ];
+    for (const [location, props] of cases) {
+      const stop = mountComponent(Drawing, { location, ...props });
+      flushSync();
+      await settle();
+      stop();
+    }
+    expect(warn.mock.calls).toEqual([[message], [message]]);
+  });
 });

@@ -82,6 +82,19 @@ struct VectorTests {
         #expect(Vector.label(["aria-label": "Favorite", "aria-hidden": "true"], title: nil, in: []) == nil)
     }
 
+    @Test func keepsAnUnnamedDrawingThatPeopleCanActOnExposed() {
+        #expect(Vector.isInteractive(element("svg", 1, ["listens": ["tap"]], [])))
+        #expect(Vector.isInteractive(element("svg", 1, ["role": "img", "listens": ["pointer"]], [])))
+        #expect(Vector.isInteractive(element("svg", 1, ["listens": ["keypress"]], [])))
+        #expect(Vector.isInteractive(element("svg", 1, ["a11yactions": ["Delete"]], [])))
+        #expect(Vector.isInteractive(element("svg", 1, ["role": "button"], [])))
+        #expect(!Vector.isInteractive(element("svg", 1, ["role": "img", "viewBox": "0 0 256 256"], [])))
+        #expect(!Vector.isInteractive(element("svg", 1, ["role": "heading"], [])))
+        #expect(!Vector.isInteractive(element("svg", 1, ["listens": ["resize"]], [])))
+        #expect(!Vector.isInteractive(element("svg", 1, [:], [])))
+        #expect(!Vector.isInteractive(element("svg", 1, ["listens": ["tap"], "aria-hidden": "true"], [])))
+    }
+
     @Test func readsTheNameOfADrawingFromTheElementsItIsLabelledBy() {
         let caption = element("p", 2, ["id": "caption"], [Node(id: 3, kind: .text, name: "", text: "Weekly  visits")])
         let unit = element("span", 4, ["id": "unit"], [Node(id: 5, kind: .text, name: "", text: "per day")])

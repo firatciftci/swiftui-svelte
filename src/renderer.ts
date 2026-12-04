@@ -466,15 +466,48 @@ function isNamedDrawing(element: ElementNode): boolean {
   return false;
 }
 
+const interactiveEvents = new Set([
+  "click",
+  "pointerdown",
+  "pointerup",
+  "keydown",
+  "keyup",
+]);
+const interactiveRoles = new Set([
+  "link",
+  "button",
+  "checkbox",
+  "searchbox",
+  "slider",
+  "switch",
+]);
+
+function isInteractiveDrawing(element: ElementNode): boolean {
+  const listeners = element.listeners ?? [];
+  for (const listener of listeners)
+    if (interactiveEvents.has(listener.type)) return true;
+  if (effective(element, "a11yactions") != null) return true;
+  const role = effective(element, "role");
+  return typeof role === "string" && interactiveRoles.has(role);
+}
+
 function checkDrawing(element: ElementNode): void {
   if (element.name !== "svg" && element.name !== "canvasview") return;
-  if (effective(element, "role") !== "img" || isNamedDrawing(element)) return;
+  if (isNamedDrawing(element)) return;
+  const isInteractive = isInteractiveDrawing(element);
+  if (!isInteractive && effective(element, "role") !== "img") return;
   const location = locationOf(element);
   if (location == null || location.includes("node_modules")) return;
   warnOnce(
-    `<${element.name}> role img without a name at ${location}`,
-    `<${element.name}> has role="img" but no name, so VoiceOver skips it. Add an aria-label, an aria-labelledby, or a <title> child so it reads as an image, or remove role="img" if the drawing is decorative.`,
-    { element: element.name, attribute: "role", location },
+    `<${element.name}> ${isInteractive ? "interactive" : "role img"} without a name at ${location}`,
+    isInteractive
+      ? `<${element.name}> handles user input but has no name, so VoiceOver announces it without saying what it does. Add an aria-label, an aria-labelledby, or a <title> child.`
+      : `<${element.name}> has role="img" but no name, so VoiceOver skips it. Add an aria-label, an aria-labelledby, or a <title> child so it reads as an image, or remove role="img" if the drawing is decorative.`,
+    {
+      element: element.name,
+      attribute: isInteractive ? "aria-label" : "role",
+      location,
+    },
   );
 }
 

@@ -60,6 +60,9 @@ struct VectorAccessibility: ViewModifier {
         let title = node.children.first { $0.name == "title" }.map(Accessibility.label(of:))
         if let label = Vector.label(node.attributes, title: title, in: roots) {
             content.accessibilityElement(children: .ignore).accessibilityLabel(label).accessibilityAddTraits(.isImage)
+        } else if Vector.isInteractive(node) {
+            content.accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(node.attributes["role"] == nil && node.listens(to: "tap") ? .isButton : [])
         } else {
             content.accessibilityHidden(true)
         }
@@ -79,6 +82,17 @@ enum Vector {
         case let .string(text): text == "true"
         default: false
         }
+    }
+
+    private static let interactiveEvents: Set<String> = ["tap", "pointer", "keypress", "a11yactivate", "primaryaction"]
+    private static let interactiveRoles: Set<String> = ["link", "button", "checkbox", "searchbox", "slider", "switch"]
+
+    static func isInteractive(_ node: Node) -> Bool {
+        let attributes = node.attributes
+        guard !isHidden(attributes) else { return false }
+        if interactiveEvents.contains(where: node.listens(to:)) { return true }
+        if attributes["a11yactions"] != nil { return true }
+        return attributes["role"]?.string.map(interactiveRoles.contains) == true
     }
 
     static func label(_ attributes: [String: JSONValue], title: String?, in roots: Array<Node>) -> String? {
