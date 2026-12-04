@@ -1,6 +1,17 @@
+import { execFile } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import process from "node:process";
 import { compile } from "svelte/compiler";
 import { resolveConfig } from "vite";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
 import { svelteNative } from "../src/vite.ts";
@@ -113,6 +124,189 @@ describe("the web preprocess", () => {
     expect(await transform('<button testid="save">Save</button>')).toBe(
       '<button data-testid="save">Save</button>',
     );
+  });
+});
+
+type Diagnostic = { level: string; message: string };
+
+const repository = path.resolve(import.meta.dirname, "..");
+
+const configs = {
+  native: (isStrict: boolean) =>
+    `import { svelte } from "@sveltejs/vite-plugin-svelte";\nimport { tailwind } from ${JSON.stringify(path.join(repository, "src/tailwind/vite.ts"))};\nimport { svelteNative } from ${JSON.stringify(path.join(repository, "src/vite.ts"))};\nconst plugins = [svelte(), tailwind({ css: "src/app.css", strict: ${String(isStrict)} }), svelteNative({ entry: "src/main.ts", outFile: "out/app.js" })];\n`,
+  web: (isStrict: boolean) =>
+    `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nconst plugins = await svelteNativeWeb({ tailwind: { css: "src/app.css", strict: ${String(isStrict)} } });\n`,
+};
+
+const recorder = String.raw`import { appendFileSync } from "node:fs";
+const record = (level, message) => appendFileSync("diagnostics.jsonl", JSON.stringify({ level, message }) + "\n");
+export default {
+  logLevel: "silent",
+  plugins: [...plugins, { name: "record", buildEnd(error) { if (error != null) record("error", error.message); } }],
+  build: { rolldownOptions: { onLog(level, log) { if (log.plugin?.startsWith("sveltenative") === true) record(level, log.message); } } },
+  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },
+};
+`;
+
+async function diagnosticsOf(
+  target: keyof typeof configs,
+  files: Record<string, string>,
+  isStrict = false,
+): Promise<Array<Diagnostic>> {
+  const scratch = path.join(repository, "build");
+  mkdirSync(scratch, { recursive: true });
+  const root = mkdtempSync(path.join(scratch, `classes-${target}-`));
+  const project: Record<string, string> = {
+    "src/app.css": '@import "tailwindcss";\n',
+    "src/main.ts":
+      'import { mountApp } from "@sveltenative/core";\nimport App from "./App.svelte";\n\nmountApp(App);\n',
+    "vite.config.js": `${configs[target](isStrict)}${recorder}`,
+    ...files,
+  };
+  for (const [name, text] of Object.entries(project)) {
+    mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    writeFileSync(path.join(root, name), text);
+  }
+  try {
+    await new Promise<void>((resolve) => {
+      execFile(
+        process.execPath,
+        [path.join(repository, "node_modules/vite/bin/vite.js"), "build"],
+        { cwd: root },
+        () => {
+          resolve();
+        },
+      );
+    });
+    const log = path.join(root, "diagnostics.jsonl");
+    if (!existsSync(log)) return [];
+    return readFileSync(log, "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => {
+        const { level, message } = JSON.parse(line) as Diagnostic;
+        const lines = message.split("\n");
+        return {
+          level,
+          message: lines
+            .filter((text) => !text.trimStart().startsWith("at "))
+            .join("\n"),
+        };
+      });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const rejected = [
+  "font-[450]",
+  "text-justify",
+  "sepia",
+  "invert-50",
+  "backdrop-grayscale",
+  "ease-[steps(4)]",
+  "duration-[var(--missing)]",
+  "bg-linear-[45deg]",
+  "font-[Comic_Sans]",
+  "mask-conic-from-50%",
+  "mask-[url(x)]",
+  "mask-radial-at-[10%_20%]",
+  "columns-2",
+  "sr-only",
+  "bg-blu-500",
+];
+
+const app = {
+  "src/App.svelte": [
+    '<script lang="ts">',
+    '  import { tone } from "./tone.svelte.ts";',
+    "",
+    "  let on = $state(false);",
+    "</script>",
+    "",
+    `<p class="p-2 ${rejected.join(" ")}">One</p>`,
+    '<p class={on ? "columns-3" : "p-2"}>Two</p>',
+    "<p class:columns-5={on} class={tone(on)}>Three</p>",
+    "",
+  ].join("\n"),
+  "src/tone.svelte.ts":
+    'function cn(...parts: Array<string | false>): string {\n  return parts.filter((part) => part !== false).join(" ");\n}\n\nexport function tone(on: boolean): string {\n  return cn("p-2", on && "columns-4");\n}\n',
+};
+
+const clean = {
+  "src/App.svelte":
+    '<script lang="ts">\n  let on = $state(false);\n</script>\n\n<p class="p-2 text-center font-bold">One</p>\n<p class={on ? "text-red-500" : "text-blue-500"}>Two</p>\n',
+};
+
+describe("svelteNativeWeb() class checks", () => {
+  const builds = {
+    native: new Array<Diagnostic>(),
+    web: new Array<Diagnostic>(),
+    nativeStrict: new Array<Diagnostic>(),
+    webStrict: new Array<Diagnostic>(),
+    nativeClean: new Array<Diagnostic>(),
+    webClean: new Array<Diagnostic>(),
+  };
+
+  beforeAll(async () => {
+    const [native, web, nativeStrict, webStrict, nativeClean, webClean] =
+      await Promise.all([
+        diagnosticsOf("native", app),
+        diagnosticsOf("web", app),
+        diagnosticsOf("native", app, true),
+        diagnosticsOf("web", app, true),
+        diagnosticsOf("native", clean, true),
+        diagnosticsOf("web", clean, true),
+      ]);
+    Object.assign(builds, {
+      native,
+      web,
+      nativeStrict,
+      webStrict,
+      nativeClean,
+      webClean,
+    });
+  }, 120_000);
+
+  it.each(rejected)("warns about %s as the native build does", (name) => {
+    const { native, web } = builds;
+    const about = (diagnostics: Array<Diagnostic>): Array<Diagnostic> =>
+      diagnostics.filter(({ message }) => message.includes(`"${name}"`));
+    expect(about(native)).toEqual([
+      { level: "warn", message: expect.stringContaining(name) as string },
+    ]);
+    expect(about(web)).toEqual(about(native));
+  });
+
+  it("reads the same class expressions as the native build", () => {
+    const { native, web } = builds;
+    const messages = native.map(({ message }) => message);
+    expect(messages).toContainEqual(
+      expect.stringContaining('"columns-3" in src/App.svelte'),
+    );
+    expect(messages).toContainEqual(
+      expect.stringContaining('"columns-4" in src/tone.svelte.ts'),
+    );
+    expect(messages.join("\n")).not.toContain("columns-5");
+    expect(web).toEqual(native);
+  });
+
+  it("fails a strict build with the native build's error", () => {
+    const { nativeStrict, webStrict } = builds;
+    expect(nativeStrict).toEqual([
+      {
+        level: "error",
+        message: expect.stringContaining(
+          "Strict mode doesn't allow these classes:",
+        ) as string,
+      },
+    ]);
+    expect(webStrict).toEqual(nativeStrict);
+  });
+
+  it("builds supported classes clean in strict mode", () => {
+    expect(builds.nativeClean).toEqual([]);
+    expect(builds.webClean).toEqual([]);
   });
 });
 

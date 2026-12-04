@@ -96,6 +96,35 @@ function classCheck({
   };
 }
 
+export function tailwindCheck(options: TailwindOptions): Plugin {
+  const check = classCheck({ ...options, tokens: undefined });
+  return {
+    name: "sveltenative:tailwind",
+    configResolved: check.configResolved,
+    configureServer: check.configureServer,
+    resolveId(source) {
+      return source === ID ? RESOLVED_ID : null;
+    },
+    async load(id) {
+      if (id !== RESOLVED_ID) return null;
+      if (this.environment.config.consumer === "client") await check.load(this);
+      return "import.meta.hot?.accept();\n";
+    },
+    hotUpdate({ file, modules }) {
+      const { config, moduleGraph } = this.environment;
+      const module = moduleGraph.getModuleById(RESOLVED_ID);
+      if (
+        module == null ||
+        config.consumer !== "client" ||
+        !check.watches(file)
+      )
+        return;
+      moduleGraph.invalidateModule(module);
+      return [module, ...modules.filter((other) => other !== module)];
+    },
+  };
+}
+
 export function tailwind(options: TailwindOptions): Plugin {
   const check = classCheck(options);
   let lowering: Promise<{ result: BuildResult; globals: Subjects }> | null =

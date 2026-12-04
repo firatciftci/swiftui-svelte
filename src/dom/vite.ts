@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import type { TailwindOptions } from "../tailwind/vite.ts";
 import {
   routesModule,
   routesModuleId,
@@ -11,6 +12,7 @@ import {
   syncRoutes,
 } from "../routes.ts";
 import { requireRunes } from "../runes-mode.ts";
+import { tailwindCheck } from "../tailwind/vite.ts";
 import { iconsModule } from "./icons.ts";
 import { svelteNativeWebPreprocess } from "./preprocess.ts";
 
@@ -20,6 +22,7 @@ const host = path.join(import.meta.dirname, "host");
 const entryId = "virtual:sveltenative/entry";
 const iconsId = "virtual:sveltenative/dom-icons";
 const stylesId = "virtual:sveltenative/styles";
+const tailwindId = "virtual:sveltenative/tailwind";
 const appModules =
   /^\$app\/(?:environment|forms|navigation|paths|state|types)$/;
 const swapped =
@@ -60,13 +63,13 @@ function isInsideKit(importer: string | undefined): boolean {
 
 export async function svelteNativeWeb({
   entry = "src/main.ts",
-  css,
+  tailwind,
   adapter,
   svelte: svelteOptions = {},
   kit = {},
 }: {
   entry?: string;
-  css?: string;
+  tailwind?: TailwindOptions;
   adapter?: Config["adapter"];
   svelte?: {
     extensions?: Array<string>;
@@ -99,8 +102,8 @@ export async function svelteNativeWeb({
       assets: path.join(cwd, "static"),
     },
   });
-  const tailwind =
-    css == null
+  const tailwindcss =
+    tailwind == null
       ? null
       : await optional(async () => import("@tailwindcss/vite"));
   let root = cwd;
@@ -166,12 +169,14 @@ export async function svelteNativeWeb({
         return iconCode;
       }
       if (id !== `\0${stylesId}.js`) return;
-      const sheets = [
+      const imports = [
         path.join(import.meta.dirname, "base.css"),
-        ...(css == null ? [] : [path.resolve(cwd, css)]),
+        ...(tailwind == null
+          ? []
+          : [path.resolve(root, tailwind.css), tailwindId]),
       ];
-      return sheets
-        .map((sheet) => `import ${JSON.stringify(sheet)};`)
+      return imports
+        .map((imported) => `import ${JSON.stringify(imported)};`)
         .join("\n");
     },
     configureServer(server) {
@@ -202,5 +207,10 @@ export async function svelteNativeWeb({
       });
     },
   };
-  return [plugin, ...kitPlugins, ...(tailwind?.default() ?? [])];
+  return [
+    plugin,
+    ...kitPlugins,
+    ...(tailwind == null ? [] : [tailwindCheck(tailwind)]),
+    ...(tailwindcss?.default() ?? []),
+  ];
 }

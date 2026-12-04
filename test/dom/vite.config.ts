@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import { svelteNativeWeb } from "../../src/dom/vite.ts";
 
 export default defineConfig({
-  plugins: [svelteNativeWeb({ css: "src/app.css" })],
+  plugins: [svelteNativeWeb({ tailwind: { css: "src/app.css" } })],
   resolve: {
     alias: {
       "@sveltenative/core": path.join(import.meta.dirname, "../../src"),
