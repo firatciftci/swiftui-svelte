@@ -321,7 +321,6 @@ export default antfu({
     ],
     rules: { "no-restricted-imports": "off" },
   },
-  { files: ["src/dom/vite.ts"], rules: { "ts/no-deprecated": "off" } },
   {
     files: ["src/dom/elements/SnIcon.svelte"],
     rules: { "svelte/no-at-html-tags": "off" },

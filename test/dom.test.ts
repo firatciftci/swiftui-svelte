@@ -15,13 +15,18 @@ import path from "node:path";
 import process from "node:process";
 import { compile } from "svelte/compiler";
 import { resolveConfig } from "vite";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Platform } from "../src/platform.ts";
 import { iconsModule } from "../src/dom/icons.ts";
 import { cssOf } from "../src/dom/modifiers.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
 import { svelteNative } from "../src/vite.ts";
+
+vi.mock(import("@sveltejs/kit/vite"), async (original) => {
+  const actual = await original();
+  return { ...actual, sveltekit: vi.fn(actual.sveltekit) };
+});
 
 const preprocessor = svelteNativeWebPreprocess();
 
@@ -345,7 +350,11 @@ async function buildOf(
   target: keyof typeof configs,
   files: Record<string, string>,
   options: BuildOptions = {},
-): Promise<{ diagnostics: Array<Diagnostic>; output: string }> {
+): Promise<{
+  diagnostics: Array<Diagnostic>;
+  output: string;
+  files: Array<string>;
+}> {
   const scratch = path.join(repository, "build");
   mkdirSync(scratch, { recursive: true });
   const root = mkdtempSync(path.join(scratch, `app-${target}-`));
@@ -371,16 +380,25 @@ async function buildOf(
         },
       );
     });
-    const output = globSync(["out/**/*.js", ".svelte-kit/output/**/*.js"], {
-      cwd: root,
-    })
+    const files = globSync(
+      [".sveltenative/web/src/**", ".sveltenative/web/.svelte-kit/output/**"],
+      { cwd: root, withFileTypes: true },
+    )
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        path.relative(root, path.join(entry.parentPath, entry.name)),
+      );
+    const output = globSync(
+      ["out/**/*.js", ".sveltenative/web/.svelte-kit/output/**/*.js"],
+      { cwd: root },
+    )
       .map((file) => readFileSync(path.join(root, file), "utf8"))
       .join("\n");
     const log = path.join(root, "diagnostics.jsonl");
     if (!existsSync(log)) {
       if (failure != null)
         throw new Error(`The ${target} build failed: ${failure}`);
-      return { diagnostics: [], output };
+      return { diagnostics: [], output, files };
     }
     const diagnostics = readFileSync(log, "utf8")
       .trim()
@@ -395,7 +413,7 @@ async function buildOf(
             .join("\n"),
         };
       });
-    return { diagnostics, output };
+    return { diagnostics, output, files };
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -551,6 +569,8 @@ const probe = {
     "",
   ].join("\n"),
   "vite.config.js": `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nexport default {\n  logLevel: "silent",\n  cacheDir: "node_modules/.vite",\n  ssr: { optimizeDeps: { noDiscovery: true } },\n  plugins: [await svelteNativeWeb({ kit: { compilerOptions: { experimental: { async: true } } }, entry: "src/probe.ts" })],\n  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },\n};\n`,
+  "src/hooks.server.ts":
+    'export async function handle({ event, resolve }) {\n  const response = await resolve(event);\n  response.headers.set("x-app-hook", "ran");\n  return response;\n}\n',
   "serve.js":
     'import { createServer } from "vite";\n\nconst server = await createServer({ server: { port: 0 } });\nawait server.listen();\nprocess.stdout.write(server.resolvedUrls.local[0] + "\\n");\n',
 };
@@ -626,6 +646,12 @@ describe("the web host", () => {
     ).toEqual(["/settings: Settings", "/messages/1: Inbox > Engine notes"]);
   }, 60_000);
 
+  it("doesn't run the app's server hooks", async () => {
+    const response = await fetch(new URL("/settings", host.base));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-app-hook")).toBeNull();
+  }, 60_000);
+
   it("opens a deep link in its own tab after a request for another tab", async () => {
     expect(await probeOf("/settings")).toBe("/settings: Settings");
     expect(await probeOf("/messages/2")).toBe(
@@ -650,6 +676,71 @@ describe("svelteNativeWeb()", () => {
       ),
     ).rejects.toThrow("remove svelteNative() from this config");
   }, 60_000);
+});
+
+function byName(left: string, right: string): number {
+  return left.localeCompare(right);
+}
+
+describe("svelteNativeWeb() host tree", () => {
+  const build = { output: "", files: new Array<string>() };
+
+  beforeAll(async () => {
+    const { output, files } = await buildOf("web", {
+      "src/App.svelte": "<p>App</p>\n",
+      "src/routes/+page.svelte": "<p>Home</p>\n",
+      "src/routes/settings/+page.svelte": "<p>Settings</p>\n",
+      "src/hooks.server.ts":
+        'export function handle(): never {\n  throw new Error("app-server-hook");\n}\n',
+      "static/robots.txt": "User-agent: *\n",
+    });
+    Object.assign(build, { output, files });
+  }, 120_000);
+
+  it("passes SvelteKit no files option", async () => {
+    const { sveltekit } = await import("@sveltejs/kit/vite");
+    await svelteNativeWeb();
+    const options = vi.mocked(sveltekit).mock.lastCall?.[0];
+    expect(options).toBeDefined();
+    expect(options).not.toHaveProperty("files");
+  });
+
+  it("writes the host routes and app.html into .sveltenative/web", () => {
+    const generated = path.join(".sveltenative", "web", "src");
+    const routes = path.join(repository, "src/dom/host/routes");
+    const expected = [
+      "app.html",
+      ...globSync("**/+*", { cwd: routes }).map((file) =>
+        path.join("routes", file),
+      ),
+    ].map((name) => path.join(generated, name));
+    expect(expected).toContain(
+      path.join(generated, "routes", "[...path]", "+page.svelte"),
+    );
+    expect(
+      build.files.filter((file) => file.startsWith(generated)).toSorted(byName),
+    ).toEqual(expected.toSorted(byName));
+  });
+
+  it("serves the app's static folder", () => {
+    expect(build.files).toContain(
+      path.join(".sveltenative/web/.svelte-kit/output/client/robots.txt"),
+    );
+  });
+
+  it("leaves out the app's server hooks and doesn't route its src/routes", () => {
+    expect(build.output).toContain("<p>Settings</p>");
+    expect(build.output).not.toContain("app-server-hook");
+    const nodes = path.join(
+      ".sveltenative/web/.svelte-kit/output/server/nodes",
+    );
+    expect(
+      build.files
+        .filter((file) => path.dirname(file) === nodes)
+        .map((file) => path.basename(file))
+        .toSorted(byName),
+    ).toEqual(["0.js", "1.js", "2.js"]);
+  });
 });
 
 const serverFiles = ["+page.server.ts", "+layout.server.ts", "+server.ts"];

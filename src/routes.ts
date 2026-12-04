@@ -263,7 +263,13 @@ function isAncestor(ancestor: Directory, directory: Directory): boolean {
 }
 
 function vitePath(root: string, file: string): string {
-  return `/${path.relative(root, file).split(path.sep).join("/")}`;
+  const relative = path.relative(root, file);
+  const isOutside =
+    relative === ".." ||
+    relative.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relative);
+  const id = isOutside ? file : `/${relative}`;
+  return id.split(path.sep).join("/");
 }
 
 function shape(segments: Array<Segment>): string {

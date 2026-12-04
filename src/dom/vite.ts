@@ -1,7 +1,18 @@
 import type { Config } from "@sveltejs/kit/vite";
+import type { Dirent } from "node:fs";
 import type { PreprocessorGroup } from "svelte/compiler";
-import type { Plugin } from "vite";
-import { existsSync, realpathSync } from "node:fs";
+import type { Plugin, ResolvedConfig } from "vite";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import type { TailwindOptions } from "../tailwind/vite.ts";
@@ -39,6 +50,87 @@ const swaps = new Map([
   [file("kit", "start.svelte"), file("dom", "kit.svelte")],
   [file("kit", "environment"), file("dom", "kit-environment")],
 ]);
+
+const routeFile = /^\+[^.]+\.(?:svelte|[jt]s)$/;
+
+function isInside(file: string, folder: string): boolean {
+  return file === folder || file.startsWith(`${folder}${path.sep}`);
+}
+
+function hostFile(file: string): string {
+  const imported = JSON.stringify(file.split(path.sep).join("/"));
+  if (!file.endsWith(".svelte")) return `export * from ${imported};\n`;
+  return [
+    "<script>",
+    `  import Host from ${imported};`,
+    "",
+    "  const { children, ...props } = $props();",
+    "</script>",
+    "",
+    "<Host {...props} {children} />",
+    "",
+  ].join("\n");
+}
+
+function filesIn(folder: string): Array<Dirent> {
+  return readdirSync(folder, { recursive: true, withFileTypes: true });
+}
+
+function writeHost(app: string, web: string): void {
+  const source = path.join(web, "src");
+  const files = new Map([
+    [
+      path.join(source, "app.html"),
+      readFileSync(path.join(host, "app.html"), "utf8"),
+    ],
+  ]);
+  const routes = path.join(host, "routes");
+  for (const entry of filesIn(routes)) {
+    if (!entry.isFile() || !routeFile.test(entry.name)) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    files.set(
+      path.join(source, "routes", path.relative(routes, file)),
+      hostFile(file),
+    );
+  }
+  for (const [file, text] of files) {
+    if (existsSync(file) && readFileSync(file, "utf8") === text) continue;
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
+  const folders = new Array<string>();
+  for (const entry of filesIn(source)) {
+    const file = path.join(entry.parentPath, entry.name);
+    if (entry.isDirectory()) folders.push(file);
+    else if (!files.has(file)) rmSync(file, { force: true });
+  }
+  const deepestFirst = folders.toSorted((a, b) => b.length - a.length);
+  for (const folder of deepestFirst) {
+    try {
+      rmdirSync(folder);
+    } catch {}
+  }
+  const assets = path.join(app, "static");
+  const linked = path.join(web, "static");
+  rmSync(linked, { force: true });
+  if (existsSync(assets)) symlinkSync(assets, linked, "junction");
+}
+
+function rooted(plugins: Array<Plugin>, root: string): Array<Plugin> {
+  return plugins.map((plugin) => {
+    const { configResolved } = plugin;
+    if (typeof configResolved !== "function") return plugin;
+    return {
+      ...plugin,
+      async configResolved(config) {
+        const appRooted = Object.create(config, {
+          root: { value: root },
+        }) as ResolvedConfig;
+        await configResolved.call(this, appRooted);
+      },
+    };
+  });
+}
 
 function realpath(target: string): string {
   try {
@@ -78,50 +170,53 @@ export async function svelteNativeWeb({
   };
   kit?: Omit<Config, "adapter" | "preprocess" | "extensions" | "files">;
 } = {}): Promise<Array<Plugin>> {
-  const cwd = process.cwd();
+  const app = process.cwd();
+  const web = path.join(app, ".sveltenative", "web");
   const sveltekit = await optional(async () => import("@sveltejs/kit/vite"));
   if (sveltekit == null) {
     throw new Error(
       "svelteNativeWeb(): install @sveltejs/kit and @sveltejs/vite-plugin-svelte to build for the web.",
     );
   }
-  const source = path.resolve(cwd, path.dirname(entry));
-  const entryFile = path.resolve(cwd, entry);
+  const source = path.resolve(app, path.dirname(entry));
+  const entryFile = path.resolve(app, entry);
   const preprocess = [svelteOptions.preprocess ?? []].flat();
-  const missing = path.join(host, "none");
   const kitPlugins = await sveltekit.sveltekit({
     ...kit,
     adapter,
     extensions: svelteOptions.extensions,
     preprocess: [svelteNativeWebPreprocess(), ...preprocess],
-    files: {
-      src: source,
-      routes: path.join(host, "routes"),
-      appTemplate: path.join(host, "app.html"),
-      params: missing,
-      hooks: { client: missing, server: missing, universal: missing },
-      assets: path.join(cwd, "static"),
-    },
+    env: { ...kit.env, dir: path.resolve(app, kit.env?.dir ?? "") },
   });
   const tailwindcss =
     tailwind == null
       ? null
       : await optional(async () => import("@tailwindcss/vite"));
-  let root = cwd;
   let iconCode = "";
   const plugin: Plugin = {
     name: "sveltenative:web",
     enforce: "pre",
-    config: (_user, { command }) => ({
-      define: {
-        __SVELTENATIVE_DEV__: JSON.stringify(command === "serve"),
-        __SVELTENATIVE_VERSION__: JSON.stringify(String(Date.now())),
+    config: {
+      order: "pre",
+      handler: (user, { command }) => {
+        writeHost(app, web);
+        return {
+          root: web,
+          envDir:
+            typeof user.envDir === "string"
+              ? path.resolve(app, user.envDir)
+              : (user.envDir ?? app),
+          server: { fs: { allow: [app, library] } },
+          define: {
+            __SVELTENATIVE_DEV__: JSON.stringify(command === "serve"),
+            __SVELTENATIVE_VERSION__: JSON.stringify(String(Date.now())),
+          },
+          optimizeDeps: { exclude: ["@sveltenative/core"] },
+          ssr: { noExternal: [/^@sveltenative\//] },
+        };
       },
-      optimizeDeps: { exclude: ["@sveltenative/core"] },
-      ssr: { noExternal: [/^@sveltenative\//] },
-    }),
+    },
     configResolved(config) {
-      root = config.root;
       requireRunes(config.plugins);
       const names = config.plugins.map((candidate) => candidate.name);
       if (names.includes("sveltenative")) {
@@ -138,7 +233,7 @@ export async function svelteNativeWeb({
       }
     },
     buildStart() {
-      syncRoutes(root, source);
+      syncRoutes(app, source);
       if (!existsSync(entryFile)) {
         throw new Error(
           `svelteNativeWeb(): there's no entry file at ${entry}. Pass the file that calls mountApp, such as svelteNativeWeb({ entry: "src/main.ts" }).`,
@@ -164,9 +259,9 @@ export async function svelteNativeWeb({
       return target ?? undefined;
     },
     load(id) {
-      if (id === `\0${routesModuleId}`) return routesModule(root, source);
+      if (id === `\0${routesModuleId}`) return routesModule(web, source);
       if (id === `\0${iconsId}`) {
-        iconCode = iconsModule(root, source);
+        iconCode = iconsModule(app, source);
         return iconCode;
       }
       if (id !== `\0${stylesId}.js`) return;
@@ -174,7 +269,7 @@ export async function svelteNativeWeb({
         path.join(import.meta.dirname, "base.css"),
         ...(tailwind == null
           ? []
-          : [path.resolve(root, tailwind.css), tailwindId]),
+          : [path.resolve(app, tailwind.css), tailwindId]),
       ];
       return imports
         .map((imported) => `import ${JSON.stringify(imported)};`)
@@ -183,18 +278,14 @@ export async function svelteNativeWeb({
     configureServer(server) {
       const watched = routesWatchPaths(source);
       const refreshRoutes = (changed: string): void => {
-        const isRoute = watched.some(
-          (folder) =>
-            changed === folder || changed.startsWith(`${folder}${path.sep}`),
-        );
-        if (!isRoute) return;
-        syncRoutes(root, source);
+        if (watched.every((folder) => !isInside(changed, folder))) return;
+        syncRoutes(app, source);
         const routes = server.moduleGraph.getModuleById(`\0${routesModuleId}`);
         if (routes != null) server.moduleGraph.invalidateModule(routes);
       };
       const refreshIcons = (changed: string): void => {
         if (iconCode === "" || !changed.startsWith(source)) return;
-        const next = iconsModule(root, source);
+        const next = iconsModule(app, source);
         if (next === iconCode) return;
         iconCode = next;
         const icons = server.moduleGraph.getModuleById(`\0${iconsId}`);
@@ -202,7 +293,9 @@ export async function svelteNativeWeb({
         server.moduleGraph.invalidateModule(icons);
         server.ws.send({ type: "full-reload" });
       };
+      server.watcher.add([source, host]);
       server.watcher.on("all", (_event, changed) => {
+        if (isInside(changed, host)) writeHost(app, web);
         refreshRoutes(changed);
         refreshIcons(changed);
       });
@@ -212,7 +305,7 @@ export async function svelteNativeWeb({
     plugin,
     platformPlugin("web"),
     ...kitPlugins,
-    ...(tailwind == null ? [] : [tailwindCheck(tailwind)]),
-    ...(tailwindcss?.default() ?? []),
+    ...(tailwind == null ? [] : [tailwindCheck(tailwind, app)]),
+    ...rooted(tailwindcss?.default() ?? [], app),
   ];
 }

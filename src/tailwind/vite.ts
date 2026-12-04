@@ -23,14 +23,17 @@ function writeChanged(file: string, text: string): void {
   writeFileSync(file, text);
 }
 
-function classCheck({
-  css,
-  sources = ["src"],
-  fonts = {},
-  ignore = [],
-  strict = false,
-  tokens,
-}: TailwindOptions): {
+function classCheck(
+  {
+    css,
+    sources = ["src"],
+    fonts = {},
+    ignore = [],
+    strict = false,
+    tokens,
+  }: TailwindOptions,
+  appRoot?: string,
+): {
   configResolved: (config: ResolvedConfig) => void;
   configureServer: (server: { watcher: FSWatcher }) => void;
   build: () => Promise<BuildResult>;
@@ -39,12 +42,13 @@ function classCheck({
   isStylesheet: (file: string) => boolean;
 } {
   let root = "";
+  let base = "";
   let watched: Array<string> = [];
   let watcher: FSWatcher | null = null;
   const build = async (): Promise<BuildResult> => {
     const { buildClassTable } = await import("./build.ts");
     const result = await buildClassTable({
-      root,
+      root: base,
       css,
       sources,
       fonts,
@@ -55,12 +59,12 @@ function classCheck({
       const { swiftOf, typescriptOf } = await import("./tokens.ts");
       if (tokens.ts != null)
         writeChanged(
-          path.resolve(root, tokens.ts),
+          path.resolve(base, tokens.ts),
           typescriptOf(result.tokens),
         );
       if (tokens.swift != null)
         writeChanged(
-          path.resolve(root, tokens.swift),
+          path.resolve(base, tokens.swift),
           swiftOf(result.tokens, path.basename(tokens.swift, ".swift")),
         );
     }
@@ -69,6 +73,7 @@ function classCheck({
   return {
     configResolved(config) {
       ({ root } = config);
+      base = appRoot ?? root;
     },
     configureServer(server) {
       ({ watcher } = server);
@@ -92,12 +97,15 @@ function classCheck({
       watched.some(
         (watch) => file === watch || file.startsWith(`${watch}${path.sep}`),
       ),
-    isStylesheet: (file) => file === path.resolve(root, css),
+    isStylesheet: (file) => file === path.resolve(base, css),
   };
 }
 
-export function tailwindCheck(options: TailwindOptions): Plugin {
-  const check = classCheck({ ...options, tokens: undefined });
+export function tailwindCheck(
+  options: TailwindOptions,
+  appRoot: string,
+): Plugin {
+  const check = classCheck({ ...options, tokens: undefined }, appRoot);
   return {
     name: "sveltenative:tailwind",
     configResolved: check.configResolved,
