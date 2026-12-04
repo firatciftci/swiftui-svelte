@@ -24,9 +24,7 @@
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></div>
-<p testid="slider-caption" class="caption">
-  The bar's width changes with the slider
-</p>
+<p class="caption">The bar's width changes with the slider</p>
 
 <style>
   .card {

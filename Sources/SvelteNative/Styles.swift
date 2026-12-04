@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Styles {
-    static func font(_ attributes: [String: JSONValue], dynamicTypeSize: DynamicTypeSize? = nil) -> Font? {
+    static func font(_ attributes: [String: JSONValue], dynamicTypeSize: DynamicTypeSize) -> Font? {
         if let name = attributes["fontname"]?.string {
             return Fonts.custom(
                 name, size: attributes["size"]?.number, style: attributes["font"]?.string,
@@ -14,7 +14,7 @@ enum Styles {
     }
 
     static func font(
-        _ attributes: [String: JSONValue], inheriting base: TextBase, dynamicTypeSize: DynamicTypeSize? = nil
+        _ attributes: [String: JSONValue], inheriting base: TextBase, dynamicTypeSize: DynamicTypeSize
     ) -> Font? {
         guard attributes["fontname"]?.string == nil, base.fontName != nil,
             attributes["size"]?.number != nil || attributes["font"]?.string != nil

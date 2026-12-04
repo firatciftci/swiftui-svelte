@@ -40,9 +40,7 @@
         Keeps its ideal size
       </p>
       <hstack spacing={8}>
-        <p testid="never-wraps" shrink={false} background="orange">
-          Never wraps
-        </p>
+        <p shrink={false} background="orange">Never wraps</p>
         <p grow background="brown">Takes the rest of the row</p>
       </hstack>
       <p

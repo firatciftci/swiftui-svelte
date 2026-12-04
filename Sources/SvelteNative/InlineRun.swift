@@ -7,6 +7,7 @@ nonisolated struct BoxRunKey: LayoutValueKey {
 struct InlineRun: View {
     let nodes: Array<Node>
     @Environment(\.textBase) private var base
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(SvelteRuntime.self) private var runtime: SvelteRuntime?
 
     var body: some View {
@@ -28,7 +29,7 @@ struct InlineRun: View {
         if nodes.allSatisfy({ $0.kind == .text }) {
             return Text(Whitespace.normal.collapsed(nodes.map(\.text).joined()))
         }
-        return Styles.spanText(Styles.flow(nodes, Span(root: [:], base: base), whitespace: .normal))
+        return Styles.spanText(Styles.flow(nodes, Span(root: [:], base: base, dynamicTypeSize: dynamicTypeSize), whitespace: .normal))
     }
 
     static func pieces(of box: Node, isRemoved: (Node) -> Bool) -> Array<Markup.Piece> {

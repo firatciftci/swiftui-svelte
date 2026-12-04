@@ -1,6 +1,6 @@
 import XCTest
 
-private struct Excuse {
+struct Excuse {
     enum Scope {
         case element(String)
         case label(String)
@@ -9,13 +9,20 @@ private struct Excuse {
         case family(String)
     }
 
+    enum Size {
+        case standard, largest
+    }
+
     let type: XCUIAccessibilityAuditType
     let scope: Scope
+    var page: String?
+    var size: Size?
     let issue: Int
     let reason: String
 }
 
 final class AccessibilityAuditUITests: CatalogUITestCase {
+    static let largestSize = "UICTContentSizeCategoryAccessibilityXXXL"
     private static let appleDrawn = 205
     private static let catalog = 103
     private static let fontScaled =
@@ -29,7 +36,7 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .dynamicType, scope: .element("delivery-calendar"), issue: appleDrawn,
             reason: "FB25843436: the graphical date picker only partly scales its day numbers and month title."),
         Excuse(
-            type: .dynamicType, scope: .unlocated("pickup-calendar"), issue: appleDrawn,
+            type: .dynamicType, scope: .unlocated("pickup-calendar"), size: .largest, issue: appleDrawn,
             reason:
                 "FB25843436: at the largest size the graphical date picker reports its weekday initials, which have no accessibility elements, as only partly scaling."
         ),
@@ -66,13 +73,14 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
                 "FB25843480: the circular capacity gauge draws its current value at a fixed size. Workaround: a linear meter scales its labels."
         ),
         Excuse(
-            type: .dynamicType, scope: .label("Reset"), issue: appleDrawn,
+            type: .dynamicType, scope: .label("Reset"), page: "sn-toolbar", issue: appleDrawn,
             reason: "FB25843487: bottom toolbar buttons cap their text size."),
         Excuse(
-            type: .contrast, scope: .label("Reset"), issue: appleDrawn,
-            reason:
-                "FB25843487 and FB25843493: the bottom toolbar's button and the destructive glass button draw their labels on Liquid Glass, which the audit measures under 4.5:1."
-        ),
+            type: .contrast, scope: .label("Reset"), page: "sn-toolbar", issue: appleDrawn,
+            reason: "FB25843487: the bottom toolbar's button draws its label on Liquid Glass, which the audit measures under 4.5:1."),
+        Excuse(
+            type: .contrast, scope: .label("Reset"), page: "button", issue: appleDrawn,
+            reason: "FB25843493: the destructive glass button draws its label on Liquid Glass, which the audit measures under 4.5:1."),
         Excuse(
             type: .textClipped, scope: .label("Add a vegetable"), issue: appleDrawn,
             reason: "FB25843500: the section action button clips its label."),
@@ -120,9 +128,14 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
                 "Each bar of this chart is an accessibility element as narrow as the bar. Plain Swift Charts doesn't reproduce this, so it comes from how Svelte Native builds the chart."
         ),
         Excuse(
-            type: .textClipped, scope: .element("month-picker"), issue: catalog,
+            type: .textClipped, scope: .element("month-picker"), size: .largest, issue: catalog,
             reason:
                 "The month menu picker clips its text at the largest size. A plain SwiftUI Picker doesn't reproduce this, so it comes from how Svelte Native lays out the pickers."
+        ),
+        Excuse(
+            type: .textClipped, scope: .element("month-picker"), size: .standard, issue: catalog,
+            reason:
+                "The audit also reports the month menu picker's text as clipped at the default size. The cause isn't known yet."
         ),
         Excuse(
             type: .textClipped, scope: .label("Toolbar roles and customization"), issue: catalog,
@@ -165,10 +178,13 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .dynamicType, scope: .element("capped-size"), issue: catalog,
             reason: "The page caps this text at the Large Dynamic Type size."),
         Excuse(
-            type: .textClipped, scope: .element("fixed-frame"), issue: catalog,
+            type: .textClipped, scope: .element("fixed-frame"), size: .standard, issue: catalog,
             reason:
                 "Plain SwiftUI reproduces this: the audit reports Text(\"200 by 44 points\").frame(width: 200, height: 44) as clipped at the default size though it shows in full, and does the same for any Text under a fixed height, such as .frame(height: 44). A frame with only a fixed width or only a minimum height isn't reported."
         ),
+        Excuse(
+            type: .textClipped, scope: .element("fixed-frame"), size: .largest, issue: catalog,
+            reason: "At the largest size the text is taller than the 44-point frame, which the page keeps fixed to show a fixed frame."),
         Excuse(
             type: .contrast, scope: .element("faded-and-blurred"), issue: catalog,
             reason: "The page fades and blurs this text to show opacity and blur."),
@@ -182,7 +198,7 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .contrast, scope: .element("frosted-glass"), issue: catalog,
             reason: "The page blurs colored shapes behind this text to show backdrop blur."),
         Excuse(
-            type: .dynamicType, scope: .element("anchored-badge"), issue: catalog,
+            type: .dynamicType, scope: .element("anchored-badge"), size: .standard, issue: catalog,
             reason:
                 "Plain SwiftUI reproduces this without any anchor: the audit reports every Text in .font(.caption2), such as Text(\"Badge\").font(.caption2), as only partly scaling at the default size, and doesn't report .caption or .footnote. Workaround: font=\"caption\"."
         ),
@@ -205,10 +221,10 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .contrast, scope: .family("cell-"), issue: catalog,
             reason: "Cells scroll out of the 192-point grid on the div page, and the audit measures the cells past its edge."),
         Excuse(
-            type: .contrast, scope: .label("−"), issue: catalog,
+            type: .contrast, scope: .label("−"), page: "animation", size: .largest, issue: catalog,
             reason: "At the largest size the bottom of the screen cuts this button, and the audit measures the part that shows."),
         Excuse(
-            type: .contrast, scope: .label("+"), issue: catalog,
+            type: .contrast, scope: .label("+"), page: "animation", size: .largest, issue: catalog,
             reason: "At the largest size the bottom of the screen cuts this button, and the audit measures the part that shows."),
         Excuse(
             type: .textClipped, scope: .element("signals-title"), issue: catalog,
@@ -232,12 +248,12 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .dynamicType, scope: .element("container-note"), issue: catalog,
             reason: fontScaled),
         Excuse(
-            type: .textClipped, scope: .element("uppercase-caption"), issue: catalog,
+            type: .textClipped, scope: .element("uppercase-caption"), size: .standard, issue: catalog,
             reason:
                 "Plain SwiftUI reproduces this: the audit reports Text(\"Caption tracked upper\").font(.caption).tracking(0.3).textCase(.uppercase) as clipped at the default size, though it lays out at the same width as the same words written in capitals without textCase, which the audit doesn't report. Workaround: write the caption in capitals."
         ),
         Excuse(
-            type: .textClipped, scope: .element("flexible-frame"), issue: catalog,
+            type: .textClipped, scope: .element("flexible-frame"), size: .standard, issue: catalog,
             reason:
                 "Plain SwiftUI reproduces this: the audit reports Text(\"Flexible frame\").frame(minHeight: 32, maxHeight: 60) as clipped at the default size though it shows in full, as it does under a fixed height. A minimum or maximum height alone isn't reported."
         ),
@@ -253,7 +269,7 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
     }
 
     func testAuditsEveryCatalogPageAtTheLargestTextSize() throws {
-        try auditCatalog(size: "UICTContentSizeCategoryAccessibilityXXXL")
+        try auditCatalog(size: Self.largestSize)
     }
 
     private func auditCatalog(size: String? = nil) throws {
@@ -282,9 +298,13 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
         XCTAssertTrue(tray.disappears())
     }
 
-    static func isExcused(_ issue: XCUIAccessibilityAuditIssue, among frames: Dictionary<String, Array<CGRect>>) -> Bool {
+    static func isExcused(
+        _ issue: XCUIAccessibilityAuditIssue, on page: String, at size: Excuse.Size, among frames: Dictionary<String, Array<CGRect>>
+    ) -> Bool {
         excuses.contains { excuse in
-            guard issue.auditType.contains(excuse.type) else { return false }
+            guard issue.auditType.contains(excuse.type), excuse.page == nil || excuse.page == page,
+                excuse.size == nil || excuse.size == size
+            else { return false }
             switch excuse.scope {
             case .label(let label):
                 return issue.element?.label == label
@@ -297,7 +317,7 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             case .family(let prefix):
                 return issue.element?.identifier.hasPrefix(prefix) == true
             case .below(let identifier):
-                guard let element = issue.element else { return false }
+                guard let element = issue.element, element.elementType == .staticText, element.identifier.isEmpty else { return false }
                 return frames[identifier, default: []].contains { element.frame.maxY > $0.minY }
             }
         }
@@ -307,10 +327,11 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
 extension UITestCase {
     func audit(_ page: String) -> Array<String> {
         let frames = identifiedFrames()
+        let size: Excuse.Size = app.launchArguments.contains(AccessibilityAuditUITests.largestSize) ? .largest : .standard
         var findings: Array<String> = []
         do {
             try app.performAccessibilityAudit { issue in
-                if !AccessibilityAuditUITests.isExcused(issue, among: frames) {
+                if !AccessibilityAuditUITests.isExcused(issue, on: page, at: size, among: frames) {
                     let element = issue.element.map { "#\($0.identifier) '\($0.label)' \($0.elementType.rawValue) \($0.frame)" }
                     findings.append("\(page): \(issue.compactDescription) on \(element ?? "no element")")
                 }

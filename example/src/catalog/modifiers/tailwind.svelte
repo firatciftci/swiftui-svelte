@@ -43,7 +43,7 @@
     Borders take space, like padding
   </p>
 </div>
-<div class="flex items-start w-fit mt-2 gap-3" testid="tailwind-filters">
+<div class="flex items-start w-fit mt-2 gap-3">
   <div class="flex flex-col items-center w-fit gap-1">
     <div
       class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500"

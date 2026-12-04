@@ -3,7 +3,7 @@
   let shakes = $state(0);
 </script>
 
-<div class="flex flex-col items-center gap-8 w-fit p-4" testid="sequence-demos">
+<div class="flex flex-col items-center gap-8 w-fit p-4">
   <button
     testid="bounce-button"
     variant="prominent"

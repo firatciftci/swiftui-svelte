@@ -59,8 +59,10 @@ struct Span {
     var language: String?
     var tapTarget: Int?
     var hoverTarget: Int?
+    let dynamicTypeSize: DynamicTypeSize
 
-    init(root attributes: [String: JSONValue], base: TextBase = TextBase()) {
+    init(root attributes: [String: JSONValue], base: TextBase = TextBase(), dynamicTypeSize: DynamicTypeSize) {
+        self.dynamicTypeSize = dynamicTypeSize
         let inherited = base.merged(attributes)
         font = inherited.font
         fontName = inherited.fontName
@@ -119,7 +121,9 @@ struct Span {
     }
 
     private var resolvedFont: Font {
-        if let fontName { return Fonts.custom(fontName, size: size, style: font, fallbacks: fontFallbacks) }
+        if let fontName {
+            return Fonts.custom(fontName, size: size, style: font, fallbacks: fontFallbacks, dynamicTypeSize: dynamicTypeSize)
+        }
         if let size { return .system(size: size, design: design) }
         let style = font.flatMap(TextStyle.init(rawValue:)) ?? .body
         if let design { return .system(style.style, design: design) }
@@ -170,6 +174,7 @@ enum Links {
 struct TextView: View {
     let node: Node
     @Environment(\.textBase) private var base
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(SvelteRuntime.self) private var runtime: SvelteRuntime?
 
     var body: some View {
@@ -188,7 +193,8 @@ struct TextView: View {
         let alignment = Self.alignment(attributes["alignment"]?.string)
         let spans = Styles.interactiveSpans(node.children)
         let reveal = TextReveal(attributes["textreveal"])
-        var text = Styles.text(node, base: base.merged(Markup.implied(node.name)), words: reveal?.unit == .word)
+        var text = Styles.text(
+            node, base: base.merged(Markup.implied(node.name)), dynamicTypeSize: dynamicTypeSize, words: reveal?.unit == .word)
         if attributes["monospaceddigit"]?.isTrue == true { text = text.monospacedDigit() }
         var view: any View = text.lineLimit(attributes["lines"]?.integer).multilineTextAlignment(alignment)
         if let spacing = attributes["linespacing"]?.number { view = view.lineSpacing(spacing) }
@@ -285,12 +291,14 @@ extension Styles {
         "strikethrough",
     ]
 
-    @MainActor static func text(_ node: Node, base: TextBase = TextBase(), words: Bool = false) -> Text {
+    @MainActor static func text(
+        _ node: Node, base: TextBase = TextBase(), dynamicTypeSize: DynamicTypeSize, words: Bool = false
+    ) -> Text {
         if let plain = plainText(node) {
             let shown = base.merged(node.attributes).isCapitalized ? capitalized(plain) : plain
             return words ? spanText(markingWords(AttributedString(shown))) : Text(shown)
         }
-        let string = attributedString(node, base: base)
+        let string = attributedString(node, base: base, dynamicTypeSize: dynamicTypeSize)
         return spanText(words ? markingWords(string) : string)
     }
 
@@ -335,13 +343,15 @@ extension Styles {
         return result
     }
 
-    static func attributedString(_ node: Node, base: TextBase = TextBase()) -> AttributedString {
-        let string = uncased(node, base: base)
+    static func attributedString(
+        _ node: Node, base: TextBase = TextBase(), dynamicTypeSize: DynamicTypeSize
+    ) -> AttributedString {
+        let string = uncased(node, base: base, dynamicTypeSize: dynamicTypeSize)
         return base.merged(node.attributes).isCapitalized ? capitalized(string) : string
     }
 
-    private static func uncased(_ node: Node, base: TextBase) -> AttributedString {
-        let span = Span(root: node.attributes, base: base)
+    private static func uncased(_ node: Node, base: TextBase, dynamicTypeSize: DynamicTypeSize) -> AttributedString {
+        let span = Span(root: node.attributes, base: base, dynamicTypeSize: dynamicTypeSize)
         let whitespace = Whitespace(node.attributes["whitespace"]?.string)
         guard let source = markdown(node) else { return flow(node.children, span, whitespace: whitespace) }
         var parsed =

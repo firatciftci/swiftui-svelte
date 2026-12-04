@@ -25,10 +25,7 @@
     <p color={theme.colorBrand700}>Brand color from the theme</p>
   </div>
   <div class="flex flex-col items-center gap-0.5 w-fit hairline rounded-lg p-3">
-    <p
-      testid="hairline-note"
-      class="text-sm text-neutral-600 dark:text-neutral-300"
-    >
+    <p class="text-sm text-neutral-600 dark:text-neutral-300">
       Hairline border
     </p>
   </div>

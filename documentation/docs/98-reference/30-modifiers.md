@@ -412,9 +412,7 @@ Every element takes these attributes, except the few whose entries say they don'
         Keeps its ideal size
       </p>
       <hstack spacing={8}>
-        <p testid="never-wraps" shrink={false} background="orange">
-          Never wraps
-        </p>
+        <p shrink={false} background="orange">Never wraps</p>
         <p grow background="brown">Takes the rest of the row</p>
       </hstack>
       <p
@@ -850,7 +848,7 @@ Every element takes these attributes, except the few whose entries say they don'
   {#if growth != null}
     <p testid="growth" font="footnote" color="secondary">{growth}</p>
   {/if}
-  <hstack testid="geometry-tiles" spacing={12} alignment="top">
+  <hstack spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
       <div
         class="relative"
@@ -2183,7 +2181,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let shakes = $state(0);
 </script>
 
-<div class="flex flex-col items-center gap-8 w-fit p-4" testid="sequence-demos">
+<div class="flex flex-col items-center gap-8 w-fit p-4">
   <button
     testid="bounce-button"
     variant="prominent"
@@ -2240,7 +2238,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <div class="overflow-y-auto">
-  <vstack testid="shader-demos" spacing={24} padding>
+  <vstack spacing={24} padding>
     <vstack spacing={8}>
       <img
         testid="duotone-logo"
@@ -2420,9 +2418,7 @@ Every element takes these attributes, except the few whose entries say they don'
   style="height: 8px; background-color: #0284c7; border-radius: 4px"
   style:width="{width}px"
 ></div>
-<p testid="slider-caption" class="caption">
-  The bar's width changes with the slider
-</p>
+<p class="caption">The bar's width changes with the slider</p>
 
 <style>
   .card {
@@ -2518,7 +2514,7 @@ Every element takes these attributes, except the few whose entries say they don'
     Borders take space, like padding
   </p>
 </div>
-<div class="flex items-start w-fit mt-2 gap-3" testid="tailwind-filters">
+<div class="flex items-start w-fit mt-2 gap-3">
   <div class="flex flex-col items-center w-fit gap-1">
     <div
       class="flex flex-col items-center justify-center gap-0.5 h-12 w-12 rounded-lg bg-red-500"
@@ -2605,10 +2601,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <p color={theme.colorBrand700}>Brand color from the theme</p>
   </div>
   <div class="flex flex-col items-center gap-0.5 w-fit hairline rounded-lg p-3">
-    <p
-      testid="hairline-note"
-      class="text-sm text-neutral-600 dark:text-neutral-300"
-    >
+    <p class="text-sm text-neutral-600 dark:text-neutral-300">
       Hairline border
     </p>
   </div>

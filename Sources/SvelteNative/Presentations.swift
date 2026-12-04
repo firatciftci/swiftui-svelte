@@ -124,12 +124,14 @@ enum Presenting {
     }
 
     static func heading(_ node: Node) -> String? {
-        node.renderedChildren.first { headings.contains($0.name) }.map { String(Styles.attributedString($0).characters) }
+        node.renderedChildren.first { headings.contains($0.name) }.map {
+            String(Styles.attributedString($0, dynamicTypeSize: .large).characters)
+        }
     }
 
     static func message(_ node: Node) -> String {
         node.renderedChildren.filter { $0.name == "p" }
-            .map { String(Styles.attributedString($0).characters) }
+            .map { String(Styles.attributedString($0, dynamicTypeSize: .large).characters) }
             .joined(separator: "\n")
     }
 }

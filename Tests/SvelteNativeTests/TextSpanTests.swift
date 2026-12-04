@@ -27,12 +27,13 @@ struct TextSpanTests {
     }
 
     @Test func tagsTheRunsOfSpansThatListen() {
-        let string = Styles.attributedString(paragraph)
+        let string = Styles.attributedString(paragraph, dynamicTypeSize: .large)
         let runs = string.runs[SpanTapKey.self, SpanHoverKey.self].map { tap, hover, range in
             "\(String(string[range].characters))|\(tap.map(String.init) ?? "-")|\(hover.map(String.init) ?? "-")"
         }
         #expect(runs == ["Read |-|-", "the |5|-", "docs|5|7", " now|-|-"])
-        let plain = Styles.attributedString(element("span", [text("Read "), element("span", id: 5, [text("docs")])]))
+        let plain = Styles.attributedString(
+            element("span", [text("Read "), element("span", id: 5, [text("docs")])]), dynamicTypeSize: .large)
         #expect(plain.runs[SpanTapKey.self].allSatisfy { $0.0 == nil })
     }
 
@@ -51,7 +52,7 @@ struct TextSpanTests {
         let wrapping = element(
             "span",
             [text("One two "), element("span", id: 9, listens: ["tap"], [text("three four five six")]), text(" seven")])
-        let view = Styles.spanText(Styles.attributedString(wrapping))
+        let view = Styles.spanText(Styles.attributedString(wrapping, dynamicTypeSize: .large))
             .font(.system(size: 20))
             .frame(width: 150, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)

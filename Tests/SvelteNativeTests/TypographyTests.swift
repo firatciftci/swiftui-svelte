@@ -45,32 +45,38 @@ struct TypographyTests {
     }
 
     @Test func fixesTheSizeOfAFontNameWithSize() {
-        #expect(Styles.font(["fontname": .string("Georgia-Bold"), "size": .number(24)]) == .custom("Georgia-Bold", fixedSize: 24))
+        #expect(
+            Styles.font(["fontname": .string("Georgia-Bold"), "size": .number(24)], dynamicTypeSize: .large)
+                == .custom("Georgia-Bold", fixedSize: 24))
     }
 
     @Test func scalesAFontNameWithATextStyle() {
-        #expect(Styles.font(["fontname": .string("Georgia"), "font": .string("body")]) == .custom("Georgia", size: 17, relativeTo: .body))
         #expect(
-            Styles.font(["fontname": .string("Georgia"), "font": .string("title")]) == .custom("Georgia", size: 28, relativeTo: .title))
+            Styles.font(["fontname": .string("Georgia"), "font": .string("body")], dynamicTypeSize: .large)
+                == .custom("Georgia", size: 17, relativeTo: .body))
         #expect(
-            Styles.font(["fontname": .string("Georgia"), "font": .string("title"), "size": .number(30)])
+            Styles.font(["fontname": .string("Georgia"), "font": .string("title")], dynamicTypeSize: .large)
+                == .custom("Georgia", size: 28, relativeTo: .title))
+        #expect(
+            Styles.font(["fontname": .string("Georgia"), "font": .string("title"), "size": .number(30)], dynamicTypeSize: .large)
                 == .custom("Georgia", size: 30, relativeTo: .title))
     }
 
     @Test func fallsBackToBodyForAFontNameAlone() {
-        #expect(Styles.font(["fontname": .string("Georgia")]) == .custom("Georgia", size: 17, relativeTo: .body))
+        #expect(Styles.font(["fontname": .string("Georgia")], dynamicTypeSize: .large) == .custom("Georgia", size: 17, relativeTo: .body))
     }
 
     @Test func keepsSystemFontsWhenThereIsNoFontName() {
-        #expect(Styles.font(["font": .string("headline")]) == .headline)
-        #expect(Styles.font(["size": .number(20)]) == .system(size: 20))
+        #expect(Styles.font(["font": .string("headline")], dynamicTypeSize: .large) == .headline)
+        #expect(Styles.font(["size": .number(20)], dynamicTypeSize: .large) == .system(size: 20))
     }
 
     @Test func passesTheFontNameDownToSpans() throws {
         let string = Styles.attributedString(
             txt(
                 ["fontname": .string("Georgia"), "size": .number(20)],
-                [text("A"), txt(["fontname": .string("Georgia-Italic")], [text("B")]), txt(["weight": .string("semibold")], [text("C")])]))
+                [text("A"), txt(["fontname": .string("Georgia-Italic")], [text("B")]), txt(["weight": .string("semibold")], [text("C")])]),
+            dynamicTypeSize: .large)
         #expect(String(string.characters) == "ABC")
         #expect(try #require(run(string, "B")).swiftUI.font == .custom("Georgia-Italic", fixedSize: 20))
         #expect(try #require(run(string, "C")).swiftUI.font == .custom("Georgia", fixedSize: 20).weight(.semibold))
@@ -81,7 +87,8 @@ struct TypographyTests {
         let string = Styles.attributedString(
             txt(
                 ["size": .number(20)],
-                [txt(["fontname": .string("Georgia")], [text("Named")]), txt(["font": .string("title")], [text("Title")])]))
+                [txt(["fontname": .string("Georgia")], [text("Named")]), txt(["font": .string("title")], [text("Title")])]),
+            dynamicTypeSize: .large)
         #expect(try #require(run(string, "Named")).swiftUI.font == .custom("Georgia", fixedSize: 20))
         #expect(try #require(run(string, "Title")).swiftUI.font == .title)
     }
@@ -90,13 +97,27 @@ struct TypographyTests {
         var base = TextBase()
         base.fontName = "Georgia"
         base.size = 16
-        #expect(Styles.font(["size": .number(24)], inheriting: base) == .custom("Georgia", fixedSize: 24))
+        #expect(Styles.font(["size": .number(24)], inheriting: base, dynamicTypeSize: .large) == .custom("Georgia", fixedSize: 24))
         #expect(
-            Styles.font(["size": .number(24), "fontname": .string("Georgia-Bold")], inheriting: base)
+            Styles.font(["size": .number(24), "fontname": .string("Georgia-Bold")], inheriting: base, dynamicTypeSize: .large)
                 == .custom("Georgia-Bold", fixedSize: 24))
-        #expect(Styles.font(["weight": .string("bold")], inheriting: base) == nil)
-        #expect(Styles.font(["size": .number(24)], inheriting: TextBase()) == .system(size: 24))
+        #expect(Styles.font(["weight": .string("bold")], inheriting: base, dynamicTypeSize: .large) == nil)
+        #expect(Styles.font(["size": .number(24)], inheriting: TextBase(), dynamicTypeSize: .large) == .system(size: 24))
     }
+
+    #if canImport(UIKit)
+        @available(iOS 26, visionOS 26, *)
+        @Test func scalesAnInlineFontWithFallbacksToTheViewsDynamicTypeSize() throws {
+            let span = txt(
+                ["fontname": .string("Georgia"), "fontfallbacks": .array([.string("GeezaPro")]), "font": .string("body")],
+                [text("Scaled")])
+            let string = Styles.attributedString(txt([:], [span]), dynamicTypeSize: .accessibility5)
+            let font = try #require(string.runs.first?.swiftUI.font)
+            let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge)
+            let expected = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traits)
+            #expect(abs(font.resolve(in: EnvironmentValues().fontResolutionContext).pointSize - expected) < 0.5)
+        }
+    #endif
 
     @Test func cascadesFallbackFontsInOrder() {
         let descriptor = Fonts.descriptor("Georgia", size: 20, fallbacks: ["GeezaPro", "Papyrus"])

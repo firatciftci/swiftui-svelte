@@ -38,7 +38,7 @@ struct RichTextTests {
                         ["weight": .string("bold"), "color": .string("red")],
                         [text("bold "), txt(["color": .string("blue")], [text("blue")])]),
                     text("!"),
-                ]))
+                ]), dynamicTypeSize: .large)
         #expect(String(string.characters) == "Hello bold blue!")
         let bold = try #require(run(string, "bold "))
         #expect(bold.inlinePresentationIntent == .stronglyEmphasized)
@@ -51,7 +51,8 @@ struct RichTextTests {
 
     @Test func resolvesWeightsAgainstTheNearestFont() throws {
         let string = Styles.attributedString(
-            txt(["font": .string("title")], [text("A"), txt(["weight": .string("semibold"), "italic": .bool(true)], [text("B")])]))
+            txt(["font": .string("title")], [text("A"), txt(["weight": .string("semibold"), "italic": .bool(true)], [text("B")])]),
+            dynamicTypeSize: .large)
         let span = try #require(run(string, "B"))
         #expect(span.swiftUI.font == Font.title.weight(.semibold).italic())
         #expect(run(string, "A")?.swiftUI.font == nil)
@@ -64,7 +65,7 @@ struct RichTextTests {
                     "underline": .bool(true), "underlinestyle": .string("dotted"), "underlinecolor": .string("red"),
                     "baselineoffset": .number(-3), "monospaceddigit": .bool(true),
                 ],
-                [text("1"), txt(["underlinestyle": .string("dashed")], [text("2")])]))
+                [text("1"), txt(["underlinestyle": .string("dashed")], [text("2")])]), dynamicTypeSize: .large)
         let first = try #require(run(string, "1"))
         #expect(first.swiftUI.underlineStyle == Text.LineStyle(pattern: .dot, color: .red))
         #expect(first.baselineOffset == -3)
@@ -78,7 +79,7 @@ struct RichTextTests {
         let anchor = Node(id: 7, kind: .element, name: "a", text: "")
         anchor.setOwnAttributes(["href": .string("https://svelte.dev"), "underline": .bool(false)])
         anchor.children = [text("link")]
-        let string = Styles.attributedString(txt(["underline": .bool(true)], [text("Terms "), anchor]))
+        let string = Styles.attributedString(txt(["underline": .bool(true)], [text("Terms "), anchor]), dynamicTypeSize: .large)
         #expect(run(string, "Terms ")?.swiftUI.underlineStyle == .single)
         let link = try #require(run(string, "link"))
         #expect(link.link == Links.url(for: 7))
@@ -87,7 +88,8 @@ struct RichTextTests {
 
     @Test func parsesInlineMarkdown() {
         let string = Styles.attributedString(
-            txt(["markdown": .string("**Bold**, _soft_, and [docs](https://svelte.dev)"), "strikethrough": .bool(true)], []))
+            txt(["markdown": .string("**Bold**, _soft_, and [docs](https://svelte.dev)"), "strikethrough": .bool(true)], []),
+            dynamicTypeSize: .large)
         #expect(String(string.characters) == "Bold, soft, and docs")
         #expect(run(string, "Bold")?.inlinePresentationIntent == .stronglyEmphasized)
         #expect(run(string, "soft")?.inlinePresentationIntent == .emphasized)
@@ -96,15 +98,15 @@ struct RichTextTests {
     }
 
     @Test func readsMarkdownFromTheTextInside() {
-        let string = Styles.attributedString(txt(["markdown": .bool(true)], [text("Use `ref()` **now**")]))
+        let string = Styles.attributedString(txt(["markdown": .bool(true)], [text("Use `ref()` **now**")]), dynamicTypeSize: .large)
         #expect(String(string.characters) == "Use ref() now")
         #expect(string.runs.contains { $0.inlinePresentationIntent == .code })
     }
 
     @Test func treatsABareMarkdownAttributeAsTrue() {
-        let bare = Styles.attributedString(txt(["markdown": .string("")], [text("**Hi**")]))
+        let bare = Styles.attributedString(txt(["markdown": .string("")], [text("**Hi**")]), dynamicTypeSize: .large)
         #expect(String(bare.characters) == "Hi")
-        let off = Styles.attributedString(txt(["markdown": .string("false")], [text("**Hi**")]))
+        let off = Styles.attributedString(txt(["markdown": .string("false")], [text("**Hi**")]), dynamicTypeSize: .large)
         #expect(String(off.characters) == "**Hi**")
     }
 
@@ -116,7 +118,7 @@ struct RichTextTests {
                     text("A"),
                     txt(["design": .string("rounded")], [text("B")]),
                     txt(["size": .number(12), "design": .string("monospaced"), "tracking": .number(1)], [text("C")]),
-                ]))
+                ]), dynamicTypeSize: .large)
         #expect(run(string, "A")?.swiftUI.font == nil)
         #expect(run(string, "A")?.swiftUI.tracking == 2)
         #expect(run(string, "B")?.swiftUI.font == Font.system(.title, design: .rounded))
@@ -126,9 +128,9 @@ struct RichTextTests {
     }
 
     @Test func readsFontsLikeSwiftUI() {
-        #expect(Styles.font(["size": .number(20), "font": .string("title")]) == Font.system(size: 20))
-        #expect(Styles.font(["font": .string("title")]) == .title)
-        #expect(Styles.font([:]) == nil)
+        #expect(Styles.font(["size": .number(20), "font": .string("title")], dynamicTypeSize: .large) == Font.system(size: 20))
+        #expect(Styles.font(["font": .string("title")], dynamicTypeSize: .large) == .title)
+        #expect(Styles.font([:], dynamicTypeSize: .large) == nil)
         #expect(Styles.weight("black") == .black)
         #expect(Styles.weight("ultraLight") == .ultraLight)
         #expect(Styles.design("serif") == .serif)
@@ -140,26 +142,26 @@ struct RichTextTests {
 
     @Test func collapsesWhitespaceLikeTheWeb() {
         let wrapped = txt([:], [text("1"), text("\n    "), text("day picked\n  ")])
-        #expect(String(Styles.attributedString(wrapped).characters) == "1 day picked")
+        #expect(String(Styles.attributedString(wrapped, dynamicTypeSize: .large).characters) == "1 day picked")
         let nested = txt([:], [text("  Hello  "), txt(["weight": .string("bold")], [text("  big \t world ")]), text(" !")])
-        #expect(String(Styles.attributedString(nested).characters) == "Hello big world !")
+        #expect(String(Styles.attributedString(nested, dynamicTypeSize: .large).characters) == "Hello big world !")
     }
 
     @Test func keepsLineBreaksWithPreLine() {
         let node = txt(["whitespace": .string("pre-line")], [text("First   line  \n   second\tline")])
-        #expect(String(Styles.attributedString(node).characters) == "First line\nsecond line")
+        #expect(String(Styles.attributedString(node, dynamicTypeSize: .large).characters) == "First line\nsecond line")
     }
 
     @Test func keepsEverythingWithPre() {
         let node = txt(["whitespace": .string("pre")], [text("  a\n   b  ")])
-        #expect(String(Styles.attributedString(node).characters) == "  a\n   b  ")
+        #expect(String(Styles.attributedString(node, dynamicTypeSize: .large).characters) == "  a\n   b  ")
         let mixed = txt([:], [text("a\n  "), txt(["whitespace": .string("pre")], [text("  b")])])
-        #expect(String(Styles.attributedString(mixed).characters) == "a   b")
+        #expect(String(Styles.attributedString(mixed, dynamicTypeSize: .large).characters) == "a   b")
     }
 
     @Test func collapsesMarkdownSource() {
         let node = txt(["markdown": .string("**Bold**\n    and *more*")], [])
-        #expect(String(Styles.attributedString(node).characters) == "Bold and more")
+        #expect(String(Styles.attributedString(node, dynamicTypeSize: .large).characters) == "Bold and more")
     }
 
     @Test func collapsesBareText() {

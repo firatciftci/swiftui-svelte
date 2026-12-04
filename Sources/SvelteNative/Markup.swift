@@ -85,11 +85,12 @@ enum Markup {
 struct MarkupFlow: View {
     let node: Node
     @Environment(\.textBase) private var base
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         let isInline = Markup.inline.contains(node.name)
         let attributes = isInline ? [:] : Markup.attributes(of: node)
-        let span = Span(root: [:], base: base).merged(attributes)
+        let span = Span(root: [:], base: base, dynamicTypeSize: dynamicTypeSize).merged(attributes)
         let whitespace = Whitespace(attributes["whitespace"]?.string)
         let flow = VStack(alignment: .leading, spacing: 8) {
             ForEach(Markup.pieces(of: node)) { piece in

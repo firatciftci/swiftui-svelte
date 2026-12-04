@@ -284,12 +284,13 @@ private struct MenuToggle: View {
 struct PlainLabel: View {
     let node: Node
     @Environment(\.textBase) private var base
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ForEach(node.renderedChildren) { child in
             switch child.name {
             case "sn-icon": Symbol(node: child)
-            case "p", "span": Styles.text(child, base: base)
+            case "p", "span": Styles.text(child, base: base, dynamicTypeSize: dynamicTypeSize)
             case "sn-label": LabelElement(node: child)
             default: Text(Whitespace.normal.collapsed(child.text))
             }

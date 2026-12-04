@@ -155,7 +155,7 @@
   {#if growth != null}
     <p testid="growth" font="footnote" color="secondary">{growth}</p>
   {/if}
-  <hstack testid="geometry-tiles" spacing={12} alignment="top">
+  <hstack spacing={12} alignment="top">
     {#each [true, false] as grouped (grouped)}
       <div
         class="relative"

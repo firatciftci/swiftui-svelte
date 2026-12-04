@@ -32,11 +32,12 @@ struct TextCaseTests {
         let node = element(
             "span", ["textcase": .string("capitalize")],
             [text("hello "), element("b", [:], [text("big")]), text(" world")])
-        let string = Styles.attributedString(node)
+        let string = Styles.attributedString(node, dynamicTypeSize: .large)
         #expect(String(string.characters) == "Hello Big World")
         #expect(string.runs.count == 3)
         let plain = element("span", ["textcase": .string("capitalize")], [text("plain words")])
-        let inherited = Styles.attributedString(plain, base: TextBase().merged(["textcase": .string("capitalize")]))
+        let inherited = Styles.attributedString(
+            plain, base: TextBase().merged(["textcase": .string("capitalize")]), dynamicTypeSize: .large)
         #expect(String(inherited.characters) == "Plain Words")
         let reset = TextBase().merged(["textcase": .string("capitalize")]).merged(["textcase": .string("none")])
         #expect(!reset.isCapitalized)
