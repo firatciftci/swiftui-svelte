@@ -274,6 +274,28 @@ describe("modifier styles", () => {
       "background: radial-gradient(circle 40px at 50% 50%, #ffffff 0px, #000000 20px)",
     );
   });
+
+  it("drops colors that would load a resource or add a layer", () => {
+    expect(cssOf({ background: "rgb(0 0 0 / 0.5)" })).toBe(
+      "background: rgb(0 0 0 / 0.5)",
+    );
+    expect(
+      cssOf({
+        background: "rgb(0 0 0 / 0) url(https://example.com/x)",
+        color: "rgb(0 0 0) url(https://example.com/y)",
+      }),
+    ).toBe("");
+    expect(
+      cssOf({
+        background: {
+          linear: [
+            "rgb(0 0 0) 0%), url(https://example.com/x), linear-gradient(rgb(0 0 0)",
+            "white",
+          ],
+        },
+      }),
+    ).toBe("");
+  });
 });
 
 type Diagnostic = { level: string; message: string };

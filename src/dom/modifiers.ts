@@ -404,7 +404,7 @@ function colorOf(value: unknown): string | null {
       : `light-dark(${light}, ${dark})`;
   }
   if (/^[a-z]+$/.test(lowercased)) return lowercased;
-  return /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(.*\)$/.test(
+  return /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)$/.test(
     lowercased,
   )
     ? text
