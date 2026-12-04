@@ -14,6 +14,7 @@
   import { MediaQuery } from "svelte/reactivity";
   import type { NativeElements } from "../../elements.ts";
   import type { Detent } from "../modifiers.ts";
+  import behaviors from "../behaviors.svelte.ts";
   import {
     getScreen,
     hasScreen,
@@ -57,6 +58,7 @@
   let chosen: Detent | null = $state(null);
   let dragged: number | null = $state(null);
   let fallback: string | null = $state(null);
+  let name: string | null = $state(null);
   let wasDragged = false;
   let isPressedOutside = false;
   let opener: HTMLElement | null = null;
@@ -168,6 +170,19 @@
       smallest != null &&
       limit.pixels(viewport()) >= smallest.pixels(viewport())
     );
+  }
+
+  function nameOf(dialog: HTMLDialogElement): string | null {
+    const heading = dialog.querySelector(
+      "h1, h2, h3, h4, h5, h6, [role='heading']",
+    );
+    if (heading != null) return heading.textContent.trim();
+    const walker = document.createTreeWalker(dialog, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode() != null) {
+      const text = walker.currentNode.textContent?.trim() ?? "";
+      if (text !== "") return text;
+    }
+    return null;
   }
 
   function closeNested(dialog: HTMLDialogElement): void {
@@ -332,6 +347,7 @@
     const observer = new MutationObserver(() => {
       track(dialog);
       isShown = dialog.open;
+      if (dialog.open) name = nameOf(dialog);
       if (!dialog.open) {
         closeNested(dialog);
         dragged = null;
@@ -437,6 +453,7 @@
 <svelte:element
   this={"dialog"}
   bind:this={element}
+  aria-label={name}
   {...modifiers.forwarded(rest)}
   {...attributes}
   {...typeof window === "undefined" && open ? { open: true } : {}}
@@ -465,7 +482,9 @@
     ></button>
   {/if}
   {#if isMounted || open}
-    <div class="sn-dialog-body">{@render children?.()}</div>
+    <div class="sn-dialog-body" {@attach behaviors.scroller}>
+      {@render children?.()}
+    </div>
   {/if}
 </svelte:element>
 
@@ -599,7 +618,7 @@
     .sn-dialog-body:has(> :global(button ~ button)):not(
       :has(> :global(button ~ button ~ button))
     )
-    > :global(button[role="cancel"]) {
+    > :global(button[data-role="cancel"]) {
     order: 1;
   }
 
@@ -607,31 +626,31 @@
     .sn-dialog-body:has(> :global(button ~ button)):not(
       :has(> :global(button ~ button ~ button))
     )
-    > :global(button:not([role="cancel"]) ~ button),
+    > :global(button:not([data-role="cancel"]) ~ button),
   .sn-dialog[data-kind="alert"]
     .sn-dialog-body:has(> :global(button ~ button)):not(
       :has(> :global(button ~ button ~ button))
     )
-    > :global(button[role="cancel"] ~ button) {
+    > :global(button[data-role="cancel"] ~ button) {
     border-inline-start: 0.5px solid var(--sn-separator);
   }
 
   .sn-dialog[data-kind="alert"]
     .sn-dialog-body
-    > :global(button[role="cancel"]),
+    > :global(button[data-role="cancel"]),
   .sn-dialog[data-kind="actions"]
     .sn-dialog-body
-    > :global(button[role="cancel"]) {
+    > :global(button[data-role="cancel"]) {
     font-weight: 600;
   }
 
   .sn-dialog[data-kind="alert"]
     .sn-dialog-body:has(> :global(button ~ button ~ button))
-    > :global(button[role="cancel"]) {
+    > :global(button[data-role="cancel"]) {
     order: 3;
   }
 
-  .sn-dialog .sn-dialog-body > :global(button[role="destructive"]) {
+  .sn-dialog .sn-dialog-body > :global(button[data-role="destructive"]) {
     color: var(--sn-destructive);
   }
 
@@ -681,7 +700,7 @@
 
   .sn-dialog[data-kind="actions"]
     .sn-dialog-body
-    > :global(:nth-last-child(1 of :not([role="cancel"]))) {
+    > :global(:nth-last-child(1 of :not([data-role="cancel"]))) {
     padding-block-end: 1rem;
     border-end-start-radius: 0.875rem;
     border-end-end-radius: 0.875rem;
@@ -689,7 +708,7 @@
 
   .sn-dialog[data-kind="actions"]
     .sn-dialog-body
-    > :global(button[role="cancel"]) {
+    > :global(button[data-role="cancel"]) {
     order: 1;
     margin-block-start: 0.5rem;
     background: var(--sn-secondary-grouped);
@@ -736,7 +755,7 @@
 
   .sn-dialog[data-anchored][data-kind="actions"]
     .sn-dialog-body
-    > :global(button[role="cancel"]) {
+    > :global(button[data-role="cancel"]) {
     display: none;
   }
 

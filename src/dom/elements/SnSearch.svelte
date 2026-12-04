@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import behaviors from "../behaviors.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
   import { strings } from "../strings.ts";
@@ -95,7 +96,9 @@
     {/if}
   </form>
   {#if presented && children != null}
-    <div class="sn-search-results">{@render children()}</div>
+    <div class="sn-search-results" {@attach behaviors.scroller}>
+      {@render children()}
+    </div>
   {/if}
 </search>
 

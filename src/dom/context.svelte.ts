@@ -87,7 +87,7 @@ export class StackModel {
   }
 }
 
-export type Landmark = "navigation" | "main" | undefined;
+export type Landmark = "navigation" | undefined;
 
 type Presenter = { readonly isOpen: boolean };
 

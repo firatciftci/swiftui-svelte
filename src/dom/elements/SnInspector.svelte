@@ -3,6 +3,7 @@
   import { onDestroy } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { NativeElements } from "../../elements.ts";
+  import behaviors from "../behaviors.svelte.ts";
   import { getInspectorHost, hasInspectorHost } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
@@ -54,6 +55,7 @@
 {#snippet column()}
   <aside
     {...modifiers.forwarded(rest)}
+    {@attach behaviors.scroller}
     class={["sn-inspector", className]}
     style={[modifiers.columnWidth(columnwidth), style]
       .filter((part) => part != null && part !== "")

@@ -4,12 +4,13 @@
   --sn-grouped: light-dark(#f2f2f7, #000000);
   --sn-secondary-grouped: light-dark(#ffffff, #1c1c1e);
   --sn-label: light-dark(#000000, #ffffff);
-  --sn-secondary-label: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --sn-secondary-label: light-dark(rgb(60 60 67 / 0.8), rgb(235 235 245 / 0.6));
   --sn-separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.65));
   --sn-fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.36));
   --sn-bar: light-dark(rgb(249 249 249 / 0.94), rgb(29 29 29 / 0.94));
-  --sn-tint: light-dark(#007aff, #0a84ff);
-  --sn-destructive: light-dark(#ff3b30, #ff453a);
+  --sn-tint: light-dark(#0040dd, #409cff);
+  --sn-destructive: light-dark(#d70015, #ff6961);
+  --sn-destructive-fill: #d70015;
   --sn-radius: 0.625rem;
   --sn-hairline: 1px;
   --sn-pixel-ratio: 1;
@@ -75,9 +76,40 @@ body {
   cursor: pointer;
 }
 
+:where(.sn-app) :where(button[variant="bordered"], button[variant="glass"]) {
+  padding: 0.4375rem 0.875rem;
+  border-radius: 999px;
+  background: var(--sn-fill);
+}
+
+:where(.sn-app) :where(input[type="file"])::file-selector-button {
+  margin-inline-end: 0.5rem;
+  padding: 0.4375rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sn-fill);
+  color: var(--sn-tint);
+  font: inherit;
+}
+
+:where(.sn-app) :where(select:not([multiple], [size])) {
+  block-size: max(1.5rem, 1lh + 0.25rem);
+}
+
+:where(.sn-app)
+  :where(input[type="checkbox"]:not([switch]), input[type="radio"]) {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0;
+}
+
 :where(.sn-app) :where(a) {
   color: var(--sn-tint);
   text-decoration: none;
+}
+
+:where(.sn-app) :where(p, dd, blockquote) :where(a[href]) {
+  text-decoration: underline;
 }
 
 :where(.sn-app) :where(:focus-visible) {
@@ -145,7 +177,8 @@ img[data-sn-missing] {
 }
 
 :where(.sn-app) :where(input[data-sn-number]),
-:where(.sn-app) :where(select[data-sn-segmented]) {
+:where(.sn-app) :where(select[data-sn-segmented]),
+:where(.sn-app) :where(select[data-sn-menu-picker]) {
   display: none !important;
 }
 

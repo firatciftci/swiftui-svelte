@@ -119,7 +119,7 @@ const listened = [
 
 const schema = new Set([...elementNames, ...Object.keys(markupElements)]);
 const controlPattern =
-  /<(?:form|fieldset)\b|\s(?:switch|format|variant|fit)[\s=/>]/;
+  /<(?:form|fieldset|iframe)\b|\s(?:switch|format|variant|fit|role|aria-label|aria-labelledby|aria-selected)[\s=/>]|\stype="file"|overflow(?:-[xy])?-(?:auto|scroll)/;
 const loweredAttribute = new RegExp(
   String.raw`\s(?:${[...mapped, ...listened].join("|")})[\s=/>]`,
 );
@@ -172,11 +172,23 @@ function fragmentsOf(node: Node): Array<AST.Fragment> {
   }
 }
 
+const labeledControls = new Set(["input", "select", "textarea", "output"]);
+
+function isControlLabel(element: Element): boolean {
+  return (
+    element.name === "label" &&
+    element.fragment.nodes.some(
+      (child) => isElement(child) && labeledControls.has(child.name),
+    )
+  );
+}
+
 function slotOf(
   node: Node,
   accepted: ReadonlyMap<string, string>,
 ): string | null {
-  if (isElement(node)) return accepted.get(node.name) ?? null;
+  if (isElement(node))
+    return isControlLabel(node) ? null : (accepted.get(node.name) ?? null);
   if (node.type !== "IfBlock" && node.type !== "EachBlock") return null;
   const names = new Set<string | null>();
   for (const fragment of fragmentsOf(node)) {
@@ -674,6 +686,15 @@ function attach(
   );
 }
 
+function renameAttribute(edit: Edit, attribute: Attribute, name: string): void {
+  const text = textOf(attribute);
+  edit.s.overwrite(
+    attribute.start,
+    attribute.end,
+    `${name}=${text == null ? `{${valueOf(edit, attribute).source}}` : quoted(text)}`,
+  );
+}
+
 function append(edit: Edit, element: Element, text: string): void {
   edit.s.appendRight(element.start + 1 + element.name.length, ` ${text}`);
 }
@@ -717,6 +738,43 @@ function lowerControl(edit: Edit, element: Element): void {
           element,
           `{@attach ${helperOf(edit)}.disabledWithin(${valueOf(edit, disabled).source})}`,
         );
+      break;
+    }
+  }
+}
+
+function lowerSemantics(edit: Edit, element: Element): void {
+  if (!edit.isLowering) return;
+  const hasAttribute = (name: string): boolean =>
+    attributeNamed(element, name) != null;
+  const role = attributeNamed(element, "role");
+  switch (element.name) {
+    case "div":
+    case "vstack":
+    case "hstack": {
+      if (
+        role == null &&
+        (hasAttribute("aria-label") || hasAttribute("aria-labelledby"))
+      )
+        append(edit, element, 'role="group"');
+      break;
+    }
+    case "button": {
+      if (role != null) renameAttribute(edit, role, "data-role");
+      const selected = attributeNamed(element, "aria-selected");
+      if (selected != null && !hasAttribute("aria-pressed"))
+        renameAttribute(edit, selected, "aria-pressed");
+      break;
+    }
+    case "iframe": {
+      if (!hasAttribute("title"))
+        append(edit, element, `{@attach ${controlsOf(edit)}.frame}`);
+      break;
+    }
+    case "input": {
+      const type = attributeNamed(element, "type");
+      if (type != null && textOf(type) === "file")
+        append(edit, element, `{@attach ${controlsOf(edit)}.file}`);
       break;
     }
   }
@@ -970,6 +1028,8 @@ function optionsOf(entries: Array<[string, string | null]>): string | null {
 }
 
 const unbound = "{ get: () => undefined }";
+const scrolling =
+  /(?:^|\s)(?:[\w-]+:)*overflow(?:-[xy])?-(?:auto|scroll)(?=\s|$)/;
 
 function scrollBehavior(
   behaviors: Behaviors,
@@ -1005,6 +1065,19 @@ function focusBehavior(behaviors: Behaviors): string | null {
   ]);
 }
 
+function keyboardBehaviors(element: Element): Array<string> {
+  const classes = attributeNamed(element, "class");
+  const role = attributeNamed(element, "role");
+  return [
+    ...(classes != null && scrolling.test(textOf(classes) ?? "")
+      ? ["scroller"]
+      : []),
+    ...(role != null && textOf(role) === "slider" && element.name !== "input"
+      ? ["slider"]
+      : []),
+  ];
+}
+
 function lowerBehaviors(edit: Edit, element: Element): void {
   if (
     !edit.isLowering ||
@@ -1037,6 +1110,9 @@ function lowerBehaviors(edit: Edit, element: Element): void {
   if (tag != null) attachments.push(`${helper()}.tag(${tag})`);
   if (!own.has("onresize") && attributeNamed(element, "onresize") != null)
     attachments.push(`${helper()}.resize`);
+  attachments.push(
+    ...keyboardBehaviors(element).map((name) => `${helper()}.${name}`),
+  );
   for (const attribute of behaviors.consumed)
     edit.s.remove(attribute.start, attribute.end);
   for (const attachment of attachments)
@@ -1276,6 +1352,7 @@ function transform(edit: Edit, element: Element): void {
   }
   lowerImageSource(edit, element);
   lowerControl(edit, element);
+  lowerSemantics(edit, element);
   lowerModifiers(edit, element);
   lowerBehaviors(edit, element);
   if (component == null) {

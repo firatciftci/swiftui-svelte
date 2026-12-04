@@ -77,6 +77,39 @@ const resize: Attachment = (element) => {
   };
 };
 
+const scroller: Attachment<HTMLElement> = (element) => {
+  if (element.hasAttribute("tabindex")) return;
+  const update = (): void => {
+    if (element.querySelector(focusable) == null) element.tabIndex = 0;
+    else element.removeAttribute("tabindex");
+  };
+  update();
+  const observer = new MutationObserver(update);
+  observer.observe(element, { childList: true, subtree: true });
+  return () => {
+    observer.disconnect();
+    element.removeAttribute("tabindex");
+  };
+};
+
+const slider: Attachment<HTMLElement> = (element) => {
+  const isFocusable = element.hasAttribute("tabindex");
+  if (!isFocusable) element.tabIndex = 0;
+  const update = (): void => {
+    for (const control of element.querySelectorAll<HTMLElement>(focusable)) {
+      control.tabIndex = -1;
+      control.setAttribute("aria-hidden", "true");
+    }
+  };
+  update();
+  const observer = new MutationObserver(update);
+  observer.observe(element, { childList: true, subtree: true });
+  return () => {
+    observer.disconnect();
+    if (!isFocusable) element.removeAttribute("tabindex");
+  };
+};
+
 function tag(get: () => unknown): Attachment {
   return (element) => {
     label(element, "tag", tags, get);
@@ -481,4 +514,4 @@ function focus({
   };
 }
 
-export default { resize, tag, scroll, focus };
+export default { resize, scroller, slider, tag, scroll, focus };

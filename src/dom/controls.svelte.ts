@@ -689,4 +689,35 @@ function selection(
   };
 }
 
-export default { on, switchRole, form, select, number, selection };
+const frame: Attachment<HTMLIFrameElement> = (element) => {
+  if (element.hasAttribute("title")) return;
+  const name = (): void => {
+    const title = element.contentDocument?.title.trim() ?? "";
+    const host = URL.parse(element.src)?.hostname ?? "";
+    element.title =
+      title === "" ? (host === "" ? strings.webContent : host) : title;
+  };
+  name();
+  element.addEventListener("load", name);
+  return () => {
+    element.removeEventListener("load", name);
+    element.removeAttribute("title");
+  };
+};
+
+const file: Attachment<HTMLInputElement> = (element) => {
+  const isNamed =
+    (element.labels?.length ?? 0) > 0 ||
+    element.hasAttribute("aria-label") ||
+    element.hasAttribute("aria-labelledby");
+  if (isNamed) return;
+  element.setAttribute(
+    "aria-label",
+    element.multiple ? strings.chooseFiles : strings.chooseFile,
+  );
+  return () => {
+    element.removeAttribute("aria-label");
+  };
+};
+
+export default { on, switchRole, form, select, number, selection, frame, file };

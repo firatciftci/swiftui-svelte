@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import type { DetailHandler, NativeElements } from "../../elements.ts";
   import type { Selected, Tag } from "../selection.ts";
+  import behaviors from "../behaviors.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers, { isSet } from "../modifiers.ts";
   import { RowSelection } from "../selection.ts";
@@ -62,6 +63,7 @@
 <div
   bind:this={element}
   {...modifiers.forwarded(rest)}
+  {@attach behaviors.scroller}
   class={["sn-table", className]}
   {style}
   {...modifiers.disabled(disabled)}

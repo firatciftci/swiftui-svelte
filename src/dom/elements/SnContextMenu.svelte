@@ -15,11 +15,20 @@
       menu.showPopover();
     };
     const close = (): void => menu.hidePopover();
+    const prepare = (event: ToggleEvent): void => {
+      if (event.newState !== "open") return;
+      for (const item of menu.querySelectorAll("button, a[href]"))
+        if (!item.hasAttribute("role")) item.setAttribute("role", "menuitem");
+      for (const item of menu.querySelectorAll("hr"))
+        item.setAttribute("role", "separator");
+    };
     target.addEventListener("contextmenu", open);
     menu.addEventListener("click", close);
+    menu.addEventListener("toggle", prepare);
     return () => {
       target.removeEventListener("contextmenu", open);
       menu.removeEventListener("click", close);
+      menu.removeEventListener("toggle", prepare);
     };
   };
 </script>

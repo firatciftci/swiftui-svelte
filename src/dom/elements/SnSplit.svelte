@@ -57,11 +57,8 @@
     },
     urlAt: () => undefined,
     top: position,
-    landmark: (depth) => {
-      if (depth < 0 || count() < 2) return undefined;
-      if (depth === 0) return "navigation";
-      return depth === count() - 1 ? "main" : undefined;
-    },
+    landmark: (depth) =>
+      depth === 0 && count() >= 2 ? "navigation" : undefined,
     presenter: presenterOf(),
   });
   setStack(model);

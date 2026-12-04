@@ -41,8 +41,52 @@
     return element.closest('[role="menu"]') === menu;
   }
 
+  function textOf(label: HTMLLabelElement, select: HTMLSelectElement): string {
+    return [...label.childNodes]
+      .filter((node) => node !== select)
+      .map((node) => node.textContent)
+      .join("")
+      .trim();
+  }
+
+  function pick(select: HTMLSelectElement, option: HTMLOptionElement): void {
+    if (option.selected) return;
+    option.selected = true;
+    select.dispatchEvent(new Event("input", { bubbles: true }));
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function picker(select: HTMLSelectElement): void {
+    const label = select.closest("label");
+    const group = document.createElement("div");
+    group.className = "sn-menu-picker";
+    group.setAttribute("role", "group");
+    const name =
+      select.getAttribute("aria-label") ??
+      (label == null ? "" : textOf(label, select));
+    if (name !== "") group.setAttribute("aria-label", name);
+    for (const option of select.options) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(option.selected));
+      item.disabled = option.disabled;
+      item.textContent = option.label;
+      item.addEventListener("click", () => {
+        pick(select, option);
+      });
+      group.append(item);
+    }
+    select.dataset.snMenuPicker = "";
+    (label ?? select).after(group);
+  }
+
   function prepare(): void {
     if (menu == null) return;
+    for (const group of menu.querySelectorAll(".sn-menu-picker"))
+      if (owned(group)) group.remove();
+    for (const select of menu.querySelectorAll("select"))
+      if (owned(select) && !select.multiple) picker(select);
     for (const element of menu.querySelectorAll("button, a[href]")) {
       if (!owned(element)) continue;
       if (!element.hasAttribute("role"))
@@ -309,6 +353,16 @@
   .sn-menu-popover :global(:is(button, a[href]):focus) {
     outline: none;
     background: var(--sn-fill);
+  }
+
+  .sn-menu-popover :global([role="menuitemradio"])::before {
+    content: "";
+    inline-size: 1em;
+  }
+
+  .sn-menu-popover
+    :global([role="menuitemradio"][aria-checked="true"])::before {
+    content: "✓" / "";
   }
 
   .sn-menu-popover :global(hr) {

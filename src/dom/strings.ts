@@ -24,4 +24,7 @@ export const strings = {
   movedTo: (position: number, total: number) =>
     `Moved to row ${String(position)} of ${String(total)}`,
   enterANumber: "Enter a number.",
+  webContent: "Web content",
+  chooseFile: "Choose File",
+  chooseFiles: "Choose Files",
 };

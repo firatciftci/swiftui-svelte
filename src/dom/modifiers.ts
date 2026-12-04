@@ -37,7 +37,7 @@ const systemColors: ReadonlyMap<string, readonly [string, string]> = new Map(
     secondarySystemGroupedBackground: ["#ffffff", "#1c1c1e"],
     tertiarySystemGroupedBackground: ["#f2f2f7", "#2c2c2e"],
     label: ["#000000", "#ffffff"],
-    secondaryLabel: ["rgb(60 60 67 / 0.6)", "rgb(235 235 245 / 0.6)"],
+    secondaryLabel: ["rgb(60 60 67 / 0.8)", "rgb(235 235 245 / 0.6)"],
     tertiaryLabel: ["rgb(60 60 67 / 0.3)", "rgb(235 235 245 / 0.3)"],
     quaternaryLabel: ["rgb(60 60 67 / 0.18)", "rgb(235 235 245 / 0.16)"],
     placeholderText: ["rgb(60 60 67 / 0.3)", "rgb(235 235 245 / 0.3)"],

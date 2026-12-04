@@ -235,10 +235,7 @@ test.describe("sn-split without JavaScript", () => {
     await expect(
       page.getByRole("navigation", { name: "Folders" }),
     ).toHaveAttribute("data-testid", "sidebar");
-    await expect(page.getByRole("main")).toHaveAttribute(
-      "data-testid",
-      "detail",
-    );
+    await expect(landmark(page, "main")).toHaveCount(0);
     await page.setViewportSize(narrow);
     await expectColumns(page, ["sidebar"]);
     await page.goto("/split/stack");
@@ -246,10 +243,7 @@ test.describe("sn-split without JavaScript", () => {
       page.getByRole("navigation", { name: "People" }),
     ).toBeVisible();
     await page.setViewportSize(wide);
-    await expect(page.getByRole("main")).toHaveAttribute(
-      "data-testid",
-      "detail",
-    );
+    await expect(landmark(page, "main")).toHaveCount(0);
   });
 });
 
@@ -363,10 +357,8 @@ test.describe("sn-split with columns that aren't screens", () => {
       }) => {
         await open(page, "/split/columns");
         await page.getByTestId("toggle-notes").click();
-        await expect(landmark(page, "main")).toHaveAttribute(
-          "data-testid",
-          "notes",
-        );
+        await expect(column(page, "notes")).toBeAttached();
+        await expect(landmark(page, "main")).toHaveCount(0);
         await expect(landmark(page, "navigation")).toHaveAttribute(
           "data-testid",
           "sidebar",
@@ -385,18 +377,12 @@ test.describe("sn-split with columns that aren't screens", () => {
         );
 
         await open(page, "/split/flipped");
-        await expect(landmark(page, "main")).toHaveAttribute(
-          "data-testid",
-          "detail",
-        );
+        await expect(landmark(page, "main")).toHaveCount(0);
         await expect(landmark(page, "navigation")).toHaveCount(0);
         await expect(column(page, "content")).not.toHaveAttribute("role", /.*/);
         await page.getByTestId("toggle-wide").click();
         await expect(column(page, "content")).toHaveCount(0);
-        await expect(landmark(page, "main")).toHaveAttribute(
-          "data-testid",
-          "detail",
-        );
+        await expect(landmark(page, "main")).toHaveCount(0);
       });
     });
   }
@@ -410,12 +396,9 @@ test.describe("sn-split with columns that aren't screens, without JavaScript", (
     await expect(
       page.getByRole("navigation", { name: "Places" }),
     ).toHaveAttribute("data-testid", "sidebar");
-    await expect(page.getByRole("main")).toHaveCount(0);
+    await expect(page.getByRole("main")).toHaveClass(/\bsn-app\b/);
     await page.goto("/split/flipped");
-    await expect(page.getByRole("main")).toHaveAttribute(
-      "data-testid",
-      "detail",
-    );
+    await expect(page.getByRole("main")).toHaveClass(/\bsn-app\b/);
     await expect(page.getByRole("navigation")).toHaveCount(0);
     await expect(column(page, "content")).not.toHaveAttribute("role", /.*/);
   });
@@ -431,10 +414,7 @@ test.describe("sn-split with a dialog and a search beside its columns", () => {
 
       test("counts only the two screens as columns", async ({ page }) => {
         const errors = await open(page, "/split/attachments");
-        await expect(landmark(page, "main")).toHaveAttribute(
-          "data-testid",
-          "detail",
-        );
+        await expect(landmark(page, "main")).toHaveCount(0);
         await expect(
           page.getByRole("navigation", { name: "Mailboxes" }),
         ).toHaveAttribute("data-testid", "sidebar");
@@ -461,10 +441,7 @@ test.describe("sn-split with a dialog and a search beside its columns", () => {
         await expect(dialog.getByTestId("composer-text")).toHaveText(
           "New message",
         );
-        await expect(landmark(page, "main")).toHaveAttribute(
-          "data-testid",
-          "detail",
-        );
+        await expect(landmark(page, "main")).toHaveCount(0);
         expect(errors).toEqual([]);
       });
     });
@@ -479,10 +456,7 @@ test.describe("sn-split with a dialog and a search beside its columns, without J
   }) => {
     await page.setViewportSize(wide);
     await page.goto("/split/attachments");
-    await expect(page.getByRole("main")).toHaveAttribute(
-      "data-testid",
-      "detail",
-    );
+    await expect(page.getByRole("main")).toHaveClass(/\bsn-app\b/);
     await expect(
       page.getByRole("navigation", { name: "Mailboxes" }),
     ).toHaveAttribute("data-testid", "sidebar");

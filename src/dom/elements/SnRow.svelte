@@ -537,7 +537,7 @@
   }
 
   .sn-swipe {
-    --sn-tint: light-dark(#8e8e93, #636366);
+    --sn-tint: light-dark(#6c6c70, #636366);
     position: absolute;
     inset-block: 0;
     display: flex;
@@ -575,9 +575,9 @@
     flex-grow: 1;
   }
 
-  .sn-swipe > :global([role="destructive"]),
+  .sn-swipe > :global([data-role="destructive"]),
   .sn-swipe > .sn-swipe-delete {
-    --sn-tint: var(--sn-destructive);
+    --sn-tint: var(--sn-destructive-fill);
   }
 
   .sn-swipe > :global(*) :global(.sn-label-icon) {

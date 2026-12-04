@@ -247,6 +247,40 @@ describe("the web preprocess", () => {
     );
   });
 
+  it("keeps a menu's label that labels a control among its items", async () => {
+    const code = await transform(
+      '<sn-menu title="Options"><label>Sort by <select><option>Name</option></select></label></sn-menu>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnMenu title="Options"><label>Sort by <select><option>Name</option></select></label></SvelteNative_SnMenu>',
+    );
+  });
+
+  it("gives plain HTML the roles, names, and focus that iOS gives the same markup", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let kind = $state("cancel");\n</script>\n<div aria-label="Totals"><p>One</p></div><button role="destructive">Delete</button><button role={kind} aria-selected={true}>Keep</button><iframe src="https://example.com"></iframe><input type="file" /><div class="md:overflow-x-auto"><p>Wide</p></div><div role="slider" aria-label="Rating" aria-valuenow={3}><button>1</button></div>',
+    );
+    expect(code).toContain('<div role="group" aria-label="Totals">');
+    expect(code).toContain('<button data-role="destructive">Delete</button>');
+    expect(code).toContain(
+      "<button data-role={(kind)} aria-pressed={(true)}>Keep</button>",
+    );
+    expect(code).toContain(
+      '<iframe {@attach SvelteNative_controls.frame} src="https://example.com">',
+    );
+    expect(code).toContain(
+      '<input {@attach SvelteNative_controls.file} type="file" />',
+    );
+    expect(code).toContain(
+      '<div {@attach SvelteNative_behaviors.scroller} class="md:overflow-x-auto">',
+    );
+    expect(code).toContain(
+      '<div {@attach SvelteNative_behaviors.slider} role="slider"',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
   it("renames a native element that closes right before its parent's closing tag", async () => {
     const code = await transform(
       '<sn-menu title="Mail"><sn-menu title="Move To"><button>Archive</button></sn-menu></sn-menu><sn-tabs><sn-tab title="Inbox"><p>One</p></sn-tab></sn-tabs>',
@@ -528,7 +562,7 @@ describe("the web preprocess", () => {
     );
     expect(code).toContain("import SvelteNative_behaviors from");
     expect(code).toContain(
-      '<div {@attach SvelteNative_behaviors.scroll({ id: { get: () => row, set: (SvelteNative_element) => (row = SvelteNative_element) }, disabled: () => (on), phase: true })} class="overflow-y-auto"   onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p {@attach SvelteNative_behaviors.tag(() => (item))} >Row</p>{/each}</div>',
+      '<div {@attach SvelteNative_behaviors.scroll({ id: { get: () => row, set: (SvelteNative_element) => (row = SvelteNative_element) }, disabled: () => (on), phase: true })} {@attach SvelteNative_behaviors.scroller} class="overflow-y-auto"   onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p {@attach SvelteNative_behaviors.tag(() => (item))} >Row</p>{/each}</div>',
     );
     expect(code).toContain(
       '<SvelteNative_SnVStack {@attach SvelteNative_behaviors.focus({ scope: { get: () => field, set: (SvelteNative_element) => (field = SvelteNative_element) } })} {@attach SvelteNative_behaviors.resize}  onresize={() => {}}><input {@attach SvelteNative_behaviors.focus({ id: () => "email", focused: { get: () => on, set: (SvelteNative_element) => (on = SvelteNative_element) } })}   /></SvelteNative_SnVStack>',

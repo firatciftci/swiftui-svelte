@@ -160,7 +160,7 @@
     padding: 0 0.3125rem;
     box-sizing: border-box;
     border-radius: 999px;
-    background: var(--sn-destructive);
+    background: var(--sn-destructive-fill);
     color: white;
     font-size: 0.75rem;
     line-height: 1.125rem;
@@ -211,7 +211,6 @@
       > .sn-tab-bar
       button[aria-selected="true"] {
       background: var(--sn-fill);
-      color: var(--sn-tint);
     }
 
     .sn-tabs[data-variant="sidebarAdaptable"] .sn-badge {

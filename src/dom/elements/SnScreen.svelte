@@ -3,6 +3,7 @@
   import { onDestroy, untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
   import type { ScreenHandle } from "../context.svelte.ts";
+  import behaviors from "../behaviors.svelte.ts";
   import {
     columnStyle,
     EditMode,
@@ -168,7 +169,7 @@
         <div class="sn-inline-title">{@render titled()}</div>
       {/if}
     </header>
-    <div class="sn-scroll">
+    <div class="sn-scroll" {@attach behaviors.scroller}>
       {#if !isInline && title !== ""}
         <div class="sn-large-title">{@render titled()}</div>
       {/if}
