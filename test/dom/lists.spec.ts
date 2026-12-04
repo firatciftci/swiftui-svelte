@@ -547,3 +547,130 @@ test.describe("list actions without JavaScript", () => {
     await expect(page.getByTestId("open-Lunch")).toBeVisible();
   });
 });
+
+async function expectBlankRowsHidden(page: Page): Promise<void> {
+  await expect(
+    page.getByTestId("blank-list").locator(":scope > li.sn-row:visible"),
+  ).toHaveCount(2);
+  await expect(
+    page
+      .getByRole("region", { name: "Blank" })
+      .locator(".sn-section-rows > li.sn-row:visible"),
+  ).toHaveCount(2);
+  const before = await rowOf(page, "before").boundingBox();
+  const after = await rowOf(page, "after").boundingBox();
+  if (before == null || after == null) throw new Error("No rows.");
+  expect(after.y - (before.y + before.height)).toBeLessThan(2);
+}
+
+test.describe("rows", () => {
+  test("a row that renders nothing leaves no row", async ({ page }) => {
+    const errors = await open(page, "/rows");
+    await expectBlankRowsHidden(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("a range input in a row of a list with ondelete keeps its drag", async ({
+    page,
+  }) => {
+    await open(page, "/rows");
+    const slider = page.getByTestId("slider");
+    const box = await slider.boundingBox();
+    if (box == null) throw new Error("The slider isn't laid out.");
+    const x = box.x + box.width * 0.1;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 200, y, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.getByTestId("level")).toHaveText("100");
+    const row = rowOf(page, "slider-row");
+    expect(await trayWidth(row, "trailing")).toBe(0);
+    expect(await row.evaluate((item) => item.dataset.swiping)).toBeUndefined();
+    const keep = rowOf(page, "item-Keep");
+    await swipe(page, keep, -120);
+    await expect
+      .poll(async () => trayWidth(keep, "trailing"))
+      .toBeGreaterThan(40);
+  });
+
+  test("presses don't leave window listeners behind", async ({ page }) => {
+    await page.addInitScript(() => {
+      const held = new Set<unknown>();
+      const { prototype } = EventTarget;
+      for (const name of ["addEventListener", "removeEventListener"]) {
+        const original: unknown = Reflect.get(prototype, name);
+        if (typeof original !== "function") continue;
+        Object.defineProperty(prototype, name, {
+          configurable: true,
+          writable: true,
+          value: new Proxy(original, {
+            apply(target, self: unknown, parameters: Array<unknown>): unknown {
+              if (self === globalThis && parameters[0] === "pointercancel") {
+                if (name === "addEventListener") held.add(parameters[1]);
+                else held.delete(parameters[1]);
+              }
+              return Reflect.apply(target, self, parameters);
+            },
+          }),
+        });
+      }
+      Object.assign(globalThis, { heldCancels: held });
+    });
+    await open(page, "/rows");
+    const count = async (): Promise<number> =>
+      page.evaluate(() => {
+        const held: unknown = Reflect.get(globalThis, "heldCancels");
+        return held instanceof Set ? held.size : -1;
+      });
+    const baseline = await count();
+    const box = await rowOf(page, "item-Keep").boundingBox();
+    if (box == null) throw new Error("The row isn't laid out.");
+    for (let press = 0; press < 20; press += 1) {
+      await page.mouse.move(box.x + 20, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    expect(await count()).toBe(baseline);
+    await page.mouse.down();
+    await page.getByTestId("unmount").press("Enter");
+    await expect(page.getByTestId("deletes")).toHaveCount(0);
+    expect(await count()).toBe(baseline);
+    await page.mouse.up();
+  });
+
+  test("an edit button before a list in edit mode reads Done", async ({
+    page,
+  }) => {
+    const problems: Array<string> = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" || message.type() === "warning")
+        problems.push(message.text());
+    });
+    const errors = await open(page, "/edited");
+    await expect(page.getByTestId("edit")).toHaveText("Done");
+    await expect(page.locator(".sn-row-delete")).toHaveCount(1);
+    await page.getByTestId("edit").click();
+    await expect(page.getByTestId("edit")).toHaveText("Edit");
+    await expect(page.locator(".sn-row-delete")).toHaveCount(0);
+    expect(errors).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe("rows without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("a row that renders nothing leaves no row", async ({ page }) => {
+    await page.goto("/rows");
+    await expectBlankRowsHidden(page);
+  });
+
+  test("an edit button before a list in edit mode reads Done", async ({
+    page,
+  }) => {
+    await page.goto("/edited");
+    await expect(page.getByTestId("edit")).toHaveText("Done");
+    await expect(page.locator(".sn-row-delete")).toHaveCount(1);
+  });
+});

@@ -41,12 +41,23 @@
     rects: Array<DOMRect>;
   } | null = null;
 
+  const dragOwners =
+    ".sn-row-control, input, select, textarea, [draggable='true'], [role='slider']";
+
   const steps = new Map([
     ["ArrowUp", -1],
     ["ArrowDown", 1],
   ]);
 
   const label = $derived(isEditing() && element != null ? textOf(element) : "");
+  const parts = $derived.by(() => {
+    const list: Array<"content" | "delete" | "move" | Edge> = [];
+    if (isEditing() && group?.deletes === true) list.push("delete");
+    list.push("content");
+    if (isEditing() && group?.moves === true) list.push("move");
+    list.push("leading", "trailing");
+    return list;
+  });
   const isOpen = $derived(offset !== 0 && !isSwiping);
   const shift = $derived(group?.shift(element) ?? 0);
   const lift = $derived(
@@ -160,25 +171,38 @@
 
   function release(): void {
     isPressing = false;
+    window.removeEventListener("pointerup", release, true);
+    window.removeEventListener("pointercancel", release, true);
+  }
+
+  function scrollsSideways(node: Element): boolean {
+    if (node.scrollWidth <= node.clientWidth) return false;
+    const { overflowX } = getComputedStyle(node);
+    return overflowX === "auto" || overflowX === "scroll";
+  }
+
+  function ownsDrag(target: EventTarget | null): boolean {
+    if (target instanceof HTMLElement && target.isContentEditable) return true;
+    for (
+      let node = target instanceof Element ? target : null;
+      node != null && node !== element;
+      node = node.parentElement
+    ) {
+      if (node.matches(dragOwners) || scrollsSideways(node)) return true;
+    }
+    return false;
   }
 
   function pointerdown(event: PointerEvent): void {
     isSuppressing = false;
     gesture = null;
     isPressing = true;
-    window.addEventListener("pointerup", release, {
-      capture: true,
-      once: true,
-    });
-    window.addEventListener("pointercancel", release, {
-      capture: true,
-      once: true,
-    });
+    window.addEventListener("pointerup", release, true);
+    window.addEventListener("pointercancel", release, true);
     if (event.button !== 0 || !event.isPrimary || element == null) return;
     if (!canSwipe()) return;
     const { target } = event;
-    if (target instanceof Element && target.closest(".sn-row-control") != null)
-      return;
+    if (ownsDrag(target)) return;
     gesture = {
       id: event.pointerId,
       x: event.clientX,
@@ -261,6 +285,7 @@
     ];
     return () => {
       for (const remover of removers) remover();
+      release();
     };
   };
 
@@ -454,35 +479,37 @@
   data-lifted={lift == null ? undefined : ""}
   data-shifting={group?.drag != null && lift == null ? "" : undefined}
 >
-  {#if isEditing() && group?.deletes === true}
-    <button
-      type="button"
-      class="sn-row-part sn-row-control sn-row-delete"
-      aria-label={strings.deleteRow(label)}
-      aria-expanded={isConfirming}
-      onclick={confirm}
-    >
-      <Glyph name="minus" />
-    </button>
-  {/if}
-  {@render children?.()}
-  {#if isEditing() && group?.moves === true}
-    <button
-      type="button"
-      class="sn-row-part sn-row-control sn-row-move"
-      aria-label={strings.reorderRow(label)}
-      aria-keyshortcuts="ArrowUp ArrowDown"
-      onkeydown={nudge}
-      onpointerdown={grab}
-      onpointermove={drag}
-      onpointerup={drop}
-      onpointercancel={cancelDrag}
-    >
-      <Glyph name="reorder" />
-    </button>
-  {/if}
-  {@render swipe("leading")}
-  {@render swipe("trailing")}
+  {#each parts as part (part)}
+    {#if part === "content"}
+      {@render children?.()}
+    {:else if part === "delete"}
+      <button
+        type="button"
+        class="sn-row-part sn-row-control sn-row-delete"
+        aria-label={strings.deleteRow(label)}
+        aria-expanded={isConfirming}
+        onclick={confirm}
+      >
+        <Glyph name="minus" />
+      </button>
+    {:else if part === "move"}
+      <button
+        type="button"
+        class="sn-row-part sn-row-control sn-row-move"
+        aria-label={strings.reorderRow(label)}
+        aria-keyshortcuts="ArrowUp ArrowDown"
+        onkeydown={nudge}
+        onpointerdown={grab}
+        onpointermove={drag}
+        onpointerup={drop}
+        onpointercancel={cancelDrag}
+      >
+        <Glyph name="reorder" />
+      </button>
+    {:else}
+      {@render swipe(part)}
+    {/if}
+  {/each}
 </li>
 
 <style>

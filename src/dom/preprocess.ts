@@ -92,6 +92,10 @@ const notRows = new Set([
   "dialog",
 ]);
 
+const editScopes = new Set(["sn-screen", "sn-tab"]);
+const transparent = new Set(["SnVStack", "SnHStack", "Passthrough"]);
+const initialEditing = "SvelteNative_InitialEditing";
+
 const here = import.meta.dirname.split(path.sep).join("/");
 const folder = `${here}/elements`;
 const helper = "SvelteNative_modifiers";
@@ -895,6 +899,83 @@ function visit(edit: Edit, node: unknown): void {
   }
 }
 
+function requestedEditing(
+  edit: Edit,
+  list: Element,
+): string | null | undefined {
+  let source: string | null | undefined;
+  for (const attribute of list.attributes) {
+    if (attribute.type === "SpreadAttribute") source = null;
+    else if (attribute.type === "Attribute" && attribute.name === "editing")
+      source = valueOf(edit, attribute).source;
+    else if (attribute.type === "BindDirective" && attribute.name === "editing")
+      source =
+        attribute.expression.type === "SequenceExpression"
+          ? `(${sourceOf(edit, attribute.expression.expressions[0])})()`
+          : `(${sourceOf(edit, attribute.expression)})`;
+  }
+  return source;
+}
+
+function nestedFragments(node: Node): Array<AST.Fragment> {
+  if (node.type === "SnippetBlock") return [node.body];
+  if ("fragment" in node) return [node.fragment];
+  return fragmentsOf(node);
+}
+
+type EditScope = { source: string | null | undefined };
+
+function scanElement(
+  edit: Edit,
+  element: Element,
+  isHoistable: boolean,
+  scope: EditScope,
+): void {
+  if (editScopes.has(element.name)) {
+    seedEditing(edit, element.fragment);
+    return;
+  }
+  if (element.name === "sn-list") {
+    const source = requestedEditing(edit, element);
+    if (source !== undefined) scope.source = isHoistable ? source : null;
+    scanEditing(edit, element.fragment, false, scope);
+    return;
+  }
+  if (platformElement.test(element.name)) return;
+  const component = componentOf(element.name);
+  const isTransparent = component == null || transparent.has(component);
+  scanEditing(edit, element.fragment, isTransparent && isHoistable, scope);
+}
+
+function scanEditing(
+  edit: Edit,
+  fragment: AST.Fragment,
+  isHoistable: boolean,
+  scope: EditScope,
+): void {
+  let canHoist = isHoistable;
+  for (const node of fragment.nodes) {
+    if (node.type === "DeclarationTag" || node.type === "ConstTag")
+      canHoist = false;
+    if (isElement(node)) scanElement(edit, node, canHoist, scope);
+    else
+      for (const part of nestedFragments(node))
+        scanEditing(edit, part, false, scope);
+  }
+}
+
+function seedEditing(edit: Edit, fragment: AST.Fragment): void {
+  const scope: EditScope = { source: undefined };
+  scanEditing(edit, fragment, true, scope);
+  const first = fragment.nodes[0];
+  if (first == null || scope.source == null) return;
+  edit.used.set(initialEditing, `${folder}/InitialEditing.svelte`);
+  edit.s.appendLeft(
+    first.start,
+    `<${initialEditing} editing={${scope.source}} />`,
+  );
+}
+
 function addImports(edit: Edit, root: AST.Root): void {
   if (edit.used.size === 0) return;
   const imports = [...edit.used]
@@ -940,6 +1021,7 @@ export function svelteNativeWebPreprocess(): PreprocessorGroup {
             .startsWith(`${here}/`),
       };
       visit(edit, root.fragment);
+      seedEditing(edit, root.fragment);
       if (!edit.s.hasChanged()) return;
       addImports(edit, root);
       return {

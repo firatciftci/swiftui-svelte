@@ -11,7 +11,7 @@ import { elements as components } from "../src/dom/preprocess.ts";
 import unsupported from "../src/dom/unsupported.json" with { type: "json" };
 import { checkPlatformElements } from "../src/platform.ts";
 
-const helpers = new Set(["Glyph", "Passthrough", "SnRow"]);
+const helpers = new Set(["Glyph", "InitialEditing", "Passthrough", "SnRow"]);
 
 const nativeHTML = new Set([
   "article",

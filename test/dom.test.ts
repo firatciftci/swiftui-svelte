@@ -136,6 +136,37 @@ describe("the web preprocess", () => {
     expect(empty).not.toContain("SvelteNative_SnRow");
   });
 
+  it("applies a list's initial editing at the start of its edit scope", async () => {
+    const code = await transform(
+      "<script>let editing = $state(true);</script><sn-toolbar><sn-edit-button /></sn-toolbar><vstack><sn-list editing={false}><p>One</p></sn-list><sn-list bind:editing><p>Two</p></sn-list></vstack><sn-screen><sn-edit-button /><div><sn-list editing><p>Three</p></sn-list></div></sn-screen>",
+    );
+    expect(code).toContain(
+      "<SvelteNative_InitialEditing editing={(editing)} /><SvelteNative_SnToolbar>",
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnScreen><SvelteNative_InitialEditing editing={true} /><SvelteNative_SnEditButton />",
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+    for (const source of [
+      "<sn-edit-button />{#if shown}<sn-list editing><p>One</p></sn-list>{/if}",
+      "<sn-edit-button /><sn-list editing><p>One</p></sn-list>{#each lists as list (list)}<sn-list editing={list}><p>Two</p></sn-list>{/each}",
+      "<sn-edit-button /><Card><sn-list editing><p>One</p></sn-list></Card>",
+      "<sn-edit-button /><sn-list editing {...rest}><p>One</p></sn-list>",
+      "{const on = true}<sn-edit-button /><sn-list editing={on}><p>One</p></sn-list>",
+    ])
+      expect(await transform(source)).not.toContain(
+        "SvelteNative_InitialEditing",
+      );
+    const nested = await transform(
+      "<sn-edit-button /><sn-screen><sn-list editing><p>One</p></sn-list></sn-screen><sn-list><p>Two</p></sn-list>",
+    );
+    expect(nested).toContain(
+      "<SvelteNative_SnScreen><SvelteNative_InitialEditing editing={true} /><SvelteNative_SnList",
+    );
+    expect(nested?.match(/<SvelteNative_InitialEditing /g)).toHaveLength(1);
+  });
+
   it("hoists section actions and a control group's label into snippets", async () => {
     const code = await transform(
       '<sn-list><sn-section header="Fruit"><p>Fig</p><sn-section-actions><button>Add</button></sn-section-actions></sn-section></sn-list><sn-control-group title="Zoom"><label>Size</label><button>In</button></sn-control-group>',
