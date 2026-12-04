@@ -12,7 +12,7 @@
 
   let rows = $state<Array<{ id: number; label: string; done: boolean }>>([]);
   let rotorRows = $state<typeof rows>([]);
-  let page = $state(false);
+  let page = $state<"page" | "page-flex" | null>(null);
   let entries = $state<Array<{ id: number; title: string; body: string }>>([]);
   let text = $state("");
   let status = $state("Starting");
@@ -179,29 +179,31 @@
       }
       await measure("idle", () => {});
       await churn();
-      flushSync(() => (page = true));
-      await wait(500);
-      for (pass of ["cold", "warm"]) {
-        await measure("page-create", () => {
-          entries = Array.from({ length: 300 }, (_, index) => ({
-            id: index,
-            title: `Entry ${index}`,
-            body: `The meaning of entry ${index}, with a few more words to wrap.`,
-          }));
-        });
-        await scroll("page-scroll");
-        await measure("page-update", () => {
-          for (const entry of entries) entry.title += "!";
-        });
-        await measure("page-update-one", () => {
-          const entry = entries[150];
-          if (entry != null) entry.title = "Changed";
-        });
-        await measure("page-clear", () => (entries = []));
-        collections("page-collections");
+      for (const kind of ["page", "page-flex"] as const) {
+        flushSync(() => (page = kind));
+        await wait(500);
+        for (pass of ["cold", "warm"]) {
+          await measure(`${kind}-create`, () => {
+            entries = Array.from({ length: 300 }, (_, index) => ({
+              id: index,
+              title: `Entry ${index}`,
+              body: `The meaning of entry ${index}, with a few more words to wrap.`,
+            }));
+          });
+          await scroll(`${kind}-scroll`);
+          await measure(`${kind}-update`, () => {
+            for (const entry of entries) entry.title += "!";
+          });
+          await measure(`${kind}-update-one`, () => {
+            const entry = entries[150];
+            if (entry != null) entry.title = "Changed";
+          });
+          await measure(`${kind}-clear`, () => (entries = []));
+          collections(`${kind}-collections`);
+        }
+        flushSync(() => (page = null));
+        await wait(500);
       }
-      flushSync(() => (page = false));
-      await wait(500);
       for (pass of ["cold", "warm"]) {
         await measure("rotor-create", () => (rotorRows = makeRows(ROWS)));
         await measure("rotor-reverse", () => rotorRows.reverse());
@@ -217,7 +219,7 @@
 
 <sn-stack>
   <sn-screen title="Benchmark">
-    {#if page}
+    {#if page === "page"}
       <div class="overflow-y-auto">
         <vstack alignment="leading" spacing={12} padding>
           <p font="headline">{status}</p>
@@ -232,6 +234,22 @@
             </vstack>
           {/each}
         </vstack>
+      </div>
+    {:else if page === "page-flex"}
+      <div class="overflow-y-auto">
+        <div class="flex flex-col items-start gap-3 w-fit p-4">
+          <p font="headline">{status}</p>
+          {#each entries as entry (entry.id)}
+            <div class="flex flex-col items-start gap-1 w-fit">
+              <p font="headline">{entry.title}</p>
+              <p color="secondary">{entry.body}</p>
+              <div class="flex items-center gap-1.5 w-fit">
+                <sn-icon name="sf:book" />
+                <p font="caption">Source {entry.id}</p>
+              </div>
+            </div>
+          {/each}
+        </div>
       </div>
     {:else}
       <sn-list>
