@@ -151,6 +151,7 @@ export default antfu({
       "src/web/index.ts",
       "test/catalog.test.ts",
       "test/dom.test.ts",
+      "test/dom-days.test.ts",
       "test/dom-parity.test.ts",
       "test/dom-share.test.ts",
       "test/jsc/main.ts",
@@ -342,6 +343,7 @@ export default antfu({
   {
     files: [
       "test/web/native.ts",
+      "test/dom/dates.spec.ts",
       "test/dom/handles.spec.ts",
       "test/dom/origin.spec.ts",
       "test/dom/share.spec.ts",

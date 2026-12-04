@@ -12,6 +12,8 @@ export const strings = {
   copyLink: "Copy Link",
   copy: "Copy",
   copied: "Copied",
+  previousMonth: "Previous Month",
+  nextMonth: "Next Month",
   checkSpelling: "Check the spelling or try a new search.",
   edit: "Edit",
   done: "Done",

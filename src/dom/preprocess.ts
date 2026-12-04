@@ -26,6 +26,7 @@ export const elements: Readonly<Record<string, string>> = {
   "sn-actions": "SnActions",
   "sn-context-menu": "SnContextMenu",
   "sn-control-group": "SnControlGroup",
+  "sn-date-picker": "SnDatePicker",
   "sn-drag-image": "SnDragImage",
   "sn-edit-button": "SnEditButton",
   "sn-empty": "SnEmpty",
