@@ -51,6 +51,18 @@ test.describe("load without JavaScript", () => {
     await expect(page.getByTestId("broken")).toHaveCount(0);
   });
 
+  test("a custom redirect status reaches the response", async ({ request }) => {
+    const response = await request.get("/moved", { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toBe("/messages/3");
+  });
+
+  test("a custom error status reaches the response", async ({ page }) => {
+    const response = await page.goto("/teapot");
+    expect(response?.status()).toBe(418);
+    await expect(page.getByText("Short and stout.")).toBeVisible();
+  });
+
   test("an unknown path answers 404 with the not-found screen", async ({
     page,
   }) => {
