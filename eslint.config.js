@@ -291,7 +291,10 @@ export default antfu({
       "unicorn/text-encoding-identifier-case": "off",
     },
   },
-  { files: ["src/web/events.ts"], rules: { "no-console": "off" } },
+  {
+    files: ["src/web/events.ts", "src/dom/elements/SnIcon.svelte"],
+    rules: { "no-console": "off" },
+  },
   { files: ["src/web/es.ts"], rules: { "no-extend-native": "off" } },
   {
     files: ["src/web/indexeddb-keys.ts", "src/globals.d.ts"],

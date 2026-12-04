@@ -384,25 +384,25 @@ function iconTable(
 ): Record<string, IconValues> | undefined {
   const attributes = element.attributes;
   if (attributes == null) return undefined;
-  const table: Record<string, IconValues> = {};
-  let isEmpty = true;
+  const entries: Array<[string, IconValues]> = [];
   for (const field of iconFields) {
     const value = attributes[field];
     const items: Array<unknown> = Array.isArray(value) ? value : [value];
     for (const item of items) {
       const key = fieldOf(item, "icon");
       if (typeof key !== "string") continue;
-      table[key] = iconEntry(element, key);
-      isEmpty = false;
+      entries.push([key, iconEntry(element, key)]);
     }
   }
-  return isEmpty ? undefined : table;
+  return entries.length === 0 ? undefined : Object.fromEntries(entries);
 }
 
 function iconEntry(element: ElementNode, key: unknown): IconValues {
   if (typeof key !== "string") return { name: undefined, vector: undefined };
   const platform = globalThis.__sveltenativeIconPlatform ?? "ios";
-  const entry = globalThis.__sveltenativeIcons?.[key];
+  const icons = globalThis.__sveltenativeIcons;
+  const entry =
+    icons != null && Object.hasOwn(icons, key) ? icons[key] : undefined;
   if (entry == null && platform === "ios" && key.startsWith("sf:"))
     return { name: key.slice(3), vector: undefined };
   if (entry == null) {

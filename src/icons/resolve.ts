@@ -28,10 +28,15 @@ export type RegistryEntry = { name: string } | { vector: string };
 const platforms = ["ios", "android", "web"] as const;
 
 export function iconContext(options: IconsOptions): IconContext {
-  const aliases = new Map(Object.entries(builtInAliases));
+  const aliases = new Map<string, Partial<Record<string, string>>>();
   const configured = Object.entries(options.aliases ?? {});
   for (const [name, mapping] of configured)
-    aliases.set(name, { ...aliases.get(name), ...mapping });
+    aliases.set(name, {
+      ...(Object.hasOwn(builtInAliases, name) && builtInAliases[name]),
+      ...mapping,
+    });
+  for (const [name, mapping] of Object.entries(builtInAliases))
+    if (!aliases.has(name)) aliases.set(name, mapping);
   return {
     sets: new Map(options.sets.map((set) => [set.prefix, set])),
     defaults: options.default,
@@ -40,6 +45,10 @@ export function iconContext(options: IconsOptions): IconContext {
       (platform) => options.default[platform] != null,
     ),
   };
+}
+
+function isPrototypeName(name: string): boolean {
+  return Reflect.has(Object.prototype, name);
 }
 
 function setFor(
@@ -58,7 +67,7 @@ function resolveSet(
   platform: IconPlatform,
 ): ResolvedIcon | undefined {
   const set = context.sets.get(prefix);
-  if (set == null) return undefined;
+  if (set == null || isPrototypeName(name)) return undefined;
   if (set.platforms?.includes(platform) !== false) return set.resolve(name);
   const fallback = context.defaults[platform];
   if (fallback == null) return undefined;
@@ -84,7 +93,7 @@ export function resolveIcon(
       platform,
     );
   const fallback = context.defaults[platform];
-  if (fallback == null) return undefined;
+  if (fallback == null || isPrototypeName(name)) return undefined;
   const aliased = context.aliases.get(name);
   if (aliased != null) {
     const target = aliased[fallback];

@@ -196,6 +196,66 @@ describe("resolveIcon", () => {
   });
 });
 
+describe("app aliases that share an sf name with a built-in", () => {
+  const custom = iconContext({
+    ...options,
+    aliases: {
+      brand: {
+        sf: "heart.fill",
+        lucide: "star",
+        "material-symbols": "star-rounded",
+      },
+    },
+  });
+
+  it("win over the built-in on every platform", () => {
+    expect(resolveIcon(custom, "brand", "ios")).toEqual({
+      kind: "symbol",
+      name: "heart.fill",
+    });
+    expect(resolveIcon(custom, "sf:heart.fill", "web")).toEqual(
+      resolveIcon(context, "lucide:star", "web"),
+    );
+    expect(resolveIcon(custom, "sf:heart.fill", "android")).toEqual(
+      resolveIcon(context, "material-symbols:star-rounded", "android"),
+    );
+    expect(resolveIcon(custom, "favorite", "web")).toEqual(
+      resolveIcon(context, "lucide:heart", "web"),
+    );
+  });
+});
+
+describe("prototype names", () => {
+  const names = ["__proto__", "constructor", "toString", "hasOwnProperty"];
+  const everyPlatform = ["ios", "android", "web"] as const;
+
+  it("aren't icon names on any platform", () => {
+    for (const name of names)
+      for (const platform of everyPlatform) {
+        expect(resolveIcon(context, name, platform)).toBeUndefined();
+        expect(resolveIcon(context, `sf:${name}`, platform)).toBeUndefined();
+        expect(
+          resolveIcon(context, `lucide:${name}`, platform),
+        ).toBeUndefined();
+      }
+  });
+
+  it("fail the build as a static name on every platform", () => {
+    for (const name of names)
+      expect(
+        iconProblems(context, [{ name, overrides: {}, where: "a" }]),
+      ).toEqual([
+        `Icon "${name}" doesn't resolve on ios, android, and web (a). Add an alias for it, set a per-platform override on the element, or add a set that covers ios, android, and web.`,
+      ]);
+  });
+
+  it("stay out of the registry", () => {
+    const uses = names.map((name) => ({ name, overrides: {}, where: "a" }));
+    for (const platform of everyPlatform)
+      expect(iconRegistry(context, uses, [], platform)).toEqual({});
+  });
+});
+
 describe("sf: names on the web", () => {
   it("resolve through the alias that names the symbol, in the web's default set", () => {
     expect(resolveIcon(context, "sf:heart.fill", "web")).toEqual(

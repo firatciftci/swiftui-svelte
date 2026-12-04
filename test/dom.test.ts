@@ -1028,7 +1028,12 @@ const probe = {
 };
 
 describe("the web host", () => {
-  const host = { root: "", base: "", server: null as ChildProcess | null };
+  const host = {
+    root: "",
+    base: "",
+    errors: "",
+    server: null as ChildProcess | null,
+  };
 
   beforeAll(async () => {
     const scratch = path.join(repository, "build");
@@ -1043,9 +1048,13 @@ describe("the web host", () => {
       writeFileSync(path.join(host.root, name), text);
     const server = spawn(process.execPath, ["serve.js"], {
       cwd: host.root,
-      stdio: ["ignore", "pipe", "inherit"],
+      stdio: ["ignore", "pipe", "pipe"],
     });
     host.server = server;
+    server.stderr.setEncoding("utf8");
+    server.stderr.on("data", (text: string) => {
+      host.errors += text;
+    });
     server.stdout.setEncoding("utf8");
     const [line] = (await once(server.stdout, "data")) as [string];
     host.base = line.trim();
@@ -1078,10 +1087,15 @@ describe("the web host", () => {
     expect(response.headers.get("x-app-hook")).toBeNull();
   }, 60_000);
 
-  it("stops on an icon name that isn't in the icon table while developing", async () => {
+  it("logs an icon name that isn't in the icon table while developing, draws nothing, and renders the rest of the route", async () => {
     const response = await fetch(new URL("/icons/unknown", host.base));
-    expect(response.status).toBe(500);
-    expect(await response.text()).not.toContain('<img src="x"');
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html).not.toContain('<img src="x"');
+    expect(html).toContain('data-testid="unknown"');
+    expect(html).toContain('<p data-testid="probe">');
+    expect(host.errors).toContain('sn-icon: "<img src=');
+    expect(host.errors).toContain("icons.include");
   }, 60_000);
 
   it("opens a deep link in its own tab after a request for another tab", async () => {

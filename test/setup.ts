@@ -9,6 +9,15 @@ Object.assign(globalThis, {
     {
       get: (_, key) =>
         typeof key === "string" ? { name: key.replace(/^sf:/, "") } : undefined,
+      getOwnPropertyDescriptor: (_, key) =>
+        typeof key === "string"
+          ? {
+              value: { name: key.replace(/^sf:/, "") },
+              configurable: true,
+              enumerable: true,
+              writable: true,
+            }
+          : undefined,
     },
   ),
 });

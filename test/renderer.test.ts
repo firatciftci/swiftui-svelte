@@ -1,5 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { IconName } from "@sveltenative/core/icons";
 import { move, protocol, withAnimation } from "@sveltenative/core";
 import { registerClasses } from "@sveltenative/core/renderer";
 import { toast } from "@sveltenative/core/sonner";
@@ -917,6 +918,28 @@ describe("icons", () => {
       await settle();
       expect(search?.attributes.has("icons")).toBe(false);
     } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("doesn't find prototype names in the icon table", async () => {
+    vi.stubGlobal("__sveltenativeIcons", {});
+    try {
+      iconFields.tokens = ["constructor", "__proto__"].map((icon) => ({
+        label: icon,
+        icon: icon as IconName,
+      }));
+      await render(IconFields);
+      const [search] = findAll("sn-search");
+      const table = search?.attributes.get("icons") as Record<string, unknown>;
+      expect(Object.keys(table)).toEqual(["constructor", "__proto__"]);
+      for (const key of ["constructor", "__proto__"])
+        expect(Object.getOwnPropertyDescriptor(table, key)?.value).toEqual({
+          name: undefined,
+          vector: undefined,
+        });
+    } finally {
+      iconFields.tokens = ["Plain"];
       vi.unstubAllGlobals();
     }
   });

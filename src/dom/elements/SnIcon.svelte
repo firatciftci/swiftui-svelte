@@ -29,7 +29,7 @@
     if (requested == null) return undefined;
     const found = iconOf(requested);
     if (found == null && dev)
-      throw new Error(
+      console.error(
         `sn-icon: "${requested}" isn't in the icon table. Add it to \`icons.include\` in svelteNativeWeb() when it's computed at run time.`,
       );
     return found;
