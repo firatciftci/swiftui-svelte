@@ -34,7 +34,7 @@ xcrun simctl launch --terminate-running-process booted com.example.SvelteHost -c
 
 Use it when you want to check one example without tapping through the Catalog tab.
 
-You can run the catalog in a browser with `pnpm vite --config example/vite.web.config.ts`, which serves the example app through `svelteNativeWeb()` from the same `example/src`. Each element without a web version shows a placeholder that names it. `pnpm test:dom` opens every catalog page in Chromium and WebKit and fails on a console error, a hydration mismatch, or a placeholder for an element that `src/dom/unsupported.json` doesn't list.
+You can run the catalog in a browser with `pnpm vite --config example/vite.web.config.ts`, which serves the example app through `svelteNativeWeb()` from the same `example/src`. Each element without a web version shows a placeholder that names it. `pnpm test:dom` opens every catalog page in Chromium and WebKit and fails on a console error, a hydration mismatch, or a placeholder for an element that `src/dom/unsupported.json` doesn't list. `pnpm test:dom` serves the test app on port 4173 and the catalog on port 4174; when you set `SN_DOM_PORT` to another port for the test app, the catalog moves to the next one up, so that parallel worktrees don't share servers.
 
 To load the bundle over the network, run `pnpm vite --host` and set `SVELTE_SOURCE` to the bundle's address when you launch a Debug build. In the simulator, that looks like this:
 

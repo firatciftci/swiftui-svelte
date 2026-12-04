@@ -2,8 +2,8 @@ import path from "node:path";
 import process from "node:process";
 import { defineConfig, devices } from "playwright/test";
 
-const port = 4173;
-const catalogPort = 4174;
+const port = Number(process.env.SN_DOM_PORT ?? 4173);
+const catalogPort = port + 1;
 process.env.SN_CATALOG_URL = `http://localhost:${String(catalogPort)}`;
 
 export default defineConfig({
