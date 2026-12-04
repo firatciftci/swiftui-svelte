@@ -15,6 +15,16 @@ function parsed(text: string): URL | null {
   }
 }
 
+function schemeOf(text: string): string | null {
+  let start = 0;
+  while (start < text.length && (text.codePointAt(start) ?? 0) <= 0x20)
+    start += 1;
+  const scheme = /^([a-z][\d+.a-z-]*):/i.exec(
+    text.slice(start).replaceAll(/[\t\n\r]/g, ""),
+  )?.[1];
+  return scheme == null ? null : `${scheme.toLowerCase()}:`;
+}
+
 function fileOf(blob: Blob): File {
   return blob instanceof File
     ? blob
@@ -33,8 +43,7 @@ export function sharedItems(item: unknown): SharedItems {
     const url = parsed(part);
     if (url != null && linkSchemes.has(url.protocol))
       shared.links.push(url.href);
-    else if (url == null || !scriptSchemes.has(url.protocol))
-      shared.texts.push(part);
+    else if (!scriptSchemes.has(schemeOf(part) ?? "")) shared.texts.push(part);
   }
   return shared;
 }

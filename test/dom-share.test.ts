@@ -27,6 +27,17 @@ describe("web share items", () => {
     });
   });
 
+  it("drops script URLs that the URL parser rejects", () => {
+    const shared = sharedItems([
+      "javascript://[/%0aalert(1)",
+      "\0 javascript://a b/%0aalert(1)",
+      "vbscript://[x",
+      "data://[x/<script>alert(1)</script>",
+      "Hello",
+    ]);
+    expect(shared).toEqual({ links: [], texts: ["Hello"], files: [] });
+  });
+
   it("copies nothing when only a script URL is left", () => {
     expect(copiedText(sharedItems("javascript:alert(1)"))).toBeNull();
   });

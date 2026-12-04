@@ -26,6 +26,7 @@
   } = $props();
 
   let canShare = $state(true);
+  let canCopy = $state(true);
   let copied = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -37,11 +38,12 @@
   const isUnavailable = $derived(
     canShare
       ? isEmpty(shareData(shared, subject, message, true))
-      : copyable == null,
+      : copyable == null || !canCopy,
   );
 
   $effect(() => {
     canShare = typeof navigator.share === "function";
+    canCopy = "clipboard" in navigator;
     return () => {
       clearTimeout(timer);
     };
@@ -87,7 +89,10 @@
       copy();
       return;
     }
-    void navigator.share(sendable).catch(() => {});
+    void navigator.share(sendable).catch((error: unknown) => {
+      if (!(error instanceof DOMException && error.name === "AbortError"))
+        copy();
+    });
   }
 </script>
 
@@ -96,8 +101,7 @@
   type="button"
   class={["sn-share", className]}
   {style}
-  disabled={isUnavailable}
-  {...modifiers.disabled(disabled)}
+  {...modifiers.disabled(isUnavailable || disabled)}
   data-testid={testid}
   onclick={share}
 >

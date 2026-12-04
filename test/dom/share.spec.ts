@@ -16,9 +16,9 @@ declare global {
 
 async function openShare(
   page: Page,
-  options: { webShare: boolean; files: boolean },
+  options: { webShare: boolean; files: boolean; rejection?: string },
 ): Promise<void> {
-  await page.addInitScript(({ webShare, files }) => {
+  await page.addInitScript(({ webShare, files, rejection }) => {
     Object.assign(globalThis, { shared: [], copied: [] });
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
@@ -40,6 +40,7 @@ async function openShare(
         writable: true,
         value: async ({ files: shared, ...data }: ShareData) => {
           await Promise.resolve();
+          if (rejection != null) throw new DOMException("No", rejection);
           globalThis.shared.push(
             shared == null
               ? data
@@ -144,6 +145,30 @@ test.describe("sn-share with the Web Share API", () => {
   });
 });
 
+test.describe("sn-share when the Web Share API fails", () => {
+  test("copies the item when sharing fails", async ({ page }) => {
+    await openShare(page, {
+      webShare: true,
+      files: true,
+      rejection: "NotAllowedError",
+    });
+    await page.getByTestId("share-text").click();
+    await expect(page.getByTestId("share-text")).toHaveText("Copied");
+    expect(await copied(page)).toEqual(["Buy milk"]);
+  });
+
+  test("copies nothing when the person cancels", async ({ page }) => {
+    await openShare(page, {
+      webShare: true,
+      files: true,
+      rejection: "AbortError",
+    });
+    await page.getByTestId("share-text").click();
+    await expect(page.getByTestId("share-text")).toHaveText("Share the list");
+    expect(await copied(page)).toEqual([]);
+  });
+});
+
 test.describe("sn-share without the Web Share API", () => {
   test("copies the link and says so", async ({ page }) => {
     await openShare(page, { webShare: false, files: false });
@@ -167,5 +192,16 @@ test.describe("sn-share without the Web Share API", () => {
     await expect(page.getByTestId("share-link")).toBeDisabled();
     await page.getByTestId("share-hostile-mixed").click();
     expect(await copied(page)).toEqual(["Hello"]);
+  });
+
+  test("stays disabled when a lock ends while nothing can be copied", async ({
+    page,
+  }) => {
+    await openShare(page, { webShare: false, files: false });
+    const button = page.getByTestId("share-link");
+    await page.getByTestId("lock").click();
+    await page.getByTestId("change-link").click();
+    await page.getByTestId("lock").click();
+    await expect(button).toBeDisabled();
   });
 });
