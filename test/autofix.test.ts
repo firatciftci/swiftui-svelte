@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { autofix, fix } from "@sveltenative/swiftui/autofix";
-import { serve } from "@sveltenative/swiftui/mcp";
+import { autofix, fix } from "@sveltenative/core/autofix";
+import { serve } from "@sveltenative/core/mcp";
 
 const repository = path.resolve(import.meta.dirname, "..");
 let app = "";
@@ -19,7 +19,7 @@ beforeAll(() => {
 
 export default {
   preprocess: [svelteNativePreprocess()],
-  compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
+  compilerOptions: { experimental: { customRenderer: "@sveltenative/core/renderer" } },
 };
 `,
   );

@@ -3,13 +3,13 @@ import { createRequire } from "node:module";
 import { flushSync } from "svelte";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FileShim } from "@sveltenative/swiftui/web/blob";
-import { handleOf as facadeOf } from "@sveltenative/swiftui/renderer";
+import type { FileShim } from "@sveltenative/core/web/blob";
+import { handleOf as facadeOf } from "@sveltenative/core/renderer";
 import {
   FileListShim,
   installFileHost,
   nativeFile,
-} from "@sveltenative/swiftui/web/blob";
+} from "@sveltenative/core/web/blob";
 import {
   CustomEventShim,
   DOMExceptionShim,
@@ -22,8 +22,8 @@ import {
   SubmitEventShim,
   ToggleEventShim,
   UIEventShim,
-} from "@sveltenative/swiftui/web/events";
-import { FormDataShim } from "@sveltenative/swiftui/web/fetch";
+} from "@sveltenative/core/web/events";
+import { FormDataShim } from "@sveltenative/core/web/fetch";
 import {
   byTestId,
   dispatch,

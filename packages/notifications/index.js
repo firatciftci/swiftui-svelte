@@ -1,3 +1,3 @@
-import { nativeModule } from "@sveltenative/swiftui/native";
+import { nativeModule } from "@sveltenative/core/native";
 
 export const notifications = nativeModule("notifications");

@@ -12,13 +12,8 @@ import process from "node:process";
 import { PassThrough } from "node:stream";
 import { parse } from "svelte/compiler";
 import { describe, expect, it, vi } from "vitest";
-import {
-  create,
-  names,
-  packageManager,
-  run,
-} from "@sveltenative/swiftui/create";
-import { sync } from "@sveltenative/swiftui/sync";
+import { create, names, packageManager, run } from "@sveltenative/core/create";
+import { sync } from "@sveltenative/core/sync";
 
 function project(config: string): string {
   const cache = path.resolve(import.meta.dirname, "../node_modules/.cache");
@@ -240,14 +235,12 @@ describe("the app template", () => {
     expect(read(directory, "README.md")).toContain(
       "npm install\nnpm run ios\n",
     );
-    expect(manifest.devDependencies["@sveltenative/swiftui"]).toBe(
-      `^${version}`,
-    );
+    expect(manifest.devDependencies["@sveltenative/core"]).toBe(`^${version}`);
     expect(manifest.devDependencies["@sveltenative/cli"]).toBe(`^${version}`);
     expect(read(directory, "AGENTS.md")).toContain("npx sveltenative fix");
     expect(JSON.parse(read(directory, ".vscode/settings.json"))).toEqual({
       "html.customData": [
-        "./node_modules/@sveltenative/swiftui/dist/html-data.json",
+        "./node_modules/@sveltenative/core/dist/html-data.json",
       ],
     });
     expect(JSON.parse(read(directory, ".mcp.json"))).toEqual({
@@ -259,7 +252,7 @@ describe("the app template", () => {
       "@sveltejs/mcp",
       "@sveltejs/vite-plugin-svelte",
       "@sveltenative/cli",
-      "@sveltenative/swiftui",
+      "@sveltenative/core",
       "eslint",
       "eslint-plugin-svelte",
       "svelte",
@@ -466,11 +459,11 @@ describe("sveltenative create in a terminal", () => {
     };
     expect(manifest.version).toBe(version);
     expect(manifest.dependencies).toEqual({
-      "@sveltenative/swiftui": "workspace:^",
+      "@sveltenative/core": "workspace:^",
     });
     expect(manifest.bin).toEqual({ sveltenative: "./index.js" });
     expect(read("packages/cli", "index.js")).toContain(
-      'import { run } from "@sveltenative/swiftui/create";',
+      'import { run } from "@sveltenative/core/create";',
     );
   });
 

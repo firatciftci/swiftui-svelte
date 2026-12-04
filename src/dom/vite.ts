@@ -110,7 +110,7 @@ export async function svelteNativeWeb({
         __SVELTENATIVE_DEV__: JSON.stringify(command === "serve"),
         __SVELTENATIVE_VERSION__: JSON.stringify(String(Date.now())),
       },
-      optimizeDeps: { exclude: ["@sveltenative/swiftui"] },
+      optimizeDeps: { exclude: ["@sveltenative/core"] },
       ssr: { noExternal: [/^@sveltenative\//] },
     }),
     configResolved(config) {

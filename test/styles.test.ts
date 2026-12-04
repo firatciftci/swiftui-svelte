@@ -355,7 +355,7 @@ describe("compileComponent", () => {
     });
     expect(result?.code).toContain("registerStyles(");
     expect(result?.code).toContain("registerInlineStyles(");
-    expect(result?.code).toContain(`import "@sveltenative/swiftui/style";`);
+    expect(result?.code).toContain(`import "@sveltenative/core/style";`);
     expect(result?.code).not.toContain("type=style");
     expect(warnings).toHaveLength(2);
   });

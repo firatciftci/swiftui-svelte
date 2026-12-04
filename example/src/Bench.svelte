@@ -1,7 +1,7 @@
 <script lang="ts">
   import { flushSync, onMount } from "svelte";
-  import { stats } from "@sveltenative/swiftui";
-  import { nativeModule } from "@sveltenative/swiftui/native";
+  import { stats } from "@sveltenative/core";
+  import { nativeModule } from "@sveltenative/core/native";
 
   const ROWS = 1000;
   const diagnostics = nativeModule("diagnostics");

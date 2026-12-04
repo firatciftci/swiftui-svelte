@@ -9,20 +9,20 @@ import type {
   DragState,
   ScrollState,
   Value,
-} from "@sveltenative/swiftui/signals-ir";
-import { placeExecution } from "@sveltenative/swiftui/placement";
+} from "@sveltenative/core/signals-ir";
+import { placeExecution } from "@sveltenative/core/placement";
 import {
   bound,
   clamp,
   interpolate,
   placed,
   time,
-} from "@sveltenative/swiftui/signals";
+} from "@sveltenative/core/signals";
 import {
   evaluate,
   EvaluationError,
   resting,
-} from "@sveltenative/swiftui/signals-ir";
+} from "@sveltenative/core/signals-ir";
 import {
   attribute,
   byTestId,
@@ -63,7 +63,7 @@ const inputs = {
 };
 
 const header =
-  '<script lang="ts">\n  import { clamp, drag, interpolate, scroll, time } from "@sveltenative/swiftui/signals";\n  import { env } from "@sveltenative/swiftui/env";\n  const card = drag();\n  const page = scroll();\n  let k = $state(3);\n';
+  '<script lang="ts">\n  import { clamp, drag, interpolate, scroll, time } from "@sveltenative/core/signals";\n  import { env } from "@sveltenative/core/env";\n  const card = drag();\n  const page = scroll();\n  let k = $state(3);\n';
 
 function place(
   script: string,
@@ -138,7 +138,7 @@ describe("the placement pass", () => {
     );
     expect(warnings).toEqual([]);
     expect(code).toContain(
-      'import { bound as __sveltenativeBound, placed as __sveltenativePlaced } from "@sveltenative/swiftui/signals";',
+      'import { bound as __sveltenativeBound, placed as __sveltenativePlaced } from "@sveltenative/core/signals";',
     );
     expect(code).toContain("const card = __sveltenativePlaced(drag());");
     expect(code).toContain(

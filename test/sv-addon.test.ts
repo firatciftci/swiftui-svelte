@@ -58,7 +58,7 @@ describe("the sv add-on", () => {
     expect(manifest.devDependencies["@sveltejs/kit"]).toBeDefined();
     expect(manifest.devDependencies).toMatchObject({
       "@sveltenative/cli": `^${version}`,
-      "@sveltenative/swiftui": `^${version}`,
+      "@sveltenative/core": `^${version}`,
       svelte: peerDependencies.svelte,
     });
     expect(read("native/src/App.svelte")).toContain("Welcome to WeatherApp");
@@ -67,7 +67,7 @@ describe("the sv add-on", () => {
     );
     expect(read("native/src/main.ts")).toContain("mountApp(App)");
     expect(read("native/svelte.config.js")).toContain(
-      '"@sveltenative/swiftui/renderer"',
+      '"@sveltenative/core/renderer"',
     );
     expect(read("native/vite.config.ts")).toContain(
       'outFile: "ios/WeatherApp/JavaScript/app.js"',
@@ -100,7 +100,7 @@ describe("the sv add-on", () => {
     expect(read("src/routes/+page.svelte")).not.toContain("<txt");
     expect(JSON.parse(read(".vscode/settings.json"))).toMatchObject({
       "html.customData": [
-        "./node_modules/@sveltenative/swiftui/dist/html-data.json",
+        "./node_modules/@sveltenative/core/dist/html-data.json",
       ],
     });
   }, 60_000);

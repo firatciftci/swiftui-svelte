@@ -1,8 +1,8 @@
 import { flushSync } from "svelte";
 import { compile } from "svelte/compiler";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseHtml } from "@sveltenative/swiftui/html";
-import { rewriteMarkup } from "@sveltenative/swiftui/preprocess";
+import { parseHtml } from "@sveltenative/core/html";
+import { rewriteMarkup } from "@sveltenative/core/preprocess";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import Action from "./components/features/Action.svelte";
 import Awaiting from "./components/features/Awaiting.svelte";
@@ -234,7 +234,7 @@ describe("features that need the DOM", () => {
     expect(rejects("<vstack bind:this={label}>Hi</vstack>")).toBe("");
     expect(() =>
       compile("<script>$host();</script>", {
-        experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
+        experimental: { customRenderer: "@sveltenative/core/renderer" },
       }),
     ).toThrow(
       "`$host()` can only be used inside custom element component instances",
@@ -548,7 +548,7 @@ describe("features that work", () => {
       ).toBe("<p>Hi</p>");
       expect(warn.mock.calls).toEqual([
         [
-          "src/Inbox.svelte:1:1: <svelte:head> renders nothing in a native app. To set a screen's title, use <sn-screen title> or useScreen() from @sveltenative/swiftui/kit.",
+          "src/Inbox.svelte:1:1: <svelte:head> renders nothing in a native app. To set a screen's title, use <sn-screen title> or useScreen() from @sveltenative/core/kit.",
         ],
       ]);
     } finally {

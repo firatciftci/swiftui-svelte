@@ -1,5 +1,5 @@
 {
-  "extends": "@sveltenative/swiftui/tsconfig",
+  "extends": "@sveltenative/core/tsconfig",
   "compilerOptions": { "rootDirs": [".", "./.sveltenative/types"] },
   "svelteOptions": { "namespace": "svelteNative" },
   "include": ["src", "*.ts", ".sveltenative/types"]

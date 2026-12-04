@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
-import { elements, modifiers } from "@sveltenative/swiftui/known";
+import { elements, modifiers } from "@sveltenative/core/known";
 import changelog from "../changelogithub.config.ts";
 import {
   colorAttributes,

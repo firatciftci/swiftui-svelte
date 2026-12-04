@@ -308,7 +308,7 @@ function extract(): Map<string, Snippet> {
 export default {
   preprocess: [svelteNativePreprocess()],
   compilerOptions: {
-    experimental: { async: true, customRenderer: "@sveltenative/swiftui/renderer" },
+    experimental: { async: true, customRenderer: "@sveltenative/core/renderer" },
   },
 };
 `,

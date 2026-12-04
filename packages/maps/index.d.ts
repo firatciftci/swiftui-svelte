@@ -1,4 +1,4 @@
-import type { NativeElement, ShapeStyle } from "@sveltenative/swiftui/elements";
+import type { NativeElement, ShapeStyle } from "@sveltenative/core/elements";
 
 /** The part of the world a map shows: its center, and how many degrees of latitude and longitude fit across it. */
 export type MapRegion = {
@@ -37,7 +37,7 @@ export type MapMarkerAttributes = {
   tint?: ShapeStyle;
 };
 
-declare module "@sveltenative/swiftui/elements" {
+declare module "@sveltenative/core/elements" {
   interface NativeElements {
     /** A MapKit `Map`: shows the region at `latitude` and `longitude`, with the `mapmarker` elements inside it. */
     mapview: NativeElement<MapViewAttributes, MapViewEvents>;

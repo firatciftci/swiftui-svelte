@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { withAnimation } from "@sveltenative/swiftui";
+  import { withAnimation } from "@sveltenative/core";
   import { state as shared } from "./state.svelte.ts";
 
   let isRingShown = $state(true);

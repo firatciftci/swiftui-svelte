@@ -182,7 +182,7 @@ export function inlineToken(text: string): {
     return {
       token: null,
       problems: [
-        `"${text}" wasn't compiled at build time, and the app doesn't include the style mapper. Import "@sveltenative/swiftui/style" in the app's entry file.`,
+        `"${text}" wasn't compiled at build time, and the app doesn't include the style mapper. Import "@sveltenative/core/style" in the app's entry file.`,
       ],
     };
   return {

@@ -25,7 +25,7 @@ __RUN__ ios
 
 ## Opening the app from a link
 
-The app registers the `__URL_SCHEME__` URL scheme, so a link such as `__URL_SCHEME__://items/2` opens it, and once the app renders `<Router />` from `@sveltenative/swiftui/kit`, the path after the scheme picks the screen. On a booted simulator, you can try a link like this:
+The app registers the `__URL_SCHEME__` URL scheme, so a link such as `__URL_SCHEME__://items/2` opens it, and once the app renders `<Router />` from `@sveltenative/core/kit`, the path after the scheme picks the screen. On a booted simulator, you can try a link like this:
 
 ```sh
 xcrun simctl openurl booted __URL_SCHEME__://items/2

@@ -48,7 +48,7 @@ async function build(
   );
   const { js } = compile(markup, {
     filename,
-    experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
+    experimental: { customRenderer: "@sveltenative/core/renderer" },
   });
   return { markup, js: js.code };
 }
@@ -177,7 +177,7 @@ describe("the Svelte language server", () => {
     const project = path.join(scratch, "editor");
     const data = path.join(
       project,
-      "node_modules/@sveltenative/swiftui/dist/html-data.json",
+      "node_modules/@sveltenative/core/dist/html-data.json",
     );
     mkdirSync(path.dirname(data), { recursive: true });
     mkdirSync(path.join(project, "src"));

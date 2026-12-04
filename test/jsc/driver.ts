@@ -1,4 +1,4 @@
-import { stats } from "@sveltenative/swiftui";
+import { stats } from "@sveltenative/core";
 import type { Row } from "./rows.svelte.ts";
 import { show } from "./rows.svelte.ts";
 

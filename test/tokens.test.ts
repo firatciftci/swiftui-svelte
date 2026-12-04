@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createServer } from "vite";
 import { describe, expect, it } from "vitest";
-import { sync } from "@sveltenative/swiftui/sync";
+import { sync } from "@sveltenative/core/sync";
 import { tailwind } from "../src/tailwind/vite.ts";
 
 const css = `@import "tailwindcss";

@@ -27,15 +27,15 @@ import { Buffer } from "node:buffer";
 import { createServer } from "node:http";
 import superjson from "superjson";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { onActive } from "@sveltenative/swiftui/app";
-import { connectQueryManagers } from "@sveltenative/swiftui/query";
+import { onActive } from "@sveltenative/core/app";
+import { connectQueryManagers } from "@sveltenative/core/query";
 import {
   createNavigator,
   updateEnvironment,
-} from "@sveltenative/swiftui/web/environment";
-import { createEventSource } from "@sveltenative/swiftui/web/eventsource";
-import { createFetch } from "@sveltenative/swiftui/web/fetch";
-import { installWebAPIs } from "@sveltenative/swiftui/web/index";
+} from "@sveltenative/core/web/environment";
+import { createEventSource } from "@sveltenative/core/web/eventsource";
+import { createFetch } from "@sveltenative/core/web/fetch";
+import { installWebAPIs } from "@sveltenative/core/web/index";
 
 async function listen(server: Server): Promise<string> {
   return new Promise((resolve) => {

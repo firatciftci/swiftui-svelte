@@ -9,8 +9,8 @@ import {
   it,
   vi,
 } from "vitest";
-import type { NativeNode } from "@sveltenative/swiftui/testing";
-import { cleanup, render } from "@sveltenative/swiftui/testing";
+import type { NativeNode } from "@sveltenative/core/testing";
+import { cleanup, render } from "@sveltenative/core/testing";
 import Books from "./Books.svelte";
 import Chat from "./Chat.svelte";
 import { chunks } from "./chat.ts";

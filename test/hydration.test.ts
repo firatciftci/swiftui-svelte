@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { SnapshotNode } from "@sveltenative/swiftui/snapshot";
-import type { MirrorNode } from "@sveltenative/swiftui/test-host";
-import { opcodes } from "@sveltenative/swiftui/protocol";
-import { encodeSnapshotCommit } from "@sveltenative/swiftui/snapshot";
+import type { SnapshotNode } from "@sveltenative/core/snapshot";
+import type { MirrorNode } from "@sveltenative/core/test-host";
+import { opcodes } from "@sveltenative/core/protocol";
+import { encodeSnapshotCommit } from "@sveltenative/core/snapshot";
 import {
   commits,
   find,

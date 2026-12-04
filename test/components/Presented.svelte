@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { present, Presenter } from "@sveltenative/swiftui/present";
+  import { present, Presenter } from "@sveltenative/core/present";
   import PresentedDialog from "./PresentedDialog.svelte";
   import { effects } from "./state.svelte.ts";
 

@@ -9,8 +9,8 @@ import {
   onMemoryWarning,
   onOpenURL,
   restorable,
-} from "@sveltenative/swiftui/app";
-import { createStorage } from "@sveltenative/swiftui/web/storage";
+} from "@sveltenative/core/app";
+import { createStorage } from "@sveltenative/core/web/storage";
 import { invocations } from "./bridge.ts";
 
 const cleanups: Array<() => void> = [];
@@ -24,7 +24,7 @@ afterEach(() => {
   phase("active");
 });
 
-describe("@sveltenative/swiftui/app", () => {
+describe("@sveltenative/core/app", () => {
   it("reports scene phase changes in order", () => {
     const seen: Array<string> = [];
     cleanups.push(

@@ -1,5 +1,5 @@
 {
-  "name": "@sveltenative/swiftui",
+  "name": "@sveltenative/core",
   "version": "0.0.0",
   "description": "Build iOS apps with Svelte 5, rendered as native SwiftUI views",
   "keywords": [
@@ -279,9 +279,9 @@
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-devtools-svelte": "0.11.1",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
-    "@sveltenative/swiftui-charts": "workspace:^",
-    "@sveltenative/swiftui-maps": "workspace:^",
-    "@sveltenative/swiftui-notifications": "workspace:^",
+    "@sveltenative/charts": "workspace:^",
+    "@sveltenative/maps": "workspace:^",
+    "@sveltenative/notifications": "workspace:^",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/svelte-form": "^1.33.6",
     "@tanstack/svelte-query": "^6.4.7",

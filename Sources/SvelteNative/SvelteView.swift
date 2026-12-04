@@ -363,13 +363,13 @@ private struct PhaseNotice: View {
     }
 
     private var hostDescription: String {
-        "This app's SvelteNative package is version \(SvelteRuntime.version) and uses protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
+        "This app's SvelteNative package is version \(SvelteRuntime.version) and uses protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/core from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
     }
 
     private var mismatchDescription: String {
         let bundle =
             if let identity = runtime.bundleIdentity {
-                "The JavaScript bundle comes from @sveltenative/swiftui \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
+                "The JavaScript bundle comes from @sveltenative/core \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
             } else {
                 "The JavaScript bundle uses bridge protocol \(runtime.store.bundleProtocolVersion.map(String.init) ?? "none")."
             }
@@ -379,12 +379,12 @@ private struct PhaseNotice: View {
     private var unresponsiveDescription: String {
         let bundle =
             if let identity = runtime.bundleIdentity {
-                "The bundle comes from @sveltenative/swiftui \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
+                "The bundle comes from @sveltenative/core \(identity.version) and uses bridge protocol \(identity.protocolVersion)."
             } else {
-                "The bundle doesn't say which @sveltenative/swiftui release built it."
+                "The bundle doesn't say which @sveltenative/core release built it."
             }
         return
-            "The JavaScript bundle didn't show \"\(component)\" within two seconds. \(bundle) This app's SvelteNative package is version \(SvelteRuntime.version) and uses bridge protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
+            "The JavaScript bundle didn't show \"\(component)\" within two seconds. \(bundle) This app's SvelteNative package is version \(SvelteRuntime.version) and uses bridge protocol \(NodeStore.protocolVersion). Install the same release of @sveltenative/core from npm and SvelteNative from Swift Package Manager, then rebuild the bundle."
     }
 }
 

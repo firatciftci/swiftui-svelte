@@ -65,7 +65,7 @@ export default defineConfig({
     __SVELTENATIVE_VERSION__: JSON.stringify("test"),
   },
   resolve: {
-    alias: [...appAliases, { find: "@sveltenative/swiftui", replacement: src }],
+    alias: [...appAliases, { find: "@sveltenative/core", replacement: src }],
     conditions: ["svelte-custom-renderer", "browser"],
   },
   test: {

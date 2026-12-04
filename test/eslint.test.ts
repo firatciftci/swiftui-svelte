@@ -1,6 +1,6 @@
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
-import { svelteNative } from "@sveltenative/swiftui/eslint";
+import { svelteNative } from "@sveltenative/core/eslint";
 
 describe("the ESLint preset", () => {
   it("flags browser globals that a native app doesn't have", async () => {
@@ -101,12 +101,12 @@ describe("the ESLint preset", () => {
       {
         line: 2,
         message:
-          "'globalThis.location' is restricted from being used. Use links.open from @sveltenative/swiftui/native to open a URL, and onOpenURL from @sveltenative/swiftui/app to handle one.",
+          "'globalThis.location' is restricted from being used. Use links.open from @sveltenative/core/native to open a URL, and onOpenURL from @sveltenative/core/app to handle one.",
       },
       {
         line: 3,
         message:
-          "'window.innerWidth' is restricted from being used. Use env.viewportWidth and env.viewportHeight from @sveltenative/swiftui/env instead.",
+          "'window.innerWidth' is restricted from being used. Use env.viewportWidth and env.viewportHeight from @sveltenative/core/env instead.",
       },
       {
         line: 4,
@@ -126,22 +126,22 @@ describe("the ESLint preset", () => {
       {
         line: 7,
         message:
-          "Use env.viewportWidth and env.viewportHeight from @sveltenative/swiftui/env instead.",
+          "Use env.viewportWidth and env.viewportHeight from @sveltenative/core/env instead.",
       },
       {
         line: 8,
         message:
-          "There are no DOM events in a Svelte Native app. Use handlers on elements, or the listeners in @sveltenative/swiftui/app, instead.",
+          "There are no DOM events in a Svelte Native app. Use handlers on elements, or the listeners in @sveltenative/core/app, instead.",
       },
       {
         line: 10,
         message:
-          "'navigator.geolocation' is restricted from being used. There's no location API built in. Call Core Location from a native module, made with nativeModule() from @sveltenative/swiftui/native.",
+          "'navigator.geolocation' is restricted from being used. There's no location API built in. Call Core Location from a native module, made with nativeModule() from @sveltenative/core/native.",
       },
       {
         line: 11,
         message:
-          "'window.open' is restricted from being used. Use links.open from @sveltenative/swiftui/native to open a URL.",
+          "'window.open' is restricted from being used. Use links.open from @sveltenative/core/native to open a URL.",
       },
     ]);
   });

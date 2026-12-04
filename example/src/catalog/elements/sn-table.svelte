@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { TableSort } from "@sveltenative/swiftui";
+  import type { TableSort } from "@sveltenative/core";
 
   const files = $state([
     { name: "Budget.numbers", kind: "Spreadsheet", size: 48 },

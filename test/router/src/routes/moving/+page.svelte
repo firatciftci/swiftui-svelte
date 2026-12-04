@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useScreen } from "@sveltenative/swiftui/kit";
+  import { useScreen } from "@sveltenative/core/kit";
   import type { PageProps } from "./$types";
 
   const { data }: PageProps = $props();

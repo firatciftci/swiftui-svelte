@@ -123,18 +123,18 @@ function bundleCheck(root: string, outFile: string): Check {
   if (info == null)
     return {
       status: "fail",
-      title: `The bundle at ${shown} doesn't say which @sveltenative/swiftui release built it.`,
+      title: `The bundle at ${shown} doesn't say which @sveltenative/core release built it.`,
       fix: "run npm run build.",
     };
   if (info.version !== version || info.protocol !== protocol)
     return {
       status: "fail",
-      title: `The bundle was built with @sveltenative/swiftui ${info.version} (protocol ${String(info.protocol)}), but the installed package is ${version} (protocol ${String(protocol)}).`,
+      title: `The bundle was built with @sveltenative/core ${info.version} (protocol ${String(info.protocol)}), but the installed package is ${version} (protocol ${String(protocol)}).`,
       fix: "run npm run build.",
     };
   return {
     status: "ok",
-    title: `The bundle at ${shown}, built with @sveltenative/swiftui ${version} (protocol ${String(protocol)})`,
+    title: `The bundle at ${shown}, built with @sveltenative/core ${version} (protocol ${String(protocol)})`,
   };
 }
 
@@ -300,7 +300,7 @@ function swiftCheck(swift: SwiftPackage | null): Check {
     : {
         status: "fail",
         title: `The Swift package resolves to ${swift.version}, but the npm package is ${version}.`,
-        fix: `run npm install -D @sveltenative/swiftui@${swift.version} to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
+        fix: `run npm install -D @sveltenative/core@${swift.version} to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
       };
 }
 

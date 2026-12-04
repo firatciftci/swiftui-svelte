@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { longpress } from "@sveltenative/swiftui/gestures";
-  import { useScreen } from "@sveltenative/swiftui/kit";
+  import { longpress } from "@sveltenative/core/gestures";
+  import { useScreen } from "@sveltenative/core/kit";
 
   const screen = useScreen();
   screen.title = "Hold";

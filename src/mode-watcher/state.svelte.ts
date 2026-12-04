@@ -1,4 +1,4 @@
-import { env } from "@sveltenative/swiftui/env";
+import { env } from "@sveltenative/core/env";
 
 export type UserPrefersMode = "light" | "dark" | "system";
 

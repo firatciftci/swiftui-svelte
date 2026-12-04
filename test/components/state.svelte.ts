@@ -1,5 +1,5 @@
 import { SvelteDate } from "svelte/reactivity";
-import type { SearchToken } from "@sveltenative/swiftui";
+import type { SearchToken } from "@sveltenative/core";
 
 export const iconFields: { tokens: Array<SearchToken> } = $state({
   tokens: [{ label: "Fruit", icon: "lucide:apple" }, "Plain"],

@@ -14,7 +14,7 @@ localStorage.setItem(
   }),
 );
 const { default: RouterTabs } = await import("./components/RouterTabs.svelte");
-const { page } = await import("@sveltenative/swiftui/kit/state");
+const { page } = await import("@sveltenative/core/kit/state");
 
 async function tick(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));

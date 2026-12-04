@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { toast, useSonner } from "@sveltenative/swiftui/sonner";
+import { toast, useSonner } from "@sveltenative/core/sonner";
 
 beforeEach(() => {
   vi.useFakeTimers();

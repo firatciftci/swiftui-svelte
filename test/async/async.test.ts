@@ -5,7 +5,7 @@ import {
   dispatch,
   mountComponent,
   settle,
-} from "@sveltenative/swiftui/test-host";
+} from "@sveltenative/core/test-host";
 import Loader from "./Loader.svelte";
 import Skipped from "./Skipped.svelte";
 

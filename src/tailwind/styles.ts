@@ -106,10 +106,9 @@ export function compileComponent({
     );
   if (lines.length > 0)
     lines.unshift(
-      `import { registerInlineStyles, registerStyles } from "@sveltenative/swiftui/renderer";`,
+      `import { registerInlineStyles, registerStyles } from "@sveltenative/core/renderer";`,
     );
-  if (usage?.dynamic === true)
-    lines.push(`import "@sveltenative/swiftui/style";`);
+  if (usage?.dynamic === true) lines.push(`import "@sveltenative/core/style";`);
   if (lines.length === 0) return;
   output.prepend(`${lines.join("\n")}\n`);
   return {

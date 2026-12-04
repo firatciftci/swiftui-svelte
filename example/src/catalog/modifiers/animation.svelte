@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { withAnimation } from "@sveltenative/swiftui";
+  import { withAnimation } from "@sveltenative/core";
 
   const items = $state([1, 2, 3]);
   let saved = $state(false);

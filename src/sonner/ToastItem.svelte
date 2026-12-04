@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { Color } from "@sveltenative/swiftui/elements";
-  import type { IconName } from "@sveltenative/swiftui/icons";
-  import { env } from "@sveltenative/swiftui/env";
-  import { platform } from "@sveltenative/swiftui/platform";
-  import { withAnimation } from "@sveltenative/swiftui/renderer";
+  import type { Color } from "@sveltenative/core/elements";
+  import type { IconName } from "@sveltenative/core/icons";
+  import { env } from "@sveltenative/core/env";
+  import { platform } from "@sveltenative/core/platform";
+  import { withAnimation } from "@sveltenative/core/renderer";
   import type { Position, ToastT, ToastType } from "./types.ts";
   import { toastStore } from "./state.svelte.ts";
 

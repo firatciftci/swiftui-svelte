@@ -1430,7 +1430,7 @@ function componentElements(
 function elementsAugmentation(elements: Array<string>): string {
   if (elements.length === 0) return "";
   return `
-declare module "@sveltenative/swiftui/elements" {
+declare module "@sveltenative/core/elements" {
 ${indent(block("interface NativeElements", elements, ""))}
 }
 `;
@@ -1477,12 +1477,12 @@ export function nativeTypes(
   ];
   const imports =
     elements.length === 0
-      ? `import type { NativeHandle } from "@sveltenative/swiftui/native";`
-      : `import type { NativeElement } from "@sveltenative/swiftui/elements";
-import type { NativeHandle, NativeTypes } from "@sveltenative/swiftui/native";`;
+      ? `import type { NativeHandle } from "@sveltenative/core/native";`
+      : `import type { NativeElement } from "@sveltenative/core/elements";
+import type { NativeHandle, NativeTypes } from "@sveltenative/core/native";`;
   const code = `${imports}
 
-declare module "@sveltenative/swiftui/native" {
+declare module "@sveltenative/core/native" {
 ${indent(sections.join("\n"))}
 }
 ${elementsAugmentation(elements)}`;

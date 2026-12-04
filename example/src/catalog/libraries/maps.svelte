@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { MapRegion } from "@sveltenative/swiftui-maps";
+  import type { MapRegion } from "@sveltenative/maps";
 
   const places = [
     { name: "Istanbul", latitude: 41.0082, longitude: 28.9784 },

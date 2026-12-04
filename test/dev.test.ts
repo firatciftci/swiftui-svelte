@@ -4,8 +4,8 @@ import {
   checkAttribute,
   checkElement,
   checkValue,
-} from "@sveltenative/swiftui/dev";
-import { elements, modifiers } from "@sveltenative/swiftui/known";
+} from "@sveltenative/core/dev";
+import { elements, modifiers } from "@sveltenative/core/known";
 import { byTestId, dispatch, mountComponent, settle } from "./bridge.ts";
 import Drawing from "./components/Drawing.svelte";
 import FontSize from "./components/FontSize.svelte";

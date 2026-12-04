@@ -3,8 +3,8 @@
     AnimationOptions,
     ShapeStyle,
     Transition,
-  } from "@sveltenative/swiftui/elements";
-  import { platform } from "@sveltenative/swiftui/platform";
+  } from "@sveltenative/core/elements";
+  import { platform } from "@sveltenative/core/platform";
   import Layer from "./Layer.svelte";
   import { store } from "./state.svelte.ts";
 

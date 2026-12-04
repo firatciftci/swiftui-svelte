@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { TextRange } from "@sveltenative/swiftui";
+  import type { TextRange } from "@sveltenative/core";
 
   let notes = $state("");
   let selection = $state<TextRange>({ start: 0, end: 0 });

@@ -1,7 +1,7 @@
 import { flushSync } from "svelte";
 import { beforeAll, expect, it } from "vitest";
-import { back, goto } from "@sveltenative/swiftui/kit/navigation";
-import { page } from "@sveltenative/swiftui/kit/state";
+import { back, goto } from "@sveltenative/core/kit/navigation";
+import { page } from "@sveltenative/core/kit/state";
 import type { MirrorNode } from "./bridge.ts";
 import { dispatch, find, findAll, mountComponent, reset } from "./bridge.ts";
 import RouterTabs from "./components/RouterTabs.svelte";

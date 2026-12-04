@@ -1,9 +1,9 @@
-# @sveltenative/swiftui-notifications
+# @sveltenative/notifications
 
 Notifications for [Svelte Native](https://github.com/sveltenative/sveltenative): permission, local and push notifications, and the notifications that arrive and the taps on them.
 
 ```ts
-import { notifications } from "@sveltenative/swiftui-notifications";
+import { notifications } from "@sveltenative/notifications";
 
 await notifications.requestPermission();
 await notifications.schedule({
@@ -13,4 +13,4 @@ await notifications.schedule({
 });
 ```
 
-The module and its types are exported by this package, and the `SvelteNativeNotifications` product of the SvelteNative Swift package implements it; install both at the same version as `@sveltenative/swiftui`.
+The module and its types are exported by this package, and the `SvelteNativeNotifications` product of the SvelteNative Swift package implements it; install both at the same version as `@sveltenative/core`.

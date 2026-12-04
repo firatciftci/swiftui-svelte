@@ -1,9 +1,9 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { DeviceList } from "@sveltenative/swiftui/ios";
-import { doctor } from "@sveltenative/swiftui/doctor";
-import { protocol, version } from "@sveltenative/swiftui/protocol";
+import type { DeviceList } from "@sveltenative/core/ios";
+import { doctor } from "@sveltenative/core/doctor";
+import { protocol, version } from "@sveltenative/core/protocol";
 
 const devices: DeviceList = {
   devices: {
@@ -159,7 +159,7 @@ describe("sveltenative doctor", () => {
       "✓ Node 24.1.0",
       "✓ Xcode 27.2",
       "✓ A simulator to run on: iPhone 18 Pro",
-      `✓ The bundle at ios/HelloApp/JavaScript/app.js, built with @sveltenative/swiftui ${version} (protocol ${String(protocol)})`,
+      `✓ The bundle at ios/HelloApp/JavaScript/app.js, built with @sveltenative/core ${version} (protocol ${String(protocol)})`,
       "✓ The bundle's folder is in the app's resources",
       `✓ The Swift package resolves to ${version}, the same as the npm package`,
     ]);
@@ -175,7 +175,7 @@ describe("sveltenative doctor", () => {
       `✗ The Swift package resolves to 0.1.0, but the npm package is ${version}.`,
     );
     expect(lines).toContain(
-      `  Fix: run npm install -D @sveltenative/swiftui@0.1.0 to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
+      `  Fix: run npm install -D @sveltenative/core@0.1.0 to match the Swift package, or update the Swift package to ${version} in Xcode's Package Dependencies (or from: in project.yml).`,
     );
   }, 60_000);
 
@@ -191,7 +191,7 @@ describe("sveltenative doctor", () => {
       }),
     );
     expect(stale.lines).toContain(
-      `✗ The bundle was built with @sveltenative/swiftui 0.0.9 (protocol 1), but the installed package is ${version} (protocol ${String(protocol)}).`,
+      `✗ The bundle was built with @sveltenative/core 0.0.9 (protocol 1), but the installed package is ${version} (protocol ${String(protocol)}).`,
     );
     const file = await report(
       app({

@@ -46,7 +46,7 @@ function check(namespace: string | null): Array<string> {
     `import { svelteNativePreprocess } from ${JSON.stringify(path.join(root, "src", "preprocess.ts"))};
 export default {
   preprocess: [svelteNativePreprocess()],
-  compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
+  compilerOptions: { experimental: { customRenderer: "@sveltenative/core/renderer" } },
 };
 `,
   );

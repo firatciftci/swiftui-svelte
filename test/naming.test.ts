@@ -6,7 +6,7 @@ import {
   elementValues,
   modifiers,
   sharedBindings,
-} from "@sveltenative/swiftui/known";
+} from "@sveltenative/core/known";
 import { load } from "../scripts/elements.ts";
 
 const pending = new Set<string>();

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   rewriteMarkup,
   svelteNativePreprocess,
-} from "@sveltenative/swiftui/preprocess";
+} from "@sveltenative/core/preprocess";
 import {
   byTestId,
   dispatch,
@@ -264,7 +264,7 @@ describe("bind: on elements", () => {
 function compiles(source: string): void {
   compile(source, {
     filename: "A.svelte",
-    experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
+    experimental: { customRenderer: "@sveltenative/core/renderer" },
   });
 }
 
@@ -291,7 +291,7 @@ describe("the bind: preprocess", () => {
       "A.svelte",
     );
     expect(rewritten?.code).toBe(
-      '<script lang="ts">import { bind as __sveltenativeBind } from "@sveltenative/swiftui/renderer";\n  let name = $state("");\n</script>\n\n<input value={name} {@attach __sveltenativeBind("value", (__sveltenativeValue) => {name = __sveltenativeValue;})} />\n',
+      '<script lang="ts">import { bind as __sveltenativeBind } from "@sveltenative/core/renderer";\n  let name = $state("");\n</script>\n\n<input value={name} {@attach __sveltenativeBind("value", (__sveltenativeValue) => {name = __sveltenativeValue;})} />\n',
     );
   });
 
@@ -313,7 +313,7 @@ describe("the bind: preprocess", () => {
         "A.svelte",
       )?.code ?? "";
     expect(code).toContain(
-      '<script>import { bind as __sveltenativeBind } from "@sveltenative/swiftui/renderer";</script>',
+      '<script>import { bind as __sveltenativeBind } from "@sveltenative/core/renderer";</script>',
     );
     expect(code).toContain(
       '<input value={(() => text)()} {@attach __sveltenativeBind("value", ((next) => (text = next.trim())))} />',

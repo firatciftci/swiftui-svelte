@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import "@sveltenative/swiftui";
-import { protocol, version } from "@sveltenative/swiftui/protocol";
+import "@sveltenative/core";
+import { protocol, version } from "@sveltenative/core/protocol";
 import { frame, native } from "./bridge.ts";
 
 it("runs the other frame callbacks when one throws", () => {

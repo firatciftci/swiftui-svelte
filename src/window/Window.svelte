@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { on } from "svelte/events";
-  import { env } from "@sveltenative/swiftui/env";
+  import { env } from "@sveltenative/core/env";
 
   type Handler = (event: Event) => void;
   type KeyHandler = (event: KeyboardEvent) => void;

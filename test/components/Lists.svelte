@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { move } from "@sveltenative/swiftui";
+  import { move } from "@sveltenative/core";
 
   const rows = $state(["A", "B", "C", "D"]);
   let picked = $state<string | number | null>(null);

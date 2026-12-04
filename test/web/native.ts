@@ -1,4 +1,4 @@
-import "@sveltenative/swiftui/host";
+import "@sveltenative/core/host";
 import type { Web } from "./suite.ts";
 import { runCases } from "./suite.ts";
 

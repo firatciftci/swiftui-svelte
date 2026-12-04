@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import { nativeModule } from "@sveltenative/swiftui/native";
+  import { nativeModule } from "@sveltenative/core/native";
 
   const { kind }: { kind: "sn-list" | "div" } = $props();
   const diagnostics = nativeModule("diagnostics");

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { env } from "@sveltenative/swiftui/env";
+  import { env } from "@sveltenative/core/env";
   import { effects } from "./state.svelte.ts";
 
   $effect(() => {

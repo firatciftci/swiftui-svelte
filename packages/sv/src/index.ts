@@ -204,7 +204,7 @@ export default defineAddon({
       return `${JSON.stringify(pkg, null, indent)}\n`;
     });
 
-    sv.devDependency("@sveltenative/swiftui", `^${manifest.version}`);
+    sv.devDependency("@sveltenative/core", `^${manifest.version}`);
     sv.devDependency("@sveltenative/cli", `^${manifest.version}`);
     sv.devDependency("svelte", manifest.peerDependencies.svelte);
     for (const tool of tools) {

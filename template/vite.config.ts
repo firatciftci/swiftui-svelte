@@ -1,5 +1,5 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { svelteNative } from "@sveltenative/swiftui/vite";
+import { svelteNative } from "@sveltenative/core/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({

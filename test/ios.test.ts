@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ios, pickSimulator } from "@sveltenative/swiftui/ios";
+import { ios, pickSimulator } from "@sveltenative/core/ios";
 
 const devices = {
   devices: {

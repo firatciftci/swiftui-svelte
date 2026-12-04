@@ -251,13 +251,13 @@ importers:
       '@sveltejs/vite-plugin-svelte':
         specifier: 7.3.1
         version: 7.3.1(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@26.6.6)(jiti@2.7.0)(yaml@2.9.1))
-      '@sveltenative/swiftui-charts':
+      '@sveltenative/charts':
         specifier: workspace:^
         version: link:packages/charts
-      '@sveltenative/swiftui-maps':
+      '@sveltenative/maps':
         specifier: workspace:^
         version: link:packages/maps
-      '@sveltenative/swiftui-notifications':
+      '@sveltenative/notifications':
         specifier: workspace:^
         version: link:packages/notifications
       '@tailwindcss/vite':
@@ -449,25 +449,25 @@ importers:
 
   packages/charts:
     devDependencies:
-      '@sveltenative/swiftui':
+      '@sveltenative/core':
         specifier: workspace:^
         version: link:../..
 
   packages/cli:
     dependencies:
-      '@sveltenative/swiftui':
+      '@sveltenative/core':
         specifier: workspace:^
         version: link:../..
 
   packages/maps:
     devDependencies:
-      '@sveltenative/swiftui':
+      '@sveltenative/core':
         specifier: workspace:^
         version: link:../..
 
   packages/notifications:
     devDependencies:
-      '@sveltenative/swiftui':
+      '@sveltenative/core':
         specifier: workspace:^
         version: link:../..
 

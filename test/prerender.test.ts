@@ -4,19 +4,19 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { build } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
-import type { SnapshotNode } from "@sveltenative/swiftui/snapshot";
-import { prerender } from "@sveltenative/swiftui/prerender";
-import { protocol } from "@sveltenative/swiftui/protocol";
+import type { SnapshotNode } from "@sveltenative/core/snapshot";
+import { prerender } from "@sveltenative/core/prerender";
+import { protocol } from "@sveltenative/core/protocol";
 import {
   formatSnapshot,
   parseSnapshot,
   parseSnapshotCommit,
-} from "@sveltenative/swiftui/snapshot";
-import { svelteNative } from "@sveltenative/swiftui/vite";
+} from "@sveltenative/core/snapshot";
+import { svelteNative } from "@sveltenative/core/vite";
 
 const entry = "test/prerender/main.ts";
 const alias = {
-  "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+  "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
 };
 
 async function bundle(): Promise<string> {

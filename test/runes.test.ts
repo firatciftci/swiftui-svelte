@@ -3,7 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { build } from "vite";
 import { afterAll, describe, expect, it } from "vitest";
-import { svelteNative } from "@sveltenative/swiftui/vite";
+import { svelteNative } from "@sveltenative/core/vite";
 
 const fixtures = path.resolve(import.meta.dirname, "../build/runes");
 
@@ -37,7 +37,7 @@ async function buildWith(
       build: { write: false },
       resolve: {
         alias: {
-          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+          "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
         },
       },
     });
@@ -52,7 +52,7 @@ async function buildWith(
 
 function app(component: string): Record<string, string> {
   return {
-    "main.ts": `import { mountApp } from "@sveltenative/swiftui";\nimport View from ${JSON.stringify(component)};\n\nmountApp(View);\n`,
+    "main.ts": `import { mountApp } from "@sveltenative/core";\nimport View from ${JSON.stringify(component)};\n\nmountApp(View);\n`,
   };
 }
 

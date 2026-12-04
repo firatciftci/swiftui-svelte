@@ -458,7 +458,7 @@ jobs:
 
       - name: Add a native app to new SvelteKit projects
         run: |
-          tarball="$(ls "$PWD"/build/sv/sveltenative-swiftui-[0-9]*.tgz)"
+          tarball="$(ls "$PWD"/build/sv/sveltenative-core-[0-9]*.tgz)"
           cli="$(ls "$PWD"/build/sv/sveltenative-cli-*.tgz)"
           addon="$PWD/packages/sv"
           sv="$PWD/node_modules/.bin/sv"
@@ -468,7 +468,7 @@ jobs:
             "$sv" add "file:$addon=name:Weather" --cwd "$template-app" --no-git-check --no-download-check --no-install < /dev/null
             (
               cd "$template-app"
-              npm pkg set "devDependencies.@sveltenative/swiftui=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli"
+              npm pkg set "devDependencies.@sveltenative/core=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli"
               npm install --no-audit --no-fund
               npm run build
               npm run check
@@ -529,12 +529,12 @@ jobs:
 
       - name: Create an app
         run: |
-          tarball="$(ls "$PWD"/build/template/sveltenative-swiftui-[0-9]*.tgz)"
+          tarball="$(ls "$PWD"/build/template/sveltenative-core-[0-9]*.tgz)"
           cli="$(ls "$PWD"/build/template/sveltenative-cli-*.tgz)"
           cd build/template
           npx --yes --package "$tarball" --package "$cli" sveltenative create hello-app
           cd hello-app
-          npm pkg set "devDependencies.@sveltenative/swiftui=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli"
+          npm pkg set "devDependencies.@sveltenative/core=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli"
           npm install --no-audit --no-fund
 
       - name: Type-check a new route before the first build
@@ -619,13 +619,13 @@ jobs:
       - name: Create apps with the other layouts and with tests
         if: matrix.device == 'iPhone'
         run: |
-          tarball="$(ls "$PWD"/build/template/sveltenative-swiftui-[0-9]*.tgz)"
+          tarball="$(ls "$PWD"/build/template/sveltenative-core-[0-9]*.tgz)"
           cli="$(ls "$PWD"/build/template/sveltenative-cli-*.tgz)"
           cd build/template
           npx --yes --package "$tarball" --package "$cli" sveltenative create smörgås --layout tabs --tests < /dev/null
           npx --yes --package "$tarball" --package "$cli" sveltenative create 2048-game --layout split --tests
           for app in smörgås 2048-game; do
-            (cd "$app" && npm pkg set "devDependencies.@sveltenative/swiftui=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli" && npm install --no-audit --no-fund && npm run build && npm run verify)
+            (cd "$app" && npm pkg set "devDependencies.@sveltenative/core=file:$tarball" "devDependencies.@sveltenative/cli=file:$cli" && npm install --no-audit --no-fund && npm run build && npm run verify)
           done
           test -f smörgås/ios/Smorgas.xcodeproj/project.pbxproj
           test -f 2048-game/ios/Game2048.xcodeproj/project.pbxproj

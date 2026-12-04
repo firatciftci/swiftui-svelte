@@ -1,5 +1,5 @@
 import type { Pathname, RouteId, RouteParams } from "$app/types";
-import { resolve } from "@sveltenative/swiftui/kit/paths";
+import { resolve } from "@sveltenative/core/kit/paths";
 
 export const paths: Array<string> = [
   resolve("/items/[id]", { id: "2" }),

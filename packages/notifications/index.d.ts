@@ -1,4 +1,4 @@
-import type { NativeModule } from "@sveltenative/swiftui/native";
+import type { NativeModule } from "@sveltenative/core/native";
 
 /** Whether the person lets the app show notifications: `granted`, `denied`, `provisional` for quiet delivery to Notification Center, `ephemeral` for an App Clip, or `notDetermined` before the app asks. */
 export type NotificationPermission =
@@ -61,7 +61,7 @@ export type NotificationsModule = {
 /** The `notifications` module, which `SvelteNotifications.module` registers in Swift. */
 export declare const notifications: NativeModule<"notifications">;
 
-declare module "@sveltenative/swiftui/native" {
+declare module "@sveltenative/core/native" {
   interface NativeModules {
     notifications: NotificationsModule;
   }

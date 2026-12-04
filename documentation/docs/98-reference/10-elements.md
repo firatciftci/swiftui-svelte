@@ -945,7 +945,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
 ```svelte
 <script lang="ts">
   import { untrack } from "svelte";
-  import { withAnimation } from "@sveltenative/swiftui";
+  import { withAnimation } from "@sveltenative/core";
 
   const tiles = ["One", "Two", "Three"];
   const colors = [
@@ -1477,7 +1477,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 
 ```svelte
 <script lang="ts">
-  import { move } from "@sveltenative/swiftui";
+  import { move } from "@sveltenative/core";
 
   let tasks = $state([
     "Write",
@@ -1536,7 +1536,7 @@ A `Table`: rows of data in columns with headers, which the user can select and s
 
 ```svelte
 <script lang="ts">
-  import type { TableSort } from "@sveltenative/swiftui";
+  import type { TableSort } from "@sveltenative/core";
 
   const files = $state([
     { name: "Budget.numbers", kind: "Spreadsheet", size: 48 },
@@ -2769,7 +2769,7 @@ A `TextEditor`: an editable area for many lines of text that scrolls. Give it a 
 
 ```svelte
 <script lang="ts">
-  import type { TextRange } from "@sveltenative/swiftui";
+  import type { TextRange } from "@sveltenative/core";
 
   let notes = $state("");
   let selection = $state<TextRange>({ start: 0, end: 0 });

@@ -4,9 +4,9 @@
     "types": [
       "vite",
       "vite/client",
-      "@sveltenative/swiftui-charts",
-      "@sveltenative/swiftui-maps",
-      "@sveltenative/swiftui-notifications"
+      "@sveltenative/charts",
+      "@sveltenative/maps",
+      "@sveltenative/notifications"
     ]
   },
   "include": ["./**/*.test-d.ts", "../src/globals.d.ts"]

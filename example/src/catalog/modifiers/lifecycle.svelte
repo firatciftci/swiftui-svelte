@@ -1,7 +1,7 @@
 <script lang="ts">
   import { SvelteSet } from "svelte/reactivity";
-  import type { ReservedRegion } from "@sveltenative/swiftui";
-  import { env } from "@sveltenative/swiftui/env";
+  import type { ReservedRegion } from "@sveltenative/core";
+  import { env } from "@sveltenative/core/env";
 
   const rows = Array.from({ length: 40 }, (_, index) => index + 1);
   let width = $state(0);

@@ -1,7 +1,7 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { Environment } from "@sveltenative/swiftui/env";
-import { env } from "@sveltenative/swiftui/env";
+import type { Environment } from "@sveltenative/core/env";
+import { env } from "@sveltenative/core/env";
 import { byTestId, mountComponent, reset, settle } from "./bridge.ts";
 import Env from "./components/Env.svelte";
 import { effects } from "./components/state.svelte.ts";
@@ -34,7 +34,7 @@ afterEach(async () => {
   await host(defaults);
 });
 
-describe("@sveltenative/swiftui/env", () => {
+describe("@sveltenative/core/env", () => {
   it("starts with the host's values", () => {
     expect(text("scheme")).toBe("light");
     expect(text("size")).toBe("large");

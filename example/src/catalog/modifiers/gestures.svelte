@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { longpress } from "@sveltenative/swiftui/gestures";
-  import { drag as dragSignal } from "@sveltenative/swiftui/signals";
+  import { longpress } from "@sveltenative/core/gestures";
+  import { drag as dragSignal } from "@sveltenative/core/signals";
 
   const knob = dragSignal({ release: "bouncy" });
   let touches = $state<Array<string>>([]);

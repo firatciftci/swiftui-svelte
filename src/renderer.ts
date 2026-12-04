@@ -3861,7 +3861,7 @@ globalThis.__svelteMount = (mountId, name, json) => {
   }
   if (hosted !== protocol) {
     console.warn(
-      `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package uses protocol ${hosted}. Install the same release of @sveltenative/swiftui from npm and SvelteNative from Swift Package Manager, then rebuild the bundle.`,
+      `This bundle uses bridge protocol ${protocol}, but the app's SvelteNative package uses protocol ${hosted}. Install the same release of @sveltenative/core from npm and SvelteNative from Swift Package Manager, then rebuild the bundle.`,
     );
     return;
   }

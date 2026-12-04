@@ -109,7 +109,7 @@ async function canCompile(file: string): Promise<boolean> {
       runes: true,
       experimental: {
         async: true,
-        customRenderer: "@sveltenative/swiftui/renderer",
+        customRenderer: "@sveltenative/core/renderer",
       },
     });
     return true;

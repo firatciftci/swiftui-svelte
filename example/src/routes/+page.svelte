@@ -1,8 +1,8 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { tick } from "svelte";
-  import { move } from "@sveltenative/swiftui";
-  import { useScreen } from "@sveltenative/swiftui/kit";
+  import { move } from "@sveltenative/core";
+  import { useScreen } from "@sveltenative/core/kit";
   import { addTodo, removeTodo, todos } from "../todos.svelte";
 
   let draft = $state("");

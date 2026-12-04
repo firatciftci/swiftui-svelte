@@ -1,4 +1,4 @@
-import { mountApp } from "@sveltenative/swiftui";
+import { mountApp } from "@sveltenative/core";
 import App from "./App.svelte";
 import Bench from "./Bench.svelte";
 

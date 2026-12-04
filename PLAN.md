@@ -74,10 +74,10 @@ Items marked _(maintainer)_ need the maintainer to do them: an iPhone connected 
 
 ## M3. Svelte integration and ergonomics
 
-- [x] Bindable components in `@sveltenative/swiftui/components` (`TextField`, `Toggle`, `Picker`, `Slider`, `Stepper`, `DatePicker`, `TabView`, `Sheet`, and others), so `bind:value`, `bind:checked`, `bind:selection`, and `bind:presented` work
+- [x] Bindable components in `@sveltenative/core/components` (`TextField`, `Toggle`, `Picker`, `Slider`, `Stepper`, `DatePicker`, `TabView`, `Sheet`, and others), so `bind:value`, `bind:checked`, `bind:selection`, and `bind:presented` work
 - [x] Transitions: `transition`, `in`, and `out` attributes map to SwiftUI transitions (`opacity`, `scale`, `slide`, `move`, `push`, and combinations), with `animation` options (`spring`, `easeInOut`, duration, and bounce)
 - [x] Per-update animation: a `withAnimation(fn, options)` helper that animates the next commit
-- [x] A reactive environment module, `@sveltenative/swiftui/env`, with the color scheme, Dynamic Type size, locale, layout direction, size class, scene phase, safe area insets, reduce motion, and keyboard height
+- [x] A reactive environment module, `@sveltenative/core/env`, with the color scheme, Dynamic Type size, locale, layout direction, size class, scene phase, safe area insets, reduce motion, and keyboard height
 - [x] App lifecycle events: active, inactive, background, memory warning, and open URL
 - [x] Focus management: a `focused` attribute, plus `focus()` and `blur()` methods through a ref helper
 - [x] Element refs: Svelte rejects `bind:this` in custom renderer components, so `ref()` attachments provide `focus`, `blur`, `scrollIntoView`, `scrollTo`, and `measure`

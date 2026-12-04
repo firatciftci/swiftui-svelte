@@ -6,9 +6,9 @@
     "lib": ["es2024", "dom"],
     "types": [
       "vite/client",
-      "@sveltenative/swiftui-charts",
-      "@sveltenative/swiftui-maps",
-      "@sveltenative/swiftui-notifications"
+      "@sveltenative/charts",
+      "@sveltenative/maps",
+      "@sveltenative/notifications"
     ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -20,16 +20,16 @@
     "skipLibCheck": true,
     "rootDirs": [".", "./.sveltenative/types"],
     "paths": {
-      "@sveltenative/swiftui": ["./src/index.ts"],
-      "@sveltenative/swiftui/html": ["./src/html/index.ts"],
-      "@sveltenative/swiftui/icons": ["./src/icons/index.ts"],
-      "@sveltenative/swiftui/kit": ["./src/kit/index.ts"],
-      "@sveltenative/swiftui/present": ["./src/present/index.ts"],
-      "@sveltenative/swiftui/sonner": ["./src/sonner/index.ts"],
-      "@sveltenative/swiftui/mode-watcher": ["./src/mode-watcher/index.ts"],
-      "@sveltenative/swiftui/tailwind": ["./src/tailwind/vite.ts"],
-      "@sveltenative/swiftui/web": ["./src/dom/vite.ts"],
-      "@sveltenative/swiftui/*": ["./src/*.ts"]
+      "@sveltenative/core": ["./src/index.ts"],
+      "@sveltenative/core/html": ["./src/html/index.ts"],
+      "@sveltenative/core/icons": ["./src/icons/index.ts"],
+      "@sveltenative/core/kit": ["./src/kit/index.ts"],
+      "@sveltenative/core/present": ["./src/present/index.ts"],
+      "@sveltenative/core/sonner": ["./src/sonner/index.ts"],
+      "@sveltenative/core/mode-watcher": ["./src/mode-watcher/index.ts"],
+      "@sveltenative/core/tailwind": ["./src/tailwind/vite.ts"],
+      "@sveltenative/core/web": ["./src/dom/vite.ts"],
+      "@sveltenative/core/*": ["./src/*.ts"]
     }
   },
   "svelteOptions": { "namespace": "svelteNative" },

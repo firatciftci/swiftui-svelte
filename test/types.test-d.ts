@@ -6,9 +6,9 @@ import type {
   NativeElement,
   NativeElements,
   ScrollGeometry,
-} from "@sveltenative/swiftui/elements";
-import type { WEIGHTS } from "@sveltenative/swiftui/tailwind/utilities";
-import { platform } from "@sveltenative/swiftui/platform";
+} from "@sveltenative/core/elements";
+import type { WEIGHTS } from "@sveltenative/core/tailwind/utilities";
+import { platform } from "@sveltenative/core/platform";
 
 type Txt = MarkupElements["p"];
 type CheckboxInput = Extract<NativeElements["input"], { type: "checkbox" }>;

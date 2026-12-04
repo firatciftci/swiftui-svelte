@@ -9,7 +9,7 @@ import {
   markupElements,
   modifiers,
   sharedBindings,
-} from "@sveltenative/swiftui/known";
+} from "@sveltenative/core/known";
 import removed from "./removed-names.json" with { type: "json" };
 
 const root = path.resolve(import.meta.dirname, "..");

@@ -1,13 +1,13 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { move, protocol, withAnimation } from "@sveltenative/swiftui";
-import { registerClasses } from "@sveltenative/swiftui/renderer";
-import { toast } from "@sveltenative/swiftui/sonner";
+import { move, protocol, withAnimation } from "@sveltenative/core";
+import { registerClasses } from "@sveltenative/core/renderer";
+import { toast } from "@sveltenative/core/sonner";
 import {
   BlobShim,
   FileShim,
   installFileHost,
-} from "@sveltenative/swiftui/web/blob";
+} from "@sveltenative/core/web/blob";
 import {
   animations,
   byTestId,

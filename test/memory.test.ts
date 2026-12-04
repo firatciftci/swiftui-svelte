@@ -1,6 +1,6 @@
 import { flushSync } from "svelte";
 import { expect, it } from "vitest";
-import { stats } from "@sveltenative/swiftui";
+import { stats } from "@sveltenative/core";
 import { mountComponent, native, settle } from "./bridge.ts";
 import Rows from "./components/Rows.svelte";
 

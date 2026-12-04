@@ -1,5 +1,5 @@
-import { useNativeEncoding } from "@sveltenative/swiftui/web/encoding";
-import { createStorage } from "@sveltenative/swiftui/web/storage";
+import { useNativeEncoding } from "@sveltenative/core/web/encoding";
+import { createStorage } from "@sveltenative/core/web/storage";
 import { installBridge } from "./bridge.ts";
 
 installBridge();

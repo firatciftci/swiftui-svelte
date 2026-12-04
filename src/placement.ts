@@ -58,8 +58,8 @@ type Reference = {
 
 export type Warning = { offset: number; message: string };
 
-export const signalsModule = "@sveltenative/swiftui/signals";
-const environmentModule = "@sveltenative/swiftui/env";
+export const signalsModule = "@sveltenative/core/signals";
+const environmentModule = "@sveltenative/core/env";
 const boundHelper = "__sveltenativeBound";
 const placedHelper = "__sveltenativePlaced";
 

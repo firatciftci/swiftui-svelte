@@ -23,7 +23,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Run `npm ls @sveltenative/swiftui @sveltenative/cli svelte vite` and paste the output, then add your Xcode version and the iOS version of the device or simulator.
+      description: Run `npm ls @sveltenative/core @sveltenative/cli svelte vite` and paste the output, then add your Xcode version and the iOS version of the device or simulator.
       render: text
     validations:
       required: true

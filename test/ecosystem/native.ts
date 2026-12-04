@@ -1,4 +1,4 @@
-import { mountApp } from "@sveltenative/swiftui";
+import { mountApp } from "@sveltenative/core";
 import Books from "./Books.svelte";
 import Chat from "./Chat.svelte";
 import Form from "./Form.svelte";

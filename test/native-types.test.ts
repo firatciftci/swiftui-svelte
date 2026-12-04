@@ -99,8 +99,8 @@ enum Module {
 `.replaceAll("\\`", "`");
 
 const usage = `import type { SvelteHTMLElements } from "svelte/elements";
-import { isNativeError, nativeModule } from "@sveltenative/swiftui/native";
-import type { NativeTypes } from "@sveltenative/swiftui/native";
+import { isNativeError, nativeModule } from "@sveltenative/core/native";
+import type { NativeTypes } from "@sveltenative/core/native";
 
 const camera = nativeModule("camera");
 const photo: NativeTypes.Photo = await camera.take("Sepia", 2);
@@ -150,8 +150,8 @@ const options: ts.CompilerOptions = {
   lib: ["lib.es2024.d.ts", "lib.dom.d.ts", "lib.esnext.disposable.d.ts"],
   types: [],
   paths: {
-    "@sveltenative/swiftui/native": [path.join(source, "native.ts")],
-    "@sveltenative/swiftui/elements": [path.join(source, "elements.ts")],
+    "@sveltenative/core/native": [path.join(source, "native.ts")],
+    "@sveltenative/core/elements": [path.join(source, "elements.ts")],
     "svelte/elements": [
       path.resolve(import.meta.dirname, "../node_modules/svelte/elements.d.ts"),
     ],

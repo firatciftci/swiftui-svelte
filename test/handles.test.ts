@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 import { flushSync } from "svelte";
 import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { elements, markupElements } from "@sveltenative/swiftui/known";
-import renderer from "@sveltenative/swiftui/renderer";
+import { elements, markupElements } from "@sveltenative/core/known";
+import renderer from "@sveltenative/core/renderer";
 import {
   byTestId,
   dispatch,

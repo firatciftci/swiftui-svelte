@@ -1,5 +1,5 @@
 {
-  "name": "@sveltenative/swiftui-maps",
+  "name": "@sveltenative/maps",
   "version": "0.0.0",
   "description": "MapKit elements for Svelte Native",
   "keywords": [
@@ -33,9 +33,9 @@
     "index.js"
   ],
   "peerDependencies": {
-    "@sveltenative/swiftui": "workspace:^"
+    "@sveltenative/core": "workspace:^"
   },
   "devDependencies": {
-    "@sveltenative/swiftui": "workspace:^"
+    "@sveltenative/core": "workspace:^"
   }
 }

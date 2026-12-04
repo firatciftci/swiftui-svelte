@@ -1,9 +1,9 @@
 import { flushSync } from "svelte";
 import { expect, it, vi } from "vitest";
-import type { HandleClientError } from "@sveltenative/swiftui/kit";
-import { Router } from "@sveltenative/swiftui/kit";
-import { goto } from "@sveltenative/swiftui/kit/navigation";
-import { page } from "@sveltenative/swiftui/kit/state";
+import type { HandleClientError } from "@sveltenative/core/kit";
+import { Router } from "@sveltenative/core/kit";
+import { goto } from "@sveltenative/core/kit/navigation";
+import { page } from "@sveltenative/core/kit/state";
 import { byTestId, findAll, mountComponent, reset } from "./bridge.ts";
 
 const started = Promise.withResolvers<void>();

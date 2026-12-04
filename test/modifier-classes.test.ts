@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modifierClasses, modifiers } from "@sveltenative/swiftui/known";
+import { modifierClasses, modifiers } from "@sveltenative/core/known";
 import { parseDeclarations } from "../src/tailwind/css-declarations.ts";
 import { styleRules } from "../src/tailwind/css-rules.ts";
 import { composed } from "../src/tailwind/runtime.ts";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { env } from "@sveltenative/swiftui/env";
+  import { env } from "@sveltenative/core/env";
   import { language } from "./language.svelte";
   import { m } from "./paraglide/messages.js";
   import { isLocale } from "./paraglide/runtime.js";

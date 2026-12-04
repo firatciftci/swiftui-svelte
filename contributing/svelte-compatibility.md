@@ -8,7 +8,7 @@ Svelte Native compiles every component in Svelte 5 runes mode, including the com
 
 ## `<svelte:head>`
 
-`<svelte:head>` renders nothing, because an app has no document head, and packages that write meta tags still compile; to set a screen's title, use `<sn-screen title>` or `useScreen()` from `@sveltenative/swiftui/kit`.
+`<svelte:head>` renders nothing, because an app has no document head, and packages that write meta tags still compile; to set a screen's title, use `<sn-screen title>` or `useScreen()` from `@sveltenative/core/kit`.
 
 ## `<svelte:document>`, `<svelte:body>`, and DOM-only `<svelte:window>` features
 

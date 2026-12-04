@@ -1,5 +1,5 @@
 {
-  "name": "@sveltenative/swiftui-charts",
+  "name": "@sveltenative/charts",
   "version": "0.0.0",
   "description": "Swift Charts elements for Svelte Native",
   "keywords": [
@@ -32,9 +32,9 @@
     "index.js"
   ],
   "peerDependencies": {
-    "@sveltenative/swiftui": "workspace:^"
+    "@sveltenative/core": "workspace:^"
   },
   "devDependencies": {
-    "@sveltenative/swiftui": "workspace:^"
+    "@sveltenative/core": "workspace:^"
   }
 }

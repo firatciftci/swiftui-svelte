@@ -193,11 +193,11 @@ export function svelteNative({
             ...appAliases,
             {
               find: /^svelte-sonner$/,
-              replacement: "@sveltenative/swiftui/sonner",
+              replacement: "@sveltenative/core/sonner",
             },
             {
               find: /^mode-watcher$/,
-              replacement: "@sveltenative/swiftui/mode-watcher",
+              replacement: "@sveltenative/core/mode-watcher",
             },
           ],
           ...(isTest && { conditions: ["svelte-custom-renderer", "browser"] }),
@@ -248,7 +248,7 @@ export function svelteNative({
       handler(code, id) {
         if (id.split("?", 1)[0] === entryId)
           return {
-            code: `import "@sveltenative/swiftui/renderer";\nimport "${iconsId}";\n${code}`,
+            code: `import "@sveltenative/core/renderer";\nimport "${iconsId}";\n${code}`,
             map: null,
           };
         if (id.endsWith(".svelte")) {

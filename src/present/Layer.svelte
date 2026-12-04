@@ -3,7 +3,7 @@
   import type {
     AnimationOptions,
     Transition,
-  } from "@sveltenative/swiftui/elements";
+  } from "@sveltenative/core/elements";
   import type { Entry } from "./state.svelte.ts";
   import { setPresentation, store } from "./state.svelte.ts";
 

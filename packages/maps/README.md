@@ -1,4 +1,4 @@
-# @sveltenative/swiftui-maps
+# @sveltenative/maps
 
 MapKit elements for [Svelte Native](https://github.com/sveltenative/sveltenative): `mapview`, with `mapmarker` inside it.
 
@@ -14,4 +14,4 @@ MapKit elements for [Svelte Native](https://github.com/sveltenative/sveltenative
 </mapview>
 ```
 
-This package provides the types for the elements, which the `SvelteNativeMaps` product of the SvelteNative Swift package draws; install both at the same version as `@sveltenative/swiftui`.
+This package provides the types for the elements, which the `SvelteNativeMaps` product of the SvelteNative Swift package draws; install both at the same version as `@sveltenative/core`.

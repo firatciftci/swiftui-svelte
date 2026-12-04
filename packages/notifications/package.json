@@ -1,5 +1,5 @@
 {
-  "name": "@sveltenative/swiftui-notifications",
+  "name": "@sveltenative/notifications",
   "version": "0.0.0",
   "description": "Local and remote notifications for Svelte Native",
   "keywords": [
@@ -33,9 +33,9 @@
     "index.js"
   ],
   "peerDependencies": {
-    "@sveltenative/swiftui": "workspace:^"
+    "@sveltenative/core": "workspace:^"
   },
   "devDependencies": {
-    "@sveltenative/swiftui": "workspace:^"
+    "@sveltenative/core": "workspace:^"
   }
 }

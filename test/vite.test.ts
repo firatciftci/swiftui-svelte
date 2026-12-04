@@ -18,11 +18,11 @@ import { gzipSync } from "node:zlib";
 import { compile, VERSION } from "svelte/compiler";
 import { build, createServer } from "vite";
 import { describe, expect, it, vi } from "vitest";
-import type { Platform } from "@sveltenative/swiftui/platform";
-import { annotate } from "@sveltenative/swiftui/locations";
-import { networkHost } from "@sveltenative/swiftui/native-environment";
-import { fixSvelte } from "@sveltenative/swiftui/svelte-fixes";
-import { svelteNative } from "@sveltenative/swiftui/vite";
+import type { Platform } from "@sveltenative/core/platform";
+import { annotate } from "@sveltenative/core/locations";
+import { networkHost } from "@sveltenative/core/native-environment";
+import { fixSvelte } from "@sveltenative/core/svelte-fixes";
+import { svelteNative } from "@sveltenative/core/vite";
 import type { State } from "../src/tailwind/runtime.ts";
 import type { Rgba } from "../src/tailwind/values.ts";
 import { buildClassTable } from "../src/tailwind/build.ts";
@@ -83,7 +83,7 @@ async function bundle(
     build: { write: false },
     resolve: {
       alias: {
-        "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+        "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
       },
     },
   });
@@ -243,7 +243,7 @@ describe("the Vite plugin", () => {
       Reflect.apply(transform, {}, [code, "/app/src/main.ts"]);
     expect(
       await inject(
-        'import { mountApp } from "@sveltenative/swiftui";\nmountApp(App);\n',
+        'import { mountApp } from "@sveltenative/core";\nmountApp(App);\n',
       ),
     ).not.toBeNull();
     expect(
@@ -371,7 +371,7 @@ describe("the Vite plugin", () => {
       ],
       resolve: {
         alias: {
-          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+          "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
         },
       },
       server: { port: 0, hmr: false },
@@ -479,7 +479,7 @@ describe("the Vite plugin", () => {
       build: { write: false },
       resolve: {
         alias: {
-          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+          "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
         },
       },
     });
@@ -534,7 +534,7 @@ async function serveOn(outDir: string, host: string, isHot = false) {
     ],
     resolve: {
       alias: {
-        "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+        "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
       },
     },
     server: { host, port: 0, hmr: isHot },
@@ -622,7 +622,7 @@ describe("a production build", () => {
       build: { write: false },
       resolve: {
         alias: {
-          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+          "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
         },
       },
     });
@@ -659,7 +659,7 @@ describe("a production build", () => {
       ],
       resolve: {
         alias: {
-          "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+          "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
         },
       },
     });

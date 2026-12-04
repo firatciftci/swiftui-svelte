@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import { stats } from "@sveltenative/swiftui";
+import { stats } from "@sveltenative/core";
 import { settle } from "./bridge.ts";
 import {
   clear,

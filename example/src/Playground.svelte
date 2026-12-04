@@ -1,14 +1,14 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { stats, withAnimation } from "@sveltenative/swiftui";
-  import { announce, onBackground } from "@sveltenative/swiftui/app";
-  import { env } from "@sveltenative/swiftui/env";
-  import { longpress } from "@sveltenative/swiftui/gestures";
+  import { stats, withAnimation } from "@sveltenative/core";
+  import { announce, onBackground } from "@sveltenative/core/app";
+  import { env } from "@sveltenative/core/env";
+  import { longpress } from "@sveltenative/core/gestures";
   import {
     files,
     isNativeError,
     nativeModule,
-  } from "@sveltenative/swiftui/native";
+  } from "@sveltenative/core/native";
   import LongList from "./LongList.svelte";
   import Mail from "./Mail.svelte";
   import Produce from "./Produce.svelte";

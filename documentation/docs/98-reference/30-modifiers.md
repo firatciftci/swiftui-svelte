@@ -683,7 +683,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import { withAnimation } from "@sveltenative/swiftui";
+  import { withAnimation } from "@sveltenative/core";
 
   const items = $state([1, 2, 3]);
   let saved = $state(false);
@@ -948,8 +948,8 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import { longpress } from "@sveltenative/swiftui/gestures";
-  import { drag as dragSignal } from "@sveltenative/swiftui/signals";
+  import { longpress } from "@sveltenative/core/gestures";
+  import { drag as dragSignal } from "@sveltenative/core/signals";
 
   const knob = dragSignal({ release: "bouncy" });
   let touches = $state<Array<string>>([]);
@@ -1179,7 +1179,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import { longpress } from "@sveltenative/swiftui/gestures";
+  import { longpress } from "@sveltenative/core/gestures";
 
   let taps = $state(0);
   let presses = $state(0);
@@ -1590,8 +1590,8 @@ Every element takes these attributes, except the few whose entries say they don'
 ```svelte
 <script lang="ts">
   import { SvelteSet } from "svelte/reactivity";
-  import type { ReservedRegion } from "@sveltenative/swiftui";
-  import { env } from "@sveltenative/swiftui/env";
+  import type { ReservedRegion } from "@sveltenative/core";
+  import { env } from "@sveltenative/core/env";
 
   const rows = Array.from({ length: 40 }, (_, index) => index + 1);
   let width = $state(0);
@@ -1856,7 +1856,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <script lang="ts">
-  import { move } from "@sveltenative/swiftui";
+  import { move } from "@sveltenative/core";
 
   let rows = $state(["Pinned", "Second", "Third", "Fourth"]);
   let selected = $state<string | number | null>(null);

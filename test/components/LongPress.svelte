@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { longpress } from "@sveltenative/swiftui/gestures";
+  import { longpress } from "@sveltenative/core/gestures";
 
   let presses = $state(0);
   let at = $state(0);

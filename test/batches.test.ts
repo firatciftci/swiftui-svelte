@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import type { BatchResult } from "@sveltenative/swiftui/test-host";
-import { protocol } from "@sveltenative/swiftui";
+import type { BatchResult } from "@sveltenative/core/test-host";
+import { protocol } from "@sveltenative/core";
 import {
   applyBatch,
   holdEvent,

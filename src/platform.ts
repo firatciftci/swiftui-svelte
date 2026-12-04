@@ -25,7 +25,7 @@ const builds: Readonly<Record<Platform, string>> = {
   android: "an Android build",
   web: "a web build",
 };
-const specifier = "@sveltenative/swiftui/platform";
+const specifier = "@sveltenative/core/platform";
 const suffixed = /\.(ios|android|web)\.svelte$/;
 const unknown: Narrowing = { yes: platforms, no: platforms };
 const locatedTypes = new Set<unknown>(["RegularElement", "Attribute"]);

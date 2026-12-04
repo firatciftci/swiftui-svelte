@@ -1,5 +1,5 @@
 import svelte from "eslint-plugin-svelte";
-import { svelteNative } from "@sveltenative/swiftui/eslint";
+import { svelteNative } from "@sveltenative/core/eslint";
 import ts from "typescript-eslint";
 import svelteConfig from "./svelte.config.js";
 

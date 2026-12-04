@@ -1,7 +1,7 @@
 import { flushSync } from "svelte";
 import { expect, it, vi } from "vitest";
-import { Router } from "@sveltenative/swiftui/kit";
-import { goto } from "@sveltenative/swiftui/kit/navigation";
+import { Router } from "@sveltenative/core/kit";
+import { goto } from "@sveltenative/core/kit/navigation";
 import { findAll, mountComponent, reset } from "./bridge.ts";
 
 vi.mock("virtual:sveltenative/routes", async () => {

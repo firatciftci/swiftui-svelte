@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { build } from "vite";
 import { describe, expect, it } from "vitest";
-import type { Platform } from "@sveltenative/swiftui/platform";
-import { svelteNative } from "@sveltenative/swiftui/vite";
+import type { Platform } from "@sveltenative/core/platform";
+import { svelteNative } from "@sveltenative/core/vite";
 
 const imported =
-  '<script>\n  import { platform } from "@sveltenative/swiftui/platform";\n</script>\n';
+  '<script>\n  import { platform } from "@sveltenative/core/platform";\n</script>\n';
 
 function app(files: Record<string, string>): string {
   const folder = mkdtempSync(path.join(tmpdir(), "platform-"));
@@ -33,7 +33,7 @@ async function bundle(entry: string, platform: Platform): Promise<string> {
     build: { write: false, sourcemap: false },
     resolve: {
       alias: {
-        "@sveltenative/swiftui": path.resolve(import.meta.dirname, "../src"),
+        "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
       },
     },
   });
@@ -116,7 +116,7 @@ describe("platform elements", () => {
 
   it("compile inside a branch that narrows platform, or in a file with the platform's name", async () => {
     const entry = app({
-      "App.svelte": `<script>\n  import { platform as target } from "@sveltenative/swiftui/platform";\n  import Tip from "./Tip.ios.svelte";\n  const ready = true;\n</script>\n{#if target === "ios"}\n  <ios:tip />\n{:else if "web" !== target && ready}\n  <vstack android:ripple="bounded" />\n{:else}\n  {#if !(target === "android" || target === "web")}<ios:glass-effect />{/if}\n{/if}\n<Tip />\n`,
+      "App.svelte": `<script>\n  import { platform as target } from "@sveltenative/core/platform";\n  import Tip from "./Tip.ios.svelte";\n  const ready = true;\n</script>\n{#if target === "ios"}\n  <ios:tip />\n{:else if "web" !== target && ready}\n  <vstack android:ripple="bounded" />\n{:else}\n  {#if !(target === "android" || target === "web")}<ios:glass-effect />{/if}\n{/if}\n<Tip />\n`,
       "Tip.ios.svelte": "<ios:tip />\n",
     });
     for (const platform of ["ios", "android", "web"] as const)
@@ -165,7 +165,7 @@ describe("the platform constant", () => {
     const entry = app({
       "App.svelte": `${imported}{#if platform === "ios"}\n  <ios:tip><p>Only on iPhone</p></ios:tip>\n{:else}\n  <p>Everywhere else</p>\n{/if}\n`,
       "label.ts":
-        'import { platform } from "@sveltenative/swiftui/platform";\n\nexport const label = platform === "android" ? "Android label" : "Other label";\n',
+        'import { platform } from "@sveltenative/core/platform";\n\nexport const label = platform === "android" ? "Android label" : "Other label";\n',
     });
     writeFileSync(
       entry,

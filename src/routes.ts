@@ -476,7 +476,7 @@ function routesFile(
     ),
   );
   return [
-    'import type * as Kit from "@sveltenative/swiftui/kit";',
+    'import type * as Kit from "@sveltenative/core/kit";',
     "",
     "declare global {",
     "  interface SvelteNativeRoutes {",
@@ -499,7 +499,7 @@ function typesFile(
 ): string {
   const hasLayout = directory.layout != null || directory.layoutModule != null;
   const hasPage = directory.page != null || directory.pageModule != null;
-  const imports = ['import type * as Kit from "@sveltenative/swiftui/kit";'];
+  const imports = ['import type * as Kit from "@sveltenative/core/kit";'];
   if (directory.layoutModule != null) {
     imports.push(
       `import type * as Layout from ${JSON.stringify(importPath(file, directory.layoutModule))};`,
@@ -536,29 +536,29 @@ function typesFile(
 
 const ambient = `/// <reference path="icons.d.ts" />
 declare module "virtual:sveltenative/routes" {
-  import type { Definitions } from "@sveltenative/swiftui/kit";
+  import type { Definitions } from "@sveltenative/core/kit";
   export const root: Definitions["root"];
   export const routes: Definitions["routes"];
   export const matchers: Definitions["matchers"];
   export const hooks: Definitions["hooks"];
 }
 declare module "$app/navigation" {
-  export * from "@sveltenative/swiftui/kit/navigation";
+  export * from "@sveltenative/core/kit/navigation";
 }
 declare module "$app/state" {
-  export * from "@sveltenative/swiftui/kit/state";
+  export * from "@sveltenative/core/kit/state";
 }
 declare module "$app/environment" {
-  export * from "@sveltenative/swiftui/kit/environment";
+  export * from "@sveltenative/core/kit/environment";
 }
 declare module "$app/forms" {
-  export * from "@sveltenative/swiftui/kit/forms";
+  export * from "@sveltenative/core/kit/forms";
 }
 declare module "$app/paths" {
-  export * from "@sveltenative/swiftui/kit/paths";
+  export * from "@sveltenative/core/kit/paths";
 }
 declare module "$app/types" {
-  import type * as Kit from "@sveltenative/swiftui/kit";
+  import type * as Kit from "@sveltenative/core/kit";
   export interface AppTypes {
     RouteId(): Kit.RouteId;
     PageRouteId(): Kit.RouteId;
@@ -566,7 +566,7 @@ declare module "$app/types" {
     Path(): Kit.Pathname;
     ResolvedPathname(): Kit.Pathname;
   }
-  export type { Pathname, RouteId, RouteParams } from "@sveltenative/swiftui/kit";
+  export type { Pathname, RouteId, RouteParams } from "@sveltenative/core/kit";
 }
 `;
 

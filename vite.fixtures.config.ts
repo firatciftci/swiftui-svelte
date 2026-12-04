@@ -29,6 +29,6 @@ export default defineConfig(({ mode }) => ({
   ],
   build: { minify: true, sourcemap: false },
   resolve: {
-    alias: { "@sveltenative/swiftui": path.join(import.meta.dirname, "src") },
+    alias: { "@sveltenative/core": path.join(import.meta.dirname, "src") },
   },
 }));

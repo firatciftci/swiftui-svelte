@@ -1,4 +1,4 @@
-import { mountApp } from "@sveltenative/swiftui";
+import { mountApp } from "@sveltenative/core";
 import Clock from "./Clock.svelte";
 import Dark from "./Dark.svelte";
 import Direction from "./Direction.svelte";

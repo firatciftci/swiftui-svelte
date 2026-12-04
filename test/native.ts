@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import { mountApp } from "@sveltenative/swiftui";
+import { mountApp } from "@sveltenative/core";
 import Anchored from "./components/Anchored.svelte";
 import * as bench from "./components/bench.svelte.ts";
 import CoreModules from "./components/CoreModules.svelte";

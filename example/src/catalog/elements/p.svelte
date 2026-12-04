@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { EventElement } from "@sveltenative/swiftui/elements";
-  import { withAnimation } from "@sveltenative/swiftui";
+  import type { EventElement } from "@sveltenative/core/elements";
+  import { withAnimation } from "@sveltenative/core";
 
   const units = ["character", "word", "line"] as const;
   const saved = "";

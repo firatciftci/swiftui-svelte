@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { drag } from "@sveltenative/swiftui/signals";
+  import { drag } from "@sveltenative/core/signals";
 
   const card = drag();
 </script>

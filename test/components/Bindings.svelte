@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SearchToken } from "@sveltenative/swiftui";
+  import type { SearchToken } from "@sveltenative/core";
 
   let name = $state("");
   let short = $state("");

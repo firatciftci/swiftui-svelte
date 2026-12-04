@@ -1,4 +1,4 @@
-import { redirect } from "@sveltenative/swiftui/kit";
+import { redirect } from "@sveltenative/core/kit";
 import { moving } from "../../../moving.ts";
 
 let runs = 0;

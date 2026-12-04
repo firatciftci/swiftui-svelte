@@ -26,7 +26,7 @@ function hermesc(root: string): string {
     );
   } catch {
     throw new Error(
-      "svelteNative(): hermes: true needs the hermes-compiler package. Install the version that @sveltenative/swiftui lists in its devDependencies.",
+      "svelteNative(): hermes: true needs the hermes-compiler package. Install the version that @sveltenative/core lists in its devDependencies.",
     );
   }
   const name = process.platform === "win32" ? "hermesc.exe" : "hermesc";

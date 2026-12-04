@@ -111,7 +111,7 @@ export function tailwind({
         );
       for (const warning of warnings) this.warn(warning);
       watched = files;
-      return `import { registerClasses } from "@sveltenative/swiftui/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
+      return `import { registerClasses } from "@sveltenative/core/renderer";\nregisterClasses(${JSON.stringify(table)});\nimport.meta.hot?.accept();\n`;
     },
     hotUpdate({ file, modules }) {
       lowering = null;

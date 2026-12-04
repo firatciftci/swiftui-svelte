@@ -1,6 +1,6 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EventShim } from "@sveltenative/swiftui/web/events";
+import { EventShim } from "@sveltenative/core/web/events";
 import {
   byTestId,
   dispatch,

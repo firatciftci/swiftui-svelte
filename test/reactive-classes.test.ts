@@ -1,7 +1,7 @@
 import { flushSync } from "svelte";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { stats } from "@sveltenative/swiftui";
-import { registerClasses } from "@sveltenative/swiftui/renderer";
+import { stats } from "@sveltenative/core";
+import { registerClasses } from "@sveltenative/core/renderer";
 import { find, mountComponent, reset, settle } from "./bridge.ts";
 import Classes from "./components/Classes.svelte";
 

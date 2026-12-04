@@ -3,14 +3,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { flushSync } from "svelte";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { Matchers } from "@sveltenative/swiftui/kit/match";
-import { history } from "@sveltenative/swiftui/kit";
+import type { Matchers } from "@sveltenative/core/kit/match";
+import { history } from "@sveltenative/core/kit";
 import {
   compareSegments,
   matchSegments,
   parseSegments,
   resolveRoute,
-} from "@sveltenative/swiftui/kit/match";
+} from "@sveltenative/core/kit/match";
 import {
   back,
   goto,
@@ -18,9 +18,9 @@ import {
   popToRoot,
   preloadCode,
   refreshAll,
-} from "@sveltenative/swiftui/kit/navigation";
-import { resolve } from "@sveltenative/swiftui/kit/paths";
-import { navigating, page } from "@sveltenative/swiftui/kit/state";
+} from "@sveltenative/core/kit/navigation";
+import { resolve } from "@sveltenative/core/kit/paths";
+import { navigating, page } from "@sveltenative/core/kit/state";
 import type { AfterNavigate, BeforeNavigate } from "../src/kit/types.ts";
 import { hooks } from "../src/kit/client.svelte.ts";
 import Router from "../src/kit/Router.svelte";

@@ -1,11 +1,6 @@
 <script lang="ts">
-  import { env } from "@sveltenative/swiftui/env";
-  import {
-    clamp,
-    drag,
-    interpolate,
-    scroll,
-  } from "@sveltenative/swiftui/signals";
+  import { env } from "@sveltenative/core/env";
+  import { clamp, drag, interpolate, scroll } from "@sveltenative/core/signals";
 
   let thrown = $state(0);
   let ended = $state(0);

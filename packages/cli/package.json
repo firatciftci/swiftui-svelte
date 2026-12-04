@@ -28,6 +28,6 @@
     "index.js"
   ],
   "dependencies": {
-    "@sveltenative/swiftui": "workspace:^"
+    "@sveltenative/core": "workspace:^"
   }
 }

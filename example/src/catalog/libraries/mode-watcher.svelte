@@ -5,7 +5,7 @@
     setMode,
     systemPrefersMode,
     userPrefersMode,
-  } from "@sveltenative/swiftui/mode-watcher";
+  } from "@sveltenative/core/mode-watcher";
 
   const options = [
     { value: "system", label: "System" },

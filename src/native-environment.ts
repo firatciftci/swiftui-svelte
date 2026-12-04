@@ -343,8 +343,8 @@ function bootstrapModule(server: ViteDevServer, entry: string): string {
     (specifier) =>
       `    ${JSON.stringify(sharedPrefix + specifier)}: () => import(${JSON.stringify(specifier)}),`,
   );
-  return `import "@sveltenative/swiftui/renderer";
-import { startRunner } from "@sveltenative/swiftui/hmr";
+  return `import "@sveltenative/core/renderer";
+import { startRunner } from "@sveltenative/core/hmr";
 ${defines(config)}
 startRunner({
   endpoint: ${JSON.stringify(`${origin(server)}${endpointPath}`)},

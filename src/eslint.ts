@@ -1,7 +1,7 @@
 const dom = "There's no DOM in a Svelte Native app.";
 const alert = "Use an alert element instead.";
 const windowSize =
-  "Use env.viewportWidth and env.viewportHeight from @sveltenative/swiftui/env instead.";
+  "Use env.viewportWidth and env.viewportHeight from @sveltenative/core/env instead.";
 const globalObjects = ["window", "globalThis"];
 const domEvents = String.raw`/^(?:key(?:down|up|press)|(?:dbl)?click|contextmenu|mouse\w+|pointer\w+|touch\w+|wheel|scroll(?:end)?|focus(?:in|out)?|blur|drag\w*|drop|copy|cut|paste|selectionchange|load|DOMContentLoaded|beforeunload|unload|page(?:hide|show)|visibilitychange|popstate|hashchange|orientationchange)$/`;
 const listener = `:matches([callee.name='addEventListener'], [callee.object.name=/^(?:window|globalThis)$/][callee.property.name='addEventListener'])`;
@@ -22,7 +22,7 @@ const unavailable = {
   XMLHttpRequest: "Use fetch instead.",
   history: "Use an sn-stack with its onpop event instead.",
   location:
-    "Use links.open from @sveltenative/swiftui/native to open a URL, and onOpenURL from @sveltenative/swiftui/app to handle one.",
+    "Use links.open from @sveltenative/core/native to open a URL, and onOpenURL from @sveltenative/core/app to handle one.",
   alert,
   confirm: alert,
   prompt: "Use an alert element with an input instead.",
@@ -46,17 +46,17 @@ const windowProperties: Record<string, string> = {
   innerHeight: windowSize,
   outerWidth: windowSize,
   outerHeight: windowSize,
-  open: "Use links.open from @sveltenative/swiftui/native to open a URL.",
+  open: "Use links.open from @sveltenative/core/native to open a URL.",
 };
 
 const html = `${dom} Use <p markdown> for formatted text.`;
 
 const navigatorProperties: Record<string, string> = {
-  vibrate: "Use haptics from @sveltenative/swiftui/native instead.",
+  vibrate: "Use haptics from @sveltenative/core/native instead.",
   geolocation:
-    "There's no location API built in. Call Core Location from a native module, made with nativeModule() from @sveltenative/swiftui/native.",
+    "There's no location API built in. Call Core Location from a native module, made with nativeModule() from @sveltenative/core/native.",
   mediaDevices:
-    "There's no camera or microphone API built in. Call AVFoundation from a native module, made with nativeModule() from @sveltenative/swiftui/native.",
+    "There's no camera or microphone API built in. Call AVFoundation from a native module, made with nativeModule() from @sveltenative/core/native.",
   serviceWorker: "There are no service workers in a Svelte Native app.",
   sendBeacon: "Use fetch instead.",
 };
@@ -80,7 +80,7 @@ export const svelteNative: Array<{
   rules: Record<string, ["error", ...Array<Record<string, string>>]>;
 }> = [
   {
-    name: "@sveltenative/swiftui/globals",
+    name: "@sveltenative/core/globals",
     rules: {
       "no-restricted-globals": [
         "error",
@@ -120,7 +120,7 @@ export const svelteNative: Array<{
         {
           selector: `CallExpression${listener}[arguments.0.value=${domEvents}]`,
           message:
-            "There are no DOM events in a Svelte Native app. Use handlers on elements, or the listeners in @sveltenative/swiftui/app, instead.",
+            "There are no DOM events in a Svelte Native app. Use handlers on elements, or the listeners in @sveltenative/core/app, instead.",
         },
       ],
     },

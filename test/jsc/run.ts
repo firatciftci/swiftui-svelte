@@ -32,7 +32,7 @@ async function bundle(): Promise<string> {
         svelteNative({ entry: "test/jsc/main.ts", outFile: "jsc/app.js" }),
       ],
       build: { write: false, sourcemap: false },
-      resolve: { alias: { "@sveltenative/swiftui": path.join(root, "src") } },
+      resolve: { alias: { "@sveltenative/core": path.join(root, "src") } },
     });
   } finally {
     if (environment == null) delete process.env.NODE_ENV;

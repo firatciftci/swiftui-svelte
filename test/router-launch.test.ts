@@ -14,8 +14,8 @@ localStorage.setItem(
     ],
   }),
 );
-const { Router } = await import("@sveltenative/swiftui/kit");
-const { back } = await import("@sveltenative/swiftui/kit/navigation");
+const { Router } = await import("@sveltenative/core/kit");
+const { back } = await import("@sveltenative/core/kit/navigation");
 
 async function tick(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));

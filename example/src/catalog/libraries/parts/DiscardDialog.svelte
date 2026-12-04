@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getPresentation } from "@sveltenative/swiftui/present";
+  import { getPresentation } from "@sveltenative/core/present";
   import DialogCard from "./DialogCard.svelte";
 
   const presentation = getPresentation();

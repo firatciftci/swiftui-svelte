@@ -3,7 +3,7 @@
     ReservedRegion,
     ScrollGeometry,
     Size,
-  } from "@sveltenative/swiftui";
+  } from "@sveltenative/core";
 
   let showsScroll = $state(true);
   let watchesSize = $state(false);

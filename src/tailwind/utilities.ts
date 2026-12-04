@@ -2,7 +2,7 @@ import type {
   ElementModifiers,
   MarkupElements,
   NativeElements,
-} from "@sveltenative/swiftui/elements";
+} from "@sveltenative/core/elements";
 import type { LayoutStyle } from "./layout-encoding.ts";
 import type { Attributes, Expression } from "./runtime.ts";
 import type { Lookup, Rgba } from "./values.ts";

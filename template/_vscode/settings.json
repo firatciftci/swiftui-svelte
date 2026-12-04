@@ -1,5 +1,1 @@
-{
-  "html.customData": [
-    "./node_modules/@sveltenative/swiftui/dist/html-data.json"
-  ]
-}
+{ "html.customData": ["./node_modules/@sveltenative/core/dist/html-data.json"] }

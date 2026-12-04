@@ -299,7 +299,7 @@ export function create(
   }
   const dependencies: Record<string, string> = {
     "@sveltenative/cli": `^${version}`,
-    "@sveltenative/swiftui": `^${version}`,
+    "@sveltenative/core": `^${version}`,
     svelte: peerDependencies.svelte ?? "~5.59.0",
   };
   const toolNames = hasTests ? [...tools, "vitest"] : tools;

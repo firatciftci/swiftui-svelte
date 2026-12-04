@@ -1,4 +1,4 @@
-import { redirect } from "@sveltenative/swiftui/kit";
+import { redirect } from "@sveltenative/core/kit";
 
 export function load(): never {
   redirect(302, "/");

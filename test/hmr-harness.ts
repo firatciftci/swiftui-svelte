@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createServer } from "vite";
-import { startRunner } from "@sveltenative/swiftui/hmr";
+import { startRunner } from "@sveltenative/core/hmr";
 import { sharedSpecifiers } from "../src/native-environment.ts";
 import { byTestId } from "./bridge.ts";
 
@@ -146,12 +146,12 @@ export default {
   plugins: [
     svelte({
       configFile: false,
-      compilerOptions: { experimental: { customRenderer: "@sveltenative/swiftui/renderer" } },
+      compilerOptions: { experimental: { customRenderer: "@sveltenative/core/renderer" } },
     }),
     tailwind({ css: "src/app.css", sources: ["src"] }),
     svelteNative({ entry: "src/main.ts", outFile: "out/app.js" }),
   ],
-  resolve: { alias: { "@sveltenative/swiftui": ${JSON.stringify(path.join(repository, "src"))} } },
+  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },
   server: { fs: { allow: [${JSON.stringify(root)}, ${JSON.stringify(repository)}] } },
 };
 `,

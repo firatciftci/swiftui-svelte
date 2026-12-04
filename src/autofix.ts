@@ -144,7 +144,7 @@ async function loadProject(
     preprocess: [svelteNativePreprocess()],
     compilerOptions: {
       runes: true,
-      experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
+      experimental: { customRenderer: "@sveltenative/core/renderer" },
     },
   };
   if (file != null) {

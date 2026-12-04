@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   AbortControllerShim,
   AbortSignalShim,
-} from "@sveltenative/swiftui/web/abort";
+} from "@sveltenative/core/web/abort";
 
 declare const gc: () => void;
 

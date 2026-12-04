@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [svelteNativeWeb({ css: "src/app.css" })],
   resolve: {
     alias: {
-      "@sveltenative/swiftui": path.join(import.meta.dirname, "../../src"),
+      "@sveltenative/core": path.join(import.meta.dirname, "../../src"),
     },
   },
 });

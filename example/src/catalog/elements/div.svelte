@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { withAnimation } from "@sveltenative/swiftui";
+  import { withAnimation } from "@sveltenative/core";
 
   const tiles = ["One", "Two", "Three"];
   const colors = [

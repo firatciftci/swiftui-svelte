@@ -13,7 +13,7 @@ import { edit, startApp, until } from "./hmr-harness.ts";
 
 vi.mock(
   "virtual:sveltenative/routes",
-  async () => import("@sveltenative/swiftui/kit/route-slot"),
+  async () => import("@sveltenative/core/kit/route-slot"),
 );
 
 let app: App;
@@ -26,7 +26,7 @@ beforeAll(async () => {
   app = await startApp(async (root) => {
     writeFileSync(
       path.join(root, "src", "App.svelte"),
-      '<script lang="ts">\n  import { Router } from "@sveltenative/swiftui/kit";\n</script>\n\n<Router />\n',
+      '<script lang="ts">\n  import { Router } from "@sveltenative/core/kit";\n</script>\n\n<Router />\n',
     );
     mkdirSync(path.join(root, "src", "routes"));
     writeFileSync(

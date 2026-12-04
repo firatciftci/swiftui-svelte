@@ -150,7 +150,7 @@ function compileOptions(source: string, sample: Sample): CompileOptions {
     experimental: {
       async: true,
       ...given.experimental,
-      customRenderer: "@sveltenative/swiftui/renderer",
+      customRenderer: "@sveltenative/core/renderer",
     },
     runes: true,
   };

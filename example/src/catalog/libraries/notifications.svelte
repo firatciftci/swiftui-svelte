@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { NotificationPermission } from "@sveltenative/swiftui-notifications";
-  import { notifications } from "@sveltenative/swiftui-notifications";
+  import type { NotificationPermission } from "@sveltenative/notifications";
+  import { notifications } from "@sveltenative/notifications";
 
   let permission: NotificationPermission | "unknown" | "unavailable" =
     $state("unknown");

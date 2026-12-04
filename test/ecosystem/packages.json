@@ -167,7 +167,7 @@
     },
     "@testing-library/svelte": {
       "status": "none",
-      "note": "It renders into the DOM; use `@sveltenative/swiftui/testing`, which has similar queries."
+      "note": "It renders into the DOM; use `@sveltenative/core/testing`, which has similar queries."
     },
     "@threlte/core": {
       "status": "none",
@@ -239,7 +239,7 @@
     },
     "eslint": {
       "status": "setup",
-      "note": "Add the preset from `@sveltenative/swiftui/eslint`, which reports browser APIs that the app doesn't have."
+      "note": "Add the preset from `@sveltenative/core/eslint`, which reports browser APIs that the app doesn't have."
     },
     "felte": {
       "status": "none",
@@ -287,7 +287,7 @@
     },
     "playwright": {
       "status": "none",
-      "note": "It drives a browser. Use XCUITest for UI tests on a simulator, and `@sveltenative/swiftui/testing` for component tests."
+      "note": "It drives a browser. Use XCUITest for UI tests on a simulator, and `@sveltenative/core/testing` for component tests."
     },
     "prettier": {
       "status": "works",
@@ -319,7 +319,7 @@
     },
     "storybook": {
       "status": "none",
-      "note": "It runs components in a browser. The example app's Catalog tab shows every element, and `@sveltenative/swiftui/testing` renders components in Vitest."
+      "note": "It runs components in a browser. The example app's Catalog tab shows every element, and `@sveltenative/core/testing` renders components in Vitest."
     },
     "super-sitemap": {
       "status": "server",
@@ -451,7 +451,7 @@
     },
     "vitest": {
       "status": "setup",
-      "note": "Render components with `@sveltenative/swiftui/testing`."
+      "note": "Render components with `@sveltenative/core/testing`."
     },
     "wxt": { "status": "none", "note": "It builds browser extensions." }
   }

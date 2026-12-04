@@ -3,58 +3,58 @@ import { Buffer } from "node:buffer";
 import { webcrypto } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import type { NativeSubtle } from "@sveltenative/swiftui/web/crypto";
-import type { NativeFetchBridge } from "@sveltenative/swiftui/web/fetch";
-import type { NativeIndexedDB } from "@sveltenative/swiftui/web/indexeddb";
-import type { NativeWebSocketBridge } from "@sveltenative/swiftui/web/websocket";
-import { NativeError } from "@sveltenative/swiftui/native";
+import type { NativeSubtle } from "@sveltenative/core/web/crypto";
+import type { NativeFetchBridge } from "@sveltenative/core/web/fetch";
+import type { NativeIndexedDB } from "@sveltenative/core/web/indexeddb";
+import type { NativeWebSocketBridge } from "@sveltenative/core/web/websocket";
+import { NativeError } from "@sveltenative/core/native";
 import {
   AbortControllerShim,
   AbortSignalShim,
-} from "@sveltenative/swiftui/web/abort";
+} from "@sveltenative/core/web/abort";
 import {
   BlobShim,
   FileShim,
   installFileHost,
   nativeFile,
-} from "@sveltenative/swiftui/web/blob";
-import { structuredCloneShim } from "@sveltenative/swiftui/web/clone";
-import { createCrypto } from "@sveltenative/swiftui/web/crypto";
+} from "@sveltenative/core/web/blob";
+import { structuredCloneShim } from "@sveltenative/core/web/clone";
+import { createCrypto } from "@sveltenative/core/web/crypto";
 import {
   atobShim,
   btoaShim,
   TextDecoderShim,
   TextEncoderShim,
   utf8Length,
-} from "@sveltenative/swiftui/web/encoding";
+} from "@sveltenative/core/web/encoding";
 import {
   createNavigator,
   environment,
   matchMediaShim,
   updateEnvironment,
-} from "@sveltenative/swiftui/web/environment";
+} from "@sveltenative/core/web/environment";
 import {
   CustomEventShim,
   DOMExceptionShim,
   EventShim,
   EventTargetShim,
-} from "@sveltenative/swiftui/web/events";
-import { createEventSource } from "@sveltenative/swiftui/web/eventsource";
+} from "@sveltenative/core/web/events";
+import { createEventSource } from "@sveltenative/core/web/eventsource";
 import {
   createFetch,
   FormDataShim,
   HeadersShim,
   RequestShim,
   ResponseShim,
-} from "@sveltenative/swiftui/web/fetch";
-import { createSaveFilePicker } from "@sveltenative/swiftui/web/file-system";
+} from "@sveltenative/core/web/fetch";
+import { createSaveFilePicker } from "@sveltenative/core/web/file-system";
 import {
   FileReaderShim,
   ProgressEventShim,
-} from "@sveltenative/swiftui/web/filereader";
-import { createIndexedDB } from "@sveltenative/swiftui/web/indexeddb";
-import { createPerformance } from "@sveltenative/swiftui/web/performance";
-import { createStorage } from "@sveltenative/swiftui/web/storage";
+} from "@sveltenative/core/web/filereader";
+import { createIndexedDB } from "@sveltenative/core/web/indexeddb";
+import { createPerformance } from "@sveltenative/core/web/performance";
+import { createStorage } from "@sveltenative/core/web/storage";
 import {
   ByteLengthQueuingStrategy as ByteLengthQueuingStrategyShim,
   CountQueuingStrategy as CountQueuingStrategyShim,
@@ -63,9 +63,9 @@ import {
   TextEncoderStreamShim,
   TransformStream as TransformStreamShim,
   WritableStream as WritableStreamShim,
-} from "@sveltenative/swiftui/web/streams";
-import { URLSearchParamsShim, URLShim } from "@sveltenative/swiftui/web/url";
-import { createWebSocket } from "@sveltenative/swiftui/web/websocket";
+} from "@sveltenative/core/web/streams";
+import { URLSearchParamsShim, URLShim } from "@sveltenative/core/web/url";
+import { createWebSocket } from "@sveltenative/core/web/websocket";
 import type { Server, Web } from "./suite.ts";
 import { startServer } from "./server.ts";
 import { cases, hostCases } from "./suite.ts";

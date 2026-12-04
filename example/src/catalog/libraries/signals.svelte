@@ -1,11 +1,6 @@
 <script lang="ts">
-  import { withAnimation } from "@sveltenative/swiftui";
-  import {
-    clamp,
-    drag,
-    interpolate,
-    scroll,
-  } from "@sveltenative/swiftui/signals";
+  import { withAnimation } from "@sveltenative/core";
+  import { clamp, drag, interpolate, scroll } from "@sveltenative/core/signals";
 
   const rows = Array.from({ length: 40 }, (_, index) => index + 1);
 
