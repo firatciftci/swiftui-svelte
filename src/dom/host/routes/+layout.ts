@@ -1,9 +1,9 @@
 import { redirect } from "@sveltejs/kit";
-import type { RequestScope } from "../../../kit.svelte.ts";
-import { currentRouter, Router } from "../../../../kit/client.svelte.ts";
-import { Redirect } from "../../../../kit/errors.ts";
-import { prepare } from "../../../kit.svelte.ts";
-import Scope from "../../Scope.svelte";
+import type { RequestScope } from "../../kit.svelte.ts";
+import { currentRouter, Router } from "../../../kit/client.svelte.ts";
+import { Redirect } from "../../../kit/errors.ts";
+import { prepare } from "../../kit.svelte.ts";
+import Scope from "../Scope.svelte";
 
 async function settle(request: RequestScope): Promise<void> {
   const [{ render }] = await Promise.all([
@@ -21,7 +21,8 @@ export async function load({
   fetch: typeof globalThis.fetch;
 }): Promise<{ request: RequestScope }> {
   const prepared = await prepare(url, fetch);
-  if (prepared instanceof Redirect) redirect(307, prepared.location);
+  if (prepared instanceof Redirect)
+    redirect(prepared.status, prepared.location);
   const request = {
     router: import.meta.env.SSR ? new Router() : currentRouter(),
     prepared,

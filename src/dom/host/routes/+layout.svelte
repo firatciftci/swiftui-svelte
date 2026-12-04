@@ -2,9 +2,9 @@
   import "virtual:sveltenative/entry";
   import "virtual:sveltenative/styles";
   import { onMount } from "svelte";
-  import type { RequestScope } from "../../../kit.svelte.ts";
-  import { syncEnvironment } from "../../../environment.ts";
-  import Scope from "../../Scope.svelte";
+  import type { RequestScope } from "../../kit.svelte.ts";
+  import { syncEnvironment } from "../../environment.ts";
+  import Scope from "../Scope.svelte";
 
   const { data }: { data: { request: RequestScope } } = $props();
   const top = $derived(data.request.router.top);
