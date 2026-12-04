@@ -34,6 +34,40 @@ struct AppGroupTests {
         #expect(evaluate(try runtime(name, group: group), "localStorage.length") == "0")
     }
 
+    @Test func upgradesASharedDatabaseOnceWhenTwoRuntimesOpenItAtOnce() async throws {
+        let name = "test-\(UUID().uuidString)"
+        defer { SvelteRuntime.clearStorage(name, appGroup: group) }
+        let open = """
+            globalThis.done = "";
+            globalThis.upgrading = false;
+            let upgrades = 0;
+            const request = indexedDB.open("shared", 2);
+            request.onupgradeneeded = () => {
+              upgrades += 1;
+              const store = request.result.createObjectStore("notes");
+              globalThis.upgrading = true;
+              const hold = () => {
+                if (!globalThis.release) store.count().onsuccess = hold;
+              };
+              hold();
+            };
+            request.onsuccess = () =>
+              (globalThis.done = JSON.stringify([request.result.version, upgrades, [...request.result.objectStoreNames]]));
+            request.onerror = () => (globalThis.done = String(request.error));
+            """
+        let first = try runtime(name, group: group)
+        let second = try runtime(name, group: group)
+        _ = evaluate(first, open)
+        try await eventually { evaluate(first, "String(upgrading)") == "true" }
+        _ = evaluate(second, "globalThis.release = true")
+        _ = evaluate(second, open)
+        try await Task.sleep(for: .milliseconds(300))
+        _ = evaluate(first, "globalThis.release = true")
+        try await eventually { evaluate(first, "done")?.isEmpty == false && evaluate(second, "done")?.isEmpty == false }
+        #expect(evaluate(first, "done") == #"[2,1,["notes"]]"#)
+        #expect(evaluate(second, "done") == #"[2,0,["notes"]]"#)
+    }
+
     private func withContainer(_ container: URL, body: (String) async throws -> Void) async rethrows {
         let group = "\(self.group).\(UUID().uuidString)"
         AppGroup.containers.withLock { $0[group] = container }

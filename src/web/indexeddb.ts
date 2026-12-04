@@ -1942,7 +1942,7 @@ class Factory {
     opened: Connection,
     oldVersion: number,
     version: number,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const upgrade = new Transaction(this, opened, [], "versionchange");
     upgrade.snapshot = {
       version: oldVersion,
@@ -1951,6 +1951,8 @@ class Factory {
     opened.upgrade = upgrade;
     state.transaction = upgrade;
     await upgrade.whenStarted;
+    const isStale = this.backend.database(opened.name)?.version !== oldVersion;
+    if (isStale) upgrade.abort(null);
     if (upgrade.state !== "finished") {
       try {
         this.backend.run("UPDATE databases SET version = ? WHERE id = ?", [
@@ -1980,12 +1982,63 @@ class Factory {
     const outcome = await upgrade.finished.promise;
     opened.upgrade = null;
     state.transaction = null;
+    if (isStale) return false;
     if (outcome === "abort" || opened.closePending) {
       opened.close();
       this.reject(state, fail("AbortError", "The upgrade was aborted."));
-      return;
+      return true;
     }
     this.finish(state, opened.shim, new EventShim("success"));
+    return true;
+  }
+
+  private async openSteps(
+    name: string,
+    requested: number | undefined,
+    shim: IDBOpenDBRequestShim,
+  ): Promise<void> {
+    const state = request(shim);
+    let row: { id: number; version: number } | null;
+    try {
+      this.backend.run(
+        "INSERT OR IGNORE INTO databases (name, version) VALUES (?, 0)",
+        [name],
+      );
+      row = this.backend.database(name);
+    } catch (error) {
+      this.reject(state, fail("UnknownError", String(error)));
+      return;
+    }
+    if (row == null) return;
+    const oldVersion = row.version;
+    const version = requested ?? (oldVersion === 0 ? 1 : oldVersion);
+    if (oldVersion > version) {
+      this.reject(
+        state,
+        fail(
+          "VersionError",
+          `The requested version (${String(version)}) is less than the existing version (${String(oldVersion)}).`,
+        ),
+      );
+      return;
+    }
+    const opened = new Connection(
+      this,
+      name,
+      row.id,
+      oldVersion,
+      this.backend.stores(row.id),
+    );
+    if (oldVersion === version) {
+      this.track(opened);
+      this.finish(state, opened.shim, new EventShim("success"));
+      return;
+    }
+    await this.closeOthers(name, shim, oldVersion, version);
+    this.track(opened);
+    if (await this.upgrade(state, opened, oldVersion, version)) return;
+    opened.close();
+    await this.openSteps(name, requested, shim);
   }
 
   enqueue(name: string, steps: () => Promise<void>): void {
@@ -2020,51 +2073,7 @@ class Factory {
     requested: number | undefined,
   ): IDBOpenDBRequestShim {
     const shim = new IDBOpenDBRequestShim(construct);
-    const state = request(shim);
-    this.enqueue(name, async () => {
-      let row: { id: number; version: number } | null;
-      try {
-        row = this.backend.database(name);
-        if (row == null) {
-          this.backend.run(
-            "INSERT INTO databases (name, version) VALUES (?, 0)",
-            [name],
-          );
-          row = this.backend.database(name);
-        }
-      } catch (error) {
-        this.reject(state, fail("UnknownError", String(error)));
-        return;
-      }
-      if (row == null) return;
-      const oldVersion = row.version;
-      const version = requested ?? (oldVersion === 0 ? 1 : oldVersion);
-      if (oldVersion > version) {
-        this.reject(
-          state,
-          fail(
-            "VersionError",
-            `The requested version (${String(version)}) is less than the existing version (${String(oldVersion)}).`,
-          ),
-        );
-        return;
-      }
-      const opened = new Connection(
-        this,
-        name,
-        row.id,
-        oldVersion,
-        this.backend.stores(row.id),
-      );
-      if (oldVersion === version) {
-        this.track(opened);
-        this.finish(state, opened.shim, new EventShim("success"));
-        return;
-      }
-      await this.closeOthers(name, shim, oldVersion, version);
-      this.track(opened);
-      await this.upgrade(state, opened, oldVersion, version);
-    });
+    this.enqueue(name, async () => this.openSteps(name, requested, shim));
     return shim;
   }
 
