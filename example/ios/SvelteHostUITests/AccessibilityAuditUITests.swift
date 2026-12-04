@@ -166,7 +166,9 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             reason: "The page caps this text at the Large Dynamic Type size."),
         Excuse(
             type: .textClipped, scope: .element("fixed-frame"), issue: catalog,
-            reason: "The page shows text in a fixed 200 by 44 point frame."),
+            reason:
+                "Plain SwiftUI reproduces this: the audit reports Text(\"200 by 44 points\").frame(width: 200, height: 44) as clipped at the default size though it shows in full, and does the same for any Text under a fixed height, such as .frame(height: 44). A frame with only a fixed width or only a minimum height isn't reported."
+        ),
         Excuse(
             type: .contrast, scope: .element("faded-and-blurred"), issue: catalog,
             reason: "The page fades and blurs this text to show opacity and blur."),
@@ -182,7 +184,7 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
         Excuse(
             type: .dynamicType, scope: .element("anchored-badge"), issue: catalog,
             reason:
-                "The audit reports this badge, which positionanchor lays out against the inbox icon, as only partly scaling at the default size, though the audit at the largest size finds no issue with it. This needs a closer look at how anchored layers scale."
+                "Plain SwiftUI reproduces this without any anchor: the audit reports every Text in .font(.caption2), such as Text(\"Badge\").font(.caption2), as only partly scaling at the default size, and doesn't report .caption or .footnote. Workaround: font=\"caption\"."
         ),
         Excuse(
             type: .contrast, scope: .element("covered-text"), issue: catalog,
@@ -196,6 +198,9 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
         Excuse(
             type: .contrast, scope: .below("checkout-button"), issue: catalog,
             reason: "Rows scroll under the bar, and its scroll edge effect fades them."),
+        Excuse(
+            type: .contrast, scope: .below("now-playing-track"), issue: catalog,
+            reason: "Rows scroll under the tab view accessory and the tab bar, and their scroll edge effect fades them."),
         Excuse(
             type: .contrast, scope: .family("cell-"), issue: catalog,
             reason: "Cells scroll out of the 192-point grid on the div page, and the audit measures the cells past its edge."),
@@ -228,13 +233,14 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             reason: fontScaled),
         Excuse(
             type: .textClipped, scope: .element("uppercase-caption"), issue: catalog,
-            reason: "The audit reports this tracked, uppercase caption as clipped at the default size though it shows in full."),
+            reason:
+                "Plain SwiftUI reproduces this: the audit reports Text(\"Caption tracked upper\").font(.caption).tracking(0.3).textCase(.uppercase) as clipped at the default size, though it lays out at the same width as the same words written in capitals without textCase, which the audit doesn't report. Workaround: write the caption in capitals."
+        ),
         Excuse(
             type: .textClipped, scope: .element("flexible-frame"), issue: catalog,
-            reason: "The audit reports this label as clipped at the default size though it shows in full in its 160 by 44 point frame."),
-        Excuse(
-            type: .textClipped, scope: .element("geometry-tiles"), issue: catalog,
-            reason: "The audit reports these tile labels as clipped at the default size though they show in full."),
+            reason:
+                "Plain SwiftUI reproduces this: the audit reports Text(\"Flexible frame\").frame(minHeight: 32, maxHeight: 60) as clipped at the default size though it shows in full, as it does under a fixed height. A minimum or maximum height alone isn't reported."
+        ),
         Excuse(
             type: .dynamicType, scope: .element("svelte-diagnostics"), issue: catalog,
             reason:
