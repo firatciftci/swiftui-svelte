@@ -16,7 +16,17 @@ import {
 } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import type { IconsOptions, VectorIcon } from "../icons/types.ts";
 import type { TailwindOptions } from "../tailwind/vite.ts";
+import {
+  iconContext,
+  iconNames,
+  iconProblems,
+  iconScanner,
+  includedUses,
+  resolveIcon,
+} from "../icons/resolve.ts";
+import { lucide } from "../icons/sets.ts";
 import { platformPlugin } from "../platform.ts";
 import {
   routesModule,
@@ -26,7 +36,6 @@ import {
 } from "../routes.ts";
 import { requireRunes } from "../runes-mode.ts";
 import { tailwindCheck } from "../tailwind/vite.ts";
-import { iconsModule } from "./icons.ts";
 import { svelteNativeWebPreprocess } from "./preprocess.ts";
 
 const extension = path.extname(import.meta.filename);
@@ -167,6 +176,39 @@ function writeHost({
   if (existsSync(assets)) symlinkSync(assets, linked, "junction");
 }
 
+function webIcons(icons: IconsOptions | undefined): {
+  module: (source: string, root: string) => string;
+  refresh: (file: string) => void;
+} {
+  const sets = icons?.sets ?? [];
+  const include = icons?.include ?? [];
+  const context = iconContext({
+    ...icons,
+    sets: sets.some((set) => set.prefix === "lucide")
+      ? sets
+      : [...sets, lucide()],
+    default: { web: "lucide", ...icons?.default },
+  });
+  let scanner: ReturnType<typeof iconScanner> | undefined;
+  return {
+    module(source, root) {
+      scanner ??= iconScanner(source, root);
+      const uses = [...scanner.uses(), ...includedUses(include)];
+      const problems = iconProblems(context, uses);
+      if (problems.length > 0) throw new Error(problems.join("\n"));
+      const vectors: Record<string, VectorIcon> = {};
+      for (const name of iconNames(uses, include, "web")) {
+        const resolved = resolveIcon(context, name, "web");
+        if (resolved?.kind === "vector") vectors[name] = resolved.icon;
+      }
+      return `const icons = ${JSON.stringify(vectors)};\nexport default (name) => (Object.hasOwn(icons, name) ? icons[name] : undefined);\n`;
+    },
+    refresh(file) {
+      scanner?.refresh(file);
+    },
+  };
+}
+
 function appRootOf(user: UserConfig): string {
   if (user.root != null) return path.resolve(user.root);
   if ("configFile" in user && typeof user.configFile === "string")
@@ -218,9 +260,11 @@ export async function svelteNativeWeb({
   adapter,
   svelte: svelteOptions = {},
   kit = {},
+  icons: iconOptions,
 }: {
   entry?: string;
   tailwind?: TailwindOptions;
+  icons?: IconsOptions;
   adapter?: Config["adapter"];
   svelte?: {
     extensions?: Array<string>;
@@ -255,6 +299,7 @@ export async function svelteNativeWeb({
     tailwind == null
       ? null
       : await optional(async () => import("@tailwindcss/vite"));
+  const icons = webIcons(iconOptions);
   let iconCode = "";
   const plugin: Plugin = {
     name: "sveltenative:web",
@@ -328,7 +373,7 @@ export async function svelteNativeWeb({
     load(id) {
       if (id === `\0${routesModuleId}`) return routesModule(web, source);
       if (id === `\0${iconsId}`) {
-        iconCode = iconsModule(app, source);
+        iconCode = icons.module(source, app);
         return iconCode;
       }
       if (id !== `\0${stylesId}.js`) return;
@@ -351,13 +396,20 @@ export async function svelteNativeWeb({
         if (routes != null) server.moduleGraph.invalidateModule(routes);
       };
       const refreshIcons = (changed: string): void => {
-        if (iconCode === "" || !changed.startsWith(source)) return;
-        const next = iconsModule(app, source);
+        if (!changed.endsWith(".svelte") || !isInside(changed, source)) return;
+        icons.refresh(changed);
+        let next: string;
+        try {
+          next = icons.module(source, app);
+        } catch (error) {
+          server.config.logger.error(String(error));
+          return;
+        }
         if (next === iconCode) return;
         iconCode = next;
-        const icons = server.moduleGraph.getModuleById(`\0${iconsId}`);
-        if (icons == null) return;
-        server.moduleGraph.invalidateModule(icons);
+        const loaded = server.moduleGraph.getModuleById(`\0${iconsId}`);
+        if (loaded == null) return;
+        server.moduleGraph.invalidateModule(loaded);
         server.ws.send({ type: "full-reload" });
       };
       server.watcher.add([source, host]);

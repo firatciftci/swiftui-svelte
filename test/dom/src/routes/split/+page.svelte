@@ -93,7 +93,7 @@
   </sn-screen>
   <sn-screen title={message?.subject ?? "Message"} testid="detail">
     {#if message == null}
-      <sn-empty title="No message selected" icon="sf:envelope" />
+      <sn-empty title="No message selected" icon="mail" />
     {:else}
       <p testid="body">{message.body}</p>
     {/if}

@@ -953,6 +953,16 @@ function points(value: unknown): string | null {
     : null;
 }
 
+function iconPaint(value: string): string {
+  if (value === "none") return value;
+  return hex.test(value) ? value : "currentColor";
+}
+
+function strokeWidth(value: unknown): number | undefined {
+  const width = numberOf(value);
+  return width == null || width < 0 ? undefined : width;
+}
+
 function columnWidth(value: unknown): string | undefined {
   const bounds = isRecord(value)
     ? value
@@ -1161,4 +1171,12 @@ function disabled(
     : { [attachment]: false };
 }
 
-export default { style, ownStyle, tabindex, disabled, columnWidth };
+export default {
+  style,
+  ownStyle,
+  tabindex,
+  disabled,
+  columnWidth,
+  iconPaint,
+  strokeWidth,
+};

@@ -10,6 +10,7 @@
 
   const {
     title,
+    icon,
     badge,
     value,
     testid,
@@ -30,6 +31,9 @@
   const handle: TabHandle = {
     get title() {
       return title;
+    },
+    get icon() {
+      return icon;
     },
     get badge() {
       return badge;

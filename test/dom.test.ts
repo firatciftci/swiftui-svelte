@@ -19,10 +19,10 @@ import { render } from "svelte/server";
 import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Platform } from "../src/platform.ts";
-import { iconsModule } from "../src/dom/icons.ts";
 import modifierHelpers, { cssOf } from "../src/dom/modifiers.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
+import { lucide } from "../src/icons/sets.ts";
 import { svelteNative } from "../src/vite.ts";
 
 vi.mock(import("@sveltejs/kit/vite"), async (original) => {
@@ -895,40 +895,12 @@ const probe = {
     '<p data-testid="probe">{page.url.pathname}: {titles}</p>',
     "",
   ].join("\n"),
-  "vite.config.js": `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nexport default {\n  logLevel: "silent",\n  cacheDir: "node_modules/.vite",\n  ssr: { optimizeDeps: { noDiscovery: true } },\n  plugins: [await svelteNativeWeb({ kit: { compilerOptions: { experimental: { async: true } } }, entry: "src/probe.ts" })],\n  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },\n};\n`,
+  "vite.config.js": `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nimport { icons } from ${JSON.stringify(path.join(repository, "test/dom/icons.ts"))};\nexport default {\n  logLevel: "silent",\n  cacheDir: "node_modules/.vite",\n  ssr: { optimizeDeps: { noDiscovery: true } },\n  plugins: [await svelteNativeWeb({ kit: { compilerOptions: { experimental: { async: true } } }, entry: "src/probe.ts", icons })],\n  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },\n};\n`,
   "src/hooks.server.ts":
     'export async function handle({ event, resolve }) {\n  const response = await resolve(event);\n  response.headers.set("x-app-hook", "ran");\n  return response;\n}\n',
   "serve.js":
     'import { createServer } from "vite";\n\nconst server = await createServer({ server: { port: 0 } });\nawait server.listen();\nprocess.stdout.write(server.resolvedUrls.local[0] + "\\n");\n',
 };
-
-describe("the web icon module", () => {
-  it("finds only the icons it holds, not the properties every object has", async () => {
-    const scratch = path.join(repository, "build");
-    mkdirSync(scratch, { recursive: true });
-    const root = mkdtempSync(path.join(scratch, "icons-"));
-    try {
-      writeFileSync(
-        path.join(root, "App.svelte"),
-        '<sn-icon name="lucide:heart" /><sn-icon name="constructor" />\n',
-      );
-      const file = path.join(root, "icons.js");
-      writeFileSync(file, iconsModule(repository, root));
-      const { default: iconOf } = (await import(file)) as {
-        default: (name: string) => unknown;
-      };
-      expect(iconOf("lucide:heart")).toEqual([
-        expect.stringContaining("<path"),
-        24,
-        24,
-      ]);
-      for (const name of ["constructor", "toString", "__proto__", "valueOf"])
-        expect(iconOf(name)).toBeUndefined();
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-});
 
 describe("the web host", () => {
   const host = { root: "", base: "", server: null as ChildProcess | null };
@@ -979,6 +951,12 @@ describe("the web host", () => {
     const response = await fetch(new URL("/settings", host.base));
     expect(response.status).toBe(200);
     expect(response.headers.get("x-app-hook")).toBeNull();
+  }, 60_000);
+
+  it("stops on an icon name that isn't in the icon table while developing", async () => {
+    const response = await fetch(new URL("/icons/unknown", host.base));
+    expect(response.status).toBe(500);
+    expect(await response.text()).not.toContain('<img src="x"');
   }, 60_000);
 
   it("opens a deep link in its own tab after a request for another tab", async () => {
@@ -1218,6 +1196,69 @@ const imported =
 const unguarded = {
   "src/App.svelte": `${imported}<ios:glass-effect><p>Glass</p></ios:glass-effect>\n`,
 };
+
+function lucidePaths(name: string): Array<string> {
+  const resolved = lucide().resolve(name);
+  if (resolved?.kind !== "vector") throw new Error(`No lucide:${name}`);
+  return resolved.icon.shapes.map((shape) => shape.d);
+}
+
+describe("svelteNativeWeb() icons", () => {
+  const builds = {
+    used: { diagnostics: new Array<Diagnostic>(), output: "" },
+    unknown: new Array<Diagnostic>(),
+  };
+
+  beforeAll(async () => {
+    const [used, unknown] = await Promise.all([
+      buildOf("web", {
+        "src/App.svelte": [
+          "<script>",
+          '  const place = "map";',
+          '  const unit = "lucide:hash";',
+          "</script>",
+          "",
+          '<sn-icon name="lucide:heart" />',
+          '<sn-label title="Mail" icon="sf:envelope.fill" />',
+          "<p>{place} {unit}</p>",
+          "",
+        ].join("\n"),
+      }),
+      buildOf("web", {
+        "src/App.svelte":
+          '<p>Settings</p>\n<sn-icon name="sf:gearshape.2" />\n',
+      }),
+    ]);
+    Object.assign(builds, { used, unknown: unknown.diagnostics });
+  }, 120_000);
+
+  it("ships only the icons that icon attributes name", () => {
+    const { diagnostics, output } = builds.used;
+    expect(diagnostics).toEqual([]);
+    const shipped = new Set(
+      Array.from(
+        output.matchAll(/"([^"]+)":\{"?viewBox"?:/g),
+        ([, name = ""]) => name,
+      ),
+    );
+    expect([...shipped].toSorted(byName)).toEqual([
+      "lucide:heart",
+      "sf:envelope.fill",
+    ]);
+    for (const d of [...lucidePaths("heart"), ...lucidePaths("mail")])
+      expect(output).toContain(d);
+    for (const d of [...lucidePaths("map"), ...lucidePaths("hash")])
+      expect(output).not.toContain(d);
+  });
+
+  it("fails the build on an sf: name without a web icon, naming the icon and the file", () => {
+    expect(
+      builds.unknown.map((diagnostic) => diagnostic.message).join("\n"),
+    ).toContain(
+      'Icon "sf:gearshape.2" doesn\'t resolve on web (src/App.svelte:2)',
+    );
+  });
+});
 
 describe("svelteNativeWeb() platform", () => {
   const builds = {

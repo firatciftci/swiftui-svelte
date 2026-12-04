@@ -20,6 +20,14 @@ An `sn-split` whose columns are `sn-screen` or `sn-stack` elements works as it d
 
 The elements with web versions ignore the attributes that exist only on iOS, such as the tokens and scopes of an `sn-search` or the `effect` of an `sn-icon`.
 
+## Icons
+
+`svelteNativeWeb()` takes the same `icons` option as `svelteNative()`, and an `sn-icon` draws as an inline SVG with paths from the same icon sets the native build draws. On the web, a name without a set resolves in Lucide unless the option names another default set for `web`, so add `@iconify-json/lucide` to the app's dev dependencies. SF Symbols draw only on Apple platforms, so an `sf:` name draws the icon of the alias whose `sf` name matches it, such as Lucide's heart for `sf:heart.fill` through the built-in `favorite` alias. When no alias matches, give the `sn-icon` a `web` name or add an alias to the `icons` option; otherwise the build fails with an error that names the icon and the file. An `sn-label`, `sn-menu`, `sn-empty`, or `sn-tab` takes only one `icon`, so an `sf:` name there needs an alias.
+
+The build bundles only the icons that the app names in an icon attribute, such as an `sn-icon`'s `name` or an `sn-label`'s `icon`, including each name in a conditional expression, so a string elsewhere in the app that happens to match an icon's name adds nothing. As on iOS, a name that the app computes from data has to be in `icons.include`: while you develop, an `sn-icon` whose name isn't in the build stops the page with an error that names it, and in production it draws nothing. The paths come only from the icon sets, so the name itself never becomes markup, and an app's SVG file can hold only shapes, without scripts, event handlers, or links.
+
+An icon without a `label` is hidden from screen readers, as it is on iOS, and an icon with one is an image with that name. `size` sets the icon's width and height in pixels, `color` sets the color of every path that uses the current color, and `strokewidth` replaces the width of each stroke. The attributes that only SF Symbols use, such as `variant`, `rendering`, `colors`, and `effect`, have no effect on the web.
+
 ## Platform elements
 
 In a web build, `platform` from `@sveltenative/core/platform` is `"web"`, and as in an Android build, an `ios:` or `android:` element or attribute fails the build with an error that names its line, unless it sits inside an `{#if}` that rules out the web, such as `{#if platform === "ios"}`, or in a file named for its platform, such as `Tip.ios.svelte`. The web build leaves those elements out, so they render nothing, and an import of `Foo.svelte` picks `Foo.web.svelte` when that file exists.

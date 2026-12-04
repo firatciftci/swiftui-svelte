@@ -1,7 +1,7 @@
 declare module "virtual:sveltenative/dom-icons" {
-  const iconOf: (
-    name: string,
-  ) => readonly [body: string, width: number, height: number] | undefined;
+  import type { VectorIcon } from "@sveltenative/core/icons";
+
+  const iconOf: (name: string) => VectorIcon | undefined;
   export default iconOf;
 }
 declare module "virtual:sveltenative/entry" {}

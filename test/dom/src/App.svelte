@@ -10,7 +10,7 @@
 
 <Router
   tabs={[
-    { href: "/", title: "Inbox" },
-    { href: "/settings", title: "Settings" },
+    { href: "/", title: "Inbox", icon: "sf:tray" },
+    { href: "/settings", title: "Settings", icon: "settings" },
   ]}
 />

@@ -324,10 +324,6 @@ export default antfu({
     rules: { "no-restricted-imports": "off" },
   },
   {
-    files: ["src/dom/elements/SnIcon.svelte"],
-    rules: { "svelte/no-at-html-tags": "off" },
-  },
-  {
     files: [
       "src/kit/environment.ts",
       "src/dom/kit-environment.ts",

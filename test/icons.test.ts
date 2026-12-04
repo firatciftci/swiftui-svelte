@@ -142,12 +142,12 @@ describe("icon sets", () => {
     });
   });
 
-  it("sf symbols resolve only on iOS", () => {
+  it("sf symbols draw only on iOS", () => {
     expect(resolveIcon(context, "sf:heart.fill", "ios")).toEqual({
       kind: "symbol",
       name: "heart.fill",
     });
-    expect(resolveIcon(context, "sf:heart.fill", "web")).toBeUndefined();
+    expect(resolveIcon(context, "sf:pin.fill", "web")).toBeUndefined();
   });
 });
 
@@ -196,13 +196,110 @@ describe("resolveIcon", () => {
   });
 });
 
+describe("sf: names on the web", () => {
+  it("resolve through the alias that names the symbol, in the web's default set", () => {
+    expect(resolveIcon(context, "sf:heart.fill", "web")).toEqual(
+      resolveIcon(context, "lucide:heart", "web"),
+    );
+    expect(resolveIcon(context, "sf:gearshape.fill", "web")).toEqual(
+      resolveIcon(context, "lucide:settings", "web"),
+    );
+    expect(resolveIcon(context, "sf:heart.fill", "android")).toEqual(
+      resolveIcon(context, "material-symbols:favorite", "android"),
+    );
+  });
+
+  it("resolve through an alias the app configures", () => {
+    const custom = iconContext({
+      ...options,
+      aliases: { inbox: { sf: "tray", lucide: "inbox" } },
+    });
+    expect(resolveIcon(context, "sf:tray", "web")).toBeUndefined();
+    expect(resolveIcon(custom, "sf:tray", "web")).toEqual(
+      resolveIcon(context, "lucide:inbox", "web"),
+    );
+  });
+
+  it("don't resolve through an alias without a name in the web's default set", () => {
+    const custom = iconContext({
+      ...options,
+      aliases: { pin: { sf: "pin.fill", hugeicons: "pin" } },
+    });
+    expect(resolveIcon(custom, "sf:pin.fill", "web")).toBeUndefined();
+    expect(
+      resolveIcon(
+        iconContext({ ...options, default: { web: "sf" } }),
+        "sf:heart.fill",
+        "web",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("fail the web build without an alias or a web override", () => {
+    const uses = [
+      { name: "sf:tray", overrides: {}, where: "src/Inbox.svelte:3" },
+      {
+        name: "sf:tray",
+        overrides: { web: "lucide:inbox" },
+        where: "src/Inbox.svelte:7",
+      },
+      { name: "sf:envelope.fill", overrides: {}, where: "src/Inbox.svelte:9" },
+    ];
+    const web = iconContext({ ...options, default: { web: "lucide" } });
+    expect(iconProblems(web, uses)).toEqual([
+      'Icon "sf:tray" doesn\'t resolve on web (src/Inbox.svelte:3). Add an alias for it, set a per-platform override on the element, or add a set that covers web.',
+    ]);
+  });
+});
+
+describe("app SVGs", () => {
+  const directory = temporaryProject({
+    "script.svg":
+      '<svg viewBox="0 0 16 16"><script>alert(1)</script><path d="M0 0h1"/></svg>',
+    "foreign.svg":
+      '<svg viewBox="0 0 16 16"><foreignObject><div>hi</div></foreignObject></svg>',
+    "link.svg":
+      '<svg viewBox="0 0 16 16"><use href="javascript:alert(1)"/></svg>',
+    "handlers.svg":
+      '<svg viewBox="0 0 16 16" onload="alert(1)"><path d="M0 0h1" onclick="alert(1)" fill="url(javascript:alert(1))"/></svg>',
+  });
+  const set = folder(directory);
+
+  it("can't hold scripts, foreign content, or links", () => {
+    expect(() => set.resolve("script")).toThrow("<script>");
+    expect(() => set.resolve("foreign")).toThrow("<foreignObject>");
+    expect(() => set.resolve("link")).toThrow("isn't defined in the icon");
+  });
+
+  it("keep only path data and paint, not event handlers", () => {
+    const resolved = set.resolve("handlers");
+    if (resolved?.kind !== "vector") throw new Error("handlers isn't a vector");
+    const [shape] = resolved.icon.shapes;
+    expect(
+      Object.keys(shape ?? {}).toSorted((a, b) => a.localeCompare(b)),
+    ).toEqual([
+      "d",
+      "fill",
+      "fillRule",
+      "lineCap",
+      "lineJoin",
+      "opacity",
+      "stroke",
+      "strokeWidth",
+      "transform",
+    ]);
+    expect(JSON.stringify(resolved.icon)).not.toContain("onclick");
+    expect(JSON.stringify(resolved.icon)).not.toContain("onload");
+  });
+});
+
 describe("iconProblems", () => {
   it("names the icon and every platform it can't resolve on", () => {
     const problems = iconProblems(context, [
-      { name: "sf:heart.fill", overrides: {}, where: "src/Card.svelte:4" },
+      { name: "sf:pin.fill", overrides: {}, where: "src/Card.svelte:4" },
     ]);
     expect(problems).toHaveLength(1);
-    expect(problems[0]).toContain('"sf:heart.fill"');
+    expect(problems[0]).toContain('"sf:pin.fill"');
     expect(problems[0]).toContain("android and web");
     expect(problems[0]).toContain("src/Card.svelte:4");
   });

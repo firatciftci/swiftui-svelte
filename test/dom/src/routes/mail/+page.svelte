@@ -32,7 +32,7 @@
 <sn-list>
   <sn-section footer="Sorted by date.">
     <header>
-      <sn-label title="Messages" icon="sf:tray" testid="heading" />
+      <sn-label title="Messages" icon="sf:envelope.fill" testid="heading" />
     </header>
     {#each visible as message (message.id)}
       <a href="/messages/{message.id}" testid="mail-{message.id}"

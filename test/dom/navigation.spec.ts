@@ -120,6 +120,11 @@ test.describe("navigation", () => {
     const inbox = page.getByRole("tab", { name: "Inbox" });
     const settings = page.getByRole("tab", { name: "Settings" });
     await expect(page.getByRole("tablist")).toBeVisible();
+    for (const tab of [inbox, settings])
+      await expect(tab.locator("svg.sn-icon")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
     await expect(inbox).toHaveAttribute("tabindex", "0");
     await expect(settings).toHaveAttribute("tabindex", "-1");
     await inbox.focus();

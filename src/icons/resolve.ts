@@ -42,17 +42,31 @@ export function iconContext(options: IconsOptions): IconContext {
   };
 }
 
+function setFor(
+  context: IconContext,
+  prefix: string,
+  platform: IconPlatform,
+): IconSet | undefined {
+  const set = context.sets.get(prefix);
+  return set?.platforms?.includes(platform) === false ? undefined : set;
+}
+
 function resolveSet(
   context: IconContext,
   prefix: string,
   name: string,
   platform: IconPlatform,
 ): ResolvedIcon | undefined {
-  const set = context.sets.get(prefix);
-  if (set == null) return undefined;
-  if (set.platforms != null && !set.platforms.includes(platform))
-    return undefined;
-  return set.resolve(name);
+  const set = setFor(context, prefix, platform);
+  if (set != null) return set.resolve(name);
+  const fallback = context.defaults[platform];
+  if (fallback == null) return undefined;
+  for (const mapping of context.aliases.values()) {
+    const target = mapping[fallback];
+    if (target != null && mapping[prefix] === name)
+      return setFor(context, fallback, platform)?.resolve(target);
+  }
+  return undefined;
 }
 
 export function resolveIcon(
@@ -109,20 +123,28 @@ export function iconProblems(
   return problems;
 }
 
-export function iconRegistry(
-  context: IconContext,
+export function iconNames(
   uses: Array<IconUse>,
   include: Array<string>,
   platform: IconPlatform,
-): Record<string, RegistryEntry> {
+): Set<string> {
   const names = new Set<string>(include);
   for (const use of uses) {
     const override = use.overrides[platform];
     if (override != null) names.add(override);
     else if (use.name != null) names.add(use.name);
   }
+  return names;
+}
+
+export function iconRegistry(
+  context: IconContext,
+  uses: Array<IconUse>,
+  include: Array<string>,
+  platform: IconPlatform,
+): Record<string, RegistryEntry> {
   const registry: Record<string, RegistryEntry> = {};
-  for (const name of names) {
+  for (const name of iconNames(uses, include, platform)) {
     const resolved = resolveIcon(context, name, platform);
     if (resolved == null) continue;
     registry[name] =

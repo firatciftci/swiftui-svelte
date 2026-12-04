@@ -6,6 +6,7 @@
   import { setTabs, TabsModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
+  import SnIcon from "./SnIcon.svelte";
 
   let {
     selection = $bindable(),
@@ -102,6 +103,7 @@
         tabindex={isSelected ? 0 : -1}
         onclick={() => model.select(tab.value)}
       >
+        {#if tab.icon != null}<SnIcon name={tab.icon} />{/if}
         <span class="sn-tab-title">{tab.title}</span>
         {#if tab.badge != null && tab.badge !== "" && tab.badge !== 0}
           <span class="sn-badge">{tab.badge}</span>
@@ -145,6 +147,10 @@
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--sn-secondary-label);
+  }
+
+  .sn-tab-bar button > :global(.sn-icon) {
+    font-size: 1.5rem;
   }
 
   .sn-tab-bar button[aria-selected="true"] {
@@ -196,6 +202,14 @@
       border-radius: var(--sn-radius);
       font-size: 1.0625rem;
       color: var(--sn-label);
+    }
+
+    .sn-tabs[data-variant="sidebarAdaptable"]
+      > .sn-tab-bar
+      button
+      > :global(.sn-icon) {
+      font-size: 1.25rem;
+      color: var(--sn-tint);
     }
 
     .sn-tabs[data-variant="sidebarAdaptable"]

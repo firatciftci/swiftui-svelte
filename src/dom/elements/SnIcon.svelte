@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import iconOf from "virtual:sveltenative/dom-icons";
   import type { NativeElements } from "../../elements.ts";
+  import type { Matrix } from "../../icons/types.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
   import { dev } from "../kit-environment.ts";
@@ -11,8 +12,7 @@
     name,
     web,
     label,
-    variant,
-    size,
+    strokewidth,
     testid,
     class: className,
     style,
@@ -25,19 +25,23 @@
   } = $props();
 
   const requested = $derived(web ?? name);
-  const icon = $derived(requested == null ? undefined : iconOf(requested));
-  const isFilled = $derived(
-    (requested?.endsWith(".fill") ?? false) ||
-      (variant?.split(" ").includes("fill") ?? false),
-  );
-  const fontSize = $derived(size == null ? undefined : `${String(size)}px`);
-
-  $effect(() => {
-    if (requested != null && icon == null && dev)
-      console.warn(
-        `sn-icon: "${requested}" has no web icon. Use an icon from an installed Iconify set, such as lucide:heart.`,
+  const icon = $derived.by(() => {
+    if (requested == null) return undefined;
+    const found = iconOf(requested);
+    if (found == null && dev)
+      throw new Error(
+        `sn-icon: "${requested}" isn't in the icon table. Add it to \`icons.include\` in svelteNativeWeb() when it's computed at run time.`,
       );
+    return found;
   });
+  const lineWidth = $derived(modifiers.strokeWidth(strokewidth));
+
+  function transformOf(matrix: Matrix): string | undefined {
+    const [a, b, c, d, e, f] = matrix;
+    const isIdentity =
+      a === 1 && b === 0 && c === 0 && d === 1 && e === 0 && f === 0;
+    return isIdentity ? undefined : `matrix(${matrix.join(" ")})`;
+  }
 </script>
 
 {#if icon != null}
@@ -46,16 +50,26 @@
     class={["sn-icon", className]}
     {style}
     {...modifiers.disabled(disabled)}
-    style:font-size={fontSize}
-    viewBox="0 0 {icon[1]} {icon[2]}"
+    viewBox={icon.viewBox.join(" ")}
     role={label == null ? undefined : "img"}
     aria-label={label}
     aria-hidden={label == null ? "true" : undefined}
     focusable="false"
-    data-filled={isFilled ? "" : undefined}
     data-testid={testid}
   >
-    {@html icon[0]}
+    {#each icon.shapes as shape, index (index)}
+      <path
+        d={shape.d}
+        fill={modifiers.iconPaint(shape.fill)}
+        fill-rule={shape.fillRule}
+        stroke={modifiers.iconPaint(shape.stroke)}
+        stroke-width={lineWidth ?? shape.strokeWidth}
+        stroke-linecap={shape.lineCap}
+        stroke-linejoin={shape.lineJoin}
+        opacity={shape.opacity === 1 ? undefined : shape.opacity}
+        transform={transformOf(shape.transform)}
+      />
+    {/each}
   </svg>
 {:else}
   <span
@@ -63,7 +77,6 @@
     class={["sn-icon", className]}
     {style}
     {...modifiers.disabled(disabled)}
-    style:font-size={fontSize}
     role={label == null ? undefined : "img"}
     aria-label={label}
     aria-hidden={label == null ? "true" : undefined}
@@ -84,9 +97,5 @@
     display: inline-flex;
     inline-size: auto;
     block-size: auto;
-  }
-
-  .sn-icon[data-filled] :global(*) {
-    fill: currentColor;
   }
 </style>

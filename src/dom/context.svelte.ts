@@ -1,5 +1,6 @@
 import { createContext } from "svelte";
 import type { NativeElements } from "../elements.ts";
+import type { IconName } from "../icons/types.ts";
 
 export function pathOf(url: URL): string {
   return `/${url.pathname.replace(/^\/+/, "")}${url.search}${url.hash}`;
@@ -119,6 +120,7 @@ export function columnStyle(
 
 export type TabHandle = {
   readonly title: string;
+  readonly icon: IconName | undefined;
   readonly badge: string | number | undefined;
   readonly value: string | number;
   readonly id: string;
