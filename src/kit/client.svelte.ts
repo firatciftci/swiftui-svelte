@@ -1,4 +1,5 @@
 import type { Component } from "svelte";
+import { createContext } from "svelte";
 import { SvelteMap, SvelteSet, SvelteURL } from "svelte/reactivity";
 import {
   hooks as appHooks,
@@ -170,7 +171,7 @@ const counters = { serial: 0, keys: 0 };
 export const routing = { hosts: (): ReadonlyArray<string> => [] };
 const preloads = new SvelteMap<string, Promise<Entry | Redirect>>();
 
-class Router {
+export class Router {
   stacks: Array<Array<Entry>> = $state.raw([[]]);
   tab = $state(0);
   modal: Entry | null = $state.raw(null);
@@ -333,7 +334,22 @@ class Router {
   }
 }
 
-export const router = new Router();
+const appRouter = new Router();
+const scope = { isPerRequest: false };
+const [getRequestRouter, setRequestRouter, hasRequestRouter] =
+  createContext<Router>();
+
+export function provideRouter(request: Router): void {
+  if (request === appRouter) return;
+  scope.isPerRequest = true;
+  setRequestRouter(request);
+}
+
+export function currentRouter(): Router {
+  return scope.isPerRequest && hasRequestRouter()
+    ? getRequestRouter()
+    : appRouter;
+}
 
 export const updates = $state({ current: false });
 
@@ -444,7 +460,7 @@ function failureView(
 }
 
 export function showError(status: number, message: string): void {
-  const top = router.top;
+  const top = currentRouter().top;
   if (top == null) return;
   const step = top.route?.levels.length ?? -1;
   top.view = failureView(
@@ -547,6 +563,7 @@ export async function loadRoot(
 }
 
 export async function reloadRoot(): Promise<void> {
+  const router = currentRouter();
   const loaded = await loadRoot(router.top?.url ?? new SvelteURL(origin));
   if (loaded == null) return;
   router.rootData = loaded.data;
@@ -562,7 +579,7 @@ export function matchRoute(
 export async function visit(
   url: URL,
   matched = matchRoute(url),
-  rootData = router.rootData,
+  rootData = currentRouter().rootData,
   fetcher: typeof fetch = fetch,
 ): Promise<Entry | Redirect> {
   const deps = new SvelteSet<string>();
@@ -592,6 +609,7 @@ export async function navigate(
   options: NavigateOptions = {},
   redirects = 0,
 ): Promise<void> {
+  const router = currentRouter();
   const matched = matchRoute(url);
   const to: NavigationTarget = {
     url,
@@ -659,6 +677,7 @@ async function open(url: URL): Promise<Entry | null> {
 
 async function refresh(entry: Entry): Promise<void> {
   if (entry.route == null) return;
+  const router = currentRouter();
   const serial = ++entry.refreshes;
   const deps = new SvelteSet<string>();
   const view = await assemble(
@@ -687,6 +706,7 @@ export async function invalidate(
   resource: string | URL | ((url: URL) => boolean),
 ): Promise<void> {
   preloads.clear();
+  const router = currentRouter();
   const href =
     typeof resource === "function"
       ? null
@@ -707,12 +727,14 @@ export async function invalidateAll(): Promise<void> {
   preloads.clear();
   await Promise.all([
     reloadRoot(),
-    ...router.visits().map(async (entry) => refresh(entry)),
+    ...currentRouter()
+      .visits()
+      .map(async (entry) => refresh(entry)),
   ]);
 }
 
 export function resolveHref(href: string | URL): URL | null {
-  const url = new SvelteURL(href, router.top?.url ?? origin);
+  const url = new SvelteURL(href, currentRouter().top?.url ?? origin);
   if (url.origin === origin) return url;
   const isWeb = url.protocol === "http:" || url.protocol === "https:";
   if (!isWeb || !routing.hosts().includes(url.host)) return null;
@@ -726,5 +748,5 @@ export async function preload(url: URL): Promise<Entry | Redirect> {
 }
 
 export function preloadedData(entry: Entry): Data {
-  return merge(router.rootData, entry.view.steps);
+  return merge(currentRouter().rootData, entry.view.steps);
 }

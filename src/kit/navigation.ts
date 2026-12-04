@@ -6,13 +6,13 @@ import type {
   OnNavigate,
 } from "./types.ts";
 import {
+  currentRouter,
   hooks,
   invalidateAll,
   navigate,
   preload,
   preloadedData,
   resolveHref,
-  router,
 } from "./client.svelte.ts";
 import { Redirect } from "./errors.ts";
 
@@ -57,11 +57,11 @@ export async function preloadCode(pathname: string): Promise<void> {
 }
 
 export function back(): void {
-  router.back();
+  currentRouter().back();
 }
 
 export function popToRoot(): void {
-  router.popToRoot();
+  currentRouter().popToRoot();
 }
 
 function register<T>(set: Set<T>, callback: T): void {

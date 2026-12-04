@@ -4,7 +4,7 @@
   import type { AnimationOptions } from "../elements.ts";
   import type { IconName } from "../icons/types.ts";
   import type { Entry } from "./client.svelte.ts";
-  import { router } from "./client.svelte.ts";
+  import { currentRouter } from "./client.svelte.ts";
   import EntryView from "./EntryView.svelte";
   import RouteStack from "./RouteStack.svelte";
   import { start } from "./start.svelte.ts";
@@ -31,11 +31,14 @@
     progress?: boolean;
   } = $props();
 
+  const router = currentRouter();
+
   $effect.pre(() => {
     router.animation = transition === "fade" ? animation : true;
   });
 
   start(
+    router,
     () => hosts,
     untrack(() => restore),
     untrack(() => tabs.map((tab) => tab.href)),

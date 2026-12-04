@@ -1,13 +1,12 @@
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { hooks as appHooks } from "virtual:sveltenative/routes";
-import type { Entry } from "../kit/client.svelte.ts";
+import type { Entry, Router } from "../kit/client.svelte.ts";
 import type { Data } from "../kit/types.ts";
 import {
   appURL,
   loadRoot,
   matchRoute,
   navigate,
-  router,
   routing,
   visit,
 } from "../kit/client.svelte.ts";
@@ -78,6 +77,7 @@ export function adopt(prepared: Prepared): void {
 }
 
 function assemble(
+  router: Router,
   { rootData, target, parents }: Prepared,
   roots: ReadonlyArray<string>,
 ): void {
@@ -101,7 +101,10 @@ function assemble(
   } else router.stacks = router.stacks.with(tab, [base, target]);
 }
 
-async function fillTabs(roots: ReadonlyArray<string>): Promise<void> {
+async function fillTabs(
+  router: Router,
+  roots: ReadonlyArray<string>,
+): Promise<void> {
   await Promise.all(
     roots.map(async (path, tab) => {
       if (router.stacks[tab]?.[0]?.url.pathname === path) return;
@@ -115,7 +118,7 @@ async function fillTabs(roots: ReadonlyArray<string>): Promise<void> {
   );
 }
 
-function follow(roots: ReadonlyArray<string>): void {
+function follow(router: Router, roots: ReadonlyArray<string>): void {
   for (const tab of router.stacks.keys()) {
     register(`route:${String(tab)}`, {
       depth: () => Math.max((router.stacks[tab]?.length ?? 1) - 1, 0),
@@ -152,7 +155,7 @@ function follow(roots: ReadonlyArray<string>): void {
     const top = toBrowser(router.top?.url);
     if (top != null) replaceURL(top);
   });
-  void fillTabs(roots);
+  void fillTabs(router, roots);
 }
 
 function isPlainClick(event: MouseEvent): boolean {
@@ -199,6 +202,7 @@ if (typeof window !== "undefined")
   document.documentElement.addEventListener("click", onclick);
 
 export function start(
+  router: Router,
   hosts: () => ReadonlyArray<string> = () => [],
   _shouldRestore = true,
   tabs: ReadonlyArray<string> = [],
@@ -209,9 +213,9 @@ export function start(
   router.tabs = tabs;
   routing.hosts = () =>
     typeof location === "undefined" ? hosts() : [...hosts(), location.host];
-  if (prepared != null) assemble(prepared, roots);
+  if (prepared != null) assemble(router, prepared, roots);
   router.rootDeps = new SvelteSet(prepared?.rootDeps);
   if (typeof window === "undefined" || client.isStarted) return;
   client.isStarted = true;
-  follow(roots);
+  follow(router, roots);
 }

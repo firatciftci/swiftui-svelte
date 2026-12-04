@@ -1,5 +1,5 @@
 import { parse } from "devalue";
-import { router, showError } from "./client.svelte.ts";
+import { currentRouter, showError } from "./client.svelte.ts";
 import { goto, invalidateAll } from "./navigation.ts";
 
 type ActionData = Record<string, unknown> | undefined;
@@ -42,7 +42,7 @@ export async function applyAction<
     showError(result.status ?? 500, messageOf(result.error));
     return;
   }
-  const top = router.top;
+  const top = currentRouter().top;
   if (top == null) return;
   top.form = result.data ?? null;
   top.view = { ...top.view, status: result.status };

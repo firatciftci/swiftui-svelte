@@ -1,7 +1,8 @@
 import type { HistoryEntry } from "./types.ts";
-import { router } from "./client.svelte.ts";
+import { currentRouter } from "./client.svelte.ts";
 
 function entries(): Array<HistoryEntry> {
+  const router = currentRouter();
   const open =
     router.modal == null ? router.stack : [...router.stack, router.modal];
   return open.map((entry) => ({

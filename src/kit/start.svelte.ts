@@ -1,4 +1,5 @@
 import { hooks as appHooks } from "virtual:sveltenative/routes";
+import type { Router } from "./client.svelte.ts";
 import { onOpenURL, routePath } from "../app.ts";
 import { launched } from "../launch.ts";
 import { routeLinks } from "../renderer.ts";
@@ -8,7 +9,6 @@ import {
   navigate,
   reloadRoot,
   resolveHref,
-  router,
   routing,
   saved,
 } from "./client.svelte.ts";
@@ -22,6 +22,7 @@ async function followRoute(target: URL, isReplacing: boolean): Promise<void> {
 }
 
 export function start(
+  router: Router,
   hosts: () => ReadonlyArray<string> = () => [],
   shouldRestore = true,
   tabs: ReadonlyArray<string> = [],

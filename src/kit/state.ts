@@ -1,37 +1,38 @@
 import type { Data, Navigation, NavigationTarget, Page } from "./types.ts";
 import { nativeModule } from "../native.ts";
-import { router, updates } from "./client.svelte.ts";
+import { currentRouter, updates } from "./client.svelte.ts";
 
 const home = new URL("http://localhost/");
 
 export const page: Page = {
   get url() {
-    return router.top?.url ?? home;
+    return currentRouter().top?.url ?? home;
   },
   get params() {
-    return router.top?.params ?? {};
+    return currentRouter().top?.params ?? {};
   },
   get route() {
-    return { id: router.top?.route?.id ?? null };
+    return { id: currentRouter().top?.route?.id ?? null };
   },
   get status() {
-    return router.top?.view.status ?? 200;
+    return currentRouter().top?.view.status ?? 200;
   },
   get error() {
-    return router.top?.view.error ?? null;
+    return currentRouter().top?.view.error ?? null;
   },
   get data(): Data {
     return merged();
   },
   get form(): unknown {
-    return router.top?.form ?? null;
+    return currentRouter().top?.form ?? null;
   },
   get state(): Data {
-    return router.top?.state ?? {};
+    return currentRouter().top?.state ?? {};
   },
 };
 
 function merged(): Data {
+  const router = currentRouter();
   const data: Data = { ...router.rootData };
   const steps = router.top?.view.steps ?? [];
   for (const step of steps) Object.assign(data, step);
@@ -46,19 +47,19 @@ export const navigating: {
   readonly complete: Promise<void> | null;
 } = {
   get from() {
-    return router.navigating?.from ?? null;
+    return currentRouter().navigating?.from ?? null;
   },
   get to() {
-    return router.navigating?.to ?? null;
+    return currentRouter().navigating?.to ?? null;
   },
   get type() {
-    return router.navigating?.type ?? null;
+    return currentRouter().navigating?.type ?? null;
   },
   get willUnload() {
-    return router.navigating?.willUnload ?? false;
+    return currentRouter().navigating?.willUnload ?? false;
   },
   get complete() {
-    return router.navigating?.complete ?? null;
+    return currentRouter().navigating?.complete ?? null;
   },
 };
 
