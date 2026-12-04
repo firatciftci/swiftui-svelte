@@ -232,7 +232,7 @@ describe("the web preprocess", () => {
 
   it("binds bind:this on native elements to their root element", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n  const groups = [{ id: 1, rows: [{ name: "a" }] }];\n  const table: Array<{ links: Record<string, HTMLElement | undefined> }> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-share bind:this={tip}><p>Share</p></sn-share>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>\n{#each groups as { id, rows: cells }, group (id)}{#each cells as cell (cell)}<sn-link bind:this={table[group].links[cell.name]} />{/each}{/each}\n<sn-link bind:this={() => box, (value) => (box = value)} />',
+      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n  const groups = [{ id: 1, rows: [{ name: "a" }] }];\n  const table: Array<{ links: Record<string, HTMLElement | undefined> }> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-inspector bind:this={tip}><p>Share</p></sn-inspector>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>\n{#each groups as { id, rows: cells }, group (id)}{#each cells as cell (cell)}<sn-link bind:this={table[group].links[cell.name]} />{/each}{/each}\n<sn-link bind:this={() => box, (value) => (box = value)} />',
     );
     expect(code).toContain(
       "<SvelteNative_SnSearch sn_this={{ get: () => search, set: (sn_element) => (search = sn_element) }} bind:value={query} />",
@@ -247,7 +247,7 @@ describe("the web preprocess", () => {
       "<SvelteNative_SnLink sn_this={{ get: () => (() => box)(), set: (sn_element) => (((value) => (box = value))(sn_element)) }} />",
     );
     expect(code).toContain(
-      '<SvelteNative_Passthrough sn_tag="sn-share"><p>Share</p>',
+      '<SvelteNative_Passthrough sn_tag="sn-inspector"><p>Share</p>',
     );
     expect(code).toContain(
       '<SvelteNative_SnActions sn_tag="sn-actions"><button>Archive</button>',

@@ -38,6 +38,7 @@ export const elements: Readonly<Record<string, string>> = {
   "sn-search": "SnSearch",
   "sn-section": "SnSection",
   "sn-section-actions": "SnSectionActions",
+  "sn-share": "SnShare",
   "sn-split": "SnSplit",
   "sn-stack": "SnStack",
   "sn-swipe-actions": "SnSwipeActions",

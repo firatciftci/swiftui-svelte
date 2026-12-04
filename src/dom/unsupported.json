@@ -12,7 +12,6 @@
     "sn-bar": "no web version; renders only its children",
     "sn-date-picker": "no web version; renders only its children",
     "sn-inspector": "no web version; renders only its children",
-    "sn-share": "no web version; renders only its children",
     "sn-tab-group": "no web version; renders only its children",
     "sn-timeline": "no web version; renders only its children",
     "unevenroundedrectangle": "no web equivalent for a SwiftUI shape; renders as an unknown element"

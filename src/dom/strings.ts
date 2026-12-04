@@ -8,6 +8,10 @@ export const strings = {
   noResults: "No results",
   noResultsFor: (query: string) =>
     `No results for “${query}”. Check the spelling or try a new search.`,
+  share: "Share",
+  copyLink: "Copy Link",
+  copy: "Copy",
+  copied: "Copied",
   checkSpelling: "Check the spelling or try a new search.",
   edit: "Edit",
   done: "Done",
