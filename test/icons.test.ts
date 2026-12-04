@@ -235,6 +235,24 @@ describe("sf: names on the web", () => {
     ).toBeUndefined();
   });
 
+  it("don't stand in for a set the app didn't configure", () => {
+    const native = iconContext({
+      sets: [sf(), materialSymbols()],
+      default: { ios: "sf", android: "material-symbols" },
+    });
+    expect(resolveIcon(native, "lucide:heart", "ios")).toBeUndefined();
+    expect(
+      resolveIcon(native, "hugeicons:favourite", "android"),
+    ).toBeUndefined();
+    expect(
+      iconProblems(native, [
+        { name: "lucide:heart", overrides: {}, where: "src/App.svelte:1" },
+      ]),
+    ).toEqual([
+      'Icon "lucide:heart" doesn\'t resolve on ios and android (src/App.svelte:1). Add an alias for it, set a per-platform override on the element, or add a set that covers ios and android.',
+    ]);
+  });
+
   it("fail the web build without an alias or a web override", () => {
     const uses = [
       { name: "sf:tray", overrides: {}, where: "src/Inbox.svelte:3" },

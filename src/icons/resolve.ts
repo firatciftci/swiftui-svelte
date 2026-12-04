@@ -57,8 +57,9 @@ function resolveSet(
   name: string,
   platform: IconPlatform,
 ): ResolvedIcon | undefined {
-  const set = setFor(context, prefix, platform);
-  if (set != null) return set.resolve(name);
+  const set = context.sets.get(prefix);
+  if (set == null) return undefined;
+  if (set.platforms?.includes(platform) !== false) return set.resolve(name);
   const fallback = context.defaults[platform];
   if (fallback == null) return undefined;
   for (const mapping of context.aliases.values()) {

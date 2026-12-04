@@ -26,7 +26,7 @@ import {
   includedUses,
   resolveIcon,
 } from "../icons/resolve.ts";
-import { lucide } from "../icons/sets.ts";
+import { lucide, sf } from "../icons/sets.ts";
 import { platformPlugin } from "../platform.ts";
 import {
   routesModule,
@@ -180,13 +180,14 @@ function webIcons(icons: IconsOptions | undefined): {
   module: (source: string, root: string) => string;
   refresh: (file: string) => void;
 } {
-  const sets = icons?.sets ?? [];
+  const configured = icons?.sets ?? [];
   const include = icons?.include ?? [];
+  const missing = [lucide(), sf()].filter((added) =>
+    configured.every((set) => set.prefix !== added.prefix),
+  );
   const context = iconContext({
     ...icons,
-    sets: sets.some((set) => set.prefix === "lucide")
-      ? sets
-      : [...sets, lucide()],
+    sets: [...configured, ...missing],
     default: { web: "lucide", ...icons?.default },
   });
   let scanner: ReturnType<typeof iconScanner> | undefined;
