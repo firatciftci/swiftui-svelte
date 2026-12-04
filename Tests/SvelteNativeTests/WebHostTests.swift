@@ -96,6 +96,39 @@ struct WebHostTests {
         #expect(files.allSatisfy { $0.allSatisfy { $0.isASCII && $0 != "/" } })
     }
 
+    @Test func dropsAuthorizationWhenARedirectChangesOrigin() async throws {
+        let first = try TestServer()
+        let second = try TestServer()
+        let firstPort = try await first.start()
+        let secondPort = try await second.start()
+        defer {
+            first.stop()
+            second.stop()
+        }
+        let runtime = try webRuntime()
+        _ = value(
+            runtime,
+            """
+            globalThis.done = "";
+            (async () => {
+              const seen = async (target) => {
+                const response = await fetch(`http://127.0.0.1:\(firstPort)/redirect?to=${encodeURIComponent(target)}`, {
+                  headers: { Authorization: "Bearer x", "X-Other": "kept" },
+                });
+                const echoed = await response.json();
+                return `${echoed.headers.authorization ?? "none"}/${echoed.headers["x-other"]}`;
+              };
+              globalThis.done = [
+                await seen("/echo"),
+                await seen("http://127.0.0.1:\(secondPort)/echo"),
+                await seen("http://localhost:\(firstPort)/echo"),
+              ].join();
+            })().catch((error) => (globalThis.done = String(error)));
+            """)
+        try await eventually { !value(runtime, "done").isEmpty }
+        #expect(value(runtime, "done") == "Bearer x/kept,none/kept,none/kept")
+    }
+
     @Test func refusesAnAESGCMIVShorterThanCryptoKitTakes() async throws {
         let runtime = try webRuntime()
         _ = value(

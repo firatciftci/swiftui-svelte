@@ -390,6 +390,9 @@ nonisolated final class NetworkClient {
                     request.setValue(nil, forHTTPHeaderField: name)
                 }
             }
+            let sameOrigin = task.currentRequest?.url?.hasOrigin(of: request.url) == true
+            request.setValue(
+                sameOrigin ? task.currentRequest?.value(forHTTPHeaderField: "Authorization") : nil, forHTTPHeaderField: "Authorization")
             request.httpShouldHandleCookies = Self.sendsCookies(fetch.credentials, to: request.url, from: origin)
             return request
         }
@@ -669,5 +672,15 @@ nonisolated extension NetworkClient {
             now = { origin.duration(to: clock.now) }
             sleep = { try await clock.sleep(for: $0) }
         }
+    }
+}
+
+nonisolated extension URL {
+    func hasOrigin(of other: URL?) -> Bool {
+        func origin(_ url: URL) -> Array<String?> {
+            let scheme = url.scheme?.lowercased()
+            return [scheme, url.host?.lowercased(), String(url.port ?? (scheme == "https" ? 443 : 80))]
+        }
+        return other.map(origin) == origin(self)
     }
 }
