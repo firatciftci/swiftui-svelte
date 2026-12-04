@@ -905,8 +905,10 @@ describe("the web host", () => {
     const scratch = path.join(repository, "build");
     mkdirSync(scratch, { recursive: true });
     host.root = mkdtempSync(path.join(scratch, "requests-"));
+    const layoutRoute = path.join(repository, "test/dom/src/routes/layout");
     cpSync(path.join(repository, "test/dom/src"), path.join(host.root, "src"), {
       recursive: true,
+      filter: (source) => source !== layoutRoute,
     });
     for (const [name, text] of Object.entries(probe))
       writeFileSync(path.join(host.root, name), text);

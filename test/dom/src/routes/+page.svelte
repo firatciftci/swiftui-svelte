@@ -21,6 +21,10 @@
     <hstack class="h-10 w-10" testid="under"></hstack>
     <span class="absolute inset-0 text-center" testid="over">3</span>
   </div>
+  <div class="flex w-40 items-center gap-2 p-1" testid="boxes">
+    <div class="size-4 shrink-0" testid="box"></div>
+    <div class="h-2 flex-1" testid="filler"></div>
+  </div>
   <button testid="count" onclick={() => (count += 1)}>Count: {count}</button>
   <a href="/settings">Settings</a>
   <a href="/terms.pdf">Terms</a>

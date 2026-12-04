@@ -78,6 +78,29 @@ test.describe("layout", () => {
     ).toBeLessThan(1);
     expect(under.width).toBe(40);
   });
+
+  test("a div lays out by its Tailwind classes as on native", async ({
+    page,
+  }) => {
+    await open(page, "/");
+    const [column, boxes, box, filler] = await Promise.all(
+      ["column", "boxes", "box", "filler"].map(async (id) =>
+        page.getByTestId(id).evaluate((node) => node.getBoundingClientRect()),
+      ),
+    );
+    if (column == null || boxes == null || box == null || filler == null)
+      throw new Error("An element is missing.");
+    const frame = ({ x, y, width, height }: DOMRect): Array<number> => [
+      x - boxes.x,
+      y - boxes.y,
+      width,
+      height,
+    ];
+    expect(boxes.x).toBe(column.x);
+    expect(frame(boxes)).toEqual([0, 0, 160, 24]);
+    expect(frame(box)).toEqual([4, 4, 16, 16]);
+    expect(frame(filler)).toEqual([28, 8, 128, 8]);
+  });
 });
 
 test.describe("hydration", () => {
