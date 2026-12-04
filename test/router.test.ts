@@ -663,6 +663,25 @@ describe("router", () => {
     }
   });
 
+  it("keeps goto and redirect targets on the app's origin", async () => {
+    await goto("/x/..//example.com/items/2");
+    expect(page.url.href).toBe("http://localhost/example.com/items/2");
+    await goto("/moving");
+    try {
+      moving.redirectTo = "/x/..//example.com/items/2";
+      await goto("/moving");
+      expect(page.url.href).toBe("http://localhost/example.com/items/2");
+      moving.redirectTo = "//example.com/items/2";
+      await goto("/moving");
+      expect(page.url.href).toBe("http://localhost/items/2");
+      moving.redirectTo = String.raw`/\example.com/items/1`;
+      await goto("/moving");
+      expect(page.url.href).toBe("http://localhost/items/1");
+    } finally {
+      moving.redirectTo = null;
+    }
+  });
+
   it("shows a spinner in the navigation bar while a slow load runs", async () => {
     vi.useFakeTimers();
     moving.delays = [500];

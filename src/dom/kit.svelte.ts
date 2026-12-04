@@ -9,10 +9,12 @@ import {
   matchRoute,
   navigate,
   provideRouter,
+  redirectURL,
   routing,
   visit,
 } from "../kit/client.svelte.ts";
 import { Redirect } from "../kit/errors.ts";
+import { pathOf } from "./context.svelte.ts";
 import { onTraverse, reconcile, register, replaceURL } from "./history.ts";
 
 export type Prepared = {
@@ -41,7 +43,7 @@ function toRouter(url: URL | string): URL {
 
 function toBrowser(url: URL | undefined): string | undefined {
   if (url == null) return undefined;
-  return new URL(url.pathname + url.search + url.hash, location.href).href;
+  return new URL(pathOf(url), location.origin).href;
 }
 
 function ancestors(url: URL): Array<string> {
@@ -69,7 +71,11 @@ export async function prepare(
       visit(candidate, matchRoute(candidate), rootData, fetcher),
     ),
   ]);
-  if (target instanceof Redirect) return target;
+  if (target instanceof Redirect)
+    return new Redirect(
+      target.status,
+      pathOf(redirectURL(target.location, url)),
+    );
   const parents = new SvelteMap<string, Entry>();
   for (const parent of visited) {
     if (!(parent instanceof Redirect)) parents.set(parent.url.pathname, parent);

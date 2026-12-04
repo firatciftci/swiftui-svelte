@@ -1,5 +1,9 @@
 import { createContext } from "svelte";
 
+export function pathOf(url: URL): string {
+  return `/${url.pathname.replace(/^\/+/, "")}${url.search}${url.hash}`;
+}
+
 export type ScreenHandle = { readonly title: string; focus: () => void };
 
 export class StackModel {

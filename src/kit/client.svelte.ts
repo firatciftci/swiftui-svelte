@@ -35,7 +35,14 @@ import { resolveRoute } from "./match.ts";
 const origin = "http://localhost";
 
 export function appURL(path: string): SvelteURL {
-  return new SvelteURL(`${origin}/${path.replace(/^\/+/, "")}`);
+  const url = new SvelteURL(`${origin}/${path}`);
+  url.pathname = url.pathname.replace(/^\/+/, "/");
+  return url;
+}
+
+export function redirectURL(location: string, from: URL): SvelteURL {
+  const url = new SvelteURL(location, from);
+  return appURL(url.pathname + url.search + url.hash);
 }
 
 export const hooks = {
@@ -646,7 +653,7 @@ export async function navigate(
     finish();
     if (redirects < 10) {
       await navigate(
-        new SvelteURL(visited.location, url),
+        redirectURL(visited.location, url),
         type,
         options,
         redirects + 1,
@@ -669,7 +676,7 @@ async function open(url: URL): Promise<Entry | null> {
   for (let redirects = 0; redirects <= 10; redirects += 1) {
     const visited = await visit(location);
     if (!(visited instanceof Redirect)) return visited;
-    location = new SvelteURL(visited.location, location);
+    location = redirectURL(visited.location, location);
   }
   console.warn("Too many redirects");
   return null;
@@ -689,7 +696,7 @@ async function refresh(entry: Entry): Promise<void> {
   );
   if (serial !== entry.refreshes || !router.visits().includes(entry)) return;
   if (view instanceof Redirect) {
-    const location = new SvelteURL(view.location, entry.url);
+    const location = redirectURL(view.location, entry.url);
     if (entry === router.top) {
       await navigate(location, "goto", { replaceState: true });
       return;
@@ -735,10 +742,10 @@ export async function invalidateAll(): Promise<void> {
 
 export function resolveHref(href: string | URL): URL | null {
   const url = new SvelteURL(href, currentRouter().top?.url ?? origin);
-  if (url.origin === origin) return url;
   const isWeb = url.protocol === "http:" || url.protocol === "https:";
-  if (!isWeb || !routing.hosts().includes(url.host)) return null;
-  return appURL(url.pathname + url.search + url.hash);
+  const isApp =
+    url.origin === origin || (isWeb && routing.hosts().includes(url.host));
+  return isApp ? appURL(url.pathname + url.search + url.hash) : null;
 }
 
 export async function preload(url: URL): Promise<Entry | Redirect> {

@@ -339,7 +339,11 @@ export default antfu({
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },
   {
-    files: ["test/web/native.ts", "test/dom/handles.spec.ts"],
+    files: [
+      "test/web/native.ts",
+      "test/dom/handles.spec.ts",
+      "test/dom/origin.spec.ts",
+    ],
     rules: { "vars-on-top": "off" },
   },
   {

@@ -5,7 +5,7 @@
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { ScreenHandle } from "../context.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { getStack, hasStack, setScreen } from "../context.svelte.ts";
+  import { getStack, hasStack, pathOf, setScreen } from "../context.svelte.ts";
   import modifiers from "../modifiers.ts";
   import { slide } from "../motion.ts";
   import { strings } from "../strings.ts";
@@ -101,10 +101,8 @@
   <header class="sn-bar" hidden={isBarHidden}>
     {#if hasBack}
       {#if backURL != null}
-        <a
-          class="sn-back"
-          href={backURL.pathname + backURL.search + backURL.hash}
-          onclick={back}>{@render backLabel()}</a
+        <a class="sn-back" href={pathOf(backURL)} onclick={back}
+          >{@render backLabel()}</a
         >
       {:else}
         <button
