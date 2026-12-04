@@ -6,6 +6,7 @@ const config: KnipConfig = {
       entry: [
         "example/src/main.ts",
         "scripts/local-ci.ts",
+        "scripts/codemods/*.ts",
         "src/superforms/SuperDebug.svelte",
         "src/test-setup.ts",
         "test/native.ts",
