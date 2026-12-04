@@ -257,3 +257,21 @@ for (const { zone, timezoneId, today, instantDay } of zones) {
     });
   });
 }
+
+test("moves to a day set from outside that the person picked before", async ({
+  page,
+}) => {
+  await openDates(page);
+  const pickup = calendar(page, "pickup");
+  await cell(page, "pickup", "March 15, 2026").click();
+  await page.getByTestId("pickup-june").click();
+  await expect(pickup.getByRole("grid")).toHaveAccessibleName("June 2026");
+  await pickup.getByRole("button", { name: "Next Month" }).click();
+  await expect(pickup.getByRole("grid")).toHaveAccessibleName("July 2026");
+  await page.getByTestId("pickup-march").click();
+  await expect(pickup.getByRole("grid")).toHaveAccessibleName("March 2026");
+  await expect(cell(page, "pickup", "March 15, 2026")).toHaveAttribute(
+    "tabindex",
+    "0",
+  );
+});

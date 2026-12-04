@@ -79,9 +79,11 @@
   let held: Day | undefined;
   let cursor = $derived.by(() => {
     const key = JSON.stringify(value ?? null);
-    return untrack(() =>
-      key === emitted && held != null ? held : (selected[0] ?? today),
-    );
+    return untrack(() => {
+      if (key === emitted && held != null) return held;
+      emitted = undefined;
+      return selected[0] ?? today;
+    });
   });
   const active = $derived(clampDay(cursor, lower, upper));
   const weeks = $derived(monthGrid(active.year, active.month, weekStart));

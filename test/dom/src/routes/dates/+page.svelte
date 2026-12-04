@@ -29,6 +29,12 @@
     <p>Pickup day</p>
   </sn-date-picker>
   <p testid="pickup-day">{day}</p>
+  <button testid="pickup-june" onclick={() => (day = "2026-06-01")}
+    >Pickup in June</button
+  >
+  <button testid="pickup-march" onclick={() => (day = "2026-03-15")}
+    >Pickup in March</button
+  >
 
   <sn-date-picker
     testid="delivery"
