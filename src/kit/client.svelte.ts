@@ -163,6 +163,7 @@ export class Entry {
   state: Data = {};
   deps = new SvelteSet<string>();
   refreshes = 0;
+  isGuarded = false;
 
   constructor(
     key: number,
@@ -197,22 +198,26 @@ export class Router {
   rootDeps = new SvelteSet<string>();
   rootURL: URL | null = null;
   unrooted = new SvelteSet<number>();
+  blocked = new SvelteSet<number>();
+  held = new SvelteMap<number, Array<Saved>>();
   animation: AnimationOptions = true;
   tabs: ReadonlyArray<string> = [];
 
   #save(): void {
     saved.value = {
       tab: this.tab,
-      stacks: this.stacks.map((stack, tab) =>
-        stack
-          .filter(
-            (entry, index) =>
-              index > 0 || entry.url.pathname !== (this.tabs[tab] ?? "/"),
-          )
-          .map((entry) => ({
-            path: entry.url.pathname + entry.url.search,
-            state: entry.state,
-          })),
+      stacks: this.stacks.map(
+        (stack, tab) =>
+          this.held.get(tab) ??
+          stack
+            .filter(
+              (entry, index) =>
+                index > 0 || entry.url.pathname !== (this.tabs[tab] ?? "/"),
+            )
+            .map((entry) => ({
+              path: entry.url.pathname + entry.url.search,
+              state: entry.state,
+            })),
       ),
     };
   }
@@ -242,6 +247,12 @@ export class Router {
     else withAnimation(apply, this.animation);
     arrive(from, to, "popstate");
     await recheckRoot(this, serial);
+  }
+
+  #rooted(tab: number): void {
+    this.unrooted.delete(tab);
+    this.blocked.delete(tab);
+    this.held.delete(tab);
   }
 
   #isRoot(entry: Entry | undefined, tab: number): boolean {
@@ -309,13 +320,27 @@ export class Router {
     }
   }
 
-  plant(tab: number, root: Entry): void {
-    this.unrooted.delete(tab);
-    this.stacks = this.stacks.with(tab, [root, ...(this.stacks[tab] ?? [])]);
+  plant(tab: number, root: Entry, restored: Array<Entry>): void {
+    const kept = (this.stacks[tab] ?? []).filter((entry) => !entry.isGuarded);
+    this.#rooted(tab);
+    this.stacks = this.stacks.with(tab, [
+      root,
+      ...(kept.length > 0 ? kept : restored),
+    ]);
+    this.#save();
+  }
+
+  hold(tab: number, stack: Array<Saved>): void {
+    if (stack.length === 0 || this.stacks[tab] == null) return;
+    this.held.set(tab, stack);
     this.#save();
   }
 
   open(tab: number): void {
+    if (this.stacks[tab]?.length === 0) {
+      this.select(tab);
+      return;
+    }
     if (this.stacks[tab] == null) return;
     this.tab = tab;
     this.#save();
@@ -335,7 +360,7 @@ export class Router {
         return;
       }
       if (this.#isRoot(entry, tab)) {
-        this.unrooted.delete(tab);
+        this.#rooted(tab);
         this.#show(tab, [entry]);
         return;
       }
@@ -370,6 +395,10 @@ export class Router {
     const serial = ++counters.serial;
     this.navigating = null;
     this.#show(tab, this.stacks[tab]);
+    if (this.top == null) {
+      void navigate(appURL(this.tabs[tab] ?? "/"), "link");
+      return;
+    }
     arrive(from, this.target(this.top), "link");
     void recheckRoot(this, serial);
   }
@@ -731,6 +760,7 @@ async function settleRoot(
     return;
   }
   const failure = failedEntry(url, loaded.view);
+  failure.isGuarded = true;
   const top = router.top;
   router.rootState = "failed";
   if (top == null) router.commit(failure, false, router.destination(url));
@@ -749,6 +779,7 @@ export async function reloadRoot(): Promise<RootLoad> {
   let serial: number;
   let url: URL;
   let loaded: RootLoad;
+  router.blocked.clear();
   do {
     serial = counters.serial;
     url = router.top?.url ?? appURL("/");
@@ -758,16 +789,45 @@ export async function reloadRoot(): Promise<RootLoad> {
   return loaded;
 }
 
-async function fillTabs(router: Router, serial: number): Promise<void> {
+async function revive(
+  router: Router,
+  stack: Array<Saved>,
+): Promise<Array<Entry>> {
+  const entries: Array<Entry> = [];
+  for (const { path, state } of stack) {
+    const { root, page } = await load(router, appURL(path));
+    if (page instanceof Redirect || (root != null && root.kind !== "loaded"))
+      break;
+    page.state = state;
+    entries.push(page);
+  }
+  return entries;
+}
+
+export async function fillTabs(
+  router: Router,
+  serial = counters.serial,
+): Promise<void> {
+  const tabs = [...router.unrooted].filter((tab) => !router.blocked.has(tab));
   await Promise.all(
-    [...router.unrooted].map(async (tab) => {
-      const url = appURL(router.tabs[tab] ?? "/");
-      const loaded = await rootFor(router, url, false);
-      if (loaded != null && loaded.kind !== "loaded") return;
-      const entry = await visit(url, matchRoute(url), loaded?.data);
-      if (serial !== counters.serial || !router.unrooted.has(tab)) return;
-      router.unrooted.delete(tab);
-      if (!(entry instanceof Redirect)) router.plant(tab, entry);
+    tabs.map(async (tab) => {
+      const { root, page } = await load(
+        router,
+        appURL(router.tabs[tab] ?? "/"),
+      );
+      const isCurrent = (): boolean =>
+        serial === counters.serial && router.unrooted.has(tab);
+      if (!isCurrent()) return;
+      if (root != null && root.kind !== "loaded") {
+        router.blocked.add(tab);
+        return;
+      }
+      if (page instanceof Redirect) {
+        router.unrooted.delete(tab);
+        return;
+      }
+      const restored = await revive(router, router.held.get(tab) ?? []);
+      if (isCurrent()) router.plant(tab, page, restored);
     }),
   );
 }
@@ -812,6 +872,7 @@ async function arrival(
 ): Promise<{ root: RootLoad | null; page: Entry | Redirect | null }> {
   const preloaded = isInvalidating ? undefined : preloads.get(url.href);
   preloads.clear();
+  if (isInvalidating) router.blocked.clear();
   return (
     (await preloaded) ?? {
       root: await rootFor(router, url, isInvalidating),
@@ -882,6 +943,7 @@ export async function navigate(
     );
   } else {
     settled.state = options.state ?? {};
+    settled.isGuarded = isGuarded || isRootFailure;
     if (isRootFailure) router.rootState = "failed";
     router.commit(settled, options.replaceState ?? false, tab);
     router.navigating = null;

@@ -2,7 +2,10 @@ import type { Page } from "playwright/test";
 import { expect, test } from "playwright/test";
 
 declare global {
-  var appGoto: (href: string) => Promise<void>;
+  var appGoto: (
+    href: string,
+    options?: { invalidateAll?: boolean },
+  ) => Promise<void>;
 }
 
 const inApp = /^\/(?![/\\])/;

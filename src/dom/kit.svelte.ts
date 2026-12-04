@@ -5,6 +5,7 @@ import type { Entry, RootLoad, Router } from "../kit/client.svelte.ts";
 import {
   appURL,
   failedEntry,
+  fillTabs,
   loadRoot,
   matchRoute,
   navigate,
@@ -78,14 +79,18 @@ export async function prepare(
     .filter((candidate) => matchRoute(candidate) != null);
   const [target, ...visited] = await Promise.all([
     visit(url, matchRoute(url), root.data, fetcher),
-    ...candidates.map(async (candidate) =>
-      visit(candidate, matchRoute(candidate), root.data, fetcher),
-    ),
+    ...candidates.map(async (candidate) => {
+      const loaded =
+        root.url == null ? root : await loadRoot(candidate, fetcher);
+      if (loaded.kind !== "loaded") return null;
+      return visit(candidate, matchRoute(candidate), loaded.data, fetcher);
+    }),
   ]);
   if (target instanceof Redirect) return away(target, url);
   const parents = new SvelteMap<string, Entry>();
   for (const parent of visited) {
-    if (!(parent instanceof Redirect)) parents.set(parent.url.pathname, parent);
+    if (parent != null && !(parent instanceof Redirect))
+      parents.set(parent.url.pathname, parent);
   }
   return { root, target, parents };
 }
@@ -125,25 +130,6 @@ function assemble(
     router.stacks = router.stacks.with(tab, [base]);
     router.modal = target;
   } else router.stacks = router.stacks.with(tab, [base, target]);
-}
-
-async function fillTabs(
-  router: Router,
-  roots: ReadonlyArray<string>,
-): Promise<void> {
-  await Promise.all(
-    roots.map(async (path, tab) => {
-      const isFilled = (): boolean =>
-        router.stacks[tab]?.[0]?.url.pathname === path;
-      if (isFilled()) return;
-      const entry = await visit(appURL(path));
-      if (entry instanceof Redirect || isFilled()) return;
-      router.stacks = router.stacks.with(tab, [
-        entry,
-        ...(router.stacks[tab] ?? []),
-      ]);
-    }),
-  );
 }
 
 function follow(router: Router, roots: ReadonlyArray<string>): void {
@@ -186,7 +172,11 @@ function follow(router: Router, roots: ReadonlyArray<string>): void {
     const top = toBrowser(router.top?.url);
     if (top != null) replaceURL(top);
   });
-  void fillTabs(router, roots);
+  for (const [tab, path] of roots.entries()) {
+    if (router.stacks[tab]?.[0]?.url.pathname !== path)
+      router.unrooted.add(tab);
+  }
+  void fillTabs(router);
 }
 
 function isPlainClick(event: MouseEvent): boolean {

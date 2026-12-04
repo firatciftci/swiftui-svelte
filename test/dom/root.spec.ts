@@ -70,4 +70,32 @@ test.describe("root load", () => {
     await expect(page.getByTestId("root-layout")).toHaveCount(0);
     await expect(page.locator("html")).toHaveAttribute("data-document", "kept");
   });
+
+  test("a tab that the root layout guards runs the guard when it's opened and gets its root after sign-in", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.assign(globalThis, { settingsGuard: true });
+    });
+    await page.goto("/");
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    const settings = page.getByRole("heading", { level: 1, name: "Settings" });
+    await expect(page.getByRole("tab", { name: "Inbox" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await expect(page).toHaveURL("/login");
+    await expect(page.getByTestId("login")).toBeVisible();
+    await expect(settings).toHaveCount(0);
+    await page.evaluate(async () => {
+      Reflect.deleteProperty(globalThis, "settingsGuard");
+      await globalThis.appGoto("/", { invalidateAll: true });
+    });
+    await expect(page).toHaveURL("/");
+    await page.getByRole("tab", { name: "Settings" }).click();
+    await expect(page).toHaveURL("/settings");
+    await expect(settings).toBeVisible();
+    await expect(page.getByTestId("login")).toHaveCount(0);
+  });
 });

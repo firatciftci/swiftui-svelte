@@ -42,11 +42,14 @@ export function start(
   void Promise.resolve(appHooks.init?.())
     .then(async () => {
       const hasHome = matchRoute(appURL("/")) != null;
-      const roots = !hasHome || tabs.length > 0 ? tabs : ["/"];
-      if (roots.length === 0) await reloadRoot();
-      for (const path of roots) {
-        await navigate(appURL(path), "enter");
-        if (router.unrooted.size > 0) return;
+      const [first] = !hasHome || tabs.length > 0 ? tabs : ["/"];
+      for (const tab of tabs.keys()) router.unrooted.add(tab);
+      if (first == null) await reloadRoot();
+      else await navigate(appURL(first), "enter");
+      if (router.unrooted.has(router.tab)) {
+        for (const [tab, stack] of restored.stacks.entries())
+          router.hold(tab, stack);
+        return;
       }
       const links = await launched;
       if (links.some((link) => canRoute(link))) {
@@ -55,6 +58,10 @@ export function start(
       }
       for (const [tab, stack] of restored.stacks.entries()) {
         if (router.stacks[tab] == null) continue;
+        if (router.unrooted.has(tab)) {
+          router.hold(tab, stack);
+          continue;
+        }
         router.open(tab);
         for (const { path, state } of stack) {
           await navigate(appURL(path), "enter", { state });
