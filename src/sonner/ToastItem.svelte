@@ -2,6 +2,7 @@
   import type { Color } from "@sveltenative/swiftui/elements";
   import type { IconName } from "@sveltenative/swiftui/icons";
   import { env } from "@sveltenative/swiftui/env";
+  import { platform } from "@sveltenative/swiftui/platform";
   import { withAnimation } from "@sveltenative/swiftui/renderer";
   import type { Position, ToastT, ToastType } from "./types.ts";
   import { toastStore } from "./state.svelte.ts";
@@ -140,18 +141,47 @@
   }
 </script>
 
-<hstack
-  class="col-start-1 row-start-1"
-  transition={[{ move: isBottom ? "bottom" : "top" }, "opacity"]}
-  animation={{ type: "easeInOut", duration: 250 }}
-  offset={{ x: 0, y: stackShift }}
-  scale={stackScale}
-  scaleanchor={isBottom ? "bottom" : "top"}
-  onpointerdown={toast.dismissible === false ? undefined : onPointerDown}
-  onpointermove={toast.dismissible === false ? undefined : onPointerMove}
-  onpointerup={toast.dismissible === false ? undefined : onPointerUp}
-  ios:drag-distance={4}
->
+{#snippet content()}
+  <hstack
+    spacing={10}
+    padding={{ leading: 16, trailing: hasClose ? 8 : 16, top: 12, bottom: 12 }}
+    minheight={44}
+    maxwidth={400}
+    color={tint == null ? undefined : "white"}
+  >
+    {#if toast.type === "loading"}
+      <progress></progress>
+    {:else if icon != null}
+      <sn-icon name={icon} font="title3"></sn-icon>
+    {/if}
+    <vstack alignment="leading" spacing={2}>
+      {#if toast.title != null}
+        <p font="subheadline" weight="semibold">{toast.title}</p>
+      {/if}
+      {#if toast.description != null}
+        <p font="footnote">{toast.description}</p>
+      {/if}
+    </vstack>
+    <div class="flex-1"></div>
+    {#if action != null}
+      <button variant="borderless" onclick={() => runAction(action)}>
+        {action.label}
+      </button>
+    {/if}
+    {#if cancel != null}
+      <button variant="borderless" onclick={() => runAction(cancel)}>
+        {cancel.label}
+      </button>
+    {/if}
+    {#if hasClose}
+      <button variant="plain" onclick={close}>
+        <sn-icon name="sf:xmark" font="footnote" weight="semibold"></sn-icon>
+      </button>
+    {/if}
+  </hstack>
+{/snippet}
+
+{#snippet card()}
   <hstack {offset} opacity={isLeaving ? 0 : 1}>
     {#if CustomComponent != null}
       <CustomComponent {...toast.componentProps} closeToast={close} />
@@ -161,53 +191,48 @@
         shadow={{ radius: 12, y: 4 }}
         background={tint ?? "systemBackground"}
       >
-        <hstack
-          spacing={10}
-          padding={{
-            leading: 16,
-            trailing: hasClose ? 8 : 16,
-            top: 12,
-            bottom: 12,
-          }}
-          minheight={44}
-          maxwidth={400}
-          color={tint == null ? undefined : "white"}
-          opacity={stackDepth > 0 ? 0 : 1}
-          ios:glass-effect={env.liquidGlass ? { tint, shape: 16 } : undefined}
-          background={env.liquidGlass ? undefined : "regularMaterial"}
-        >
-          {#if toast.type === "loading"}
-            <progress></progress>
-          {:else if icon != null}
-            <sn-icon name={icon} font="title3"></sn-icon>
-          {/if}
-          <vstack alignment="leading" spacing={2}>
-            {#if toast.title != null}
-              <p font="subheadline" weight="semibold">{toast.title}</p>
-            {/if}
-            {#if toast.description != null}
-              <p font="footnote">{toast.description}</p>
-            {/if}
-          </vstack>
-          <div class="flex-1"></div>
-          {#if action != null}
-            <button variant="borderless" onclick={() => runAction(action)}>
-              {action.label}
-            </button>
-          {/if}
-          {#if cancel != null}
-            <button variant="borderless" onclick={() => runAction(cancel)}>
-              {cancel.label}
-            </button>
-          {/if}
-          {#if hasClose}
-            <button variant="plain" onclick={close}>
-              <sn-icon name="sf:xmark" font="footnote" weight="semibold"
-              ></sn-icon>
-            </button>
-          {/if}
-        </hstack>
+        {#if platform === "ios"}
+          <hstack
+            opacity={stackDepth > 0 ? 0 : 1}
+            ios:glass-effect={env.liquidGlass ? { tint, shape: 16 } : undefined}
+            background={env.liquidGlass ? undefined : "regularMaterial"}
+          >
+            {@render content()}
+          </hstack>
+        {:else}
+          <hstack opacity={stackDepth > 0 ? 0 : 1} background="regularMaterial">
+            {@render content()}
+          </hstack>
+        {/if}
       </hstack>
     {/if}
   </hstack>
+{/snippet}
+
+<hstack
+  class="col-start-1 row-start-1"
+  transition={[{ move: isBottom ? "bottom" : "top" }, "opacity"]}
+  animation={{ type: "easeInOut", duration: 250 }}
+  offset={{ x: 0, y: stackShift }}
+  scale={stackScale}
+  scaleanchor={isBottom ? "bottom" : "top"}
+>
+  {#if platform === "ios"}
+    <hstack
+      onpointerdown={toast.dismissible === false ? undefined : onPointerDown}
+      onpointermove={toast.dismissible === false ? undefined : onPointerMove}
+      onpointerup={toast.dismissible === false ? undefined : onPointerUp}
+      ios:drag-distance={4}
+    >
+      {@render card()}
+    </hstack>
+  {:else}
+    <hstack
+      onpointerdown={toast.dismissible === false ? undefined : onPointerDown}
+      onpointermove={toast.dismissible === false ? undefined : onPointerMove}
+      onpointerup={toast.dismissible === false ? undefined : onPointerUp}
+    >
+      {@render card()}
+    </hstack>
+  {/if}
 </hstack>

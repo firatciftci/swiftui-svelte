@@ -4,6 +4,7 @@
     ShapeStyle,
     Transition,
   } from "@sveltenative/swiftui/elements";
+  import { platform } from "@sveltenative/swiftui/platform";
   import Layer from "./Layer.svelte";
   import { store } from "./state.svelte.ts";
 
@@ -29,19 +30,34 @@
 {#if store.stack.length > 0 || store.leaving.length > 0}
   <div class="absolute inset-0">
     {#each store.stack as entry (entry.id)}
-      <rectangle
-        class="absolute inset-0"
-        fill={scrim}
-        ios:ignores-safe-area
-        transition="opacity"
-        {animation}
-        aria-label={label}
-        aria-hidden={!entry.dismissible}
-        role="button"
-        onclick={() => {
-          if (entry.dismissible) entry.close();
-        }}
-      ></rectangle>
+      {#if platform === "ios"}
+        <rectangle
+          class="absolute inset-0"
+          fill={scrim}
+          ios:ignores-safe-area
+          transition="opacity"
+          {animation}
+          aria-label={label}
+          aria-hidden={!entry.dismissible}
+          role="button"
+          onclick={() => {
+            if (entry.dismissible) entry.close();
+          }}
+        ></rectangle>
+      {:else}
+        <rectangle
+          class="absolute inset-0"
+          fill={scrim}
+          transition="opacity"
+          {animation}
+          aria-label={label}
+          aria-hidden={!entry.dismissible}
+          role="button"
+          onclick={() => {
+            if (entry.dismissible) entry.close();
+          }}
+        ></rectangle>
+      {/if}
       <Layer {entry} {transition} {animation} />
     {/each}
   </div>

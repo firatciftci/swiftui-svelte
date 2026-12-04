@@ -1,5 +1,5 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { globSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { build } from "vite";
@@ -130,6 +130,34 @@ describe("platform elements", () => {
     await expect(bundle(entry, "web")).resolves.not.toBe("");
     expect(await failure(entry, "android")).toContain("App.svelte:5:4:");
   }, 60_000);
+});
+
+describe("shipped components", () => {
+  it("compile for every platform without a platform check failing", async () => {
+    const src = path.resolve(import.meta.dirname, "../src");
+    const components = globSync("**/*.svelte", {
+      cwd: src,
+      exclude: ["dom/**"],
+    });
+    expect(components).toEqual(
+      expect.arrayContaining([
+        "sonner/ToastItem.svelte",
+        "present/Presenter.svelte",
+      ]),
+    );
+    const entry = app({});
+    writeFileSync(
+      entry,
+      components
+        .map(
+          (file, index) =>
+            `export { default as C${index} } from ${JSON.stringify(path.join(src, file))};\n`,
+        )
+        .join(""),
+    );
+    for (const platform of ["ios", "android", "web"] as const)
+      await expect(bundle(entry, platform)).resolves.not.toBe("");
+  }, 120_000);
 });
 
 describe("the platform constant", () => {
