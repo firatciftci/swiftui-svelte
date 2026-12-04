@@ -26,16 +26,30 @@
     ".": {
       "types": "./index.d.ts",
       "default": "./index.js"
+    },
+    "./web": {
+      "types": "./web.d.ts",
+      "default": "./web.js"
     }
   },
   "files": [
     "index.d.ts",
-    "index.js"
+    "index.js",
+    "web",
+    "web.d.ts",
+    "web.js"
   ],
   "peerDependencies": {
-    "@sveltenative/core": "workspace:^"
+    "@sveltenative/core": "workspace:^",
+    "maplibre-gl": ">=6.20.0 <7"
+  },
+  "peerDependenciesMeta": {
+    "maplibre-gl": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@sveltenative/core": "workspace:^"
+    "@sveltenative/core": "workspace:^",
+    "maplibre-gl": "6.20.0"
   }
 }

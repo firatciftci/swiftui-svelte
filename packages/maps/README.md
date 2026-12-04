@@ -15,3 +15,5 @@ MapKit elements for [Svelte Native](https://github.com/sveltenative/sveltenative
 ```
 
 This package provides the types for the elements, which the `SvelteNativeMaps` product of the SvelteNative Swift package draws; install both at the same version as `@sveltenative/core`.
+
+On the web, the same elements draw with MapLibre GL JS when you install `maplibre-gl` and pass `maps({ style })` from `@sveltenative/maps/web` to `svelteNativeWeb({ components })`, where `style` is the URL of the MapLibre style that draws the map.

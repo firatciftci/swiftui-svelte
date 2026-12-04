@@ -93,10 +93,13 @@ export const icons: IconsOptions = {
     folder(path.join(import.meta.dirname, "src/icons")),
   ],
   default: { ios: "sf" },
-  aliases: Object.fromEntries(
-    Object.entries(lucideForSymbol).map(([symbol, name]) => [
-      `sf:${symbol}`,
-      { sf: symbol, lucide: name },
-    ]),
-  ),
+  aliases: {
+    ...Object.fromEntries(
+      Object.entries(lucideForSymbol).map(([symbol, name]) => [
+        `sf:${symbol}`,
+        { sf: symbol, lucide: name },
+      ]),
+    ),
+    "building.columns": { sf: "building.columns", lucide: "landmark" },
+  },
 };

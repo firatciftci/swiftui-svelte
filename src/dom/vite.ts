@@ -182,7 +182,10 @@ function writeHost({
   if (existsSync(assets)) symlinkSync(assets, linked, "junction");
 }
 
-function webIcons(icons: IconsOptions | undefined): {
+function webIcons(
+  icons: IconsOptions | undefined,
+  components: ReadonlyArray<WebComponent>,
+): {
   module: (source: string, root: string) => string;
   refresh: (file: string) => void;
 } {
@@ -199,7 +202,15 @@ function webIcons(icons: IconsOptions | undefined): {
   let scanner: ReturnType<typeof iconScanner> | undefined;
   return {
     module(source, root) {
-      scanner ??= iconScanner(source, root);
+      scanner ??= iconScanner(
+        source,
+        root,
+        new Map(
+          components.flatMap((entry): Array<[string, ReadonlyArray<string>]> =>
+            entry.icons == null ? [] : [[entry.name, entry.icons]],
+          ),
+        ),
+      );
       const uses = [...scanner.uses(), ...includedUses(include)];
       const problems = iconProblems(context, uses);
       if (problems.length > 0) throw new Error(problems.join("\n"));
@@ -324,7 +335,7 @@ export async function svelteNativeWeb({
     tailwind == null
       ? null
       : await optional(async () => import("@tailwindcss/vite"));
-  const icons = webIcons(iconOptions);
+  const icons = webIcons(iconOptions, components);
   let iconCode = "";
   const plugin: Plugin = {
     name: "sveltenative:web",

@@ -8,7 +8,7 @@ The web build renders the same components to HTML and CSS, but a few parts of th
 
 These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-split`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-swipe-actions`, `sn-section-actions`, `sn-edit-button`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-control-group`, `sn-context-menu`, `sn-drag-image`, `sn-share`, `sn-date-picker`, `sn-timeline`, `sn-inspector`, `dialog`, `time`, `vstack`, and `hstack`.
 
-The elements that `src/dom/unsupported.json` lists, such as `sn-bar`, `sn-tab-group`, `canvasview`, and shapes such as `rectangle`, have no web version. While you develop, each one shows a placeholder that names the element and links to this section, followed by its children; a production build renders only its children. Any other `sn-` element, such as a native component that the app registers, also renders only its children, and `sn-actions` renders nothing, since its actions are for VoiceOver. An add-on's elements, such as `chart` and its marks, have web versions once the app passes the add-on's components to `svelteNativeWeb()`, as the section on charts shows.
+The elements that `src/dom/unsupported.json` lists, such as `sn-bar`, `sn-tab-group`, `canvasview`, and shapes such as `rectangle`, have no web version. While you develop, each one shows a placeholder that names the element and links to this section, followed by its children; a production build renders only its children. Any other `sn-` element, such as a native component that the app registers, also renders only its children, and `sn-actions` renders nothing, since its actions are for VoiceOver. An add-on's elements, such as `chart` and its marks or `mapview` and `mapmarker`, have web versions once your app passes the add-on's components to `svelteNativeWeb()`, as the sections on charts and maps show.
 
 An `sn-table` renders as an HTML `<table>`, with its column titles in a `<thead>` and its rows in a `<tbody>`. When the table has `selection`, `onselectionchange`, or `multiple`, it becomes an ARIA grid: the arrow keys, Home, and End move between rows, and in a table that selects one row, the selection follows the focused row. In a table with `multiple`, a click or Space adds or removes a row, Shift with a click or an arrow key selects the range from the last row you picked, and Control-A or Command-A selects every row. When the window is narrower than 48rem, the table hides its headers and shows only its first column, as it does on iPhone.
 
@@ -91,6 +91,32 @@ A `chart` lays out its marks the way Swift Charts does, with each axis fitting t
 Screen readers read the chart as an image whose label is a summary like the one VoiceOver reads for a Swift Charts audio graph, which names the kind of chart, its series, and the range of each axis, and a visually hidden table after the image lists the values of every mark. When the pointer moves over the chart, the chart sets `xselection` and fires `xselectionchange`, or sets `sectorselection` and fires `sectorselectionchange` over a pie, and the value goes back to `null` when the pointer leaves the chart or a finger lifts from it.
 
 The server renders each chart at 400 by 200 pixels, and the browser scales that drawing to fit the chart's box, so the chart shows without JavaScript. Once the page hydrates, the chart redraws at the size of its box and again whenever the box resizes. The server can't know the user's locale and time zone, so it formats numbers and dates in `en-US` and UTC until the page hydrates, when the chart switches to the user's own.
+
+## Maps
+
+The `@sveltenative/maps` add-on draws its maps with [MapLibre GL JS](https://maplibre.org) on the web. Install `maplibre-gl` first, then pass the add-on's components to `svelteNativeWeb()` together with the URL of a MapLibre style, the same way a native app passes `SvelteMaps.components` to its `SvelteView`:
+
+```ts
+import { maps } from "@sveltenative/maps/web";
+import { svelteNativeWeb } from "@sveltenative/core/web";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    svelteNativeWeb({
+      components: maps({ style: "https://tiles.example.com/style.json" }),
+    }),
+  ],
+});
+```
+
+Svelte Native doesn't pick a tile provider for you, because MapKit's maps only draw on Apple platforms, OpenStreetMap's tile servers don't allow apps to use them as a map backend, and an API key can't ship inside a library. You choose the style URL yourself, either from a hosted provider such as MapTiler or Stadia Maps, or from tiles that you host yourself, such as a Protomaps build. To give each `mapstyle` its own map, pass an object such as `{ standard, imagery, hybrid }`, and a `mapstyle` without a URL shows the standard style. Without any style, the map draws its markers on a plain background and logs a warning while you develop, and the style URL comes only from this option, never from the app's markup. MapLibre loads in its own chunk when a page first shows a `mapview`, so pages without a map never download it.
+
+A `mapview` shows the region around `latitude` and `longitude` with `span` degrees across, and it fires `regionchange` with the region it shows each time the camera stops moving. As on iOS, it doesn't move again when the app sets its center to the region that it reported, and without a center it frames its markers. The web build skips a marker or center whose coordinate isn't a finite number on Earth and logs a warning while you develop. A marker's `tint` goes through the same checks as modifier colors and draws in red when the web build can't check it, its `title` is always plain text, and the web build looks up its `symbol` in your icon sets like any other icon, so an SF Symbol name such as `building.columns` needs an alias for the web.
+
+The map takes keyboard focus, where the arrow keys pan and the plus and minus keys zoom. Each marker is a button, named by its title, that follows the map in the tab order, and Enter or Space selects it and enlarges its balloon, while Escape clears the selection. Until the map shows them, markers outside the visible region stay hidden from the keyboard and from screen readers.
+
+The server renders the map's box at its size with its markers as a list of buttons, so the places show without JavaScript. Once the page hydrates, MapLibre draws the map in that box and places each marker on it.
 
 ## Platform elements
 

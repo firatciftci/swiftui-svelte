@@ -5,7 +5,8 @@
     "src/dom",
     "src/*.d.ts",
     "test/dom/routes.d.ts",
-    "packages/charts/web"
+    "packages/charts/web",
+    "packages/maps/web"
   ],
   "exclude": []
 }

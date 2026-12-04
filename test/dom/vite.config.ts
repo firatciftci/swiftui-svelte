@@ -1,4 +1,5 @@
 import { charts } from "@sveltenative/charts/web";
+import { maps } from "@sveltenative/maps/web";
 import path from "node:path";
 import { defineConfig } from "vite";
 import { svelteNativeWeb } from "../../src/dom/vite.ts";
@@ -11,7 +12,7 @@ export default defineConfig({
       tailwind: { css: "src/app.css" },
       icons,
       images,
-      components: charts,
+      components: [...charts, ...maps({ style: "/map-style.json" })],
     }),
   ],
   resolve: {

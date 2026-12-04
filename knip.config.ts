@@ -85,6 +85,7 @@ const config: KnipConfig = {
       ],
     },
     "packages/cli": {},
+    "packages/maps": { entry: ["web/*.svelte"] },
     "packages/charts": { entry: ["web/*.svelte"] },
     "packages/sv": {},
   },

@@ -241,12 +241,18 @@ const iconElementNames: ReadonlySet<unknown> = new Set([
   "sn-tab",
 ]);
 
-function isIconElement(node: object): node is AST.RegularElement {
+export type IconAttributes = ReadonlyMap<string, ReadonlyArray<string>>;
+
+function isIconElement(
+  node: object,
+  added: IconAttributes,
+): node is AST.RegularElement {
   return (
     "type" in node &&
     node.type === "RegularElement" &&
     "name" in node &&
-    iconElementNames.has(node.name)
+    (iconElementNames.has(node.name) ||
+      (typeof node.name === "string" && added.has(node.name)))
   );
 }
 
@@ -297,13 +303,14 @@ function propertyUses(
 
 function iconElements(
   node: unknown,
+  added: IconAttributes,
   found: Array<AST.RegularElement> = [],
 ): Array<AST.RegularElement> {
   if (Array.isArray(node)) {
-    for (const child of node) iconElements(child, found);
+    for (const child of node) iconElements(child, added, found);
   } else if (typeof node === "object" && node != null) {
-    if (isIconElement(node)) found.push(node);
-    for (const value of Object.values(node)) iconElements(value, found);
+    if (isIconElement(node, added)) found.push(node);
+    for (const value of Object.values(node)) iconElements(value, added, found);
   }
   return found;
 }
@@ -311,7 +318,10 @@ function iconElements(
 function slotOf(
   element: AST.RegularElement,
   attribute: string,
+  added: IconAttributes,
 ): "name" | IconPlatform | undefined {
+  const named = added.get(element.name);
+  if (named != null) return named.includes(attribute) ? "name" : undefined;
   if (element.name !== "sn-icon")
     return attribute === "icon" ? "name" : undefined;
   return attribute === "name" ? "name" : platformOf(attribute);
@@ -321,13 +331,14 @@ function usesOf(
   element: AST.RegularElement,
   where: string,
   source: string,
+  added: IconAttributes,
 ): Array<IconUse> {
   const line = source.slice(0, element.start).split("\n").length;
   const at = `${where}:${line}`;
   let uses: Array<IconUse> = [{ overrides: {}, where: at }];
   for (const attribute of element.attributes) {
     if (attribute.type !== "Attribute") continue;
-    const slot = slotOf(element, attribute.name);
+    const slot = slotOf(element, attribute.name, added);
     const texts = staticTexts(attribute.value);
     if (slot == null || texts.length === 0) continue;
     uses = texts.flatMap((text) =>
@@ -341,7 +352,11 @@ function usesOf(
   return uses;
 }
 
-function usesInFile(file: string, root: string): Array<IconUse> {
+function usesInFile(
+  file: string,
+  root: string,
+  added: IconAttributes,
+): Array<IconUse> {
   const source = readFileSync(file, "utf8");
   let ast: unknown;
   try {
@@ -350,8 +365,8 @@ function usesInFile(file: string, root: string): Array<IconUse> {
     return [];
   }
   const where = path.relative(root, file);
-  const uses = iconElements(ast).flatMap((element) =>
-    usesOf(element, where, source),
+  const uses = iconElements(ast, added).flatMap((element) =>
+    usesOf(element, where, source, added),
   );
   const fragment =
     typeof ast === "object" && ast != null && "fragment" in ast
@@ -365,6 +380,7 @@ function usesInFile(file: string, root: string): Array<IconUse> {
 export function iconScanner(
   folder: string,
   root: string,
+  added: IconAttributes = new Map(),
 ): {
   uses: () => Array<IconUse>;
   refresh: (file: string) => void;
@@ -373,7 +389,7 @@ export function iconScanner(
   const files = new Map<string, Array<IconUse>>();
   let isScanned = false;
   const read = (file: string): void => {
-    if (existsSync(file)) files.set(file, usesInFile(file, root));
+    if (existsSync(file)) files.set(file, usesInFile(file, root, added));
     else files.delete(file);
   };
   const reset = (): void => {

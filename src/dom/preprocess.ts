@@ -126,6 +126,8 @@ export type WebComponent = {
   name: string;
   component: string;
   attributes: ReadonlyArray<string>;
+  icons?: ReadonlyArray<string>;
+  config?: unknown;
 };
 
 function componentOf(edit: Edit, name: string): string | null {
@@ -219,6 +221,11 @@ function rename(edit: Edit, element: Element, component: string): void {
   edit.s.overwrite(open, open + element.name.length, local);
   if (component === "Placeholder" || added != null)
     edit.s.appendRight(open + element.name.length, ` sn_tag="${element.name}"`);
+  if (added?.config !== undefined)
+    edit.s.appendRight(
+      open + element.name.length,
+      ` sn_config={${JSON.stringify(added.config)}}`,
+    );
   if (edit.content.slice(element.start, element.end).endsWith("/>")) return;
   const close = edit.content.lastIndexOf(`</${element.name}`, element.end - 1);
   edit.s.overwrite(close + 2, close + 2 + element.name.length, local);

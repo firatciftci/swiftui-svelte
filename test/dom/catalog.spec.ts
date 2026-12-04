@@ -14,10 +14,6 @@ const pages = [
   ...modifierGroups.map((group) => group.name),
 ];
 
-const knownFailures = new Map<string, { item: string; problem: RegExp }>([
-  ["maps", { item: "dom-maps", problem: /^unknown element <\w+>$/ }],
-]);
-
 function isUnsupported(name: string): boolean {
   return (
     Object.hasOwn(unsupported.elements, name) || /^(?:ios|android):/.test(name)
@@ -28,14 +24,7 @@ test.use({ baseURL: process.env.SN_CATALOG_URL });
 
 for (const key of pages) {
   test(`the ${key} page renders without errors`, async ({ page }) => {
-    const known = knownFailures.get(key);
-    const found = await openPage(page, key);
-    const problems = found.filter((problem) => !known?.problem.test(problem));
-    if (known != null)
-      expect(
-        found.length,
-        `${key} no longer fails as ${known.item} expects, so drop it from knownFailures`,
-      ).toBeGreaterThan(problems.length);
+    const problems = await openPage(page, key);
     const placeholders = await page
       .locator("[data-sn-placeholder]")
       .evaluateAll((found: Array<HTMLElement>) =>
