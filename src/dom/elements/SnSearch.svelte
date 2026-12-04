@@ -4,6 +4,7 @@
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
   import { emit } from "../events.ts";
+  import modifiers from "../modifiers.ts";
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
 
@@ -17,6 +18,7 @@
     onpresentedchange,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-search"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -62,7 +64,12 @@
   }
 </script>
 
-<search bind:this={element} {@attach bindThis(sn_this)} class="sn-search">
+<search
+  bind:this={element}
+  {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
+  class="sn-search"
+>
   <form
     action=""
     onsubmit={(event) => {

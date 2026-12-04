@@ -276,7 +276,19 @@ export const passedThrough: ReadonlySet<string> = new Set([
   "testid",
 ]);
 
-export const mapped: ReadonlySet<string> = new Set([...styled, "focusable"]);
+const behaviors: ReadonlySet<string> = new Set([
+  "focus",
+  "focused",
+  "focusid",
+  "onresize",
+  "tag",
+]);
+
+export const mapped: ReadonlySet<string> = new Set([
+  ...styled,
+  "focusable",
+  ...behaviors,
+]);
 
 export function isLowered(element: string, key: string): boolean {
   return (
@@ -1281,8 +1293,30 @@ function disabledWithin(value: unknown): Attachment | false {
   return isSet(value) && disable;
 }
 
+function isAttachment(value: unknown): value is Attachment {
+  return typeof value === "function";
+}
+
+function forwarded(
+  props: object,
+): Record<string, unknown> & Record<symbol, Attachment> {
+  const result: Record<string, unknown> & Record<symbol, Attachment> = {};
+  for (const key of Reflect.ownKeys(props)) {
+    const value: unknown = Reflect.get(props, key);
+    if (typeof key === "symbol") {
+      if (isAttachment(value)) result[key] = value;
+    } else if (
+      passedThrough.has(key) ||
+      (typeof value === "function" && key.startsWith("on"))
+    )
+      result[key] = value;
+  }
+  return result;
+}
+
 export default {
   style,
+  forwarded,
   ownStyle,
   tabindex,
   disabled,

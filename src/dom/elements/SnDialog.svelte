@@ -444,6 +444,7 @@
   this={"dialog"}
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   {...attributes}
   {...typeof window === "undefined" && open ? { open: true } : {}}
   role={role === "alertdialog" ? "alertdialog" : undefined}

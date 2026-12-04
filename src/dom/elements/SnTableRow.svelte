@@ -3,6 +3,7 @@
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
+  import modifiers from "../modifiers.ts";
   import { isTag } from "../selection.ts";
   import { getTable } from "../table.svelte.ts";
 
@@ -10,6 +11,7 @@
     tag,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-table-row"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -22,6 +24,7 @@
 <tr
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   {@attach table.row(() => (isTag(tag) ? tag : undefined))}
   class="sn-table-row"
   aria-selected={table.selectable ? table.selection.has(tag) : undefined}

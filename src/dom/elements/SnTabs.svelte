@@ -18,6 +18,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-tabs"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -80,6 +81,7 @@
 <div
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-tabs", className]}
   {style}
   {...modifiers.disabled(disabled)}

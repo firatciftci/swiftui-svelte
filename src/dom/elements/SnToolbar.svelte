@@ -4,11 +4,13 @@
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
   import { getScreen, hasScreen } from "../context.svelte.ts";
+  import modifiers from "../modifiers.ts";
 
   const {
     placement = "trailing",
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-toolbar"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -41,6 +43,7 @@
 
 <div
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class="sn-toolbar"
   data-placement={side}
   data-inline={screen == null ? "" : undefined}

@@ -35,6 +35,7 @@
     children,
     sn_this,
     sn_column,
+    ...rest
   }: NativeElements["sn-screen"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -135,6 +136,7 @@
 
 <section
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-screen", className]}
   style={split == null ? style : columnStyle(columnwidth, style)}
   {...modifiers.disabled(disabled)}

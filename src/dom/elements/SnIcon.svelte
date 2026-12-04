@@ -19,6 +19,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-icon"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -47,6 +48,7 @@
 {#if icon != null}
   <svg
     {@attach bindThis(sn_this)}
+    {...modifiers.forwarded(rest)}
     class={["sn-icon", className]}
     {style}
     {...modifiers.disabled(disabled)}
@@ -74,6 +76,7 @@
 {:else}
   <span
     {@attach bindThis(sn_this)}
+    {...modifiers.forwarded(rest)}
     class={["sn-icon", className]}
     {style}
     {...modifiers.disabled(disabled)}

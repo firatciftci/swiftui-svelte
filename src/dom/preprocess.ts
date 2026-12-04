@@ -106,12 +106,20 @@ const folder = `${here}/elements`;
 const helper = "SvelteNative_modifiers";
 const controlHelper = "SvelteNative_controls";
 const imagesHelper = "SvelteNative_images";
+const behaviorHelper = "SvelteNative_behaviors";
+const listened = [
+  "scrollid",
+  "scrolldisabled",
+  "onsnscrollphase",
+  "onscrollidchange",
+  "onfocuschange",
+];
 
 const schema = new Set([...elementNames, ...Object.keys(markupElements)]);
 const controlPattern =
   /<(?:form|fieldset)\b|\s(?:switch|format|variant|fit)[\s=/>]/;
 const loweredAttribute = new RegExp(
-  String.raw`\s(?:${[...mapped].join("|")})[\s=/>]`,
+  String.raw`\s(?:${[...mapped, ...listened].join("|")})[\s=/>]`,
 );
 
 function componentOf(name: string): string | null {
@@ -561,6 +569,11 @@ function helperOf(edit: Edit): string {
   return helper;
 }
 
+function behaviorsOf(edit: Edit): string {
+  edit.used.set(behaviorHelper, `${here}/behaviors.svelte.ts`);
+  return behaviorHelper;
+}
+
 function controlsOf(edit: Edit): string {
   edit.used.set(controlHelper, `${here}/controls.svelte.ts`);
   return controlHelper;
@@ -882,6 +895,117 @@ function lowerModifiers(edit: Edit, element: Element): void {
 
 const elementless = new Set(["Passthrough", "SnActions", "SnSwipeActions"]);
 
+type Behaviors = {
+  edit: Edit;
+  element: Element;
+  consumed: Array<Attribute | AST.BindDirective>;
+};
+
+function takeBinding(behaviors: Behaviors, name: string): string | null {
+  const { edit, element, consumed } = behaviors;
+  for (const attribute of element.attributes) {
+    if (
+      (attribute.type !== "Attribute" && attribute.type !== "BindDirective") ||
+      attribute.name !== name
+    )
+      continue;
+    consumed.push(attribute);
+    return attribute.type === "Attribute"
+      ? `{ get: () => ${valueOf(edit, attribute).source} }`
+      : bindingOf(edit, attribute.expression);
+  }
+  return null;
+}
+
+function takeValue(behaviors: Behaviors, name: string): string | null {
+  const attribute = attributeNamed(behaviors.element, name);
+  if (attribute == null) return null;
+  behaviors.consumed.push(attribute);
+  return `() => ${valueOf(behaviors.edit, attribute).source}`;
+}
+
+function optionsOf(entries: Array<[string, string | null]>): string | null {
+  const present = entries.filter(
+    (entry): entry is [string, string] => entry[1] != null,
+  );
+  if (present.length === 0) return null;
+  return `{ ${present.map(([key, value]) => `${key}: ${value}`).join(", ")} }`;
+}
+
+const unbound = "{ get: () => undefined }";
+
+function scrollBehavior(
+  behaviors: Behaviors,
+  isNearest: boolean,
+): string | null {
+  const { element } = behaviors;
+  const isGiven = (name: string): boolean =>
+    attributeNamed(element, name) != null;
+  const options = optionsOf([
+    [
+      "id",
+      takeBinding(behaviors, "scrollid") ??
+        (isGiven("onscrollidchange") ? unbound : null),
+    ],
+    ["disabled", takeValue(behaviors, "scrolldisabled")],
+    ["phase", isGiven("onsnscrollphase") ? "true" : null],
+  ]);
+  if (options == null) return null;
+  return isNearest ? `${options.slice(0, -2)}, isNearest: true }` : options;
+}
+
+function focusBehavior(behaviors: Behaviors): string | null {
+  return optionsOf([
+    [
+      "scope",
+      takeBinding(behaviors, "focus") ??
+        (attributeNamed(behaviors.element, "onfocuschange") == null
+          ? null
+          : unbound),
+    ],
+    ["id", takeValue(behaviors, "focusid")],
+    ["focused", takeBinding(behaviors, "focused")],
+  ]);
+}
+
+function lowerBehaviors(edit: Edit, element: Element): void {
+  if (
+    !edit.isLowering ||
+    !schema.has(element.name) ||
+    unstyled.has(element.name)
+  )
+    return;
+  const component = componentOf(element.name);
+  if (
+    component != null &&
+    (component === "Placeholder" || elementless.has(component))
+  )
+    return;
+  const own = new Set([
+    ...(elementAttributes[element.name] ?? []),
+    ...(markupElements[element.name] ?? []),
+  ]);
+  const behaviors: Behaviors = { edit, element, consumed: [] };
+  const helper = (): string => behaviorsOf(edit);
+  const attachments: Array<string> = [];
+  if (own.has("scrollid")) {
+    const scroll = scrollBehavior(behaviors, component != null);
+    if (scroll != null) attachments.push(`${helper()}.scroll(${scroll})`);
+  }
+  if (!own.has("focus")) {
+    const focus = focusBehavior(behaviors);
+    if (focus != null) attachments.push(`${helper()}.focus(${focus})`);
+  }
+  const tag = own.has("tag") ? null : takeValue(behaviors, "tag");
+  if (tag != null) attachments.push(`${helper()}.tag(${tag})`);
+  if (!own.has("onresize") && attributeNamed(element, "onresize") != null)
+    attachments.push(`${helper()}.resize`);
+  for (const attribute of behaviors.consumed)
+    edit.s.remove(attribute.start, attribute.end);
+  for (const attachment of attachments)
+    append(edit, element, `{@attach ${attachment}}`);
+}
+
 const patternParts: Readonly<Record<string, string>> = {
   ObjectPattern: "properties",
   Property: "value",
@@ -1099,6 +1223,7 @@ function transform(edit: Edit, element: Element): void {
   lowerImageSource(edit, element);
   lowerControl(edit, element);
   lowerModifiers(edit, element);
+  lowerBehaviors(edit, element);
   const component = componentOf(element.name);
   if (component == null) {
     renameTestID(edit, element);

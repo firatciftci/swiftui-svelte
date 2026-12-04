@@ -238,3 +238,7 @@ img[data-sn-missing] {
   color: var(--sn-secondary-label);
   text-align: end;
 }
+
+[data-sn-scroll-disabled] {
+  overflow: hidden !important;
+}

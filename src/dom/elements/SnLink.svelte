@@ -22,6 +22,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-link"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -37,6 +38,7 @@
 <button
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   type="button"
   class={["sn-link", className]}
   {style}

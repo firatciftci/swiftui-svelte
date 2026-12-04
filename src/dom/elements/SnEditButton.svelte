@@ -12,6 +12,7 @@
     style,
     disabled,
     sn_this,
+    ...rest
   }: NativeElements["sn-edit-button"] & { sn_this?: ThisBinding } = $props();
 
   const mode = editModeOf();
@@ -19,6 +20,7 @@
 
 <button
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   type="button"
   class={["sn-edit-button", className]}
   {style}

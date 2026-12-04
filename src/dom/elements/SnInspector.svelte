@@ -26,6 +26,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-inspector"] & {
     presented?: boolean;
     children?: Snippet;
@@ -57,6 +58,7 @@
 {#snippet column()}
   <aside
     {@attach bindThis(sn_this)}
+    {...modifiers.forwarded(rest)}
     class={["sn-inspector", className]}
     style={[modifiers.columnWidth(columnwidth), style]
       .filter((part) => part != null && part !== "")

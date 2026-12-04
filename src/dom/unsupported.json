@@ -20,9 +20,6 @@
     "contenttransition": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",
     "cornerstyle": "the web draws circular corners, and corner-shape isn't in WebKit yet",
     "disablesanimations": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",
-    "focus": "tracks SwiftUI focus state; on the web, call focus() on the element",
-    "focused": "tracks SwiftUI focus state; on the web, call focus() on the element",
-    "focusid": "tracks SwiftUI focus state; on the web, call focus() on the element",
     "fontfallbacks": "PostScript font names are iOS-only; on the web, load fonts with @font-face and set font-family",
     "fontname": "PostScript font names are iOS-only; on the web, load fonts with @font-face and set font-family",
     "framealignment": "placing the content inside a larger frame needs a wrapper, and CSS can't place an element's content as one unit without changing its display",
@@ -44,7 +41,6 @@
     "onintroend": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",
     "onoutroend": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",
     "onreservedregionschange": "reserved regions such as the Dynamic Island exist only on devices",
-    "onresize": "not wired to a ResizeObserver on the web yet",
     "ontipaction": "TipKit is iOS-only",
     "out": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",
     "parallax": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",
@@ -52,7 +48,6 @@
     "position": "places the center in the parent's coordinate space, which needs the parent to be a positioned containing block that the child can't set",
     "pressed": "needs an :active rule, which an inline style can't hold; use an active: class",
     "scrolltransition": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",
-    "tag": "identifies a row for SwiftUI list selection, which the web list doesn't have",
     "transition": "Swift runs this animation; on the web, use Svelte transitions or CSS animations"
   }
 }

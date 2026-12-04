@@ -12,6 +12,7 @@
     title,
     width,
     sn_this,
+    ...rest
   }: NativeElements["sn-table-column"] & { sn_this?: ThisBinding } = $props();
 
   const table = getTable();
@@ -24,6 +25,7 @@
 
 <th
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   {@attach (node) => untrack(() => table.place(handle, node))}
   class="sn-table-column"
   scope="col"

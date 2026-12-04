@@ -22,6 +22,7 @@
     children,
     sn_columns,
     sn_this,
+    ...rest
   }: Omit<
     NativeElements["sn-table"],
     "multiple" | "selection" | "onselectionchange" | "bind:selection"
@@ -65,6 +66,7 @@
 <div
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-table", className]}
   {style}
   {...modifiers.disabled(disabled)}

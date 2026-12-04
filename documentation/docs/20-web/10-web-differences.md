@@ -34,7 +34,7 @@ The elements with web versions ignore the attributes that exist only on iOS, suc
 
 On the web, HTML controls stay HTML elements, and their handlers receive the browser's own events, such as `input`, `change`, `submit`, and `reset`.
 
-`bind:selection` on an `input` or `textarea` works as it does on iOS, where the bound range follows the caret and the selected text, and setting it moves them. A binding that only native elements have, such as `bind:scrollid` on a `div` or `bind:focus`, does nothing on the web.
+`bind:selection` on an `input` or `textarea` works as it does on iOS, where the bound range follows the caret and the selected text, and setting it moves them.
 
 A checkbox with `switch` has the `switch` role, which Safari draws as its own switch and other browsers draw with CSS. On the web, a checkbox without `switch` stays a checkbox, though iOS draws every checkbox as a toggle.
 
@@ -85,6 +85,16 @@ The web build turns most modifier attributes into CSS on the element itself, so 
 Some values draw nothing on the web: a negative `padding`, a `clipshape` path, a mesh gradient, a color's `.gradient`, and a linear gradient whose start and end points aren't opposite each other. Materials draw as a blurred, translucent fill, corners are circular rather than continuous, and a `circle` clip shape also clips the element's box shadow.
 
 The package's `src/dom/unsupported.json` lists the modifiers that have no effect on the web, along with the reason for each. They include the animation attributes such as `transition`, `phases`, and `matchedid`, and `pressed` and `hovered` (whose looks you can set with the `active:` and `hover:` classes), as well as `brightness`, `cornerstyle`, `framealignment`, `position`, `fontname`, and `fontfallbacks`.
+
+## Modifier events and bindings
+
+The native components pass their event handlers, ARIA attributes, `role`, `id`, and `{@attach}` attachments on to their root element, so `onclick` on a `vstack` works as it does on a `div`. As on iOS, the events that Svelte Native adds don't bubble, and their handlers receive a `CustomEvent` whose `detail` holds the payload.
+
+`onresize` receives the element's `width` and `height` in CSS pixels, rounded to two decimals, when the element first appears and whenever its size changes. The size includes the element's padding and border but not its transforms, as on iOS, and an element that the browser doesn't render, such as one with `display: none`, reports nothing until it shows.
+
+On a `div` that scrolls, or on an `sn-list`, which uses the scrolling element around it, such as its screen, `scrollid` scrolls the row whose `tag` it names to the top, or to the leading edge in a box that scrolls only sideways. When the user scrolls a different tagged row to the top, `bind:scrollid` and `onscrollidchange` receive its `tag`, or `null` when no tagged row shows, and setting `scrollid` yourself doesn't fire `scrollidchange`. `scrolldisabled` sets the box's `overflow` to `hidden`, which keeps its scroll position and stops the user from scrolling it, while `scrollTo()` still works. `onsnscrollphase` reports `tracking` while a finger rests on the box, `interacting` while a finger, the mouse, or a wheel scrolls it, `decelerating` while it keeps moving after the touch or the wheel ends, `animating` for a smooth scroll that the app starts, and `idle` once scrolling stops, with a `velocity` in pixels per second for `interacting` and `decelerating`; a jump, such as setting `scrollTop`, reports no phase.
+
+`bind:focus` works as it does on iOS: setting it to a `focusid` focuses that field, or the first element that can take focus inside an element with that `focusid`, and setting it to `null` takes focus away from the fields inside. When the user moves focus, the binding and `onfocuschange` receive the `focusid` of the field that has focus, or `null`, and a field belongs to the closest element around it that has `focus`. Setting `focused` to `true` or `false` focuses or blurs the element, with `bind:focused` following it both ways. `tag` and `focusid` keep the type of their value (a number stays a number) and also show as attributes of the same name, and an `sn-list` doesn't select rows by `tag` on the web.
 
 ## Tailwind classes
 

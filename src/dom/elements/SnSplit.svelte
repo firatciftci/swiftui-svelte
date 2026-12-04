@@ -28,6 +28,7 @@
     sn_this,
     sn_columns,
     sn_attachments,
+    ...rest
   }: NativeElements["sn-split"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -151,6 +152,7 @@
 <div
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-split", className]}
   {style}
   {...modifiers.disabled(disabled)}

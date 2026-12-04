@@ -25,6 +25,7 @@
     sn_footer,
     sn_actions,
     sn_this,
+    ...rest
   }: NativeElements["sn-section"] & {
     children?: Snippet;
     sn_header?: Snippet;
@@ -64,6 +65,7 @@
   <ul
     bind:this={element}
     {@attach bindThis(sn_this)}
+    {...modifiers.forwarded(rest)}
     class={["sn-menu-group", className]}
     {style}
     {...modifiers.disabled(disabled)}
@@ -77,6 +79,7 @@
   <section
     bind:this={element}
     {@attach bindThis(sn_this)}
+    {...modifiers.forwarded(rest)}
     class={["sn-section", className]}
     {style}
     {...modifiers.disabled(disabled)}

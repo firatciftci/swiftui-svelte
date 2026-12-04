@@ -14,6 +14,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["vstack"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -22,6 +23,7 @@
 
 <div
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-vstack", className]}
   style:gap={spacing == null ? undefined : `${String(spacing)}px`}
   data-alignment={alignment}

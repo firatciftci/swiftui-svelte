@@ -37,6 +37,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: Omit<
     NativeElements["sn-date-picker"],
     "multiple" | "value" | "bind:value" | "onchange"
@@ -199,6 +200,7 @@
 <div
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-date-picker", className]}
   {style}
   {...modifiers.disabled(disabled)}

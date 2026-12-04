@@ -21,6 +21,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-list"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -64,6 +65,7 @@
 <ul
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   {@attach rows.contain}
   class={["sn-list", className]}
   {style}

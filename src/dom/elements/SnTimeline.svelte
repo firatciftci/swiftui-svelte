@@ -16,6 +16,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-timeline"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -45,6 +46,7 @@
 
 <div
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-timeline", className]}
   {style}
   {...modifiers.disabled(disabled)}

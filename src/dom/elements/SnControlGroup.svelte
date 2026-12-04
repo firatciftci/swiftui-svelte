@@ -14,6 +14,7 @@
     children,
     sn_label,
     sn_this,
+    ...rest
   }: NativeElements["sn-control-group"] & {
     children?: Snippet;
     sn_label?: Snippet;
@@ -25,6 +26,7 @@
 
 <div
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-control-group", className]}
   {style}
   {...modifiers.disabled(disabled)}

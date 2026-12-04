@@ -19,6 +19,7 @@
     children,
     sn_icon,
     sn_this,
+    ...rest
   }: NativeElements["sn-label"] & {
     children?: Snippet;
     sn_icon?: Snippet;
@@ -35,6 +36,7 @@
 
 <span
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-label", className]}
   {style}
   {...modifiers.disabled(disabled)}

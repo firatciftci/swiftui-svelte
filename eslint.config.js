@@ -200,6 +200,7 @@ export default antfu({
       "src/ios.ts",
       "svelte.config.js",
       "test/dom/catalog.spec.ts",
+      "test/dom/catalog-behaviors.spec.ts",
       "test/dom/playwright.config.ts",
     ],
     rules: { "node/no-process-env": "off" },

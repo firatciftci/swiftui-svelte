@@ -32,6 +32,7 @@
     children,
     sn_this,
     sn_column,
+    ...rest
   }: NativeElements["sn-stack"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -128,6 +129,7 @@
 <div
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-stack", className]}
   style={split == null ? style : columnStyle(columnwidth, style)}
   {...modifiers.disabled(disabled)}

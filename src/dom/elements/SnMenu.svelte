@@ -20,6 +20,7 @@
     children,
     sn_label,
     sn_this,
+    ...rest
   }: NativeElements["sn-menu"] & {
     children?: Snippet;
     sn_label?: Snippet;
@@ -197,6 +198,7 @@
 <div
   bind:this={element}
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-menu", className]}
   {style}
   {...modifiers.disabled(disabled)}

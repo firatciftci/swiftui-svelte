@@ -19,6 +19,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: NativeElements["sn-tab"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
@@ -54,6 +55,7 @@
 
 <div
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   class={["sn-tab-panel", className]}
   {style}
   {...modifiers.disabled(disabled)}

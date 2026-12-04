@@ -1,4 +1,3 @@
-import type { Page } from "playwright/test";
 import process from "node:process";
 import { expect, test } from "playwright/test";
 import {
@@ -7,6 +6,7 @@ import {
   sections,
 } from "../../example/src/catalog/sections.ts";
 import unsupported from "../../src/dom/unsupported.json" with { type: "json" };
+import { openPage } from "./catalog-page.ts";
 
 const pages = [
   ...sections.flatMap((section) => section.elements),
@@ -25,48 +25,7 @@ function isUnsupported(name: string): boolean {
   );
 }
 
-function isDeliberateFailure(url: string): boolean {
-  return URL.parse(url)?.hostname === "invalid.example";
-}
-
 test.use({ baseURL: process.env.SN_CATALOG_URL });
-
-async function openPage(page: Page, key: string): Promise<Array<string>> {
-  const problems: Array<string> = [];
-  page.on("console", (message) => {
-    if (isDeliberateFailure(message.location().url)) return;
-    if (
-      message.type() === "error" ||
-      (message.type() === "warning" && message.text().includes("[svelte]"))
-    )
-      problems.push(`${message.type()}: ${message.text()}`);
-  });
-  page.on("pageerror", (error) => {
-    problems.push(`pageerror: ${error.message}`);
-  });
-  await page.goto("/");
-  const entry = page.getByTestId(`catalog-${key}`);
-  await expect(async () => {
-    await page.getByRole("tab", { name: "Catalog" }).click();
-    await expect(entry).toBeVisible({ timeout: 1000 });
-  }).toPass();
-  await entry.click();
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(
-    async () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      }),
-  );
-  const unknown = await page.evaluate(() =>
-    [...document.querySelectorAll("*")]
-      .filter((element) => element instanceof HTMLUnknownElement)
-      .map((element) => element.localName),
-  );
-  const names = new Set(unknown);
-  for (const name of names) problems.push(`unknown element <${name}>`);
-  return problems;
-}
 
 for (const key of pages) {
   test(`the ${key} page renders without errors`, async ({ page }) => {

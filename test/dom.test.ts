@@ -425,12 +425,12 @@ describe("the web preprocess", () => {
 
   it("lowers bind:selection on a text field and drops bindings only native has", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let range = $state({ start: 0, end: 0 });\n  let row = $state(0);\n  let text = $state("");\n</script>\n<textarea bind:value={text} bind:selection={range}></textarea><div bind:scrollid={row}><p>Row</p></div>',
+      '<script lang="ts">\n  let range = $state({ start: 0, end: 0 });\n  let row = $state(0);\n  let text = $state("");\n</script>\n<textarea bind:value={text} bind:selection={range}></textarea><p bind:scrollid={row}>Row</p>',
     );
     expect(code).toContain(
       "<textarea bind:value={text} {@attach SvelteNative_controls.selection({ get: () => range, set: (sn_element) => (range = sn_element) })}></textarea>",
     );
-    expect(code).toContain("<div ><p>Row</p></div>");
+    expect(code).toContain("<p >Row</p>");
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
   });
@@ -513,6 +513,28 @@ describe("the web preprocess", () => {
       expect(() => compile(code ?? "", { generate })).not.toThrow();
   });
 
+  it("lowers modifier events and native bindings to attachments on the element or the component's root", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let row: number | null = $state(null);\n  let field: string | null = $state(null);\n  let on = $state(false);\n</script>\n<div class="overflow-y-auto" bind:scrollid={row} scrolldisabled={on} onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p tag={item}>Row</p>{/each}</div><vstack bind:focus={field} onresize={() => {}}><input focusid="email" bind:focused={on} /></vstack><sn-list onscrollidchange={() => {}}><p>Row</p></sn-list><hstack focused={on} /><sn-table-row tag={1} />',
+    );
+    expect(code).toContain("import SvelteNative_behaviors from");
+    expect(code).toContain(
+      '<div {@attach SvelteNative_behaviors.scroll({ id: { get: () => row, set: (sn_element) => (row = sn_element) }, disabled: () => (on), phase: true })} class="overflow-y-auto"   onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p {@attach SvelteNative_behaviors.tag(() => (item))} >Row</p>{/each}</div>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnVStack {@attach SvelteNative_behaviors.focus({ scope: { get: () => field, set: (sn_element) => (field = sn_element) } })} {@attach SvelteNative_behaviors.resize}  onresize={() => {}}><input {@attach SvelteNative_behaviors.focus({ id: () => "email", focused: { get: () => on, set: (sn_element) => (on = sn_element) } })}   /></SvelteNative_SnVStack>',
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnList {@attach SvelteNative_behaviors.scroll({ id: { get: () => undefined }, isNearest: true })} onscrollidchange={() => {}}>",
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnHStack {@attach SvelteNative_behaviors.focus({ focused: { get: () => (on) } })}  />",
+    );
+    expect(code).toContain("<SvelteNative_SnTableRow tag={1} />");
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
   it("compiles prototype names in lookup values like any unknown value", async () => {
     const code = await transform(
       '<div design="constructor" weight="toString" font="__proto__" scaleanchor="hasOwnProperty" scale={2} color="toString" padding>One</div>',
@@ -557,6 +579,29 @@ describe("the web preprocess", () => {
     expect(await renderOf(before, { rest: { style: "color: red" } })).toMatch(
       /style="color: blue; padding-top/,
     );
+  });
+});
+
+function onclick(): void {}
+
+describe("forwarded props", () => {
+  it("keeps attachments, handlers, and the modifiers HTML shares, and drops the rest", () => {
+    const attachment = Symbol("attachment");
+    expect(
+      modifierHelpers.forwarded({
+        onclick,
+        "aria-label": "Stack",
+        role: "group",
+        rowspacing: 8,
+        onrefresh: "later",
+        [attachment]: onclick,
+      }),
+    ).toEqual({
+      onclick,
+      "aria-label": "Stack",
+      role: "group",
+      [attachment]: onclick,
+    });
   });
 });
 

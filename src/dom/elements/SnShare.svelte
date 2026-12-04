@@ -19,6 +19,7 @@
     disabled,
     children,
     sn_this,
+    ...rest
   }: Omit<NativeElements["sn-share"], "item"> & {
     item?: unknown;
     children?: Snippet;
@@ -98,6 +99,7 @@
 
 <button
   {@attach bindThis(sn_this)}
+  {...modifiers.forwarded(rest)}
   type="button"
   class={["sn-share", className]}
   {style}
