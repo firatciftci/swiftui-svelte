@@ -669,20 +669,21 @@ class Transaction {
 
   start(): void {
     if (this.state === "finished") return;
-    this.isStarted = true;
     try {
       this.factory.backend.run(
         this.mode === "readonly" ? "BEGIN" : "BEGIN IMMEDIATE",
       );
-    } catch {
-      if (this.mode === "versionchange") {
+    } catch (error) {
+      if (this.mode === "versionchange" && String(error).includes("locked")) {
         later(() => this.start());
         return;
       }
       this.abort(
         fail("UnknownError", "The database could not start a transaction."),
       );
+      return;
     }
+    this.isStarted = true;
     this.started.resolve();
     this.advance();
   }

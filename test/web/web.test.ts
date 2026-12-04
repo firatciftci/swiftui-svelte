@@ -577,6 +577,40 @@ describe("utf8Length", () => {
   });
 });
 
+async function openFailingBegin(error: string): Promise<string> {
+  let failures = 0;
+  const native: NativeIndexedDB = (sql, parameters) => {
+    if (sql === "BEGIN IMMEDIATE" && failures < 2) {
+      failures += 1;
+      throw new Error(error);
+    }
+    return sqlite(sql, parameters);
+  };
+  const { indexedDB } = createIndexedDB(native) as { indexedDB: IDBFactory };
+  const request = indexedDB.open(`begin-${String(Math.random())}`, 1);
+  return new Promise((resolve) => {
+    request.addEventListener("success", () => {
+      request.result.close();
+      resolve(`opened after ${String(failures)} failures`);
+    });
+    request.addEventListener("error", () =>
+      resolve(String(request.error?.name)),
+    );
+  });
+}
+
+describe("an IndexedDB upgrade that can't begin", () => {
+  it("waits while another connection holds the database", async () => {
+    expect(await openFailingBegin("database is locked")).toBe(
+      "opened after 2 failures",
+    );
+  });
+
+  it("fails the open on any other error", async () => {
+    expect(await openFailingBegin("disk I/O error")).toBe("AbortError");
+  });
+});
+
 describe("the DOMException shim", () => {
   it("takes options with a name and a cause", () => {
     const error = new DOMExceptionShim("Stopped", {
