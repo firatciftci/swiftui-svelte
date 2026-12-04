@@ -5,6 +5,7 @@
   import { bindThis } from "../bind-this.svelte.ts";
   import { hasMenu, setMenu } from "../context.svelte.ts";
   import { emit } from "../events.ts";
+  import modifiers from "../modifiers.ts";
   import SnIcon from "./SnIcon.svelte";
 
   const {
@@ -15,6 +16,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_label,
     sn_this,
@@ -195,6 +197,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-menu", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   data-variant={variant}
   data-testid={testid}
 >

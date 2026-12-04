@@ -3,6 +3,7 @@
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
+  import modifiers from "../modifiers.ts";
 
   const {
     spacing,
@@ -10,6 +11,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["vstack"] & {
@@ -25,6 +27,7 @@
   data-alignment={alignment}
   data-testid={testid}
   {style}
+  {...modifiers.disabled(disabled)}
 >
   {@render children?.()}
 </div>

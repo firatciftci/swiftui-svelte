@@ -5,6 +5,7 @@
   import { bindThis } from "../bind-this.svelte.ts";
   import { setTabs, TabsModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
+  import modifiers from "../modifiers.ts";
 
   let {
     selection = $bindable(),
@@ -13,6 +14,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-tabs"] & {
@@ -79,6 +81,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-tabs", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   data-variant={variant}
   data-testid={testid}
 >

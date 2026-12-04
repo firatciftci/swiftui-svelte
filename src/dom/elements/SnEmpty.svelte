@@ -3,6 +3,7 @@
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
+  import modifiers from "../modifiers.ts";
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
   import SnIcon from "./SnIcon.svelte";
@@ -16,6 +17,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-empty"] & {
@@ -37,6 +39,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-empty", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   role="status"
   data-testid={testid}
 >

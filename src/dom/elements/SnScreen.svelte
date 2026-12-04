@@ -6,6 +6,7 @@
   import type { ScreenHandle } from "../context.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
   import { getStack, hasStack, setScreen } from "../context.svelte.ts";
+  import modifiers from "../modifiers.ts";
   import { slide } from "../motion.ts";
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
@@ -19,6 +20,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-screen"] & {
@@ -88,6 +90,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-screen", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   aria-labelledby="{id}-title"
   data-testid={testid}
   inert={!isTop}

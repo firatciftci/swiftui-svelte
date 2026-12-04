@@ -5,6 +5,7 @@
   import { bindThis } from "../bind-this.svelte.ts";
   import { getStack, hasStack } from "../context.svelte.ts";
   import { emit } from "../events.ts";
+  import modifiers from "../modifiers.ts";
   import Glyph from "./Glyph.svelte";
 
   const {
@@ -13,6 +14,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-link"] & {
@@ -32,6 +34,7 @@
   type="button"
   class={["sn-link", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   data-testid={testid}
   onclick={() => {
     emit(element, onclick, "click", null);

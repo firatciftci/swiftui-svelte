@@ -3,12 +3,14 @@
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
+  import modifiers from "../modifiers.ts";
 
   const {
     variant = "automatic",
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-list"] & {
@@ -21,6 +23,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-list", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   role="list"
   data-variant={variant}
   data-testid={testid}

@@ -1,3 +1,6 @@
+import type { Attachment } from "svelte/attachments";
+import { createAttachmentKey } from "svelte/attachments";
+
 type Values = Readonly<Record<string, unknown>>;
 type Declarations = Array<[string, string]>;
 type Edges = {
@@ -7,119 +10,141 @@ type Edges = {
   trailing: unknown;
 };
 
-const appleColors: Readonly<Record<string, readonly [string, string]>> = {
-  red: ["#ff3b30", "#ff453a"],
-  orange: ["#ff9500", "#ff9f0a"],
-  yellow: ["#ffcc00", "#ffd60a"],
-  green: ["#34c759", "#30d158"],
-  mint: ["#00c7be", "#63e6e2"],
-  teal: ["#30b0c7", "#40c8e0"],
-  cyan: ["#32ade6", "#64d2ff"],
-  blue: ["#007aff", "#0a84ff"],
-  indigo: ["#5856d6", "#5e5ce6"],
-  purple: ["#af52de", "#bf5af2"],
-  pink: ["#ff2d55", "#ff375f"],
-  brown: ["#a2845e", "#ac8e68"],
-  gray: ["#8e8e93", "#8e8e93"],
-};
+const appleColors: ReadonlyMap<string, readonly [string, string]> = new Map(
+  Object.entries({
+    red: ["#ff3b30", "#ff453a"],
+    orange: ["#ff9500", "#ff9f0a"],
+    yellow: ["#ffcc00", "#ffd60a"],
+    green: ["#34c759", "#30d158"],
+    mint: ["#00c7be", "#63e6e2"],
+    teal: ["#30b0c7", "#40c8e0"],
+    cyan: ["#32ade6", "#64d2ff"],
+    blue: ["#007aff", "#0a84ff"],
+    indigo: ["#5856d6", "#5e5ce6"],
+    purple: ["#af52de", "#bf5af2"],
+    pink: ["#ff2d55", "#ff375f"],
+    brown: ["#a2845e", "#ac8e68"],
+    gray: ["#8e8e93", "#8e8e93"],
+  }),
+);
 
-const systemColors: Readonly<Record<string, readonly [string, string]>> = {
-  systemBackground: ["#ffffff", "#000000"],
-  secondarySystemBackground: ["#f2f2f7", "#1c1c1e"],
-  tertiarySystemBackground: ["#ffffff", "#2c2c2e"],
-  systemGroupedBackground: ["#f2f2f7", "#000000"],
-  secondarySystemGroupedBackground: ["#ffffff", "#1c1c1e"],
-  tertiarySystemGroupedBackground: ["#f2f2f7", "#2c2c2e"],
-  label: ["#000000", "#ffffff"],
-  secondaryLabel: ["rgb(60 60 67 / 0.6)", "rgb(235 235 245 / 0.6)"],
-  tertiaryLabel: ["rgb(60 60 67 / 0.3)", "rgb(235 235 245 / 0.3)"],
-  quaternaryLabel: ["rgb(60 60 67 / 0.18)", "rgb(235 235 245 / 0.16)"],
-  placeholderText: ["rgb(60 60 67 / 0.3)", "rgb(235 235 245 / 0.3)"],
-  separator: ["rgb(60 60 67 / 0.29)", "rgb(84 84 88 / 0.65)"],
-  opaqueSeparator: ["#c6c6c8", "#38383a"],
-  link: ["#007aff", "#0984ff"],
-  systemFill: ["rgb(120 120 128 / 0.2)", "rgb(120 120 128 / 0.36)"],
-  secondarySystemFill: ["rgb(120 120 128 / 0.16)", "rgb(120 120 128 / 0.32)"],
-  tertiarySystemFill: ["rgb(118 118 128 / 0.12)", "rgb(118 118 128 / 0.24)"],
-  quaternarySystemFill: ["rgb(116 116 128 / 0.08)", "rgb(118 118 128 / 0.18)"],
-  systemGray: ["#8e8e93", "#8e8e93"],
-  systemGray2: ["#aeaeb2", "#636366"],
-  systemGray3: ["#c7c7cc", "#48484a"],
-  systemGray4: ["#d1d1d6", "#3a3a3c"],
-  systemGray5: ["#e5e5ea", "#2c2c2e"],
-  systemGray6: ["#f2f2f7", "#1c1c1e"],
-};
+const systemColors: ReadonlyMap<string, readonly [string, string]> = new Map(
+  Object.entries({
+    systemBackground: ["#ffffff", "#000000"],
+    secondarySystemBackground: ["#f2f2f7", "#1c1c1e"],
+    tertiarySystemBackground: ["#ffffff", "#2c2c2e"],
+    systemGroupedBackground: ["#f2f2f7", "#000000"],
+    secondarySystemGroupedBackground: ["#ffffff", "#1c1c1e"],
+    tertiarySystemGroupedBackground: ["#f2f2f7", "#2c2c2e"],
+    label: ["#000000", "#ffffff"],
+    secondaryLabel: ["rgb(60 60 67 / 0.6)", "rgb(235 235 245 / 0.6)"],
+    tertiaryLabel: ["rgb(60 60 67 / 0.3)", "rgb(235 235 245 / 0.3)"],
+    quaternaryLabel: ["rgb(60 60 67 / 0.18)", "rgb(235 235 245 / 0.16)"],
+    placeholderText: ["rgb(60 60 67 / 0.3)", "rgb(235 235 245 / 0.3)"],
+    separator: ["rgb(60 60 67 / 0.29)", "rgb(84 84 88 / 0.65)"],
+    opaqueSeparator: ["#c6c6c8", "#38383a"],
+    link: ["#007aff", "#0984ff"],
+    systemFill: ["rgb(120 120 128 / 0.2)", "rgb(120 120 128 / 0.36)"],
+    secondarySystemFill: ["rgb(120 120 128 / 0.16)", "rgb(120 120 128 / 0.32)"],
+    tertiarySystemFill: ["rgb(118 118 128 / 0.12)", "rgb(118 118 128 / 0.24)"],
+    quaternarySystemFill: [
+      "rgb(116 116 128 / 0.08)",
+      "rgb(118 118 128 / 0.18)",
+    ],
+    systemGray: ["#8e8e93", "#8e8e93"],
+    systemGray2: ["#aeaeb2", "#636366"],
+    systemGray3: ["#c7c7cc", "#48484a"],
+    systemGray4: ["#d1d1d6", "#3a3a3c"],
+    systemGray5: ["#e5e5ea", "#2c2c2e"],
+    systemGray6: ["#f2f2f7", "#1c1c1e"],
+  }),
+);
 
-const namedColors: Readonly<Record<string, string>> = {
-  primary: "var(--sn-label)",
-  secondary: "var(--sn-secondary-label)",
-  accent: "var(--sn-tint)",
-  white: "#ffffff",
-  black: "#000000",
-  clear: "transparent",
-  transparent: "transparent",
-};
+const namedColors: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    primary: "var(--sn-label)",
+    secondary: "var(--sn-secondary-label)",
+    accent: "var(--sn-tint)",
+    white: "#ffffff",
+    black: "#000000",
+    clear: "transparent",
+    transparent: "transparent",
+  }),
+);
 
-const hierarchical: Readonly<Record<string, string>> = {
-  tertiary: "tertiaryLabel",
-  quaternary: "quaternaryLabel",
-  quinary: "quaternarySystemFill",
-};
+const hierarchical: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    tertiary: "tertiaryLabel",
+    quaternary: "quaternaryLabel",
+    quinary: "quaternarySystemFill",
+  }),
+);
 
-const materials: Readonly<Record<string, number>> = {
-  ultraThinMaterial: 0.35,
-  thinMaterial: 0.55,
-  regularMaterial: 0.72,
-  thickMaterial: 0.85,
-  ultraThickMaterial: 0.93,
-};
+const materials: ReadonlyMap<string, number> = new Map(
+  Object.entries({
+    ultraThinMaterial: 0.35,
+    thinMaterial: 0.55,
+    regularMaterial: 0.72,
+    thickMaterial: 0.85,
+    ultraThickMaterial: 0.93,
+  }),
+);
 
-const textStyles: Readonly<
-  Record<string, readonly [size: number, lineHeight: number, weight: number]>
-> = {
-  largeTitle: [34, 41, 400],
-  title: [28, 34, 400],
-  title2: [22, 28, 400],
-  title3: [20, 25, 400],
-  headline: [17, 22, 600],
-  body: [17, 22, 400],
-  callout: [16, 21, 400],
-  subheadline: [15, 20, 400],
-  footnote: [13, 18, 400],
-  caption: [12, 16, 400],
-  caption2: [11, 13, 400],
-};
+const textStyles: ReadonlyMap<
+  string,
+  readonly [size: number, lineHeight: number, weight: number]
+> = new Map(
+  Object.entries({
+    largeTitle: [34, 41, 400],
+    title: [28, 34, 400],
+    title2: [22, 28, 400],
+    title3: [20, 25, 400],
+    headline: [17, 22, 600],
+    body: [17, 22, 400],
+    callout: [16, 21, 400],
+    subheadline: [15, 20, 400],
+    footnote: [13, 18, 400],
+    caption: [12, 16, 400],
+    caption2: [11, 13, 400],
+  }),
+);
 
-const weights: Readonly<Record<string, number>> = {
-  ultraLight: 100,
-  thin: 200,
-  light: 300,
-  regular: 400,
-  medium: 500,
-  semibold: 600,
-  bold: 700,
-  heavy: 800,
-  black: 900,
-};
+const weights: ReadonlyMap<string, number> = new Map(
+  Object.entries({
+    ultraLight: 100,
+    thin: 200,
+    light: 300,
+    regular: 400,
+    medium: 500,
+    semibold: 600,
+    bold: 700,
+    heavy: 800,
+    black: 900,
+  }),
+);
 
-const designs: Readonly<Record<string, string>> = {
-  default: "system-ui, -apple-system, sans-serif",
-  rounded: "ui-rounded, system-ui, sans-serif",
-  serif: "ui-serif, Georgia, serif",
-  monospaced: "ui-monospace, Menlo, monospace",
-};
+const designs: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    default: "system-ui, -apple-system, sans-serif",
+    rounded: "ui-rounded, system-ui, sans-serif",
+    serif: "ui-serif, Georgia, serif",
+    monospaced: "ui-monospace, Menlo, monospace",
+  }),
+);
 
-const unitPoints: Readonly<Record<string, readonly [number, number]>> = {
-  center: [0.5, 0.5],
-  top: [0.5, 0],
-  bottom: [0.5, 1],
-  leading: [0, 0.5],
-  trailing: [1, 0.5],
-  topLeading: [0, 0],
-  topTrailing: [1, 0],
-  bottomLeading: [0, 1],
-  bottomTrailing: [1, 1],
-};
+const unitPoints: ReadonlyMap<string, readonly [number, number]> = new Map(
+  Object.entries({
+    center: [0.5, 0.5],
+    top: [0.5, 0],
+    bottom: [0.5, 1],
+    leading: [0, 0.5],
+    trailing: [1, 0.5],
+    topLeading: [0, 0],
+    topTrailing: [1, 0],
+    bottomLeading: [0, 1],
+    bottomTrailing: [1, 1],
+  }),
+);
 
 const blendModes = new Set([
   "normal",
@@ -211,11 +236,6 @@ export const styled: ReadonlySet<string> = new Set([
   "zindex",
 ]);
 
-const attributes: Readonly<Record<string, string>> = {
-  disabled: "aria-disabled",
-  focusable: "tabindex",
-};
-
 export const passedThrough: ReadonlySet<string> = new Set([
   "aria-checked",
   "aria-description",
@@ -256,10 +276,7 @@ export const passedThrough: ReadonlySet<string> = new Set([
   "testid",
 ]);
 
-export const mapped: ReadonlySet<string> = new Set([
-  ...styled,
-  ...Object.keys(attributes),
-]);
+export const mapped: ReadonlySet<string> = new Set([...styled, "focusable"]);
 
 export function isLowered(element: string, key: string): boolean {
   return (
@@ -267,14 +284,9 @@ export function isLowered(element: string, key: string): boolean {
   );
 }
 
-export function attributeOf(key: string): string | null {
-  return attributes[key] ?? null;
-}
-
-function attribute(key: string, value: unknown): string | undefined {
+function tabindex(value: unknown): string | undefined {
   if (value == null) return undefined;
-  if (key === "focusable") return isTrue(value) ? "0" : "-1";
-  return isTrue(value) ? "true" : undefined;
+  return isTrue(value) ? "0" : "-1";
 }
 
 function isTrue(value: unknown): boolean {
@@ -347,19 +359,21 @@ function margin(value: unknown): Declarations {
   const result: Declarations = [];
   for (const [edge, side] of sides) {
     const length = edges[edge];
-    result.push([
-      `margin-${side}`,
-      length === "auto" ? "auto" : px(numberOf(length) ?? 0),
-    ]);
+    const css =
+      length === "auto"
+        ? "auto"
+        : optional(length, "0px", (n) => numeric(n, px));
+    if (css == null) return [];
+    result.push([`margin-${side}`, css]);
   }
   return result;
 }
 
-function isSafe(text: string): boolean {
-  return !/[;{}"'<>\\]/.test(text);
+function lookup<T>(table: ReadonlyMap<string, T>, key: unknown): T | null {
+  return typeof key === "string" ? (table.get(key) ?? null) : null;
 }
 
-function splitArguments(body: string): Array<string> {
+function splitArguments(body: string): Array<string> | null {
   const parts: Array<string> = [];
   let depth = 0;
   let start = 0;
@@ -370,53 +384,50 @@ function splitArguments(body: string): Array<string> {
       parts.push(body.slice(start, index));
       start = index + 1;
     }
+    if (depth < 0) return null;
   }
   parts.push(body.slice(start));
-  return parts;
+  return depth === 0 ? parts : null;
 }
 
 function lightDark([light, dark]: readonly [string, string]): string {
   return `light-dark(${light}, ${dark})`;
 }
 
+const hex = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
+const functional =
+  /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([\w\s.,%/+-]*\)$/;
+
+function lightDarkOf(text: string): string | null {
+  const parts = splitArguments(text.slice(11, -1))?.map((part) =>
+    colorOf(part),
+  );
+  if (parts?.length !== 2) return null;
+  const [light, dark] = parts;
+  return light == null || dark == null ? null : `light-dark(${light}, ${dark})`;
+}
+
 function colorOf(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const text = value.trim();
-  if (text === "" || !isSafe(text)) return null;
   const lowercased = text.toLowerCase();
-  const named = namedColors[lowercased];
+  const named = namedColors.get(lowercased);
   if (named != null) return named;
-  const apple = appleColors[lowercased];
+  const apple = appleColors.get(lowercased);
   if (apple != null) return lightDark(apple);
-  if (text.startsWith("#"))
-    return /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(text)
-      ? text
-      : null;
-  const system = systemColors[text];
+  const system = systemColors.get(text);
   if (system != null) return lightDark(system);
-  if (text.endsWith(")") && lowercased.startsWith("light-dark(")) {
-    const parts = splitArguments(text.slice(11, -1)).map((part) =>
-      colorOf(part),
-    );
-    const [light, dark] = parts;
-    return light == null || dark == null || parts.length !== 2
-      ? null
-      : `light-dark(${light}, ${dark})`;
-  }
+  if (hex.test(text) || functional.test(lowercased)) return text;
   if (/^[a-z]+$/.test(lowercased)) return lowercased;
-  return /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)$/.test(
-    lowercased,
-  )
-    ? text
+  return lowercased.startsWith("light-dark(") && lowercased.endsWith(")")
+    ? lightDarkOf(text)
     : null;
 }
 
 function styleOf(value: unknown): string | null {
-  if (typeof value === "string") {
-    const level = hierarchical[value];
-    if (level != null) return lightDark(systemColors[level] ?? ["", ""]);
-    return colorOf(value);
-  }
+  const level = lookup(hierarchical, value);
+  if (level != null) return lightDark(systemColors.get(level) ?? ["", ""]);
+  if (typeof value === "string") return colorOf(value);
   return isRecord(value) ? gradientOf(value) : null;
 }
 
@@ -439,7 +450,7 @@ function stopsOf(
 }
 
 function pointOf(value: unknown): readonly [number, number] | null {
-  return typeof value === "string" ? (unitPoints[value] ?? null) : null;
+  return lookup(unitPoints, value);
 }
 
 function linearOf(options: Readonly<Record<string, unknown>>): string | null {
@@ -491,7 +502,7 @@ function gradientOf(options: Readonly<Record<string, unknown>>): string | null {
 
 function background(value: unknown): Declarations {
   if (typeof value === "string") {
-    const alpha = materials[value];
+    const alpha = materials.get(value);
     const backdrop: [string, string] = [
       "backdrop-filter",
       "blur(20px) saturate(180%)",
@@ -536,8 +547,7 @@ function frameLength(
 function font(values: Values): Declarations {
   const result: Declarations = [];
   const size = numberOf(values.size);
-  const style =
-    typeof values.font === "string" ? textStyles[values.font] : undefined;
+  const style = lookup(textStyles, values.font);
   if (size != null) result.push(["font-size", px(size)]);
   else if (style != null)
     result.push(
@@ -545,11 +555,9 @@ function font(values: Values): Declarations {
       ["line-height", px(style[1])],
       ["font-weight", String(style[2])],
     );
-  const design =
-    typeof values.design === "string" ? designs[values.design] : undefined;
+  const design = lookup(designs, values.design);
   if (design != null) result.push(["font-family", design]);
-  const weight =
-    typeof values.weight === "string" ? weights[values.weight] : undefined;
+  const weight = lookup(weights, values.weight);
   if (weight != null) result.push(["font-weight", String(weight)]);
   if (values.italic != null)
     result.push(["font-style", isTrue(values.italic) ? "italic" : "normal"]);
@@ -562,7 +570,8 @@ function border(value: unknown): Declarations {
     return color == null ? [] : [["border", `1px solid ${color}`]];
   }
   if (!isRecord(value)) return [];
-  const color = styleOf(value.color) ?? "var(--sn-separator)";
+  const color = optional(value.color, "var(--sn-separator)", styleOf);
+  if (color == null) return [];
   const result: Declarations = [
     ["border-style", "solid"],
     ["border-color", color],
@@ -583,7 +592,8 @@ function ring(value: unknown): Declarations {
   if (!isRecord(value)) return [];
   const width = numberOf(value.width);
   if (width == null || width <= 0) return [];
-  const color = styleOf(value.color) ?? "currentColor";
+  const color = optional(value.color, "currentColor", styleOf);
+  if (color == null) return [];
   return [
     ["outline", `${px(width)} solid ${color}`],
     ["outline-offset", "0px"],
@@ -596,7 +606,8 @@ function shadow(value: unknown): string | null {
   if (radius != null)
     return `drop-shadow(0px 0px ${px(Math.max(radius, 0))} ${fallback})`;
   if (!isRecord(value)) return null;
-  const color = colorOf(value.color) ?? fallback;
+  const color = optional(value.color, fallback, colorOf);
+  if (color == null) return null;
   const blur = Math.max(numberOf(value.radius) ?? 4, 0);
   return `drop-shadow(${px(numberOf(value.x) ?? 0)} ${px(numberOf(value.y) ?? 0)} ${px(blur)} ${color})`;
 }
@@ -606,19 +617,28 @@ function boxShadow(value: unknown): string | null {
   const result: Array<string> = [];
   for (const layer of layers) {
     if (!isRecord(layer)) continue;
-    const color = layer.color == null ? null : colorOf(layer.color);
+    const color = optional(layer.color, "", colorOf);
+    if (color == null) return null;
     const parts = [
       isTrue(layer.inset ?? false) ? "inset" : "",
       px(numberOf(layer.x) ?? 0),
       px(numberOf(layer.y) ?? 0),
       px(Math.max(numberOf(layer.blur) ?? 0, 0)),
       px(numberOf(layer.spread) ?? 0),
-      color ?? "",
+      color,
     ];
     result.push(parts.filter((part) => part !== "").join(" "));
   }
   return result.length === 0 ? null : result.join(", ");
 }
+
+const shapes = new Set(["circle", "ellipse"]);
+const sizes = new Set([
+  "closest-corner",
+  "closest-side",
+  "farthest-corner",
+  "farthest-side",
+]);
 
 function maskStopsOf(items: unknown): string | null {
   if (!Array.isArray(items) || items.length === 0) return null;
@@ -644,12 +664,13 @@ function maskLayerOf(layer: Readonly<Record<string, unknown>>): string | null {
   }
   const list = maskStopsOf(layer.radial);
   if (list == null) return null;
-  const shape = layer.shape === "circle" ? "circle" : "ellipse";
-  const size =
-    typeof layer.size === "string" &&
-    /^(?:farthest|closest)-(?:corner|side)$/.test(layer.size)
-      ? layer.size
-      : "farthest-corner";
+  const shape = optional(layer.shape, "ellipse", (value) =>
+    memberOf(value, shapes),
+  );
+  const size = optional(layer.size, "farthest-corner", (value) =>
+    memberOf(value, sizes),
+  );
+  if (shape == null || size == null) return null;
   const center: Array<unknown> = Array.isArray(layer.center)
     ? layer.center
     : [];
@@ -663,7 +684,8 @@ function maskOf(value: unknown): string | null {
   const layers: Array<string> = [];
   for (const layer of value) {
     const css = isRecord(layer) ? maskLayerOf(layer) : null;
-    if (css != null) layers.push(css);
+    if (css == null) return null;
+    layers.push(css);
   }
   return layers.length === 0 ? null : layers.join(", ");
 }
@@ -728,10 +750,11 @@ function transforms(values: Values): Declarations {
   if (degrees != null)
     list.push(around(values.rotationanchor, `rotate(${String(degrees)}deg)`));
   const offset = values.offset;
-  if (isRecord(offset) && (offset.x != null || offset.y != null))
-    list.push(
-      `translate(${px(numberOf(offset.x) ?? 0)}, ${px(numberOf(offset.y) ?? 0)})`,
-    );
+  if (isRecord(offset) && (offset.x != null || offset.y != null)) {
+    const x = optional(offset.x, "0px", (n) => numeric(n, px));
+    const y = optional(offset.y, "0px", (n) => numeric(n, px));
+    if (x != null && y != null) list.push(`translate(${x}, ${y})`);
+  }
   if (list.length === 0) return [];
   return [
     ["transform-origin", "0 0"],
@@ -739,8 +762,16 @@ function transforms(values: Values): Declarations {
   ];
 }
 
-function isSet(value: unknown): boolean {
+export function isSet(value: unknown): boolean {
   return value != null && isTrue(value);
+}
+
+function optional(
+  value: unknown,
+  fallback: string,
+  parse: (value: unknown) => string | null,
+): string | null {
+  return value == null ? fallback : parse(value);
 }
 
 function memberOf(value: unknown, allowed: ReadonlySet<string>): string | null {
@@ -916,4 +947,197 @@ function style(base: unknown, values: Values): string | undefined {
   return own === "" ? css : `${own}; ${css}`;
 }
 
-export default { style, attribute };
+function ownStyle(props: unknown, fallback: unknown): unknown {
+  return isRecord(props) && Object.hasOwn(props, "style")
+    ? props.style
+    : fallback;
+}
+
+type Control =
+  | HTMLButtonElement
+  | HTMLInputElement
+  | HTMLSelectElement
+  | HTMLTextAreaElement;
+
+type Hold = {
+  count: number;
+  disabled: boolean;
+  tabindex: string | null;
+  label: string | null | undefined;
+};
+
+const interactive =
+  'a[href], area[href], button, input, select, textarea, summary, iframe, audio[controls], video[controls], [tabindex], [contenteditable]:not([contenteditable="false"])';
+const watched = [
+  "disabled",
+  "tabindex",
+  "aria-disabled",
+  "href",
+  "controls",
+  "contenteditable",
+];
+const holds = new WeakMap<Element, Hold>();
+
+function isControl(element: Element): element is Control {
+  return (
+    element instanceof HTMLButtonElement ||
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLSelectElement ||
+    element instanceof HTMLTextAreaElement
+  );
+}
+
+function restore(element: Element, name: string, value: string | null): void {
+  if (value == null) {
+    element.removeAttribute(name);
+    return;
+  }
+  element.setAttribute(name, value);
+}
+
+function enforce(element: Element, hold: Hold): void {
+  if (isControl(element)) {
+    if (!element.disabled) element.disabled = true;
+    return;
+  }
+  if (element.getAttribute("tabindex") !== "-1")
+    element.setAttribute("tabindex", "-1");
+  if (
+    hold.label !== undefined &&
+    element.getAttribute("aria-disabled") !== "true"
+  )
+    element.setAttribute("aria-disabled", "true");
+}
+
+function hold(element: Element, root: Element): void {
+  const existing = holds.get(element);
+  if (existing != null) {
+    existing.count += 1;
+    return;
+  }
+  const isPlain = !isControl(element) && element !== root;
+  const entry: Hold = {
+    count: 1,
+    disabled: isControl(element) && element.disabled,
+    tabindex: element.getAttribute("tabindex"),
+    label: isPlain ? element.getAttribute("aria-disabled") : undefined,
+  };
+  holds.set(element, entry);
+  enforce(element, entry);
+}
+
+function release(element: Element): void {
+  const entry = holds.get(element);
+  if (entry == null) return;
+  entry.count -= 1;
+  if (entry.count > 0) return;
+  holds.delete(element);
+  if (isControl(element)) {
+    element.disabled = entry.disabled;
+    return;
+  }
+  restore(element, "tabindex", entry.tabindex);
+  if (entry.label !== undefined) restore(element, "aria-disabled", entry.label);
+}
+
+function changed(element: Element, name: string | null, entry: Hold): void {
+  const value = name == null ? null : element.getAttribute(name);
+  if (isControl(element)) {
+    if (name === "disabled" && !element.disabled) entry.disabled = false;
+  } else if (name === "tabindex" && value !== "-1") {
+    entry.tabindex = value;
+  } else if (name === "aria-disabled" && value !== "true") {
+    entry.label = entry.label === undefined ? undefined : value;
+  }
+  enforce(element, entry);
+}
+
+function block(event: Event): void {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
+class Disabling {
+  readonly #root: Element;
+  readonly #owned = new Set<Element>();
+
+  constructor(root: Element) {
+    this.#root = root;
+  }
+
+  #attribute({ target, attributeName }: MutationRecord): void {
+    if (!(target instanceof Element)) return;
+    const entry = holds.get(target);
+    if (entry != null && this.#owned.has(target))
+      changed(target, attributeName, entry);
+    else this.take(target);
+  }
+
+  #prune(): void {
+    for (const element of this.#owned) {
+      if (this.#root.contains(element)) continue;
+      this.#owned.delete(element);
+      release(element);
+    }
+  }
+
+  take(node: Node): void {
+    if (!(node instanceof Element)) return;
+    const found = [...node.querySelectorAll(interactive)];
+    if (node.matches(interactive)) found.unshift(node);
+    for (const element of found) {
+      if (this.#owned.has(element)) continue;
+      this.#owned.add(element);
+      hold(element, this.#root);
+    }
+  }
+
+  update(records: Array<MutationRecord>): void {
+    for (const record of records) {
+      if (record.type === "attributes") this.#attribute(record);
+      for (const node of record.addedNodes) this.take(node);
+    }
+    if (records.some(({ removedNodes }) => removedNodes.length > 0))
+      this.#prune();
+  }
+
+  releaseAll(): void {
+    for (const element of this.#owned) release(element);
+    this.#owned.clear();
+  }
+}
+
+function disable(root: Element): () => void {
+  const disabling = new Disabling(root);
+  disabling.take(root);
+  const { activeElement } = document;
+  if (activeElement instanceof HTMLElement && root.contains(activeElement))
+    activeElement.blur();
+  const observer = new MutationObserver((records) => {
+    disabling.update(records);
+  });
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: watched,
+  });
+  root.addEventListener("click", block, { capture: true });
+  return () => {
+    observer.disconnect();
+    root.removeEventListener("click", block, { capture: true });
+    disabling.releaseAll();
+  };
+}
+
+const attachment = createAttachmentKey();
+
+function disabled(
+  value: unknown,
+): { "aria-disabled"?: "true" } & Record<symbol, Attachment | false> {
+  return isSet(value)
+    ? { "aria-disabled": "true", [attachment]: disable }
+    : { [attachment]: false };
+}
+
+export default { style, ownStyle, tabindex, disabled };

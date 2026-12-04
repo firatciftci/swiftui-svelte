@@ -3,6 +3,7 @@
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
+  import modifiers from "../modifiers.ts";
   import SnIcon from "./SnIcon.svelte";
 
   const {
@@ -12,6 +13,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_icon,
     sn_this,
@@ -31,6 +33,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-label", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   data-testid={testid}
 >
   {#if hasIcon}

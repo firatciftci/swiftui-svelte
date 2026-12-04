@@ -8,6 +8,7 @@
   import { hasStack, setStack, StackModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import { reconcile, register } from "../history.ts";
+  import modifiers from "../modifiers.ts";
 
   let {
     path = $bindable(),
@@ -16,6 +17,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-stack"] & {
@@ -78,6 +80,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-stack", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   data-testid={testid}
 >
   {@render children?.()}

@@ -77,6 +77,10 @@ test.describe("static modifiers without JavaScript", () => {
       "aria-disabled",
       "true",
     );
+    await expect(page.getByTestId("disabled-link")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   test("the server renders dynamic values from their first state", async ({
@@ -132,4 +136,69 @@ test("named colors follow dark mode", async ({ page }) => {
     color: "rgb(255, 69, 58)",
     "background-color": "rgb(28, 28, 30)",
   });
+});
+
+test("a disabled link ignores Enter and says it's disabled", async ({
+  page,
+}) => {
+  await page.goto("/modifiers");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  const link = page.getByTestId("disabled-link");
+  await expect(link).toHaveAttribute("aria-disabled", "true");
+  await expect(link).toHaveJSProperty("disabled", true);
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await link.dispatchEvent("click");
+  await expect(page.getByTestId("follows")).toHaveText("Follows: 0");
+});
+
+test("a disabled container keeps the keyboard out until it's enabled again", async ({
+  page,
+}) => {
+  await page.goto("/modifiers");
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  const before = page.getByTestId("before-locked");
+  const after = page.getByTestId("after-locked");
+  const button = page.getByTestId("locked-button");
+  const link = page.getByTestId("locked-link");
+  const boxLink = page.getByTestId("locked-box-link");
+
+  for (const name of ["locked-stack", "locked-box"])
+    await expect(page.getByTestId(name)).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  for (const control of ["locked-input", "locked-box-input", "locked-button"])
+    await expect(page.getByTestId(control)).toHaveJSProperty("disabled", true);
+  for (const locked of [link, boxLink]) {
+    await expect(locked).toHaveAttribute("aria-disabled", "true");
+    await expect(locked).toHaveAttribute("tabindex", "-1");
+  }
+  await before.focus();
+  await page.keyboard.press("Tab");
+  await expect(after).toBeFocused();
+  await link.dispatchEvent("click");
+  await button.dispatchEvent("click");
+  await expect(page).toHaveURL(/\/modifiers$/);
+  await expect(page.getByTestId("presses")).toHaveText("Presses: 0");
+
+  await page.getByTestId("lock").click();
+  await expect(button).toBeEnabled();
+  await expect(button).toHaveJSProperty("disabled", false);
+  await expect(link).not.toHaveAttribute("aria-disabled");
+  await expect(link).not.toHaveAttribute("tabindex");
+  await expect(boxLink).not.toHaveAttribute("aria-disabled");
+  await expect(boxLink).toHaveAttribute("tabindex", "0");
+  await before.focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("locked-input")).toBeFocused();
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("presses")).toHaveText("Presses: 1");
+
+  await page.getByTestId("lock").click();
+  await expect(button).toHaveJSProperty("disabled", true);
+  await before.focus();
+  await page.keyboard.press("Tab");
+  await expect(after).toBeFocused();
 });

@@ -6,6 +6,7 @@
   import type { TabHandle } from "../context.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
   import { getTabs } from "../context.svelte.ts";
+  import modifiers from "../modifiers.ts";
 
   const {
     title,
@@ -14,6 +15,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-tab"] & {
@@ -49,6 +51,7 @@
   {@attach bindThis(sn_this)}
   class={["sn-tab-panel", className]}
   {style}
+  {...modifiers.disabled(disabled)}
   role="tabpanel"
   id="{id}-panel"
   aria-labelledby="{id}-tab"

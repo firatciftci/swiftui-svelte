@@ -5,6 +5,7 @@
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
   import { dev } from "../kit-environment.ts";
+  import modifiers from "../modifiers.ts";
 
   const {
     name,
@@ -15,6 +16,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_this,
   }: NativeElements["sn-icon"] & {
@@ -43,6 +45,7 @@
     {@attach bindThis(sn_this)}
     class={["sn-icon", className]}
     {style}
+    {...modifiers.disabled(disabled)}
     style:font-size={fontSize}
     viewBox="0 0 {icon[1]} {icon[2]}"
     role={label == null ? undefined : "img"}
@@ -59,6 +62,7 @@
     {@attach bindThis(sn_this)}
     class={["sn-icon", className]}
     {style}
+    {...modifiers.disabled(disabled)}
     style:font-size={fontSize}
     role={label == null ? undefined : "img"}
     aria-label={label}

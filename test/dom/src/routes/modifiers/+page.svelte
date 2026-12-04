@@ -5,6 +5,9 @@
   screen.title = "Modifiers";
 
   let on = $state(false);
+  let isLocked = $state(true);
+  let follows = $state(0);
+  let presses = $state(0);
 </script>
 
 <button testid="toggle" type="button" onclick={() => (on = !on)}>Toggle</button>
@@ -34,3 +37,26 @@
 <div testid="dynamic-disabled" disabled={on}>
   <button type="button">Inside</button>
 </div>
+
+<sn-link testid="disabled-link" disabled onclick={() => (follows += 1)}>
+  Disabled link
+</sn-link>
+<p testid="follows">Follows: {follows}</p>
+
+<button testid="lock" type="button" onclick={() => (isLocked = !isLocked)}>
+  Lock
+</button>
+<input testid="before-locked" aria-label="Before" />
+<vstack testid="locked-stack" disabled={isLocked}>
+  <input testid="locked-input" aria-label="Stack field" />
+  <button testid="locked-button" type="button" onclick={() => (presses += 1)}>
+    Press
+  </button>
+  <a testid="locked-link" href="/settings">Settings</a>
+</vstack>
+<div testid="locked-box" disabled={isLocked}>
+  <input testid="locked-box-input" aria-label="Box field" />
+  <a testid="locked-box-link" href="/settings" focusable>Settings</a>
+</div>
+<input testid="after-locked" aria-label="After" />
+<p testid="presses">Presses: {presses}</p>

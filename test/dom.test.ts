@@ -1,4 +1,5 @@
 import type { ChildProcess } from "node:child_process";
+import type { Component } from "svelte";
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import {
@@ -14,6 +15,7 @@ import {
 import path from "node:path";
 import process from "node:process";
 import { compile } from "svelte/compiler";
+import { render } from "svelte/server";
 import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Platform } from "../src/platform.ts";
@@ -36,6 +38,32 @@ async function transform(content: string): Promise<string | undefined> {
     filename: "Test.svelte",
   });
   return processed?.code;
+}
+
+async function renderOf(
+  code: string | undefined,
+  props: Record<string, unknown> = {},
+): Promise<string> {
+  const folder = path.join(import.meta.dirname, "../build");
+  mkdirSync(folder, { recursive: true });
+  const file = path.join(
+    mkdtempSync(path.join(folder, "render-")),
+    "component.js",
+  );
+  writeFileSync(
+    file,
+    compile(code ?? "", { generate: "server", filename: "Test.svelte" }).js
+      .code,
+  );
+  try {
+    const module = (await import(file)) as { default: Component };
+    return render(module.default, { props }).body.replaceAll(
+      /<!--[^>]*-->/g,
+      "",
+    );
+  } finally {
+    rmSync(path.dirname(file), { recursive: true, force: true });
+  }
 }
 
 describe("the web preprocess", () => {
@@ -219,7 +247,7 @@ describe("the web preprocess", () => {
       '<SvelteNative_SnVStack style={SvelteNative_modifiers.style(undefined, { "padding": (8), "hidden": (on) })} >',
     );
     expect(code).toContain(
-      '<div aria-disabled={SvelteNative_modifiers.attribute("disabled", (on))} style={SvelteNative_modifiers.style(undefined, { "disabled": (on) })}>',
+      '<div {...SvelteNative_modifiers.disabled((on))} style={SvelteNative_modifiers.style(undefined, { "disabled": (on) })}>',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -236,11 +264,74 @@ describe("the web preprocess", () => {
     expect(processed).toBeUndefined();
   });
 
-  it("keeps disabled on controls that support it and element attributes of the same name", async () => {
+  it("keeps disabled on controls that support it and disables other elements through the runtime helper", async () => {
+    const code = await transform(
+      "<button disabled>Go</button><div disabled>Box</div>",
+    );
+    expect(code).toContain(
+      '<button disabled>Go</button><div {...SvelteNative_modifiers.disabled(true)} style="pointer-events: none">Box</div>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("passes disabled on to native components", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let on = $state(false);\n</script>\n<sn-link disabled>Go</sn-link><vstack disabled={on}><button>Inside</button></vstack>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnLink disabled={true} style="pointer-events: none">Go</SvelteNative_SnLink>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnVStack disabled={(on)} style={SvelteNative_modifiers.style(undefined, { "disabled": (on) })}>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("compiles prototype names in lookup values like any unknown value", async () => {
+    const code = await transform(
+      '<div design="constructor" weight="toString" font="__proto__" scaleanchor="hasOwnProperty" scale={2} color="toString" padding>One</div>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+    expect(await renderOf(code)).not.toMatch(/function|native code/);
+  });
+
+  it("keeps a single-quoted style that holds double quotes", async () => {
+    const code = await transform(
+      `<div style='font-family: "Inter" &amp; more' padding>One</div>`,
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+    expect(await renderOf(code)).toContain(
+      'style="font-family: &quot;Inter&quot; &amp; more; padding-top: 16px;',
+    );
+  });
+
+  it("keeps the style of a spread that the modifiers follow", async () => {
+    const script =
+      '<script lang="ts">\n  let { rest }: { rest: Record<string, unknown> } = $props();\n</script>\n';
+    const after = await transform(`${script}<div {...rest} padding>One</div>`);
     expect(
-      await transform("<button disabled>Go</button><div disabled>Box</div>"),
+      await renderOf(after, { rest: { style: "color: red", id: "one" } }),
     ).toBe(
-      '<button disabled>Go</button><div aria-disabled="true" style="pointer-events: none">Box</div>',
+      '<div style="color: red; padding-top: 16px; padding-inline-start: 16px; padding-bottom: 16px; padding-inline-end: 16px" id="one">One</div>',
+    );
+    const between = await transform(
+      `${script}<div style="color: blue" {...rest} padding>One</div>`,
+    );
+    expect(await renderOf(between, { rest: { style: "color: red" } })).toMatch(
+      /style="color: red; padding-top/,
+    );
+    expect(await renderOf(between, { rest: {} })).toMatch(
+      /style="color: blue; padding-top/,
+    );
+    const before = await transform(
+      `${script}<div {...rest} style="color: blue" padding>One</div>`,
+    );
+    expect(await renderOf(before, { rest: { style: "color: red" } })).toMatch(
+      /style="color: blue; padding-top/,
     );
   });
 });
@@ -320,6 +411,138 @@ describe("modifier styles", () => {
         },
       }),
     ).toBe("");
+  });
+
+  const prototypeKeys = [
+    "constructor",
+    "toString",
+    "__proto__",
+    "hasOwnProperty",
+    "valueOf",
+  ];
+
+  it("treats prototype names in lookup values like any unknown value", () => {
+    for (const key of prototypeKeys) {
+      expect(
+        cssOf({
+          design: key,
+          weight: key,
+          font: key,
+          textcase: key,
+          blendmode: key,
+          clipshape: key,
+          colorscheme: key,
+          touchaction: key,
+          boxsizing: key,
+        }),
+      ).toBe("");
+      expect(cssOf({ scale: 2, scaleanchor: key })).toBe(
+        cssOf({ scale: 2, scaleanchor: "nowhere" }),
+      );
+      expect(cssOf({ rotation: 90, rotationanchor: key })).toBe(
+        cssOf({ rotation: 90, rotationanchor: "nowhere" }),
+      );
+      expect(
+        cssOf({ background: { linear: ["red", "blue"], start: key } }),
+      ).toBe("");
+      const colors = cssOf({
+        color: key,
+        background: key,
+        tint: key,
+        border: key,
+      });
+      expect(colors).not.toMatch(/function|native code|\{/);
+    }
+  });
+
+  const hostile = [
+    "rgb(0 0 0 / 0) url(https://example.com/x)",
+    "rgb(calc(1) 0 0)",
+    "rgb(0 0 0 / calc((1)))",
+    "red; background: url(https://example.com/x)",
+    "rgb(0 0 0); background: red",
+    "red} body { background: red",
+    "rgb(0 0 0 })",
+    "url(https://example.com/x)",
+    "expression(alert(1))",
+    "rgb(expression(alert(1)))",
+    String.raw`\72 ed`,
+    String.raw`rgb(0 0 0 \2f 0)`,
+    "rgb(0 0 0 /* x */)",
+    "rgb(0 0 0 /*)",
+    "red /* x */",
+    "light-dark(red, blue) url(https://example.com/x)",
+    "light-dark(red, url(https://example.com/x))",
+    "light-dark(red, blue)), url(https://example.com/x), (red",
+    "light-dark(red, rgb(0 0 0 /*))",
+    "#fff;",
+    "#fff url(x)",
+    "var(--x)",
+    "image(url(x))",
+    '"red"',
+  ];
+
+  const families: Record<string, (value: string) => Record<string, unknown>> = {
+    color: (value) => ({ color: value }),
+    background: (value) => ({ background: value }),
+    tint: (value) => ({ tint: value }),
+    border: (value) => ({ border: value }),
+    "border color": (value) => ({ border: { color: value, width: 2 } }),
+    "ring color": (value) => ({ ring: { color: value, width: 2 } }),
+    "shadow color": (value) => ({ shadow: { color: value, radius: 2 } }),
+    "box shadow color": (value) => ({ boxshadow: { color: value, blur: 2 } }),
+    "linear stop": (value) => ({ background: { linear: [value, "white"] } }),
+    "radial stop": (value) => ({
+      background: { radial: [{ color: value }, "white"] },
+    }),
+    "angular stop": (value) => ({ background: { angular: ["white", value] } }),
+    "gradient start": (value) => ({
+      background: { linear: ["red", "white"], start: value },
+    }),
+    "mask stop": (value) => ({
+      mask: [{ linear: [{ color: value, location: 0 }, { color: "black" }] }],
+    }),
+    "mask size": (value) => ({
+      mask: [{ radial: [{ color: "black" }], size: value }],
+    }),
+    "mask shape": (value) => ({
+      mask: [{ radial: [{ color: "black" }], shape: value }],
+    }),
+    "mask image": (value) => ({ mask: [{ image: value, url: value }] }),
+    "anchor name": (value) => ({ anchorname: value }),
+    "position anchor": (value) => ({ positionanchor: value }),
+    design: (value) => ({ design: value }),
+    weight: (value) => ({ weight: value }),
+    font: (value) => ({ font: value }),
+    "text case": (value) => ({ textcase: value }),
+    "blend mode": (value) => ({ blendmode: value }),
+    "touch action": (value) => ({ touchaction: value }),
+    "color scheme": (value) => ({ colorscheme: value }),
+    "box sizing": (value) => ({ boxsizing: value }),
+    "clip shape": (value) => ({ clipshape: value }),
+    width: (value) => ({ width: value }),
+    height: (value) => ({ maxheight: value }),
+    margin: (value) => ({ margin: value }),
+    radius: (value) => ({ radius: value }),
+    opacity: (value) => ({ opacity: value }),
+    "z-index": (value) => ({ zindex: value }),
+    offset: (value) => ({ offset: { x: value, y: value } }),
+    rotation: (value) => ({ rotation: value }),
+    blur: (value) => ({ blur: value }),
+    "line box": (value) => ({ linebox: value }),
+    "aspect ratio": (value) => ({ aspectratio: value }),
+  };
+
+  it.each(Object.entries(families))(
+    "emits no style for a hostile %s",
+    (_, family) => {
+      for (const value of hostile) expect(cssOf(family(value)), value).toBe("");
+    },
+  );
+
+  it("keeps hostile text out of padding, which treats any other string as the default", () => {
+    for (const value of hostile)
+      expect(cssOf({ padding: value })).toBe(cssOf({ padding: true }));
   });
 });
 

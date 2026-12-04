@@ -10,9 +10,9 @@ import {
 } from "../known.ts";
 import { checkPlatformElements } from "../platform.ts";
 import modifierHelpers, {
-  attributeOf,
   cssOf,
   isLowered,
+  isSet,
   mapped,
   styled,
 } from "./modifiers.ts";
@@ -20,6 +20,7 @@ import modifierHelpers, {
 type Node = AST.Fragment["nodes"][number];
 type Element = AST.RegularElement;
 type Attribute = AST.Attribute;
+type Spread = AST.SpreadAttribute;
 
 export const elements: Readonly<Record<string, string>> = {
   "sn-actions": "SnActions",
@@ -43,11 +44,17 @@ export const elements: Readonly<Record<string, string>> = {
   hstack: "SnHStack",
 };
 
-const slots: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  "sn-label": { "sn-icon": "sn_icon" },
-  "sn-menu": { label: "sn_label" },
-  "sn-section": { header: "sn_header", footer: "sn_footer" },
-};
+const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
+  ["sn-label", new Map([["sn-icon", "sn_icon"]])],
+  ["sn-menu", new Map([["label", "sn_label"]])],
+  [
+    "sn-section",
+    new Map([
+      ["header", "sn_header"],
+      ["footer", "sn_footer"],
+    ]),
+  ],
+]);
 
 const platformElement = /^(?:ios|android):/;
 const wrappers = new Set(["header", "footer", "label"]);
@@ -108,9 +115,9 @@ function fragmentsOf(node: Node): Array<AST.Fragment> {
 
 function slotOf(
   node: Node,
-  accepted: Readonly<Record<string, string>>,
+  accepted: ReadonlyMap<string, string>,
 ): string | null {
-  if (isElement(node)) return accepted[node.name] ?? null;
+  if (isElement(node)) return accepted.get(node.name) ?? null;
   if (node.type !== "IfBlock") return null;
   const names = new Set<string | null>();
   for (const fragment of fragmentsOf(node)) {
@@ -189,7 +196,7 @@ function slotContent(edit: Edit, node: Node): string {
 function hoist(
   edit: Edit,
   element: Element,
-  accepted: Readonly<Record<string, string>>,
+  accepted: ReadonlyMap<string, string>,
 ): Set<Node> {
   const moved = new Set<Node>();
   const first = element.fragment.nodes[0];
@@ -343,52 +350,83 @@ function valueOf(edit: Edit, attribute: Attribute): Value {
   };
 }
 
-function rawText(edit: Edit, attribute: Attribute): string | null {
+function textOf(attribute: Attribute): string | null {
   const { value } = attribute;
-  if (!Array.isArray(value) || value.some((part) => part.type !== "Text"))
-    return null;
-  const head = value[0];
-  const tail = value.at(-1);
-  return head == null || tail == null
-    ? ""
-    : edit.content.slice(head.start, tail.end);
+  if (value === true || !Array.isArray(value)) return null;
+  const parts: Array<string> = [];
+  for (const part of value) {
+    if (part.type !== "Text") return null;
+    parts.push(part.data);
+  }
+  return parts.join("");
 }
 
-function ariaOf(
-  edit: Edit,
-  name: string,
-  aria: string,
-  value: Value,
-): string | null {
-  if (value.value !== dynamic) {
-    const text = modifierHelpers.attribute(name, value.value);
-    return text == null ? null : `${aria}="${text}"`;
-  }
+function quoted(text: string): string {
+  return `"${text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("{", "&#123;")}"`;
+}
+
+function helperOf(edit: Edit): string {
   edit.used.set(helper, `${here}/modifiers.ts`);
-  return `${aria}={${helper}.attribute(${JSON.stringify(name)}, ${value.source})}`;
+  return helper;
+}
+
+function tabindexOf(edit: Edit, value: Value): string | null {
+  if (value.value === dynamic)
+    return `tabindex={${helperOf(edit)}.tabindex(${value.source})}`;
+  const text = modifierHelpers.tabindex(value.value);
+  return text == null ? null : `tabindex="${text}"`;
+}
+
+function disabledOf(edit: Edit, element: Element, value: Value): string | null {
+  if (componentOf(element.name) != null) return `disabled={${value.source}}`;
+  if (value.value !== dynamic && !isSet(value.value)) return null;
+  return `{...${helperOf(edit)}.disabled(${value.source})}`;
+}
+
+type Base = { text: string | null; source: string };
+
+function baseOf(edit: Edit, element: Element): Base {
+  let base: Base = { text: "", source: "undefined" };
+  for (const attribute of element.attributes) {
+    if (attribute.type === "SpreadAttribute") {
+      const props = edit.content
+        .slice(attribute.start + 1, attribute.end - 1)
+        .trim()
+        .slice(3);
+      base = {
+        text: null,
+        source: `${helperOf(edit)}.ownStyle((${props}), ${base.source})`,
+      };
+    } else if (attribute.type === "Attribute" && attribute.name === "style") {
+      base = {
+        text: textOf(attribute),
+        source: valueOf(edit, attribute).source,
+      };
+    }
+  }
+  return base;
 }
 
 function styleOf(
   edit: Edit,
-  base: Attribute | null,
+  element: Element,
   values: Array<[string, Value]>,
 ): string | null {
-  const baseText = base == null ? "" : rawText(edit, base);
-  const isStatic =
-    baseText != null && values.every(([, value]) => value.value !== dynamic);
-  if (isStatic) {
+  const base = baseOf(edit, element);
+  if (
+    base.text != null &&
+    values.every(([, value]) => value.value !== dynamic)
+  ) {
     const css = cssOf(
       Object.fromEntries(values.map(([name, value]) => [name, value.value])),
     );
-    const style = [baseText, css].filter((part) => part !== "").join("; ");
-    return style === "" ? null : `style="${style}"`;
+    const style = [base.text, css].filter((part) => part !== "").join("; ");
+    return style === "" ? null : `style=${quoted(style)}`;
   }
-  edit.used.set(helper, `${here}/modifiers.ts`);
   const entries = values
     .map(([name, value]) => `${JSON.stringify(name)}: ${value.source}`)
     .join(", ");
-  const baseSource = base == null ? "undefined" : valueOf(edit, base).source;
-  return `style={${helper}.style(${baseSource}, { ${entries} })}`;
+  return `style={${helperOf(edit)}.style(${base.source}, { ${entries} })}`;
 }
 
 function isLowerable(element: Element, name: string): boolean {
@@ -413,38 +451,45 @@ function lowerAttribute(
   lowering: Lowering,
 ): void {
   const { name } = attribute;
-  const aria = componentOf(element.name) == null ? attributeOf(name) : null;
-  if (aria == null && !styled.has(name)) return;
+  const isFocusable = name === "focusable" && componentOf(element.name) == null;
+  if (!isFocusable && !styled.has(name)) return;
   const value = valueOf(edit, attribute);
   lowering.removed.push(attribute);
   if (styled.has(name)) lowering.values.push([name, value]);
-  if (aria != null) lowering.replacements.push(ariaOf(edit, name, aria, value));
+  if (name === "disabled")
+    lowering.replacements.push(disabledOf(edit, element, value));
+  if (isFocusable) lowering.replacements.push(tabindexOf(edit, value));
 }
 
 function lowerModifiers(edit: Edit, element: Element): void {
   if (!edit.isLowering || !schema.has(element.name)) return;
-  const base =
-    element.attributes.find(
-      (attribute): attribute is Attribute =>
-        attribute.type === "Attribute" && attribute.name === "style",
-    ) ?? null;
   const lowering: Lowering = { removed: [], values: [], replacements: [] };
   for (const attribute of element.attributes) {
     if (attribute.type === "Attribute" && isLowerable(element, attribute.name))
       lowerAttribute(edit, element, attribute, lowering);
   }
   const { removed, values, replacements } = lowering;
+  const base = element.attributes.find(
+    (attribute): attribute is Attribute =>
+      attribute.type === "Attribute" && attribute.name === "style",
+  );
   const anchor = base ?? removed[0];
   if (anchor == null || removed.length === 0) return;
-  replacements.push(styleOf(edit, base, values));
-  for (const attribute of removed) {
-    if (attribute !== anchor) edit.s.remove(attribute.start, attribute.end);
-  }
-  edit.s.overwrite(
-    anchor.start,
-    anchor.end,
-    replacements.filter((part) => part != null).join(" "),
+  replacements.push(styleOf(edit, element, values));
+  const text = replacements.filter((part) => part != null).join(" ");
+  const spread = element.attributes.findLast(
+    (attribute): attribute is Spread => attribute.type === "SpreadAttribute",
   );
+  for (const attribute of [...removed, base]) {
+    if (attribute != null && attribute !== anchor)
+      edit.s.remove(attribute.start, attribute.end);
+  }
+  if (spread == null || spread.start < anchor.start) {
+    edit.s.overwrite(anchor.start, anchor.end, text);
+    return;
+  }
+  edit.s.remove(anchor.start, anchor.end);
+  edit.s.appendLeft(spread.end, ` ${text}`);
 }
 
 const elementless = new Set(["Passthrough", "SnActions"]);
@@ -584,7 +629,7 @@ function transform(edit: Edit, element: Element): void {
     renameTestID(edit, element);
     return;
   }
-  const accepted = slots[element.name];
+  const accepted = slots.get(element.name);
   const moved =
     accepted == null ? new Set<Node>() : hoist(edit, element, accepted);
   if (rowContainers.has(element.name)) wrapRows(edit, element.fragment, moved);

@@ -5,6 +5,7 @@
   import { bindThis } from "../bind-this.svelte.ts";
   import { hasMenu } from "../context.svelte.ts";
   import { emit } from "../events.ts";
+  import modifiers from "../modifiers.ts";
   import Glyph from "./Glyph.svelte";
 
   let {
@@ -15,6 +16,7 @@
     testid,
     class: className,
     style,
+    disabled,
     children,
     sn_header,
     sn_footer,
@@ -46,6 +48,7 @@
     {@attach bindThis(sn_this)}
     class={["sn-menu-group", className]}
     {style}
+    {...modifiers.disabled(disabled)}
     role="group"
     aria-label={header}
     data-testid={testid}
@@ -58,6 +61,7 @@
     {@attach bindThis(sn_this)}
     class={["sn-section", className]}
     {style}
+    {...modifiers.disabled(disabled)}
     aria-labelledby={hasHeader ? `${id}-header` : undefined}
     data-testid={testid}
   >
