@@ -2957,7 +2957,7 @@ type SvelteSpecialElements = {
 };
 
 declare global {
-  /** Shows the system's dialog for saving a file, and resolves with a handle to the file the user named, whose `createWritable()` stream writes to it, or rejects with an `AbortError` `DOMException` when the user cancels. The dialog suggests `suggestedName` and, when the name has none, adds the first extension in `types`. */
+  /** Shows the system's dialog for saving a file and resolves with a handle to the file the user names, whose `createWritable()` stream writes to it, or rejects with an `AbortError` `DOMException` when the user cancels. The dialog suggests `suggestedName` and, when the name has no extension, adds the first extension in `types`. A call while another save dialog is open also rejects with an `AbortError`, and only the handle from the latest save stays usable: once the user saves another file, an earlier handle rejects with a `NotFoundError`. */
   function showSaveFilePicker(options?: {
     suggestedName?: string;
     types?: Array<{
