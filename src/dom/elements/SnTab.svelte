@@ -84,5 +84,6 @@
 
   .sn-tab-panel[data-hidden] {
     visibility: hidden;
+    content-visibility: hidden;
   }
 </style>

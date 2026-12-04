@@ -36,6 +36,7 @@ import {
 } from "../routes.ts";
 import { requireRunes } from "../runes-mode.ts";
 import { tailwindCheck } from "../tailwind/vite.ts";
+import { nativeFunction, webCSS } from "./css-functions.ts";
 import { svelteNativeWebPreprocess } from "./preprocess.ts";
 
 const extension = path.extname(import.meta.filename);
@@ -46,7 +47,7 @@ const iconsId = "virtual:sveltenative/dom-icons";
 const stylesId = "virtual:sveltenative/styles";
 const tailwindId = "virtual:sveltenative/tailwind";
 const appModules =
-  /^\$app\/(?:environment|forms|navigation|paths|state|types)$/;
+  /^(?:\$app|.*\/@sveltejs\/kit\/src\/runtime\/app)\/(environment|forms|navigation|paths|state|types)$/;
 const swapped =
   /(?:^|\/)(?:renderer|app|start\.svelte|environment)(?:\.[jt]s)?$/;
 
@@ -62,6 +63,7 @@ const swaps = new Map([
 ]);
 
 const routeFile = /^\+[^.]+\.(?:svelte|[jt]s)$/;
+const stylesheet = /\.css(?:$|\?)|[?&]lang\.css$/;
 const appHostFile = /^(?:error\.html$|service-worker(?:$|[./\\]))/;
 
 function isInside(file: string, folder: string): boolean {
@@ -262,10 +264,12 @@ export async function svelteNativeWeb({
   svelte: svelteOptions = {},
   kit = {},
   icons: iconOptions,
+  platformMarkup,
 }: {
   entry?: string;
   tailwind?: TailwindOptions;
   icons?: IconsOptions;
+  platformMarkup?: "error" | "placeholder";
   adapter?: Config["adapter"];
   svelte?: {
     extensions?: Array<string>;
@@ -290,7 +294,7 @@ export async function svelteNativeWeb({
     ...kit,
     adapter,
     extensions: svelteOptions.extensions,
-    preprocess: [svelteNativeWebPreprocess(), ...preprocess],
+    preprocess: [svelteNativeWebPreprocess({ platformMarkup }), ...preprocess],
     env: {
       ...kit.env,
       dir: path.isAbsolute(envDir) ? envDir : path.join("..", "..", envDir),
@@ -359,8 +363,9 @@ export async function svelteNativeWeb({
       if (id === stylesId) return `\0${stylesId}.js`;
       if (id === iconsId) return `\0${iconsId}`;
       if (id === entryId) return entryFile;
-      if (appModules.test(id) && !isInsideKit(importer)) {
-        const target = file("kit", id.slice("$app/".length));
+      const appModule = appModules.exec(id.replaceAll("\\", "/"))?.[1];
+      if (appModule != null && !isInsideKit(importer)) {
+        const target = file("kit", appModule);
         return swaps.get(target) ?? target;
       }
       if (!swapped.test(id)) return;
@@ -428,5 +433,13 @@ export async function svelteNativeWeb({
     ...kitPlugins,
     ...(tailwind == null ? [] : [tailwindCheck(tailwind, () => app)]),
     ...rooted(tailwindcss?.default() ?? [], () => app),
+    {
+      name: "sveltenative:web-css",
+      enforce: "pre",
+      transform(code, id) {
+        if (!stylesheet.test(id) || !nativeFunction.test(code)) return;
+        return { code: webCSS(code), map: null };
+      },
+    },
   ];
 }

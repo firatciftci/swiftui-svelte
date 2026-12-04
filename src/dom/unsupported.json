@@ -1,17 +1,17 @@
 {
   "elements": {
-    "canvasview": "no web equivalent for a SwiftUI Canvas; renders as an unknown element",
-    "capsule": "no web equivalent for a SwiftUI shape; renders as an unknown element",
-    "circleshape": "no web equivalent for a SwiftUI shape; renders as an unknown element",
-    "ellipseshape": "no web equivalent for a SwiftUI shape; renders as an unknown element",
-    "pathshape": "no web equivalent for a SwiftUI shape; renders as an unknown element",
-    "primary": "a part of ios:arrangement, which has no web version; renders as an unknown element",
-    "rectangle": "no web equivalent for a SwiftUI shape; renders as an unknown element",
-    "roundedrectangle": "no web equivalent for a SwiftUI shape; renders as an unknown element",
-    "secondary": "a part of ios:arrangement, which has no web version; renders as an unknown element",
-    "sn-bar": "no web version; renders only its children",
-    "sn-tab-group": "no web version; renders only its children",
-    "unevenroundedrectangle": "no web equivalent for a SwiftUI shape; renders as an unknown element"
+    "canvasview": "no web equivalent for a SwiftUI Canvas",
+    "capsule": "no web equivalent for a SwiftUI shape",
+    "circleshape": "no web equivalent for a SwiftUI shape",
+    "ellipseshape": "no web equivalent for a SwiftUI shape",
+    "pathshape": "no web equivalent for a SwiftUI shape",
+    "primary": "a part of ios:arrangement, which has no web version",
+    "rectangle": "no web equivalent for a SwiftUI shape",
+    "roundedrectangle": "no web equivalent for a SwiftUI shape",
+    "secondary": "a part of ios:arrangement, which has no web version",
+    "sn-bar": "no web version",
+    "sn-tab-group": "no web version",
+    "unevenroundedrectangle": "no web equivalent for a SwiftUI shape"
   },
   "modifiers": {
     "animated": "Swift runs this animation; on the web, use Svelte transitions or CSS animations",

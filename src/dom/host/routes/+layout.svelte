@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../../storage.ts";
   import "virtual:sveltenative/entry";
   import "virtual:sveltenative/styles";
   import { onMount } from "svelte";

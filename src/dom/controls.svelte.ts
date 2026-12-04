@@ -1,4 +1,5 @@
 import type { Attachment } from "svelte/attachments";
+import { untrack } from "svelte";
 import { isSet } from "./modifiers.ts";
 import { numberOptions, NumberText } from "./number-text.ts";
 import { strings } from "./strings.ts";
@@ -633,4 +634,59 @@ function number(format: () => unknown): Attachment<HTMLInputElement> {
   };
 }
 
-export default { on, switchRole, form, select, number };
+type SelectionBinding = {
+  get: (...parts: Array<unknown>) => unknown;
+  set: (
+    range: { start: number; end: number },
+    ...parts: Array<unknown>
+  ) => void;
+  parts?: () => Array<unknown>;
+};
+
+function rangeOf(value: unknown): { start: number; end: number } | null {
+  if (typeof value !== "object" || value == null) return null;
+  const { start, end } = value as Record<string, unknown>;
+  return typeof start === "number" && typeof end === "number"
+    ? { start, end }
+    : null;
+}
+
+function partsOf(binding: SelectionBinding): Array<unknown> {
+  return binding.parts?.() ?? [];
+}
+
+function selection(
+  binding: SelectionBinding,
+): Attachment<HTMLInputElement | HTMLTextAreaElement> {
+  return (field) => {
+    $effect(() => {
+      const range = rangeOf(binding.get(...partsOf(binding)));
+      if (range == null) return;
+      if (
+        field.selectionStart !== range.start ||
+        field.selectionEnd !== range.end
+      )
+        field.setSelectionRange(range.start, range.end);
+    });
+    const report = (): void => {
+      const start = field.selectionStart;
+      if (start == null) return;
+      const end = field.selectionEnd ?? start;
+      const current = rangeOf(untrack(() => binding.get(...partsOf(binding))));
+      if (current?.start === start && current.end === end) return;
+      binding.set({ start, end }, ...untrack(() => partsOf(binding)));
+    };
+    const onDocument = (): void => {
+      if (document.activeElement === field) report();
+    };
+    const events = ["select", "input", "keyup", "pointerup"];
+    for (const type of events) field.addEventListener(type, report);
+    document.addEventListener("selectionchange", onDocument);
+    return () => {
+      for (const type of events) field.removeEventListener(type, report);
+      document.removeEventListener("selectionchange", onDocument);
+    };
+  };
+}
+
+export default { on, switchRole, form, select, number, selection };

@@ -1,3 +1,4 @@
+import "../../storage.ts";
 import { redirect } from "@sveltejs/kit";
 import type { RequestScope } from "../../kit.svelte.ts";
 import { currentRouter, Router } from "../../../kit/client.svelte.ts";

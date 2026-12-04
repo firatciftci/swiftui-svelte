@@ -11,6 +11,22 @@
   --sn-tint: light-dark(#007aff, #0a84ff);
   --sn-destructive: light-dark(#ff3b30, #ff453a);
   --sn-radius: 0.625rem;
+  --sn-hairline: 1px;
+  --sn-pixel-ratio: 1;
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --sn-hairline: 0.5px;
+    --sn-pixel-ratio: 2;
+  }
+}
+
+@media (min-resolution: 3dppx) {
+  :root {
+    --sn-hairline: calc(1px / 3);
+    --sn-pixel-ratio: 3;
+  }
 }
 
 :root.light {

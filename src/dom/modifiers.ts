@@ -394,6 +394,11 @@ function lightDark([light, dark]: readonly [string, string]): string {
   return `light-dark(${light}, ${dark})`;
 }
 
+export function systemColor(name: string): string | null {
+  const pair = systemColors.get(name);
+  return pair == null ? null : lightDark(pair);
+}
+
 const hex = /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 const functional =
   /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([\w\s.,%/+-]*\)$/;

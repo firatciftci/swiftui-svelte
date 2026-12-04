@@ -1,2 +1,11 @@
 @import "tailwindcss";
 @source "../../layout/fixtures.ts";
+
+@utility hairline {
+  border-width: hairlineWidth();
+  border-style: solid;
+}
+
+@utility label-color {
+  color: platformColor(systemGray);
+}

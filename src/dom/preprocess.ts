@@ -16,6 +16,7 @@ import modifierHelpers, {
   mapped,
   styled,
 } from "./modifiers.ts";
+import unsupported from "./unsupported.json" with { type: "json" };
 
 type Node = AST.Fragment["nodes"][number];
 type Element = AST.RegularElement;
@@ -74,6 +75,7 @@ const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
 ]);
 
 const platformElement = /^(?:ios|android):/;
+const platformAttribute = /\s(?:ios|android):/;
 const wrappers = new Set(["header", "footer", "label"]);
 const row = "SvelteNative_SnRow";
 const rowWrapper: readonly [string, string] = [`<${row}>`, `</${row}>`];
@@ -110,6 +112,7 @@ const loweredAttribute = new RegExp(
 
 function componentOf(name: string): string | null {
   if (Object.hasOwn(elements, name)) return elements[name] ?? null;
+  if (Object.hasOwn(unsupported.elements, name)) return "Placeholder";
   return name.startsWith("sn-") ? "Passthrough" : null;
 }
 
@@ -162,12 +165,17 @@ function slotOf(
 }
 
 const tags = new RegExp(
-  `<(?:sn-|ios:|android:|${Object.keys(elements)
+  String.raw`<(?:sn-|ios:|android:|${[
+    ...Object.keys(elements),
+    ...Object.keys(unsupported.elements),
+  ]
     .filter((name) => !name.startsWith("sn-"))
-    .join("|")})`,
+    .join("|")})\b`,
 );
 
 const skippedKeys = new Set(["metadata", "loc", "expression"]);
+
+type PlatformMarkup = "error" | "placeholder";
 
 type Edit = {
   content: string;
@@ -175,6 +183,7 @@ type Edit = {
   used: Map<string, string>;
   isLowering: boolean;
   each: ReadonlySet<string>;
+  platformMarkup: PlatformMarkup;
 };
 
 function rename(edit: Edit, element: Element, component: string): void {
@@ -182,6 +191,8 @@ function rename(edit: Edit, element: Element, component: string): void {
   edit.used.set(local, `${folder}/${component}.svelte`);
   const open = element.start + 1;
   edit.s.overwrite(open, open + element.name.length, local);
+  if (component === "Placeholder")
+    edit.s.appendRight(open + element.name.length, ` sn_tag="${element.name}"`);
   if (edit.content.slice(element.start, element.end).endsWith("/>")) return;
   const close = edit.content.lastIndexOf(`</${element.name}`, element.end - 1);
   edit.s.overwrite(close + 2, close + 2 + element.name.length, local);
@@ -875,17 +886,75 @@ function bindingOf(
   return `{ get: (${parts}) => ${get}, set: (sn_element${rest}) => (${set})${tracked} }`;
 }
 
+const domBindings = new Set([
+  "activeElement",
+  "borderBoxSize",
+  "buffered",
+  "checked",
+  "clientHeight",
+  "clientWidth",
+  "contentBoxSize",
+  "contentRect",
+  "currentTime",
+  "devicePixelContentBoxSize",
+  "duration",
+  "ended",
+  "files",
+  "focused",
+  "group",
+  "indeterminate",
+  "innerHTML",
+  "innerText",
+  "muted",
+  "naturalHeight",
+  "naturalWidth",
+  "offsetHeight",
+  "offsetWidth",
+  "open",
+  "paused",
+  "playbackRate",
+  "played",
+  "readyState",
+  "seekable",
+  "seeking",
+  "textContent",
+  "this",
+  "value",
+  "videoHeight",
+  "videoWidth",
+  "volume",
+]);
+const selectable = new Set(["input", "textarea"]);
+
+function lowerBindings(edit: Edit, element: Element): void {
+  if (element.name.includes("-")) return;
+  for (const attribute of element.attributes) {
+    if (attribute.type !== "BindDirective" || domBindings.has(attribute.name))
+      continue;
+    if (attribute.name === "selection" && selectable.has(element.name))
+      edit.s.overwrite(
+        attribute.start,
+        attribute.end,
+        `{@attach ${controlsOf(edit)}.selection(${bindingOf(edit, attribute.expression)})}`,
+      );
+    else edit.s.remove(attribute.start, attribute.end);
+  }
+}
+
 function bindElement(edit: Edit, element: Element, component: string): void {
   for (const attribute of element.attributes) {
     if (attribute.type !== "BindDirective" || attribute.name !== "this")
       continue;
-    edit.s.overwrite(
-      attribute.start,
-      attribute.end,
-      elementless.has(component)
-        ? `sn_tag=${JSON.stringify(element.name)}`
-        : `sn_this={${bindingOf(edit, attribute.expression)}}`,
-    );
+    if (component === "Placeholder")
+      edit.s.remove(attribute.start, attribute.end);
+    else
+      edit.s.overwrite(
+        attribute.start,
+        attribute.end,
+        elementless.has(component)
+          ? `sn_tag=${JSON.stringify(element.name)}`
+          : `sn_this={${bindingOf(edit, attribute.expression)}}`,
+      );
   }
 }
 
@@ -898,17 +967,36 @@ function renameTimeStyle(edit: Edit, element: Element): void {
   }
 }
 
+function placeholder(edit: Edit, element: Element): void {
+  edit.used.set("SvelteNative_Placeholder", `${folder}/Placeholder.svelte`);
+  edit.s.overwrite(
+    element.start,
+    element.end,
+    `<SvelteNative_Placeholder sn_tag="${element.name}" />`,
+  );
+}
+
+function removePlatformAttributes(edit: Edit, element: Element): void {
+  for (const attribute of element.attributes) {
+    if (attribute.type === "Attribute" && platformElement.test(attribute.name))
+      edit.s.remove(attribute.start, attribute.end);
+  }
+}
+
 function transform(edit: Edit, element: Element): void {
   if (platformElement.test(element.name)) {
-    edit.s.remove(element.start, element.end);
+    if (edit.platformMarkup === "placeholder") placeholder(edit, element);
+    else edit.s.remove(element.start, element.end);
     return;
   }
+  removePlatformAttributes(edit, element);
   visit(edit, element.fragment);
   lowerControl(edit, element);
   lowerModifiers(edit, element);
   const component = componentOf(element.name);
   if (component == null) {
     renameTestID(edit, element);
+    lowerBindings(edit, element);
     return;
   }
   const accepted = slots.get(element.name);
@@ -1045,15 +1133,20 @@ function addImports(edit: Edit, root: AST.Root): void {
   );
 }
 
-export function svelteNativeWebPreprocess(): PreprocessorGroup {
+export function svelteNativeWebPreprocess({
+  platformMarkup = "error",
+}: { platformMarkup?: PlatformMarkup } = {}): PreprocessorGroup {
   return {
     name: "sveltenative-web",
     markup({ content, filename }) {
-      checkPlatformElements(content, filename, "web");
+      if (platformMarkup === "error")
+        checkPlatformElements(content, filename, "web");
       if (
         !tags.test(content) &&
+        !platformAttribute.test(content) &&
         !content.includes("testid") &&
         !loweredAttribute.test(content) &&
+        !content.includes("bind:") &&
         !controlPattern.test(content)
       )
         return;
@@ -1063,6 +1156,7 @@ export function svelteNativeWebPreprocess(): PreprocessorGroup {
         s: new MagicString(content),
         used: new Map(),
         each: new Set(),
+        platformMarkup,
         isLowering:
           filename == null ||
           !path

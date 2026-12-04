@@ -36,6 +36,7 @@
   "include": [
     "src",
     "example/src",
+    "example/*.ts",
     "test",
     "scripts",
     "bench",

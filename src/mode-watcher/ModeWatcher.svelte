@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { platform } from "@sveltenative/core/platform";
   import type { UserPrefersMode } from "./state.svelte.ts";
   import {
     modeStorageKey as defaultStorageKey,
@@ -15,10 +16,13 @@
   });
 
   $effect(() => {
-    __nativeInvoke(
-      0,
-      "colorScheme",
-      JSON.stringify({ value: userPrefersMode.current }),
-    );
+    const value = userPrefersMode.current;
+    if (platform === "web") {
+      const root = document.documentElement;
+      root.classList.toggle("light", value === "light");
+      root.classList.toggle("dark", value === "dark");
+      return;
+    }
+    __nativeInvoke(0, "colorScheme", JSON.stringify({ value }));
   });
 </script>

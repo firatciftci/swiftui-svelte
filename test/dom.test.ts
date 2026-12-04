@@ -19,6 +19,7 @@ import { render } from "svelte/server";
 import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Platform } from "../src/platform.ts";
+import { webCSS } from "../src/dom/css-functions.ts";
 import modifierHelpers, { cssOf } from "../src/dom/modifiers.ts";
 import { numberOptions, NumberText } from "../src/dom/number-text.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
@@ -326,7 +327,7 @@ describe("the web preprocess", () => {
       "<SvelteNative_SnLink sn_this={{ get: () => (() => box)(), set: (sn_element) => (((value) => (box = value))(sn_element)) }} />",
     );
     expect(code).toContain(
-      '<SvelteNative_Passthrough sn_tag="sn-tab-group"><p>Share</p>',
+      '<SvelteNative_Placeholder sn_tag="sn-tab-group" ><p>Share</p>',
     );
     expect(code).toContain(
       '<SvelteNative_SnActions sn_tag="sn-actions"><button>Archive</button>',
@@ -345,6 +346,50 @@ describe("the web preprocess", () => {
     ).rejects.toThrow(
       "Test.svelte:2:4: <ios:glass-effect> is for iOS only, so a web build can't include it.",
     );
+  });
+
+  it("shows a placeholder for a platform element when platformMarkup is placeholder", async () => {
+    const processed = await svelteNativeWebPreprocess({
+      platformMarkup: "placeholder",
+    }).markup?.({
+      content:
+        '<vstack>\n  <ios:glass-effect><p>Glass</p></ios:glass-effect>\n  <p ios:image-scale="large" color="red">Text</p>\n</vstack>',
+      filename: "Test.svelte",
+    });
+    const code = processed?.code ?? "";
+    expect(code).toContain(
+      '<SvelteNative_Placeholder sn_tag="ios:glass-effect" />',
+    );
+    expect(code).not.toContain("ios:image-scale");
+    expect(code).not.toContain("<p>Glass</p>");
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code, { generate })).not.toThrow();
+  });
+
+  it("turns an element without a web version into a placeholder with its children", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let shape: HTMLElement | undefined = $state();\n</script>\n<rectangle bind:this={shape} fill="red" /><sn-bar><p>Bar</p></sn-bar>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_Placeholder sn_tag="rectangle"  fill="red" />',
+    );
+    expect(code).toContain(
+      '<SvelteNative_Placeholder sn_tag="sn-bar"><p>Bar</p></SvelteNative_Placeholder>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("lowers bind:selection on a text field and drops bindings only native has", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let range = $state({ start: 0, end: 0 });\n  let row = $state(0);\n  let text = $state("");\n</script>\n<textarea bind:value={text} bind:selection={range}></textarea><div bind:scrollid={row}><p>Row</p></div>',
+    );
+    expect(code).toContain(
+      "<textarea bind:value={text} {@attach SvelteNative_controls.selection({ get: () => range, set: (sn_element) => (range = sn_element) })}></textarea>",
+    );
+    expect(code).toContain("<div ><p>Row</p></div>");
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
   });
 
   it("leaves out platform elements in branches for other platforms", async () => {
@@ -468,6 +513,24 @@ describe("the web preprocess", () => {
     );
     expect(await renderOf(before, { rest: { style: "color: red" } })).toMatch(
       /style="color: blue; padding-top/,
+    );
+  });
+});
+
+describe("native CSS functions on the web", () => {
+  it("turns the native theme functions into CSS", () => {
+    expect(
+      webCSS(
+        ".a { border-width: hairlineWidth(); color: platformColor(label); width: calc(2px * pixelRatio()); font-size: calc(1rem * clamp(0.8, fontScale(), 3)); inset: roundToNearestPixel(calc(10px / 3)); }",
+      ),
+    ).toBe(
+      ".a { border-width: var(--sn-hairline); color: light-dark(#000000, #ffffff); width: calc(2px * var(--sn-pixel-ratio)); font-size: calc(1rem * clamp(0.8, 1, 3)); inset: round(calc(10px / 3), var(--sn-hairline)); }",
+    );
+  });
+
+  it("leaves a color it doesn't know alone", () => {
+    expect(webCSS("color: platformColor(sparkle);")).toBe(
+      "color: platformColor(sparkle);",
     );
   });
 });
@@ -1191,7 +1254,7 @@ describe("svelteNativeWeb() host tree", () => {
 
 const appFiles = {
   "src/App.svelte":
-    '<script>\n  import { secret } from "./lib/server/secret.ts";\n  import { data } from "./data.server.ts";\n</script>\n\n<p>{secret} {data}</p>\n',
+    '<script>\n  import { popToRoot } from "$app/navigation";\n  import { secret } from "./lib/server/secret.ts";\n  import { data } from "./data.server.ts";\n</script>\n\n<p>{secret} {data}</p>\n<button onclick={popToRoot}>app-pop-to-root</button>\n',
   "src/lib/server/secret.ts": 'export const secret = "app-lib-server";\n',
   "src/data.server.ts": 'export const data = "app-server-module";\n',
   "src/service-worker.ts":
@@ -1232,6 +1295,10 @@ describe("svelteNativeWeb() app files", () => {
     expect(files).toContain(serviceWorker);
     expect(output).toContain("app-service-worker");
     expect(output).not.toContain("navigator.serviceWorker.register");
+  });
+
+  it("resolves $app modules in the app's code to Svelte Native's router", () => {
+    expect(builds.registered.output).toContain("app-pop-to-root");
   });
 
   it("uses the app's src/error.html as SvelteKit's error page", () => {

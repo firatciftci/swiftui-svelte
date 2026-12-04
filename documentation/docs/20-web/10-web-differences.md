@@ -6,7 +6,9 @@ The web build renders the same components to HTML and CSS, but a few parts of th
 
 ## Elements without a web version
 
-These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-split`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-swipe-actions`, `sn-section-actions`, `sn-edit-button`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-control-group`, `sn-context-menu`, `sn-drag-image`, `sn-share`, `sn-date-picker`, `sn-timeline`, `sn-inspector`, `dialog`, `time`, `vstack`, and `hstack`. Every other `sn-` element renders only its children, and `sn-actions` renders nothing, because its actions are for VoiceOver.
+These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-split`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-swipe-actions`, `sn-section-actions`, `sn-edit-button`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-control-group`, `sn-context-menu`, `sn-drag-image`, `sn-share`, `sn-date-picker`, `sn-timeline`, `sn-inspector`, `dialog`, `time`, `vstack`, and `hstack`.
+
+The elements that `src/dom/unsupported.json` lists, such as `sn-bar`, `sn-tab-group`, `canvasview`, and shapes such as `rectangle`, have no web version. While you develop, each one shows a placeholder that names the element and links to this section, followed by its children; a production build renders only its children. Any other `sn-` element, such as a native component that the app registers, also renders only its children, and `sn-actions` renders nothing, since its actions are for VoiceOver.
 
 An `sn-table` renders as an HTML `<table>`, with its column titles in a `<thead>` and its rows in a `<tbody>`. When the table has `selection`, `onselectionchange`, or `multiple`, it becomes an ARIA grid: the arrow keys, Home, and End move between rows, and in a table that selects one row, the selection follows the focused row. In a table with `multiple`, a click or Space adds or removes a row, Shift with a click or an arrow key selects the range from the last row you picked, and Control-A or Command-A selects every row. When the window is narrower than 48rem, the table hides its headers and shows only its first column, as it does on iPhone.
 
@@ -31,6 +33,8 @@ The elements with web versions ignore the attributes that exist only on iOS, suc
 ## HTML controls
 
 On the web, HTML controls stay HTML elements, and their handlers receive the browser's own events, such as `input`, `change`, `submit`, and `reset`.
+
+`bind:selection` on an `input` or `textarea` works as it does on iOS, where the bound range follows the caret and the selected text, and setting it moves them. A binding that only native elements have, such as `bind:scrollid` on a `div` or `bind:focus`, does nothing on the web.
 
 A checkbox with `switch` has the `switch` role, which Safari draws as its own switch and other browsers draw with CSS. On the web, a checkbox without `switch` stays a checkbox, though iOS draws every checkbox as a toggle.
 
@@ -58,6 +62,8 @@ An icon without a `label` is hidden from screen readers, as it is on iOS, and an
 
 In a web build, `platform` from `@sveltenative/core/platform` is `"web"`, and as in an Android build, an `ios:` or `android:` element or attribute fails the build with an error that names its line, unless it sits inside an `{#if}` that rules out the web, such as `{#if platform === "ios"}`, or in a file named for its platform, such as `Tip.ios.svelte`. The web build leaves those elements out, so they render nothing, and an import of `Foo.svelte` picks `Foo.web.svelte` when that file exists.
 
+An app that uses these elements and attributes outside such a branch, such as in the example app's catalog, can pass `platformMarkup: "placeholder"` to `svelteNativeWeb()` instead. The build then leaves out each `ios:` or `android:` attribute, and each `ios:` or `android:` element shows a placeholder while you develop and renders nothing in production.
+
 ## Modifier attributes
 
 The web build turns most modifier attributes into CSS on the element itself, so the HTML that the server renders already carries them. A value that's fixed in the markup, such as `padding={16}`, becomes part of the element's `style` attribute at build time, and a value that changes with state, such as `opacity={faded ? 0.5 : 1}`, updates the style at run time. The modifiers come after the element's own `style`, so they win over it, as they do on iOS. Lengths are in CSS pixels, which match iOS points; a bare `padding` adds 16 pixels, and named colors such as `red`, `secondary`, and `systemGray` use their iOS light and dark values. A value that the web build can't check as a whole CSS value, such as a color with `url(` or a `;` in it, adds no style at all. On an element that isn't a form control, `disabled` works as it does on iOS: it sets `aria-disabled` and turns off pointer events, disables the form controls inside the element, and gives the links and other focusable elements inside it `aria-disabled` and a `tabindex` of -1, so the keyboard can't reach or activate them while screen readers still read them as dimmed, and turning `disabled` off restores them, and the `focusable` modifier also sets `tabindex`.
@@ -70,9 +76,17 @@ The package's `src/dom/unsupported.json` lists the modifiers that have no effect
 
 When you pass `svelteNativeWeb()` a `tailwind` option, which takes the same options as the native `tailwind()` plugin, the web build checks the app's classes the way the native build does. It warns about each class that native can't draw, or fails the build when `strict` is set, so that a class the web build accepts also works on iOS.
 
+The web build turns the native CSS functions into CSS: `hairlineWidth()` is the width of one device pixel, `pixelRatio()` is the screen's pixel ratio, `roundToNearestPixel()` rounds to a whole device pixel, `platformColor()` uses the light and dark values of the system color, and `fontScale()` is 1, because `rem` sizes already follow the browser's text size.
+
 ## Server-only modules
 
 A Svelte Native app has no server, so the SvelteKit checks that stop browser code from importing `$lib/server` modules and `*.server.*` files don't apply to the app's own files in a web build, just as those checks don't exist in a native build. Since the web build bundles those files into the code that runs in the browser like any other module, you should keep secrets out of them.
+
+On the server, `localStorage` and `sessionStorage` are empty and keep none of what the app writes to them, so a module that reads them as it loads renders the screen the way a first visit would, and the browser reads the stored values once the page hydrates.
+
+## Signals and mode-watcher
+
+The `drag()` and `scroll()` signals from `@sveltenative/core/signals` follow pointer and scroll events, so the values that the app reads from them update in JavaScript on every frame. A drag starts once the pointer moves `distance` pixels (10 by default), and the `release` animation doesn't run, so the values go back to rest as soon as the drag ends. `ModeWatcher` from `@sveltenative/core/mode-watcher` adds a `light` or `dark` class to the `html` element, which sets the page's color scheme.
 
 ## Native modules
 

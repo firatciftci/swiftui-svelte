@@ -172,6 +172,7 @@
     "build": "vite build",
     "dev": "vite",
     "bench": "vite build --mode bench",
+    "web:catalog": "vite build --config example/vite.web.config.ts",
     "bench:first-frame": "node scripts/bench-first-frame.ts",
     "bench:jsc": "node scripts/jsc-bench.ts",
     "bench:renderer": "node scripts/renderer-bench.ts",

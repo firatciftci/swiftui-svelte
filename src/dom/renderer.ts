@@ -4,6 +4,7 @@ import type { AnimationOptions } from "../elements.ts";
 
 export { move } from "../move.ts";
 export { protocol } from "../protocol.ts";
+export { attachSignal } from "./signals.ts";
 
 const components = new Map<string, Component<never>>();
 

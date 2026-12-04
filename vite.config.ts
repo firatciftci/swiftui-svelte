@@ -4,13 +4,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
 import path from "node:path";
 import { defineConfig } from "vite";
-import {
-  folder,
-  hugeicons,
-  lucide,
-  materialSymbols,
-  sf,
-} from "./src/icons/index.ts";
+import { icons } from "./example/icons.ts";
 import { tailwind } from "./src/tailwind/vite.ts";
 import { svelteNative } from "./src/vite.ts";
 
@@ -36,16 +30,7 @@ export default defineConfig({
       entry: "example/src/main.ts",
       outFile: "example/ios/SvelteHost/Resources/app.js",
       snapshot: { locales: ["en", "ar"] },
-      icons: {
-        sets: [
-          sf(),
-          lucide(),
-          hugeicons(),
-          materialSymbols(),
-          folder(path.join(import.meta.dirname, "example/src/icons")),
-        ],
-        default: { ios: "sf" },
-      },
+      icons,
     }),
   ],
   resolve: {

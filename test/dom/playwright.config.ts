@@ -3,6 +3,8 @@ import process from "node:process";
 import { defineConfig, devices } from "playwright/test";
 
 const port = 4173;
+const catalogPort = 4174;
+process.env.SN_CATALOG_URL = `http://localhost:${String(catalogPort)}`;
 
 export default defineConfig({
   testDir: import.meta.dirname,
@@ -17,12 +19,22 @@ export default defineConfig({
     testIdAttribute: "data-testid",
     headless: true,
   },
-  webServer: {
-    command: `vite build && vite preview --port ${String(port)} --strictPort`,
-    url: `http://localhost:${String(port)}`,
-    reuseExistingServer: process.env.CI == null,
-    cwd: import.meta.dirname,
-  },
+  webServer: [
+    {
+      command: `vite build && vite preview --port ${String(port)} --strictPort`,
+      url: `http://localhost:${String(port)}`,
+      reuseExistingServer: process.env.CI == null,
+      cwd: import.meta.dirname,
+    },
+    {
+      command: `pnpm run web:catalog && vite preview --config example/vite.web.config.ts --port ${String(catalogPort)} --strictPort`,
+      url: process.env.SN_CATALOG_URL,
+      reuseExistingServer: process.env.CI == null,
+      cwd: path.join(import.meta.dirname, "../.."),
+      env: { NODE_ENV: "development" },
+      timeout: 300_000,
+    },
+  ],
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
