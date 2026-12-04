@@ -3,9 +3,13 @@ import { charts } from "@sveltenative/charts/web";
 import { maps } from "@sveltenative/maps/web";
 import { mdsvex } from "mdsvex";
 import path from "node:path";
+import process from "node:process";
 import { defineConfig } from "vite";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
 import { icons } from "./icons.ts";
+
+const mapStyle =
+  process.env.SN_MAP_STYLE ?? "https://tiles.openfreemap.org/styles/liberty";
 
 export default defineConfig({
   root: import.meta.dirname,
@@ -22,7 +26,10 @@ export default defineConfig({
       images: { resources: ["ios/SvelteHost/Resources"] },
       svelte: { extensions: [".svelte", ".md"] },
       platformMarkup: "placeholder",
-      components: [...charts, ...maps()],
+      components: [
+        ...charts,
+        ...maps(mapStyle === "" ? {} : { style: mapStyle }),
+      ],
     }),
   ],
   resolve: {

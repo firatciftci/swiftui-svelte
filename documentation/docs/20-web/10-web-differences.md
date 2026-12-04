@@ -110,7 +110,13 @@ export default defineConfig({
 });
 ```
 
-Svelte Native doesn't pick a tile provider for you, because MapKit's maps only draw on Apple platforms, OpenStreetMap's tile servers don't allow apps to use them as a map backend, and an API key can't ship inside a library. You choose the style URL yourself, either from a hosted provider such as MapTiler or Stadia Maps, or from tiles that you host yourself, such as a Protomaps build. To give each `mapstyle` its own map, pass an object such as `{ standard, imagery, hybrid }`, and a `mapstyle` without a URL shows the standard style. Without any style, the map draws its markers on a plain background and logs a warning while you develop, and the style URL comes only from this option, never from the app's markup. MapLibre loads in its own chunk when a page first shows a `mapview`, so pages without a map never download it.
+Svelte Native doesn't pick a tile provider for you, because MapKit's maps only draw on Apple platforms, OpenStreetMap's tile servers don't allow apps to use them as a map backend, and an API key can't ship inside a library. We recommend OpenFreeMap's MapLibre styles, which are free and need no API key or sign-up. Use `https://tiles.openfreemap.org/styles/liberty` for the standard look, and `https://tiles.openfreemap.org/styles/positron` or `https://tiles.openfreemap.org/styles/bright` as alternatives:
+
+```ts
+maps({ style: "https://tiles.openfreemap.org/styles/liberty" });
+```
+
+MapLibre displays the attribution that OpenFreeMap requires, and you can also use another hosted provider, such as MapTiler or Stadia Maps, or tiles that you host yourself, such as a Protomaps build. To give each `mapstyle` its own map, pass an object such as `{ standard, imagery, hybrid }`, and a `mapstyle` without a URL shows the standard style. Without any style, the map draws its markers on a plain background and logs a warning while you develop, and the style URL comes only from this option, never from the app's markup. MapLibre loads in its own chunk when a page first shows a `mapview`, so pages without a map never download it.
 
 A `mapview` shows the region around `latitude` and `longitude` with `span` degrees across, and it fires `regionchange` with the region it shows each time the camera stops moving. As on iOS, it doesn't move again when the app sets its center to the region that it reported, and without a center it frames its markers. The web build skips a marker or center whose coordinate isn't a finite number on Earth and logs a warning while you develop. A marker's `tint` goes through the same checks as modifier colors and draws in red when the web build can't check it, its `title` is always plain text, and the web build looks up its `symbol` in your icon sets like any other icon, so an SF Symbol name such as `building.columns` needs an alias for the web.
 

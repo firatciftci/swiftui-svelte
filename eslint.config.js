@@ -198,6 +198,7 @@ export default antfu({
       "scripts/timings.ts",
       "scripts/renderer-bench.ts",
       "scripts/layout-build.ts",
+      "example/vite.web.config.ts",
       "src/create.ts",
       "src/ios.ts",
       "svelte.config.js",

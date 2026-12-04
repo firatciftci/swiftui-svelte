@@ -168,6 +168,7 @@ test.describe("mapview", () => {
     await page.mouse.move(box.x + 300, box.y + 200);
     await page.mouse.wheel(0, -400);
     await expect(page.getByTestId("changes")).not.toHaveText("0");
+    await expect(map.locator(".maplibregl-ctrl-attrib")).toBeAttached();
     expect(requests.some((url) => url.endsWith("/map-style.json"))).toBe(true);
     const outside = requests.filter((url) => {
       const { protocol, hostname } = new URL(url);

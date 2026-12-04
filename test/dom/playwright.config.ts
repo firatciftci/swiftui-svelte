@@ -31,7 +31,7 @@ export default defineConfig({
       url: process.env.SN_CATALOG_URL,
       reuseExistingServer: process.env.CI == null,
       cwd: path.join(import.meta.dirname, "../.."),
-      env: { NODE_ENV: "development" },
+      env: { NODE_ENV: "development", SN_MAP_STYLE: "" },
       timeout: 300_000,
     },
   ],
