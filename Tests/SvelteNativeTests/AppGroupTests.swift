@@ -61,7 +61,7 @@ struct AppGroupTests {
         try await eventually { evaluate(first, "String(upgrading)") == "true" }
         _ = evaluate(second, "globalThis.release = true")
         _ = evaluate(second, open)
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(for: .seconds(6))
         _ = evaluate(first, "globalThis.release = true")
         try await eventually { evaluate(first, "done")?.isEmpty == false && evaluate(second, "done")?.isEmpty == false }
         #expect(evaluate(first, "done") == #"[2,1,["notes"]]"#)

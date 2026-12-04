@@ -675,10 +675,13 @@ class Transaction {
         this.mode === "readonly" ? "BEGIN" : "BEGIN IMMEDIATE",
       );
     } catch {
+      if (this.mode === "versionchange") {
+        later(() => this.start());
+        return;
+      }
       this.abort(
         fail("UnknownError", "The database could not start a transaction."),
       );
-      return;
     }
     this.started.resolve();
     this.advance();
