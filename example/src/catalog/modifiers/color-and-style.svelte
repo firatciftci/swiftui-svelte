@@ -15,6 +15,7 @@
     <p
       padding
       background="yellow"
+      color="black"
       radius={8}
       border={{ color: "orange", width: 2 }}
     >
@@ -29,10 +30,22 @@
       Shadow
     </p>
     <div class="flex items-center gap-4 w-fit">
-      <p padding background="yellow" radius={16} cornerstyle="continuous">
+      <p
+        padding
+        background="yellow"
+        color="black"
+        radius={16}
+        cornerstyle="continuous"
+      >
         Continuous
       </p>
-      <p padding background="yellow" radius={16} cornerstyle="circular">
+      <p
+        padding
+        background="yellow"
+        color="black"
+        radius={16}
+        cornerstyle="circular"
+      >
         Circular
       </p>
     </div>
@@ -45,13 +58,31 @@
       testid="color-effects"
       font="subheadline"
     >
-      <p padding={8} background="orange" radius={8} brightness={0.3}>
+      <p
+        padding={8}
+        background="orange"
+        color="black"
+        radius={8}
+        brightness={0.3}
+      >
         Brighter
       </p>
-      <p padding={8} background="orange" radius={8} ios:lighten={0.125}>
+      <p
+        padding={8}
+        background="orange"
+        color="black"
+        radius={8}
+        ios:lighten={0.125}
+      >
         Lightened
       </p>
-      <p padding={8} background="orange" radius={8} ios:color-multiply="blue">
+      <p
+        padding={8}
+        background="orange"
+        color="black"
+        radius={8}
+        ios:color-multiply="blue"
+      >
         Tinted
       </p>
       <p
@@ -234,6 +265,7 @@
         height={50}
         framealignment="leading"
         background="green"
+        color="black"
         testid="clipped-group"
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />

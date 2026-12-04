@@ -9,6 +9,7 @@
 <form>
   <input
     type="date"
+    aria-label="Day"
     min="2026-01-01"
     max="2027-12-31"
     value={day}
@@ -16,22 +17,26 @@
   />
   <input
     type="datetime-local"
+    aria-label="Meeting"
     value={meeting}
     oninput={(event) => (meeting = event.currentTarget.value)}
   />
   <input
     type="time"
+    aria-label="Alarm"
     value={alarm}
     oninput={(event) => (alarm = event.currentTarget.value)}
   />
   <input
     testid="month-picker"
     type="month"
+    aria-label="Month"
     value={month}
     oninput={(event) => (month = event.currentTarget.value)}
   />
   <input
     type="week"
+    aria-label="Week"
     value={week}
     oninput={(event) => (week = event.currentTarget.value)}
   />

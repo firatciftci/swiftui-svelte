@@ -8,6 +8,7 @@
   <input
     id="width"
     type="range"
+    aria-label="Width"
     min={0}
     max={100}
     value={width}

@@ -94,7 +94,7 @@
 </div>
 <p
   testid="uppercase-caption"
-  class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase"
+  class="mt-2 text-xs font-semibold tracking-wide text-neutral-600 uppercase dark:text-neutral-400"
 >
   Uppercase with Tailwind
 </p>

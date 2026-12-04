@@ -23,6 +23,7 @@
       testid="conflict-card"
       padding
       background="mint"
+      color="black"
       radius={8}
       onclick={() => (taps += 1)}
       {@attach longpress(() => (presses += 1), { duration: 250 })}
@@ -75,6 +76,7 @@
     <div
       class="flex flex-col items-center gap-0.5 w-fit p-4"
       background="mint"
+      color="black"
       radius={8}
       ios:gesture={{ priority }}
       onclick={() => (outer += 1)}
@@ -83,6 +85,7 @@
         testid="inner-card"
         padding
         background="yellow"
+        color="black"
         radius={8}
         onclick={() => (inner += 1)}
       >
@@ -97,6 +100,7 @@
       testid="lift-card"
       padding
       background={lifted ? "orange" : "yellow"}
+      color="black"
       radius={8}
       offset={lift}
       {@attach longpress(() => (lifted = true))}

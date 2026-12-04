@@ -92,7 +92,12 @@
     {/each}
   </vstack>
   <vstack spacing={12} alignment="leading">
-    <textarea testid="export-notes" bind:value={notes} height={88} />
+    <textarea
+      testid="export-notes"
+      aria-label="Notes"
+      bind:value={notes}
+      height={88}
+    />
     <input
       testid="export-name"
       placeholder="File name"

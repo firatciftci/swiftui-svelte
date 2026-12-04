@@ -5,6 +5,7 @@
 <form>
   <input
     type="color"
+    aria-label="Color"
     value={tint}
     oninput={(event) => (tint = event.currentTarget.value)}
   />

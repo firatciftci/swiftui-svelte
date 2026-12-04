@@ -9,6 +9,7 @@
 <form onsubmit={() => (status = "Submitted")}>
   <input
     type="number"
+    aria-label="Quantity"
     min={0}
     max={10}
     step={1}
@@ -28,7 +29,14 @@
   />
   <p>Decimal: {typed === "" ? "empty" : typed}</p>
   <p>Quantity: {quantity ?? "empty"}</p>
-  <input type="range" min={0} max={5} step={1} bind:value={rating} />
+  <input
+    type="range"
+    aria-label="Rating"
+    min={0}
+    max={5}
+    step={1}
+    bind:value={rating}
+  />
   <p>Rating: {rating}</p>
   <input
     testid="amount"

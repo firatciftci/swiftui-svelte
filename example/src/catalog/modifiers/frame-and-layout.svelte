@@ -32,22 +32,36 @@
           </p>
         </hstack>
       </vstack>
-      <p testid="fixed-frame" width={200} height={44} background="mint">
+      <p
+        testid="fixed-frame"
+        width={200}
+        height={44}
+        background="mint"
+        color="black"
+      >
         200 by 44 points
       </p>
-      <p linebox={32} background="yellow">One line, 32 points tall</p>
-      <p ios:fixed-size ios:layout-priority={1} background="green">
+      <p linebox={32} background="yellow" color="black">
+        One line, 32 points tall
+      </p>
+      <p
+        ios:fixed-size
+        ios:layout-priority={1}
+        background="green"
+        color="black"
+      >
         Keeps its ideal size
       </p>
       <hstack spacing={8}>
-        <p shrink={false} background="orange">Never wraps</p>
-        <p grow background="brown">Takes the rest of the row</p>
+        <p shrink={false} background="orange" color="black">Never wraps</p>
+        <p grow background="brown" color="black">Takes the rest of the row</p>
       </hstack>
       <p
         maxwidth="infinity"
         framealignment="leading"
         padding={8}
         background="teal"
+        color="black"
       >
         Fills the width
       </p>
@@ -60,6 +74,7 @@
         ios:ideal-height={44}
         maxheight={60}
         background="cyan"
+        color="black"
       >
         Flexible frame
       </p>

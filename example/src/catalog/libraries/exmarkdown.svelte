@@ -8,7 +8,12 @@
 
 <div class="overflow-y-auto">
   <vstack spacing={12} padding alignment="leading">
-    <textarea testid="markdown-source" bind:value={md} height={160} />
+    <textarea
+      testid="markdown-source"
+      aria-label="Markdown"
+      bind:value={md}
+      height={160}
+    />
     <hr />
     <vstack testid="markdown-preview" spacing={12} alignment="leading">
       <Markdown {md} />

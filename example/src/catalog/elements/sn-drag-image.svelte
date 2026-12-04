@@ -8,6 +8,7 @@
     testid="ticket"
     role="group"
     background="orange"
+    color="black"
     radius={8}
     draggable="true"
     ondragstart={(event) =>

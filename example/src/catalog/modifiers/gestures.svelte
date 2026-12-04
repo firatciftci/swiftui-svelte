@@ -27,6 +27,7 @@
       testid="press-card"
       width={200}
       background="mint"
+      color="black"
       radius={8}
       pressed={{ width: 280 }}
       onresize={({ detail: size }) =>
@@ -44,6 +45,7 @@
         class="col-start-1 row-start-1"
         padding
         background="yellow"
+        color="black"
         radius={8}
         onclick={() => (last = "Under the cover")}
       >
@@ -76,6 +78,7 @@
       <p
         padding
         background="yellow"
+        color="black"
         radius={8}
         ios:tap-count={2}
         onclick={() => (last = "Double tap")}
@@ -85,6 +88,7 @@
       <p
         padding
         background="orange"
+        color="black"
         radius={8}
         {@attach longpress(() => (last = "Long press"), { duration: 1000 })}
       >
@@ -163,6 +167,7 @@
         testid="layered-cover"
         width={120}
         background="orange"
+        color="black"
         radius={16}
       >
         <p>Cover</p>

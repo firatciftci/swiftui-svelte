@@ -35,6 +35,7 @@
     <input
       testid="stroke-width"
       type="range"
+      aria-label="Stroke width"
       value={strokeWidth}
       min={0.5}
       max={3}

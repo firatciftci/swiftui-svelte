@@ -33,7 +33,8 @@
   <h4>Fourth title</h4>
   <p>
     A paragraph with <strong>bold</strong>, <em>italic</em>, <code>code</code>,
-    <span class="text-red-500">a span</span>, and <small>small print</small>.
+    <span class="text-red-700 dark:text-red-400">a span</span>, and
+    <small>small print</small>.
   </p>
   <p testid="truncated-paragraph" lines={2} truncation="tail">
     A paragraph that stops after two lines, with its tail cut off when it

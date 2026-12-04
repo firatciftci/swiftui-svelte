@@ -126,9 +126,15 @@
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
   <div class="flex flex-col items-center gap-1 w-fit">
-    <p ios:rotor="Warnings" color="#c2410c">Battery is low</p>
+    <p ios:rotor="Warnings" color="light-dark(#c2410c, #fb923c)">
+      Battery is low
+    </p>
     <p>Backup finished</p>
-    <p ios:rotor="Warnings" aria-label="Storage almost full" color="#c2410c">
+    <p
+      ios:rotor="Warnings"
+      aria-label="Storage almost full"
+      color="light-dark(#c2410c, #fb923c)"
+    >
       Storage: 95%
     </p>
   </div>

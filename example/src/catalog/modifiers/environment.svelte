@@ -76,6 +76,7 @@
         <p color="secondary" monospaceddigit>{guests}</p>
         <input
           type="number"
+          aria-label="Guests"
           value={guests}
           min={1}
           max={10}

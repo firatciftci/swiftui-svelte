@@ -7,11 +7,14 @@
   <p>A descendant selector colors this text</p>
   <button class="action" onclick={() => {}}>Hover or press</button>
 </div>
-<p style="padding: 8px; background-color: lavender; border-radius: 8px">
+<p
+  style="padding: 8px; background-color: lavender; border-radius: 8px; color: black"
+>
   Styled by a style attribute
 </p>
 <input
   type="range"
+  aria-label="Bar width"
   min={60}
   max={240}
   value={width}

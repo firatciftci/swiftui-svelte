@@ -99,7 +99,7 @@
           >
             <p
               font="headline"
-              color="white"
+              color="black"
               parallax={{ axis: "horizontal", factor: 0.3 }}
             >
               {color}
