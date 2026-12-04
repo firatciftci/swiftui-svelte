@@ -27,13 +27,20 @@ import UniformTypeIdentifiers
             let children: Array<Self>
         }
 
-        nonisolated static let fixtures: Array<Fixture> = {
-            guard let url = Bundle.module.url(forResource: "layout-differential", withExtension: "json", subdirectory: "Fixtures"),
-                let data = try? Data(contentsOf: url)
-            else { return [] }
+        nonisolated static let loaded: Result<Array<Fixture>, any Error> = Result {
             nonisolated struct File: Decodable { let fixtures: Array<Fixture> }
-            return (try? JSONDecoder().decode(File.self, from: data).fixtures) ?? []
-        }()
+            nonisolated struct Missing: Error {}
+            guard let url = Bundle.module.url(forResource: "layout-differential", withExtension: "json", subdirectory: "Fixtures") else {
+                throw Missing()
+            }
+            return try JSONDecoder().decode(File.self, from: Data(contentsOf: url)).fixtures
+        }
+
+        nonisolated static let names: Array<String> = (try? loaded.get())?.map(\.name) ?? []
+
+        @Test func fixturesDecode() throws {
+            #expect(try Self.loaded.get().count > 90)
+        }
 
         static let font: Void = {
             guard let url = Bundle.module.url(forResource: "Ahem", withExtension: "ttf", subdirectory: "Fixtures") else { return }
@@ -86,9 +93,9 @@ import UniformTypeIdentifiers
             }
         }
 
-        @Test(arguments: fixtures.map(\.name))
+        @Test(arguments: names)
         func matchesChromium(_ name: String) async throws {
-            let fixture = try #require(Self.fixtures.first { $0.name == name })
+            let fixture = try #require(Self.loaded.get().first { $0.name == name })
             let frames = try await render(fixture)
             var mismatches: Array<String> = []
             for (id, expected) in fixture.frames.sorted(by: { $0.key < $1.key }) {
