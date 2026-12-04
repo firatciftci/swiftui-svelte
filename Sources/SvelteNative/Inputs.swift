@@ -171,8 +171,13 @@ struct ButtonElement: View {
                 if #available(iOS 26, macOS 26, *) { return button.buttonStyle(.glassProminent) }
             #endif
             return button.buttonStyle(.borderedProminent)
-        default: return button.buttonStyle(.borderless)
+        default: return ownsFormRow ? button : button.buttonStyle(.borderless)
         }
+    }
+
+    private var ownsFormRow: Bool {
+        guard let parent = node.parentID.flatMap({ runtime.store.node($0) }) else { return false }
+        return ["form", "fieldset", "sn-section"].contains(parent.name) && Forms.isInForm(node, in: runtime.store)
     }
 }
 

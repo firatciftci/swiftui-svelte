@@ -27,6 +27,25 @@ final class FormControlsUITests: UITestCase {
         XCTAssertTrue(name.waitForValue("Name"), "\(name.value ?? "nil")")
     }
 
+    func testTapsAFormRowButtonAwayFromItsLabel() {
+        openPage("form")
+        let tap = app.buttons["Tap"]
+        waitFor(tap)
+        scrollToMiddle(tap)
+        tap.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        waitFor(app.staticTexts["Taps: 1"])
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Taps:'")).count, 1)
+    }
+
+    func testRunsOnlyTheTappedButtonWhenARowHoldsSeveral() {
+        openPage("form")
+        let right = app.buttons["Right"]
+        waitFor(right)
+        scrollToMiddle(right)
+        right.tap()
+        waitFor(app.staticTexts["Pair: B"])
+    }
+
     func testKeepsFocusWhenASectionFooterAppearsWhileTyping() {
         openPage("sn-section")
         let note = app.textFields["Note"]

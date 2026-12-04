@@ -3,6 +3,8 @@
   let submitted = $state("");
   let resets = $state(0);
   let notify = $state(false);
+  let taps = $state(0);
+  let pair = $state("");
 </script>
 
 <form
@@ -34,6 +36,13 @@
   >
   <button type="submit">Submit</button>
   <button type="reset">Reset</button>
+  <button type="button" onclick={() => (taps += 1)}>Tap</button>
+  <p>Taps: {taps}</p>
+  <hstack>
+    <button type="button" onclick={() => (pair += "A")}>Left</button>
+    <button type="button" onclick={() => (pair += "B")}>Right</button>
+  </hstack>
+  <p>Pair: {pair}</p>
   <p>Submitted: {submitted}</p>
   <p>Resets: {resets}</p>
 </form>
