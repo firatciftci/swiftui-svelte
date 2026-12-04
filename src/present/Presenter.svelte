@@ -28,11 +28,11 @@
 </script>
 
 {#if store.stack.length > 0 || store.leaving.length > 0}
-  <div class="absolute inset-0">
+  <div style="position:absolute;inset:0">
     {#each store.stack as entry (entry.id)}
       {#if platform === "ios"}
         <rectangle
-          class="absolute inset-0"
+          style="position:absolute;inset:0"
           fill={scrim}
           ios:ignores-safe-area
           transition="opacity"
@@ -46,7 +46,7 @@
         ></rectangle>
       {:else}
         <rectangle
-          class="absolute inset-0"
+          style="position:absolute;inset:0"
           fill={scrim}
           transition="opacity"
           {animation}

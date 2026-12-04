@@ -171,6 +171,7 @@ export default antfu({
       "test/differential/layout.spec.ts",
       "test/layout.test.ts",
       "test/layout/harness.ts",
+      "test/library-layering.test.ts",
       "scripts/layout-fixtures.ts",
       "test/tokens.test.ts",
       "test/tooling.test.ts",

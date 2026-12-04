@@ -43,46 +43,52 @@
 </script>
 
 {#if visible.length > 0}
-  {#if isStacked}
-    <div
-      class="absolute inset-0 grid place-items-center p-2 {isTop
-        ? 'content-start'
-        : 'content-end'} {isLeft
-        ? 'justify-start'
-        : isRight
-          ? 'justify-end'
-          : 'justify-center'}"
-      colorscheme={scheme}
-      onclick={() => (isExpanded = true)}
-    >
-      {#each stack as toast (toast.id)}
-        <ToastItem
-          {toast}
-          {position}
-          {duration}
-          {closeButton}
-          {richColors}
-          stackDepth={visible.indexOf(toast)}
-        />
-      {/each}
+  <div
+    style="position:absolute;inset:0;display:flex;flex-direction:column;padding:8px"
+    colorscheme={scheme}
+  >
+    {#if !isTop}
+      <div style="flex:1 1 0%"></div>
+    {/if}
+    <div style="display:flex">
+      {#if !isLeft}
+        <div style="flex:1 1 0%"></div>
+      {/if}
+      {#if isStacked}
+        <div
+          style="display:grid;place-items:center"
+          onclick={() => (isExpanded = true)}
+        >
+          {#each stack as toast (toast.id)}
+            <ToastItem
+              {toast}
+              {position}
+              {duration}
+              {closeButton}
+              {richColors}
+              stackDepth={visible.indexOf(toast)}
+            />
+          {/each}
+        </div>
+      {:else}
+        <vstack spacing={gap} onclick={() => (isExpanded = false)}>
+          {#each flow as toast (toast.id)}
+            <ToastItem
+              {toast}
+              {position}
+              {duration}
+              {closeButton}
+              {richColors}
+            />
+          {/each}
+        </vstack>
+      {/if}
+      {#if !isRight}
+        <div style="flex:1 1 0%"></div>
+      {/if}
     </div>
-  {:else}
-    <div
-      class="absolute inset-0 flex flex-col p-2 {isTop
-        ? 'justify-start'
-        : 'justify-end'} {isLeft
-        ? 'items-start'
-        : isRight
-          ? 'items-end'
-          : 'items-center'}"
-      colorscheme={scheme}
-      onclick={() => (isExpanded = false)}
-    >
-      <vstack spacing={gap}>
-        {#each flow as toast (toast.id)}
-          <ToastItem {toast} {position} {duration} {closeButton} {richColors} />
-        {/each}
-      </vstack>
-    </div>
-  {/if}
+    {#if isTop}
+      <div style="flex:1 1 0%"></div>
+    {/if}
+  </div>
 {/if}

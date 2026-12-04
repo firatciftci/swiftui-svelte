@@ -9,6 +9,7 @@ final class SonnerUITests: UITestCase {
         app.buttons["Message"].tap()
         let message = app.staticTexts["Link copied"]
         XCTAssertTrue(message.appears())
+        XCTAssertGreaterThan(message.frame.midY, app.buttons["Promise"].frame.maxY)
         app.buttons["Success"].tap()
         let saved = app.staticTexts["Saved"]
         XCTAssertTrue(saved.appears())

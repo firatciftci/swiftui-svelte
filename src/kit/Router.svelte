@@ -106,10 +106,10 @@
 {/snippet}
 
 {#snippet faded(stack: Array<Entry>, tab: number)}
-  <div class="relative size-full" namespace>
+  <div style="position:relative;width:100%;height:100%" namespace>
     {#each stack.slice(-1) as top (top.key)}
       <div
-        class="absolute inset-0 flex flex-col justify-center"
+        style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center"
         transition="opacity"
         {animation}
       >
@@ -118,7 +118,9 @@
     {/each}
     {#if tab === router.tab}
       {#if isSlow && modal == null}
-        <div class="absolute inset-x-0 top-0 flex justify-center">
+        <div
+          style="position:absolute;top:0;left:0;right:0;display:flex;justify-content:center"
+        >
           <progress padding></progress>
         </div>
       {/if}

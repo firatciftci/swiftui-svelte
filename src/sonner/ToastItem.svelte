@@ -162,7 +162,7 @@
         <p font="footnote">{toast.description}</p>
       {/if}
     </vstack>
-    <div class="flex-1"></div>
+    <div style="flex:1 1 0%"></div>
     {#if action != null}
       <button variant="borderless" onclick={() => runAction(action)}>
         {action.label}
@@ -210,7 +210,7 @@
 {/snippet}
 
 <hstack
-  class="col-start-1 row-start-1"
+  style="grid-row-start:1;grid-column-start:1"
   transition={[{ move: isBottom ? "bottom" : "top" }, "opacity"]}
   animation={{ type: "easeInOut", duration: 250 }}
   offset={{ x: 0, y: stackShift }}

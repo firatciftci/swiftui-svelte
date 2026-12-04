@@ -18,7 +18,7 @@
 </script>
 
 <div
-  class="absolute inset-0 flex flex-col items-center justify-center"
+  style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"
   aria-modal="true"
   {transition}
   {animation}
