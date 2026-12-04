@@ -148,6 +148,16 @@ struct AccessibilityTests {
         #expect(labels(of: 1, in: store) == ["New"])
     }
 
+    @Test func relabelsAnEntryWhenTextInADialogInsideItChanges() {
+        let dialog = tree(4, ["open": true], [tree(5, [:], [.text(6, "Draft")])], name: "dialog")
+        let store = store([tree(2, ["rotor": "Rows"], [.text(3, "Row "), dialog])])
+        #expect(labels(of: 1, in: store) == ["Row Draft"])
+        store.apply(batch([6, 6, "Final"]))
+        #expect(labels(of: 1, in: store) == ["Row Final"])
+        store.apply(batch([1, 5, 0, -7, " copy"]))
+        #expect(labels(of: 1, in: store) == ["Row Final copy"])
+    }
+
     @Test func givesAnEntryUnderANestedHostToThatHost() {
         let dialog = tree(5, ["open": true], [tree(6, [:], [tree(7, ["rotor": "Rows"], [.text(8, "In dialog")])])], name: "dialog")
         let screen = tree(3, [:], [tree(4, ["rotor": "Rows"], [.text(9, "In screen")]), dialog], name: "sn-screen")

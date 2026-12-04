@@ -65,7 +65,7 @@ final class RotorRegistry {
     func edited(_ start: Node) {
         guard !ids.isEmpty else { return }
         var current: Node? = start
-        while let candidate = current, !Self.hosts.contains(candidate.name) {
+        while let candidate = current {
             if entries[candidate.id] != nil { relabel(candidate.id) }
             current = candidate.parentID.flatMap(node)
         }
