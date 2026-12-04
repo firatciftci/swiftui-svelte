@@ -22,6 +22,10 @@ Some values draw nothing on the web: a negative `padding`, a `clipshape` path, a
 
 The package's `src/dom/unsupported.json` lists the modifiers that have no effect on the web, along with the reason for each. They include the animation attributes such as `transition`, `phases`, and `matchedid`, and `pressed` and `hovered` (whose looks you can set with the `active:` and `hover:` classes), as well as `brightness`, `cornerstyle`, `framealignment`, `position`, `fontname`, and `fontfallbacks`.
 
+## Tailwind classes
+
+When you pass `svelteNativeWeb()` a `tailwind` option, which takes the same options as the native `tailwind()` plugin, the web build checks the app's classes the way the native build does. It warns about each class that native can't draw, or fails the build when `strict` is set, so that a class the web build accepts also works on iOS.
+
 ## Native modules
 
 There is no native host in a browser, so every call to a native module rejects with a `NativeError` whose `code` is `"unavailable"`; catch it where the app can go on without the module:

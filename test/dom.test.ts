@@ -319,13 +319,13 @@ async function buildOf(
     writeFileSync(path.join(root, name), text);
   }
   try {
-    await new Promise<void>((resolve) => {
+    const failure = await new Promise<string | null>((resolve) => {
       execFile(
         process.execPath,
         [path.join(repository, "node_modules/vite/bin/vite.js"), "build"],
         { cwd: root },
-        () => {
-          resolve();
+        (error, _stdout, stderr) => {
+          resolve(error == null ? null : `${error.message}\n${stderr}`);
         },
       );
     });
@@ -335,7 +335,11 @@ async function buildOf(
       .map((file) => readFileSync(path.join(root, file), "utf8"))
       .join("\n");
     const log = path.join(root, "diagnostics.jsonl");
-    if (!existsSync(log)) return { diagnostics: [], output };
+    if (!existsSync(log)) {
+      if (failure != null)
+        throw new Error(`The ${target} build failed: ${failure}`);
+      return { diagnostics: [], output };
+    }
     const diagnostics = readFileSync(log, "utf8")
       .trim()
       .split("\n")
