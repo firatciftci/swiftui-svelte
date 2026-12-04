@@ -1289,12 +1289,13 @@ async function insertTime(
   count: number,
 ): Promise<number> {
   let fastest = Infinity;
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < 5; round++) {
     state.show = false;
     await render(component, { count });
-    const start = performance.now();
+    const start = process.threadCpuUsage();
     await update(() => (state.show = true));
-    fastest = Math.min(fastest, performance.now() - start);
+    const used = process.threadCpuUsage(start);
+    fastest = Math.min(fastest, used.user + used.system);
     expect(findAll("p")).toHaveLength(count);
     unmount?.();
     unmount = undefined;
