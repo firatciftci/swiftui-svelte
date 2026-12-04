@@ -104,11 +104,13 @@ test.describe("dialog", () => {
 
     await press(page, "open-sheet");
     await expect(sheet).toBeVisible();
-    const count = await boxOf(page.getByTestId("tally"));
-    await page.mouse.click(
-      count.x + count.width / 2,
-      count.y + count.height / 2,
-    );
+    await expect
+      .poll(async () =>
+        sheet.evaluate((element) => getComputedStyle(element).translate),
+      )
+      .toBe("none");
+    const box = await boxOf(sheet);
+    await page.mouse.click(box.x / 2, box.y + box.height / 2);
     await expect(sheet).toBeHidden();
     await expect(page.getByTestId("state")).toHaveText(/ 0$/);
     await expect(log(page)).toHaveText(/sheet:cancel,sheet:close$/);
