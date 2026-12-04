@@ -11,6 +11,7 @@ struct SvelteHostApp: App {
 
     init() {
         FirstFrameMetrics.start()
+        if ProcessInfo.processInfo.arguments.contains("-CountAllocations") { Allocations.install() }
         DiagnosticsModule.collectSynchronously()
         SvelteNotifications.install()
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {

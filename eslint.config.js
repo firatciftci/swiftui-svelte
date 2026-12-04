@@ -194,6 +194,7 @@ export default antfu({
       "scripts/bench-first-frame.ts",
       "scripts/bench-native.ts",
       "scripts/timings.ts",
+      "scripts/renderer-bench.ts",
       "scripts/layout-build.ts",
       "src/create.ts",
       "src/ios.ts",
