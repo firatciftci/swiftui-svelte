@@ -607,13 +607,19 @@ type Diagnostic = { level: string; message: string };
 
 const repository = path.resolve(import.meta.dirname, "..");
 
-type BuildOptions = { isStrict?: boolean; platform?: Platform };
+type BuildOptions = {
+  isStrict?: boolean;
+  platform?: Platform;
+  folder?: string;
+  args?: Array<string>;
+  kit?: string;
+};
 
 const configs = {
   native: ({ isStrict = false, platform = "ios" }: BuildOptions) =>
     `import { svelte } from "@sveltejs/vite-plugin-svelte";\nimport { tailwind } from ${JSON.stringify(path.join(repository, "src/tailwind/vite.ts"))};\nimport { svelteNative } from ${JSON.stringify(path.join(repository, "src/vite.ts"))};\nconst plugins = [svelte(), tailwind({ css: "src/app.css", strict: ${String(isStrict)} }), svelteNative({ entry: "src/main.ts", outFile: "out/app.js", platform: ${JSON.stringify(platform)} })];\n`,
-  web: ({ isStrict = false }: BuildOptions) =>
-    `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nconst plugins = await svelteNativeWeb({ tailwind: { css: "src/app.css", strict: ${String(isStrict)} } });\n`,
+  web: ({ isStrict = false, kit = "{}" }: BuildOptions) =>
+    `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nconst plugins = await svelteNativeWeb({ tailwind: { css: "src/app.css", strict: ${String(isStrict)} }, kit: ${kit} });\n`,
 };
 
 const recorder = String.raw`import { appendFileSync } from "node:fs";
@@ -638,6 +644,7 @@ async function buildOf(
   const scratch = path.join(repository, "build");
   mkdirSync(scratch, { recursive: true });
   const root = mkdtempSync(path.join(scratch, `app-${target}-`));
+  const app = path.join(root, options.folder ?? "");
   const project: Record<string, string> = {
     "src/app.css": '@import "tailwindcss";\n',
     "src/main.ts":
@@ -646,14 +653,18 @@ async function buildOf(
     ...files,
   };
   for (const [name, text] of Object.entries(project)) {
-    mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
-    writeFileSync(path.join(root, name), text);
+    mkdirSync(path.dirname(path.join(app, name)), { recursive: true });
+    writeFileSync(path.join(app, name), text);
   }
   try {
     const failure = await new Promise<string | null>((resolve) => {
       execFile(
         process.execPath,
-        [path.join(repository, "node_modules/vite/bin/vite.js"), "build"],
+        [
+          path.join(repository, "node_modules/vite/bin/vite.js"),
+          "build",
+          ...(options.args ?? []),
+        ],
         { cwd: root },
         (error, _stdout, stderr) => {
           resolve(error == null ? null : `${error.message}\n${stderr}`);
@@ -662,17 +673,21 @@ async function buildOf(
     });
     const files = globSync(
       [".sveltenative/web/src/**", ".sveltenative/web/.svelte-kit/output/**"],
-      { cwd: root, withFileTypes: true },
+      { cwd: app, withFileTypes: true },
     )
       .filter((entry) => entry.isFile())
       .map((entry) =>
-        path.relative(root, path.join(entry.parentPath, entry.name)),
+        path.relative(app, path.join(entry.parentPath, entry.name)),
       );
     const output = globSync(
-      ["out/**/*.js", ".sveltenative/web/.svelte-kit/output/**/*.js"],
-      { cwd: root },
+      [
+        "out/**/*.js",
+        ".sveltenative/web/.svelte-kit/output/**/*.js",
+        ".sveltenative/web/.svelte-kit/output/**/*.css",
+      ],
+      { cwd: app },
     )
-      .map((file) => readFileSync(path.join(root, file), "utf8"))
+      .map((file) => readFileSync(path.join(app, file), "utf8"))
       .join("\n");
     const log = path.join(root, "diagnostics.jsonl");
     if (!existsSync(log)) {
@@ -1020,6 +1035,102 @@ describe("svelteNativeWeb() host tree", () => {
         .map((file) => path.basename(file))
         .toSorted(byName),
     ).toEqual(["0.js", "1.js", "2.js"]);
+  });
+});
+
+const appFiles = {
+  "src/App.svelte":
+    '<script>\n  import { secret } from "./lib/server/secret.ts";\n  import { data } from "./data.server.ts";\n</script>\n\n<p>{secret} {data}</p>\n',
+  "src/lib/server/secret.ts": 'export const secret = "app-lib-server";\n',
+  "src/data.server.ts": 'export const data = "app-server-module";\n',
+  "src/service-worker.ts":
+    'import { assets } from "$app/manifest";\n\nself.addEventListener("install", () => {\n  console.log("app-service-worker", assets);\n});\n',
+  "src/error.html":
+    "<!doctype html>\n<p>app-error-page %sveltekit.status% %sveltekit.error.message%</p>\n",
+};
+
+type Build = Awaited<ReturnType<typeof buildOf>>;
+
+const emptyBuild: Build = { diagnostics: [], output: "", files: [] };
+
+describe("svelteNativeWeb() app files", () => {
+  const builds = { registered: emptyBuild, unregistered: emptyBuild };
+  const serviceWorker = path.join(
+    ".sveltenative/web/.svelte-kit/output/client/service-worker.js",
+  );
+
+  beforeAll(async () => {
+    const [registered, unregistered] = await Promise.all([
+      buildOf("web", appFiles),
+      buildOf("web", appFiles, {
+        kit: "{ serviceWorker: { register: false } }",
+      }),
+    ]);
+    Object.assign(builds, { registered, unregistered });
+  }, 120_000);
+
+  it("builds the app's service worker and registers it", () => {
+    const { files, output } = builds.registered;
+    expect(files).toContain(serviceWorker);
+    expect(output).toContain("app-service-worker");
+    expect(output).toContain("navigator.serviceWorker.register");
+  });
+
+  it("builds the service worker without registering it when kit.serviceWorker.register is false", () => {
+    const { files, output } = builds.unregistered;
+    expect(files).toContain(serviceWorker);
+    expect(output).toContain("app-service-worker");
+    expect(output).not.toContain("navigator.serviceWorker.register");
+  });
+
+  it("uses the app's src/error.html as SvelteKit's error page", () => {
+    expect(builds.registered.output).toContain("app-error-page");
+  });
+
+  it("lets client code import the app's lib/server and *.server.* files, as native does", () => {
+    const { diagnostics, output } = builds.registered;
+    expect(diagnostics).toEqual([]);
+    expect(output).toContain("app-lib-server");
+    expect(output).toContain("app-server-module");
+  });
+});
+
+const nestedApp = {
+  "src/App.svelte": '<p class="tracking-widest sepia">App</p>\n',
+  "src/routes/+page.svelte": "<p>Home</p>\n",
+  "src/routes/settings/+page.svelte": "<p>Settings</p>\n",
+  "static/robots.txt": "User-agent: *\n",
+};
+
+describe("svelteNativeWeb() run from a parent folder", () => {
+  const builds = { config: emptyBuild, root: emptyBuild };
+  const folder = path.join("apps", "x");
+
+  beforeAll(async () => {
+    const [config, root] = await Promise.all([
+      buildOf("web", nestedApp, {
+        folder,
+        args: ["--config", path.join(folder, "vite.config.js")],
+      }),
+      buildOf("web", nestedApp, { folder, args: [folder] }),
+    ]);
+    Object.assign(builds, { config, root });
+  }, 120_000);
+
+  it.each([
+    ["the --config file's folder", "config"],
+    ["the root that Vite is given", "root"],
+  ] as const)("resolves the app at %s", (_name, option) => {
+    const { diagnostics, files, output } = builds[option];
+    expect(output).toContain("<p>Settings</p>");
+    expect(files).toContain(
+      path.join(".sveltenative/web/.svelte-kit/output/client/robots.txt"),
+    );
+    expect(output).toContain("tracking-widest");
+    expect(diagnostics).toContainEqual({
+      level: "warn",
+      message: expect.stringContaining('"sepia"') as string,
+    });
   });
 });
 

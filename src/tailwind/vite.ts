@@ -32,7 +32,7 @@ function classCheck(
     strict = false,
     tokens,
   }: TailwindOptions,
-  appRoot?: string,
+  appRoot?: () => string,
 ): {
   configResolved: (config: ResolvedConfig) => void;
   configureServer: (server: { watcher: FSWatcher }) => void;
@@ -73,7 +73,7 @@ function classCheck(
   return {
     configResolved(config) {
       ({ root } = config);
-      base = appRoot ?? root;
+      base = appRoot?.() ?? root;
     },
     configureServer(server) {
       ({ watcher } = server);
@@ -103,7 +103,7 @@ function classCheck(
 
 export function tailwindCheck(
   options: TailwindOptions,
-  appRoot: string,
+  appRoot: () => string,
 ): Plugin {
   const check = classCheck({ ...options, tokens: undefined }, appRoot);
   return {

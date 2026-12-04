@@ -1,7 +1,7 @@
 import type { Config } from "@sveltejs/kit/vite";
 import type { Dirent } from "node:fs";
 import type { PreprocessorGroup } from "svelte/compiler";
-import type { Plugin, ResolvedConfig } from "vite";
+import type { Plugin, ResolvedConfig, UserConfig } from "vite";
 import {
   existsSync,
   mkdirSync,
@@ -10,6 +10,7 @@ import {
   realpathSync,
   rmdirSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -52,9 +53,16 @@ const swaps = new Map([
 ]);
 
 const routeFile = /^\+[^.]+\.(?:svelte|[jt]s)$/;
+const appHostFile = /^(?:error\.html$|service-worker(?:$|[./\\]))/;
 
 function isInside(file: string, folder: string): boolean {
   return file === folder || file.startsWith(`${folder}${path.sep}`);
+}
+
+function isHostInput(changed: string, source: string): boolean {
+  return (
+    isInside(changed, host) || appHostFile.test(path.relative(source, changed))
+  );
 }
 
 function hostFile(file: string): string {
@@ -76,11 +84,24 @@ function filesIn(folder: string): Array<Dirent> {
   return readdirSync(folder, { recursive: true, withFileTypes: true });
 }
 
-function writeHost(app: string, web: string): void {
-  const source = path.join(web, "src");
+function serviceWorkerIn(
+  source: string,
+  extensions: Array<string>,
+): string | undefined {
+  const name = path.join(source, "service-worker");
+  return [name, path.join(name, "index")]
+    .flatMap((base) => extensions.map((extension) => `${base}${extension}`))
+    .find((file) => statSync(file, { throwIfNoEntry: false })?.isFile());
+}
+
+function hostFiles(
+  source: string,
+  generated: string,
+  extensions: Array<string>,
+): Map<string, string> {
   const files = new Map([
     [
-      path.join(source, "app.html"),
+      path.join(generated, "app.html"),
       readFileSync(path.join(host, "app.html"), "utf8"),
     ],
   ]);
@@ -89,17 +110,47 @@ function writeHost(app: string, web: string): void {
     if (!entry.isFile() || !routeFile.test(entry.name)) continue;
     const file = path.join(entry.parentPath, entry.name);
     files.set(
-      path.join(source, "routes", path.relative(routes, file)),
+      path.join(generated, "routes", path.relative(routes, file)),
       hostFile(file),
     );
   }
+  const serviceWorker = serviceWorkerIn(source, extensions);
+  if (serviceWorker != null) {
+    const imported = JSON.stringify(serviceWorker.split(path.sep).join("/"));
+    files.set(
+      path.join(generated, `service-worker${path.extname(serviceWorker)}`),
+      `import ${imported};\n`,
+    );
+  }
+  const errorPage = path.join(source, "error.html");
+  if (existsSync(errorPage))
+    files.set(
+      path.join(generated, "error.html"),
+      readFileSync(errorPage, "utf8"),
+    );
+  return files;
+}
+
+function writeHost({
+  app,
+  source,
+  web,
+  extensions,
+}: {
+  app: string;
+  source: string;
+  web: string;
+  extensions: Array<string>;
+}): void {
+  const generated = path.join(web, "src");
+  const files = hostFiles(source, generated, extensions);
   for (const [file, text] of files) {
     if (existsSync(file) && readFileSync(file, "utf8") === text) continue;
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, text);
   }
   const folders = new Array<string>();
-  for (const entry of filesIn(source)) {
+  for (const entry of filesIn(generated)) {
     const file = path.join(entry.parentPath, entry.name);
     if (entry.isDirectory()) folders.push(file);
     else if (!files.has(file)) rmSync(file, { force: true });
@@ -116,7 +167,14 @@ function writeHost(app: string, web: string): void {
   if (existsSync(assets)) symlinkSync(assets, linked, "junction");
 }
 
-function rooted(plugins: Array<Plugin>, root: string): Array<Plugin> {
+function appRootOf(user: UserConfig): string {
+  if (user.root != null) return path.resolve(user.root);
+  if ("configFile" in user && typeof user.configFile === "string")
+    return path.dirname(path.resolve(user.configFile));
+  return process.cwd();
+}
+
+function rooted(plugins: Array<Plugin>, root: () => string): Array<Plugin> {
   return plugins.map((plugin) => {
     const { configResolved } = plugin;
     if (typeof configResolved !== "function") return plugin;
@@ -124,7 +182,7 @@ function rooted(plugins: Array<Plugin>, root: string): Array<Plugin> {
       ...plugin,
       async configResolved(config) {
         const appRooted = Object.create(config, {
-          root: { value: root },
+          root: { value: root() },
         }) as ResolvedConfig;
         await configResolved.call(this, appRooted);
       },
@@ -170,23 +228,28 @@ export async function svelteNativeWeb({
   };
   kit?: Omit<Config, "adapter" | "preprocess" | "extensions" | "files">;
 } = {}): Promise<Array<Plugin>> {
-  const app = process.cwd();
-  const web = path.join(app, ".sveltenative", "web");
   const sveltekit = await optional(async () => import("@sveltejs/kit/vite"));
   if (sveltekit == null) {
     throw new Error(
       "svelteNativeWeb(): install @sveltejs/kit and @sveltejs/vite-plugin-svelte to build for the web.",
     );
   }
-  const source = path.resolve(app, path.dirname(entry));
-  const entryFile = path.resolve(app, entry);
+  let app = "";
+  let web = "";
+  let source = "";
+  let entryFile = "";
+  const extensions = kit.moduleExtensions ?? [".js", ".ts"];
+  const envDir = kit.env?.dir ?? "";
   const preprocess = [svelteOptions.preprocess ?? []].flat();
   const kitPlugins = await sveltekit.sveltekit({
     ...kit,
     adapter,
     extensions: svelteOptions.extensions,
     preprocess: [svelteNativeWebPreprocess(), ...preprocess],
-    env: { ...kit.env, dir: path.resolve(app, kit.env?.dir ?? "") },
+    env: {
+      ...kit.env,
+      dir: path.isAbsolute(envDir) ? envDir : path.join("..", "..", envDir),
+    },
   });
   const tailwindcss =
     tailwind == null
@@ -199,7 +262,11 @@ export async function svelteNativeWeb({
     config: {
       order: "pre",
       handler: (user, { command }) => {
-        writeHost(app, web);
+        app = appRootOf(user);
+        web = path.join(app, ".sveltenative", "web");
+        source = path.resolve(app, path.dirname(entry));
+        entryFile = path.resolve(app, entry);
+        writeHost({ app, source, web, extensions });
         return {
           root: web,
           envDir:
@@ -295,7 +362,8 @@ export async function svelteNativeWeb({
       };
       server.watcher.add([source, host]);
       server.watcher.on("all", (_event, changed) => {
-        if (isInside(changed, host)) writeHost(app, web);
+        if (isHostInput(changed, source))
+          writeHost({ app, source, web, extensions });
         refreshRoutes(changed);
         refreshIcons(changed);
       });
@@ -305,7 +373,7 @@ export async function svelteNativeWeb({
     plugin,
     platformPlugin("web"),
     ...kitPlugins,
-    ...(tailwind == null ? [] : [tailwindCheck(tailwind, app)]),
-    ...rooted(tailwindcss?.default() ?? [], app),
+    ...(tailwind == null ? [] : [tailwindCheck(tailwind, () => app)]),
+    ...rooted(tailwindcss?.default() ?? [], () => app),
   ];
 }

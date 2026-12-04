@@ -30,6 +30,10 @@ The package's `src/dom/unsupported.json` lists the modifiers that have no effect
 
 When you pass `svelteNativeWeb()` a `tailwind` option, which takes the same options as the native `tailwind()` plugin, the web build checks the app's classes the way the native build does. It warns about each class that native can't draw, or fails the build when `strict` is set, so that a class the web build accepts also works on iOS.
 
+## Server-only modules
+
+A Svelte Native app has no server, so the SvelteKit checks that stop browser code from importing `$lib/server` modules and `*.server.*` files don't apply to the app's own files in a web build, just as those checks don't exist in a native build. Since the web build bundles those files into the code that runs in the browser like any other module, you should keep secrets out of them.
+
 ## Native modules
 
 There is no native host in a browser, so every call to a native module rejects with a `NativeError` whose `code` is `"unavailable"`; catch it where the app can go on without the module:
