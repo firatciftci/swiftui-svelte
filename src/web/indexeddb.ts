@@ -2000,11 +2000,14 @@ class Factory {
     const state = request(shim);
     let row: { id: number; version: number } | null;
     try {
-      this.backend.run(
-        "INSERT OR IGNORE INTO databases (name, version) VALUES (?, 0)",
-        [name],
-      );
       row = this.backend.database(name);
+      if (row == null) {
+        this.backend.run(
+          "INSERT OR IGNORE INTO databases (name, version) VALUES (?, 0)",
+          [name],
+        );
+        row = this.backend.database(name);
+      }
     } catch (error) {
       this.reject(state, fail("UnknownError", String(error)));
       return;
