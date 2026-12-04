@@ -15,7 +15,13 @@ import {
 } from "../kit/client.svelte.ts";
 import { Redirect } from "../kit/errors.ts";
 import { pathOf } from "./context.svelte.ts";
-import { onTraverse, reconcile, register, replaceURL } from "./history.ts";
+import {
+  isShowing,
+  onTraverse,
+  reconcile,
+  register,
+  replaceURL,
+} from "./history.ts";
 
 export type Prepared = {
   rootData: Data;
@@ -118,9 +124,11 @@ async function fillTabs(
 ): Promise<void> {
   await Promise.all(
     roots.map(async (path, tab) => {
-      if (router.stacks[tab]?.[0]?.url.pathname === path) return;
+      const isFilled = (): boolean =>
+        router.stacks[tab]?.[0]?.url.pathname === path;
+      if (isFilled()) return;
       const entry = await visit(appURL(path));
-      if (entry instanceof Redirect) return;
+      if (entry instanceof Redirect || isFilled()) return;
       router.stacks = router.stacks.with(tab, [
         entry,
         ...(router.stacks[tab] ?? []),
@@ -137,19 +145,22 @@ function follow(router: Router, roots: ReadonlyArray<string>): void {
         if (router.tab !== tab) router.select(tab);
         router.pop(depth, tab);
       },
-      forward: (_depth, url) => void navigate(toRouter(url), "popstate"),
-      urlAt: (depth) => toBrowser(router.stacks[tab]?.[depth]?.url),
+      forward: async (_depth, url) => navigate(toRouter(url), "popstate"),
+      urlAt: (depth) =>
+        tab === router.tab
+          ? toBrowser(router.stacks[tab]?.[depth]?.url)
+          : undefined,
     });
   }
   register("route:modal", {
     depth: () => (router.modal == null ? 0 : 1),
     pop: () => router.dismiss(),
-    forward: (_depth, url) => void navigate(toRouter(url), "popstate"),
+    forward: async (_depth, url) => navigate(toRouter(url), "popstate"),
     urlAt: (depth) => (depth === 1 ? toBrowser(router.modal?.url) : undefined),
   });
   onTraverse((url, isKnown) => {
-    const tab = router.stacks.findIndex(
-      (stack) => toBrowser(stack.at(-1)?.url) === url.href,
+    const tab = router.stacks.findIndex((stack) =>
+      isShowing(toBrowser(stack.at(-1)?.url), url.href),
     );
     if (tab !== -1) {
       if (tab !== router.tab) router.select(tab);
@@ -190,11 +201,10 @@ function onclick(event: MouseEvent): void {
   const anchor = event.target.closest("a[href]");
   if (!(anchor instanceof HTMLAnchorElement)) return;
   if (anchor.target !== "" && anchor.target !== "_self") return;
-  if (
-    anchor.hasAttribute("download") ||
-    anchor.closest("[data-sveltekit-reload]") != null
-  )
+  if (anchor.hasAttribute("download") || anchor.relList.contains("external"))
     return;
+  const reload = anchor.closest<HTMLElement>("[data-sveltekit-reload]");
+  if (reload != null && reload.dataset.sveltekitReload !== "off") return;
   const url = new URL(anchor.href);
   if (url.origin !== location.origin) return;
   const isHashOnly =
@@ -202,11 +212,16 @@ function onclick(event: MouseEvent): void {
     url.pathname === location.pathname &&
     url.search === location.search;
   if (isHashOnly) return;
+  const target = toRouter(url);
   event.preventDefault();
+  if (matchRoute(target) == null) {
+    location.assign(url);
+    return;
+  }
   const marker = anchor.closest<HTMLElement>("[data-sveltekit-replacestate]");
   const isReplaceState =
     marker != null && marker.dataset.sveltekitReplacestate !== "off";
-  void navigate(toRouter(url), "link", { replaceState: isReplaceState });
+  void navigate(target, "link", { replaceState: isReplaceState });
 }
 
 if (typeof window !== "undefined")

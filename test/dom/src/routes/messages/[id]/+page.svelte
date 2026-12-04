@@ -13,5 +13,6 @@
   <button testid="reply">Reply</button>
 </sn-toolbar>
 <p testid="from">{data.message.from}</p>
-<p>{data.message.body}</p>
+<p id="body">{data.message.body}</p>
+<a href="#body">Jump to Body</a>
 <a href="/messages/{data.message.id}/thread">Show Thread</a>

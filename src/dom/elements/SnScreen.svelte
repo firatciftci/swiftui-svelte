@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { onDestroy } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { ScreenHandle } from "../context.svelte.ts";
@@ -95,6 +95,7 @@
   data-testid={testid}
   inert={!isTop}
   data-covered={isTop ? undefined : ""}
+  {@attach (node) => untrack(() => stack?.place(handle, node))}
   in:slide
   out:slide
 >

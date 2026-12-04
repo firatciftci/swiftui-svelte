@@ -1,7 +1,7 @@
 type Owner = {
   depth: () => number;
   pop: (depth: number) => void;
-  forward?: (depth: number, url: string) => void;
+  forward?: (depth: number, url: string) => void | Promise<void>;
   urlAt?: (depth: number) => string | undefined;
 };
 
@@ -28,6 +28,11 @@ const state: {
   adopted: new Set(),
   traversals: new Set(),
 };
+
+export function isShowing(url: string | undefined, href: string): boolean {
+  if (url == null) return false;
+  return url === href || (!url.includes("#") && href.startsWith(`${url}#`));
+}
 
 function isMarker(value: unknown): value is Marker {
   return (
@@ -108,7 +113,15 @@ function canRetreat(owner: string, depth: number): boolean {
   return false;
 }
 
-function dispatch(target: Entry): void {
+function settle(name: string, index: number): void {
+  const owner = owners.get(name);
+  if (owner == null || state.current !== index) return;
+  const live = owner.depth();
+  if (live !== depthIn(current(), name))
+    write(withDepth(current(), name, live), "replace");
+}
+
+function dispatch(target: Entry, index: number): void {
   const names = new Set([...target.depths.keys(), ...owners.keys()]);
   for (const name of names) {
     const owner = owners.get(name);
@@ -116,8 +129,24 @@ function dispatch(target: Entry): void {
     const wanted = depthIn(target, name);
     const live = owner.depth();
     if (wanted < live) owner.pop(wanted);
-    else if (wanted > live) owner.forward?.(wanted, target.url);
+    if (wanted > live && owner.forward != null) {
+      void Promise.resolve(owner.forward(wanted, target.url)).then(() => {
+        settle(name, index);
+      });
+    } else settle(name, index);
   }
+}
+
+function begin(): void {
+  const depths = new Map<string, number>();
+  for (const [name, owner] of owners) {
+    const depth = owner.depth();
+    if (depth > 0) depths.set(name, depth);
+  }
+  state.session = Math.random().toString(36).slice(2);
+  state.log = [{ depths, url: location.href }];
+  state.current = 0;
+  history.replaceState(stamped(0), "", location.href);
 }
 
 function onPopState(event: PopStateEvent): void {
@@ -130,20 +159,12 @@ function onPopState(event: PopStateEvent): void {
   }
   const target = isOurs ? state.log[marker.index] : undefined;
   if (!isOurs || target == null) {
-    state.log = [{ depths: new Map(), url: location.href }];
-    state.current = 0;
-    history.replaceState(stamped(0), "", location.href);
-    state.adopted.clear();
+    begin();
     traversed(false);
     return;
   }
   state.current = marker.index;
-  dispatch(target);
-  for (const [name, owner] of owners) {
-    const live = owner.depth();
-    if (live !== depthIn(target, name))
-      write(withDepth(current(), name, live), "replace");
-  }
+  dispatch(target, marker.index);
   traversed(true);
 }
 
@@ -155,10 +176,7 @@ function traversed(isKnown: boolean): void {
 function start(): void {
   if (typeof window === "undefined" || state.isStarted) return;
   state.isStarted = true;
-  state.session = Math.random().toString(36).slice(2);
-  state.log = [{ depths: new Map(), url: location.href }];
-  state.current = 0;
-  history.replaceState(stamped(0), "", location.href);
+  begin();
   addEventListener("popstate", onPopState);
 }
 
@@ -193,13 +211,13 @@ export function reconcile(name: string): void {
   if (depth < known && !canRetreat(name, depth))
     write(withDepth(current(), name, depth), "replace");
   const url = owner.urlAt?.(depth);
-  if (url != null && url !== current().url && state.ignored === 0)
+  if (url != null && !isShowing(url, current().url) && state.ignored === 0)
     write({ ...current(), url }, "replace");
 }
 
 export function replaceURL(url: string): void {
   start();
-  if (state.ignored === 0 && url !== current().url)
+  if (state.ignored === 0 && !isShowing(url, current().url))
     write({ ...current(), url }, "replace");
 }
 

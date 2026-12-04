@@ -23,6 +23,7 @@
   </div>
   <button testid="count" onclick={() => (count += 1)}>Count: {count}</button>
   <a href="/settings">Settings</a>
+  <a href="/terms.pdf">Terms</a>
   {#each messages as message (message.id)}
     <a href="/messages/{message.id}" testid="message-{message.id}"
       >{message.from}: {message.subject}</a

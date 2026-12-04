@@ -48,14 +48,25 @@
 
   if (route == null && typeof window !== "undefined") {
     const owner = `stack:${id}`;
+    let trail: Array<string | number> = [];
     onDestroy(
       register(owner, {
-        depth: () => stack.depth,
+        depth: () => stack.top,
         pop: (depth) => stack.back(depth),
+        forward: (depth) => {
+          if (path != null && trail.length >= depth)
+            change(trail.slice(0, depth));
+        },
       }),
     );
     $effect(() => {
-      if (stack.depth >= 0) reconcile(owner);
+      const current = path ?? [];
+      if (
+        current.length >= trail.length ||
+        current.some((value, index) => value !== trail[index])
+      )
+        trail = [...current];
+      if (stack.top >= 0) reconcile(owner);
     });
   }
 

@@ -6,8 +6,19 @@ export function pathOf(url: URL): string {
 
 export type ScreenHandle = { readonly title: string; focus: () => void };
 
+function compare(
+  left: Element | undefined,
+  right: Element | undefined,
+): number {
+  if (left == null || right == null || left === right) return 0;
+  return left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING
+    ? -1
+    : 1;
+}
+
 export class StackModel {
   readonly #top: () => number | undefined;
+  readonly #nodes = new WeakMap<ScreenHandle, Element>();
   screens: Array<ScreenHandle> = $state.raw([]);
   readonly back: (depth: number) => void;
   readonly push: (value: string | number) => void;
@@ -38,6 +49,15 @@ export class StackModel {
     return () => {
       this.screens = this.screens.filter((candidate) => candidate !== screen);
     };
+  }
+
+  place(screen: ScreenHandle, node: Element): void {
+    this.#nodes.set(screen, node);
+    const ordered = this.screens.toSorted((left, right) =>
+      compare(this.#nodes.get(left), this.#nodes.get(right)),
+    );
+    if (ordered.some((candidate, index) => candidate !== this.screens[index]))
+      this.screens = ordered;
   }
 
   depthOf(screen: ScreenHandle): number {
