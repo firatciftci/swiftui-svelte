@@ -27,10 +27,7 @@
     <p tag={task}>{task}</p>
   {/each}
   <sn-bar edge="bottom">
-    <div
-      class="flex items-center gap-3 w-fit p-4"
-      background="systemBackground"
-    >
+    <div class="flex items-center gap-3 p-4" background="systemBackground">
       <button variant="bordered" onclick={() => (topTask = "Task 25")}
         >Show task 25</button
       >

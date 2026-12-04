@@ -56,6 +56,13 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .elementDetection, scope: .unlocated("PopoverDismissRegion"), issue: appleDrawn,
             reason: "FB25843468: TipKit's popover tip reports text with no element."),
         Excuse(
+            type: .contrast, scope: .label("Send this page to a friend."), page: "tips", issue: appleDrawn,
+            reason: "FB25843468: TipKit draws the popover tip's message in a secondary color that the audit measures under 4.5:1."),
+        Excuse(
+            type: .contrast, scope: .label("Maybe later"), page: "tips", issue: appleDrawn,
+            reason:
+                "FB25843468: TipKit draws the popover tip's action in white on the system blue, which the audit measures just under 4.5:1."),
+        Excuse(
             type: .dynamicType, scope: .element("sales-chart"), issue: appleDrawn,
             reason: "FB25843471: Swift Charts only partly scales the legend labels."),
         Excuse(
@@ -215,6 +222,9 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .contrast, scope: .below("checkout-button"), issue: catalog,
             reason: "Rows scroll under the bar, and its scroll edge effect fades them."),
         Excuse(
+            type: .contrast, scope: .below("list-top"), page: "sn-list", issue: catalog,
+            reason: "Rows scroll under the bar, which covers them, and the audit measures the bar's background in their frames."),
+        Excuse(
             type: .contrast, scope: .below("now-playing-track"), issue: catalog,
             reason: "Rows scroll under the tab view accessory and the tab bar, and their scroll edge effect fades them."),
         Excuse(
@@ -233,6 +243,11 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .contrast, scope: .element("logo-label"), issue: catalog,
             reason: "The audit measures the logo in this label's frame as if it were text."),
         Excuse(
+            type: .contrast, scope: .element("phosphor-duotone"), page: "icons", issue: catalog,
+            reason:
+                "The row is one accessibility element as wide as the form row, and the audit sometimes measures the duotone icons' light fill inside its frame as if it were text."
+        ),
+        Excuse(
             type: .dynamicType, scope: .element("lifecycle-rows"), issue: catalog,
             reason: "The audit reports rows that a larger size pushes out of the 120-point scroll view, though they scale."),
         Excuse(
@@ -246,6 +261,9 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             reason: fontScaled),
         Excuse(
             type: .dynamicType, scope: .element("container-note"), issue: catalog,
+            reason: fontScaled),
+        Excuse(
+            type: .dynamicType, scope: .label("The bar's width changes with the slider"), page: "css", issue: catalog,
             reason: fontScaled),
         Excuse(
             type: .textClipped, scope: .element("uppercase-caption"), size: .standard, issue: catalog,
