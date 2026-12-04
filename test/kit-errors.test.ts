@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { error, HttpError, redirect, Redirect } from "@sveltenative/core/kit";
 
-const emDash = decodeURIComponent("%E2%80%94");
-
 const redirectMessage = (status: string): string =>
-  `Redirect status codes must be between 300 and 308 ${emDash} ${status} is invalid`;
+  `Redirect status codes must be between 300 and 308, ${status} is invalid`;
 const errorMessage = (status: string): string =>
-  `HTTP error status codes must be between 400 and 599 ${emDash} ${status} is invalid`;
+  `HTTP error status codes must be between 400 and 599, ${status} is invalid`;
 
 describe("redirect status validation", () => {
   it.each([200, 299, 309, 301.5, NaN])("rejects %s", (status) => {
