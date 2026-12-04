@@ -10,7 +10,6 @@
     "roundedrectangle": "no web equivalent for a SwiftUI shape; renders as an unknown element",
     "secondary": "a part of ios:arrangement, which has no web version; renders as an unknown element",
     "sn-bar": "no web version; renders only its children",
-    "sn-inspector": "no web version; renders only its children",
     "sn-tab-group": "no web version; renders only its children",
     "unevenroundedrectangle": "no web equivalent for a SwiftUI shape; renders as an unknown element"
   },

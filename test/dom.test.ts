@@ -242,6 +242,19 @@ describe("the web preprocess", () => {
       expect(() => compile(code ?? "", { generate })).not.toThrow();
   });
 
+  it("turns a dialog and an inspector into their web versions", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let open = $state(false);\n  let dialog: HTMLDialogElement | undefined = $state();\n</script>\n<dialog bind:open bind:this={dialog} presentation="popover" padding={8}><p>One</p></dialog><sn-inspector columnwidth={300}><p>Two</p></sn-inspector>',
+    );
+    expect(code).toContain("import SvelteNative_SnDialog from");
+    expect(code).toContain("import SvelteNative_SnInspector from");
+    expect(code).toMatch(
+      /<SvelteNative_SnDialog bind:open sn_this=\{.*\} presentation="popover" style="padding-top: 8px; /,
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
   it("passes native elements without a web version through", async () => {
     const code = await transform("<sn-gauge value={1}><p>One</p></sn-gauge>");
     expect(code).toContain("<SvelteNative_Passthrough value={1}><p>One</p>");
@@ -249,7 +262,7 @@ describe("the web preprocess", () => {
 
   it("binds bind:this on native elements to their root element", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n  const groups = [{ id: 1, rows: [{ name: "a" }] }];\n  const table: Array<{ links: Record<string, HTMLElement | undefined> }> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-inspector bind:this={tip}><p>Share</p></sn-inspector>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>\n{#each groups as { id, rows: cells }, group (id)}{#each cells as cell (cell)}<sn-link bind:this={table[group].links[cell.name]} />{/each}{/each}\n<sn-link bind:this={() => box, (value) => (box = value)} />',
+      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n  const groups = [{ id: 1, rows: [{ name: "a" }] }];\n  const table: Array<{ links: Record<string, HTMLElement | undefined> }> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-tab-group bind:this={tip}><p>Share</p></sn-tab-group>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>\n{#each groups as { id, rows: cells }, group (id)}{#each cells as cell (cell)}<sn-link bind:this={table[group].links[cell.name]} />{/each}{/each}\n<sn-link bind:this={() => box, (value) => (box = value)} />',
     );
     expect(code).toContain(
       "<SvelteNative_SnSearch sn_this={{ get: () => search, set: (sn_element) => (search = sn_element) }} bind:value={query} />",
@@ -264,7 +277,7 @@ describe("the web preprocess", () => {
       "<SvelteNative_SnLink sn_this={{ get: () => (() => box)(), set: (sn_element) => (((value) => (box = value))(sn_element)) }} />",
     );
     expect(code).toContain(
-      '<SvelteNative_Passthrough sn_tag="sn-inspector"><p>Share</p>',
+      '<SvelteNative_Passthrough sn_tag="sn-tab-group"><p>Share</p>',
     );
     expect(code).toContain(
       '<SvelteNative_SnActions sn_tag="sn-actions"><button>Archive</button>',
@@ -439,6 +452,52 @@ describe("table column widths", () => {
       { ideal: { toString: () => "1px" } },
     ])
       expect(modifierHelpers.columnWidth(width)).toBeUndefined();
+  });
+});
+
+describe("presentation options", () => {
+  it("turns detents into heights and drops the ones native drops", () => {
+    expect(
+      modifierHelpers
+        .detents(["medium", "large", { fraction: 0.25 }, { points: 300 }])
+        .map((detent) => [detent.css, detent.pixels(848)]),
+    ).toEqual([
+      ["calc((100dvh - 48px) * 0.5)", 400],
+      ["calc((100dvh - 48px) * 1)", 800],
+      ["calc((100dvh - 48px) * 0.25)", 200],
+      ["min(300px, 100dvh - 48px)", 300],
+    ]);
+    expect(modifierHelpers.detents([{ points: 2000 }])[0]?.pixels(848)).toBe(
+      800,
+    );
+  });
+
+  it("falls back to large when no detent is a whole value", () => {
+    for (const detents of [
+      undefined,
+      "medium",
+      [],
+      ["huge", { fraction: 0 }, { fraction: 1.5 }, { points: -1 }],
+      [{ points: "300px; background: red" }, { fraction: "0.5" }],
+      [{ points: Infinity }, { fraction: NaN }, null, [300]],
+    ])
+      expect(
+        modifierHelpers.detents(detents).map((detent) => detent.css),
+      ).toEqual(["calc((100dvh - 48px) * 1)"]);
+  });
+
+  it("draws a presentation background from colors, materials, and glass", () => {
+    expect(modifierHelpers.presentationBackground("clear")).toBe(
+      "background: transparent",
+    );
+    expect(modifierHelpers.presentationBackground({ glass: "regular" })).toBe(
+      modifierHelpers.presentationBackground("regularMaterial"),
+    );
+    expect(modifierHelpers.presentationBackground({ glass: "clear" })).toBe(
+      modifierHelpers.presentationBackground("ultraThinMaterial"),
+    );
+    for (const value of [undefined, "red; display: none", "url(x)", 4])
+      expect(modifierHelpers.presentationBackground(value)).toBeUndefined();
   });
 });
 

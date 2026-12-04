@@ -10,8 +10,10 @@
     EditMode,
     getStack,
     hasStack,
+    InspectorHost,
     pathOf,
     setEditMode,
+    setInspectorHost,
     setScreen,
     SplitModel,
   } from "../context.svelte.ts";
@@ -40,6 +42,8 @@
 
   const id = $props.id();
   setEditMode(new EditMode());
+  const inspectors = new InspectorHost();
+  setInspectorHost(inspectors);
   const stack = hasStack() ? getStack() : null;
   const split = stack instanceof SplitModel ? stack : null;
   let heading: HTMLHeadingElement | undefined = $state();
@@ -126,34 +130,39 @@
   in:slide={split == null}
   out:slide={split == null}
 >
-  <header class="sn-bar" hidden={isBarHidden}>
-    {#if hasBack}
-      {#if backURL != null}
-        <a
-          class="sn-back"
-          href={pathOf(backURL)}
-          data-column-back={isColumnBack ? "" : undefined}
-          onclick={back}>{@render backLabel()}</a
-        >
-      {:else}
-        <button
-          type="button"
-          class="sn-back"
-          data-column-back={isColumnBack ? "" : undefined}
-          onclick={goBack}>{@render backLabel()}</button
-        >
+  <div class="sn-screen-main">
+    <header class="sn-bar" hidden={isBarHidden}>
+      {#if hasBack}
+        {#if backURL != null}
+          <a
+            class="sn-back"
+            href={pathOf(backURL)}
+            data-column-back={isColumnBack ? "" : undefined}
+            onclick={back}>{@render backLabel()}</a
+          >
+        {:else}
+          <button
+            type="button"
+            class="sn-back"
+            data-column-back={isColumnBack ? "" : undefined}
+            onclick={goBack}>{@render backLabel()}</button
+          >
+        {/if}
       {/if}
-    {/if}
-    {#if isInline}
-      <div class="sn-inline-title">{@render titled()}</div>
-    {/if}
-  </header>
-  <div class="sn-scroll">
-    {#if !isInline && title !== ""}
-      <div class="sn-large-title">{@render titled()}</div>
-    {/if}
-    {@render children?.()}
+      {#if isInline}
+        <div class="sn-inline-title">{@render titled()}</div>
+      {/if}
+    </header>
+    <div class="sn-scroll">
+      {#if !isInline && title !== ""}
+        <div class="sn-large-title">{@render titled()}</div>
+      {/if}
+      {@render children?.()}
+    </div>
   </div>
+  {#if inspectors.current?.isColumn === true}
+    {@render inspectors.current.column()}
+  {/if}
 </section>
 
 <style>
@@ -162,11 +171,19 @@
     position: relative;
     grid-area: 1 / 1;
     display: flex;
-    flex-direction: column;
     min-block-size: 0;
     block-size: 100%;
     background: var(--sn-grouped);
     visibility: visible;
+  }
+
+  .sn-screen-main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
   }
 
   .sn-screen[data-covered] {

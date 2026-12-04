@@ -342,6 +342,7 @@ export default antfu({
     files: [
       "test/web/native.ts",
       "test/dom/dates.spec.ts",
+      "test/dom/dialogs.spec.ts",
       "test/dom/events.spec.ts",
       "test/dom/handles.spec.ts",
       "test/dom/origin.spec.ts",

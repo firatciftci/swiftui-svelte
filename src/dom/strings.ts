@@ -5,6 +5,7 @@ export const strings = {
   cancel: "Cancel",
   showSidebar: "Show Sidebar",
   hideSidebar: "Hide Sidebar",
+  sheetGrabber: "Sheet Grabber",
   noResults: "No results",
   noResultsFor: (query: string) =>
     `No results for “${query}”. Check the spelling or try a new search.`,

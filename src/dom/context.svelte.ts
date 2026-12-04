@@ -1,3 +1,4 @@
+import type { Snippet } from "svelte";
 import { createContext } from "svelte";
 import type { NativeElements } from "../elements.ts";
 import type { IconName } from "../icons/types.ts";
@@ -167,6 +168,27 @@ export function editModeOf(): EditMode {
   return hasEditMode() ? getEditMode() : new EditMode();
 }
 
+export type Inspector = {
+  readonly isColumn: boolean;
+  readonly column: Snippet;
+};
+
+export class InspectorHost {
+  current: Inspector | null = $state.raw(null);
+
+  show(inspector: Inspector): () => void {
+    this.current = inspector;
+    return () => {
+      if (this.current === inspector) this.current = null;
+    };
+  }
+}
+
+export const [getInspectorHost, setInspectorHost, hasInspectorHost] =
+  createContext<InspectorHost>();
+export const [getPresenter, setPresenter, hasPresenter] = createContext<{
+  readonly isOpen: boolean;
+}>();
 export const [getStack, setStack, hasStack] = createContext<StackModel>();
 export const [getTabs, setTabs] = createContext<TabsModel>();
 export const [getScreen, setScreen, hasScreen] = createContext<{

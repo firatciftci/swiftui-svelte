@@ -978,6 +978,57 @@ function columnWidth(value: unknown): string | undefined {
     .join("; ");
 }
 
+export type Detent = { css: string; pixels: (viewport: number) => number };
+
+const sheetGap = 48;
+
+function isPositive(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function fractionDetent(fraction: number): Detent {
+  const rounded = Math.round(fraction * 10_000) / 10_000;
+  return {
+    css: `calc((100dvh - ${px(sheetGap)}) * ${String(rounded)})`,
+    pixels: (viewport) => Math.max(viewport - sheetGap, 0) * rounded,
+  };
+}
+
+function detent(value: unknown): Detent | null {
+  if (value === "medium") return fractionDetent(0.5);
+  if (value === "large") return fractionDetent(1);
+  if (!isRecord(value)) return null;
+  const { fraction, points: height } = value;
+  if (isPositive(fraction) && fraction <= 1) return fractionDetent(fraction);
+  if (!isPositive(height)) return null;
+  return {
+    css: `min(${px(height)}, 100dvh - ${px(sheetGap)})`,
+    pixels: (viewport) => Math.min(height, Math.max(viewport - sheetGap, 0)),
+  };
+}
+
+function detents(value: unknown): Array<Detent> {
+  const items: Array<unknown> = Array.isArray(value) ? value : [];
+  const found: Array<Detent> = [];
+  for (const item of items) {
+    const parsed = detent(item);
+    if (parsed != null && found.every((other) => other.css !== parsed.css))
+      found.push(parsed);
+  }
+  return found.length === 0 ? [fractionDetent(1)] : found;
+}
+
+function presentationBackground(value: unknown): string | undefined {
+  const css = cssOf({
+    background: isRecord(value)
+      ? value.glass === "clear"
+        ? "ultraThinMaterial"
+        : "regularMaterial"
+      : value,
+  });
+  return css === "" ? undefined : css;
+}
+
 function ownStyle(props: unknown, fallback: unknown): unknown {
   return isRecord(props) && Object.hasOwn(props, "style")
     ? props.style
@@ -1177,6 +1228,10 @@ export default {
   tabindex,
   disabled,
   columnWidth,
+  points,
+  detent,
+  detents,
+  presentationBackground,
   iconPaint,
   strokeWidth,
 };
