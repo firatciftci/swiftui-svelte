@@ -189,6 +189,10 @@ export default antfu({
     rules: { "no-restricted-imports": "off" },
   },
   {
+    files: ["test/ios-test-results.test.ts"],
+    rules: { "no-restricted-imports": "off" },
+  },
+  {
     files: [
       "test/jsc/run.ts",
       "test/timings/js.spec.ts",

@@ -1,0 +1,95 @@
+{
+  "devices": [
+    {
+      "architecture": "arm64",
+      "deviceId": "3E560A0E-BFE4-4EEB-BD1D-720B07459D93",
+      "deviceName": "sn-bench-exit",
+      "modelName": "iPhone 18 Pro",
+      "osBuildNumber": "24B8117",
+      "osVersion": "27.2",
+      "platform": "iOS Simulator"
+    }
+  ],
+  "testNodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "duration": "15s",
+                  "durationInSeconds": 15.389461040496826,
+                  "name": "testForms1ShowsEveryErrorOnAnEmptySubmit()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms1ShowsEveryErrorOnAnEmptySubmit()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms1ShowsEveryErrorOnAnEmptySubmit",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "17s",
+                  "durationInSeconds": 17.617885947227478,
+                  "name": "testForms2ChecksTheEmailFormat()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms2ChecksTheEmailFormat()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms2ChecksTheEmailFormat",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "14s",
+                  "durationInSeconds": 14.050073027610779,
+                  "name": "testForms3ChecksThePasswordLength()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms3ChecksThePasswordLength()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms3ChecksThePasswordLength",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "23s",
+                  "durationInSeconds": 23.319549083709717,
+                  "name": "testForms4CompletesASignUp()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms4CompletesASignUp()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms4CompletesASignUp",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "28s",
+                  "durationInSeconds": 28.120779037475586,
+                  "name": "testForms5KeepsValuesWhenEditing()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms5KeepsValuesWhenEditing()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms5KeepsValuesWhenEditing",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "10s",
+                  "durationInSeconds": 10.721012949943542,
+                  "name": "testForms6ShowsTheDefaults()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms6ShowsTheDefaults()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms6ShowsTheDefaults",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                }
+              ],
+              "name": "FormsAcceptanceTests",
+              "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests",
+              "nodeType": "Test Suite",
+              "result": "Passed"
+            }
+          ],
+          "name": "BenchUITests",
+          "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests",
+          "nodeType": "UI test bundle",
+          "result": "Passed"
+        }
+      ],
+      "name": "BenchUITests",
+      "nodeType": "Test Plan",
+      "result": "Passed"
+    }
+  ],
+  "testPlanConfigurations": [
+    { "configurationId": "1", "configurationName": "Test Scheme Action" }
+  ]
+}

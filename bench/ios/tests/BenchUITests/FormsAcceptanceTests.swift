@@ -21,7 +21,7 @@ final class FormsAcceptanceTests: BenchTestCase {
         type("1234567", into: "forms.password")
         tap("forms.submit")
         expectElement("forms.password.error")
-        type("8", into: "forms.password")
+        type("12345678", into: "forms.password")
         expectAbsent("forms.password.error")
     }
 

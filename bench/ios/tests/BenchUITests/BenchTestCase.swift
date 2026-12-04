@@ -83,7 +83,13 @@ class BenchTestCase: XCTestCase {
     func type(_ text: String, into identifier: String, file: StaticString = #filePath, line: UInt = #line) {
         let field = expectElement(identifier, file: file, line: line)
         field.tap()
+        if field.elementType == .secureTextField { dismissStrongPassword() }
         field.typeText(text)
+    }
+
+    private func dismissStrongPassword() {
+        guard app.buttons["GenerateStrongPasswordButton"].waitForExistence(timeout: 2) else { return }
+        app.buttons["xmark"].tap()
     }
 
     func replaceText(in identifier: String, with text: String, file: StaticString = #filePath, line: UInt = #line) {

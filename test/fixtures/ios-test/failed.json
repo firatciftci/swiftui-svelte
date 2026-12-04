@@ -1,0 +1,105 @@
+{
+  "devices": [
+    {
+      "architecture": "arm64",
+      "deviceId": "3E560A0E-BFE4-4EEB-BD1D-720B07459D93",
+      "deviceName": "sn-bench-exit",
+      "modelName": "iPhone 18 Pro",
+      "osBuildNumber": "24B8117",
+      "osVersion": "27.2",
+      "platform": "iOS Simulator"
+    }
+  ],
+  "testNodes": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "duration": "14s",
+                  "durationInSeconds": 14.255947947502136,
+                  "name": "testForms1ShowsEveryErrorOnAnEmptySubmit()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms1ShowsEveryErrorOnAnEmptySubmit()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms1ShowsEveryErrorOnAnEmptySubmit",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "14s",
+                  "durationInSeconds": 14.078854084014893,
+                  "name": "testForms2ChecksTheEmailFormat()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms2ChecksTheEmailFormat()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms2ChecksTheEmailFormat",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "12s",
+                  "durationInSeconds": 12.94564700126648,
+                  "name": "testForms3ChecksThePasswordLength()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms3ChecksThePasswordLength()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms3ChecksThePasswordLength",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "22s",
+                  "durationInSeconds": 22.994862914085388,
+                  "name": "testForms4CompletesASignUp()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms4CompletesASignUp()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms4CompletesASignUp",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "duration": "28s",
+                  "durationInSeconds": 28.12564206123352,
+                  "name": "testForms5KeepsValuesWhenEditing()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms5KeepsValuesWhenEditing()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms5KeepsValuesWhenEditing",
+                  "nodeType": "Test Case",
+                  "result": "Passed"
+                },
+                {
+                  "children": [
+                    {
+                      "name": "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\") - forms.summary should have label \"Plan: Free. Newsletter: offX.\", but it reads \"Plan: Free. Newsletter: off.\"",
+                      "nodeType": "Failure Message",
+                      "sourceLocation": {
+                        "filePath": "/Users/firatciftci/Developer/misc/sn-bench-exit/bench/ios/tests/BenchUITests/FormsAcceptanceTests.swift",
+                        "lineNumber": 53
+                      }
+                    }
+                  ],
+                  "duration": "16s",
+                  "durationInSeconds": 16.337234020233154,
+                  "name": "testForms6ShowsTheDefaults()",
+                  "nodeIdentifier": "FormsAcceptanceTests/testForms6ShowsTheDefaults()",
+                  "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests/testForms6ShowsTheDefaults",
+                  "nodeType": "Test Case",
+                  "result": "Failed"
+                }
+              ],
+              "name": "FormsAcceptanceTests",
+              "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests/FormsAcceptanceTests",
+              "nodeType": "Test Suite",
+              "result": "Failed"
+            }
+          ],
+          "name": "BenchUITests",
+          "nodeIdentifierURL": "test://com.apple.xcode/BenchTests/BenchUITests",
+          "nodeType": "UI test bundle",
+          "result": "Failed"
+        }
+      ],
+      "name": "BenchUITests",
+      "nodeType": "Test Plan",
+      "result": "Failed"
+    }
+  ],
+  "testPlanConfigurations": [
+    { "configurationId": "1", "configurationName": "Test Scheme Action" }
+  ]
+}

@@ -74,6 +74,7 @@
         <vstack alignment="leading" spacing={4}>
           <input
             type="password"
+            autocomplete="new-password"
             testid="forms.password"
             placeholder="Password"
             bind:value={password}

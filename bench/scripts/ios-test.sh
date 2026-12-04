@@ -20,9 +20,24 @@ xcodebuild build -quiet \
 
 xcrun simctl install "$udid" "$derived/host/Build/Products/Debug-iphonesimulator/BenchHost.app"
 
+result="$derived/tests.xcresult"
+rm -rf "$result"
+
+status=0
 TEST_RUNNER_BENCH_BUNDLE_ID="$bundle_id" xcodebuild test \
   -project "$root/bench/ios/tests/BenchTests.xcodeproj" \
   -scheme BenchUITests \
   -destination "id=$udid" \
   -derivedDataPath "$derived/tests" \
-  -only-testing:"BenchUITests/$(echo "$app" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')AcceptanceTests"
+  -resultBundlePath "$result" \
+  -only-testing:"BenchUITests/$(echo "$app" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')AcceptanceTests" || status=$?
+
+if [ ! -d "$result" ]; then
+  echo "xcodebuild exited with $status and wrote no result bundle." >&2
+  exit 1
+fi
+
+xcrun xcresulttool get test-results tests --path "$result" > "$derived/tests.json"
+node "$root/bench/scripts/ios-test-results.ts" "$derived/tests.json" || status=1
+
+exit "$status"
