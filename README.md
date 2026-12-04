@@ -1,6 +1,14 @@
-# Svelte Native
+<div align="center">
 
-Svelte Native builds native apps from Svelte components, which render as each platform's own views, starting with SwiftUI on iOS and iPadOS. The project is pre-release, and since the API changes often, there are no user guides yet; the user documentation will return at 1.0.
+<a href="https://sveltenative.dev"><img src=".github/assets/logo.svg" width="96" height="118" alt="Svelte Native logo"></a>
+
+<h1>Svelte Native</h1>
+
+<p><strong>Native development for the rest of us</strong></p>
+
+</div>
+
+Svelte Native builds native apps from Svelte components, which render as each platform's own views. The project is pre-release, and since the API changes often, there are no user guides yet; the user documentation will return at 1.0.
 
 ## Development
 
