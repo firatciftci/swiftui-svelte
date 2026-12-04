@@ -187,7 +187,12 @@
     <p>On the big screen</p>
   </ios:scene-accessory>
 </vstack>
-<vstack testid="total" bind:a11yfocused={isTotalFocused}>
+<vstack
+  testid="total"
+  ios:accessibility-focused={isTotalFocused}
+  onaccessibilityfocusedchange={({ detail: focused }) =>
+    (isTotalFocused = focused)}
+>
   <p>Total</p>
 </vstack>
 <button testid="read-total" onclick={() => (isTotalFocused = true)}>Read</button

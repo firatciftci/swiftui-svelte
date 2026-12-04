@@ -1792,6 +1792,14 @@
       "attributes": []
     },
     {
+      "name": "sn-actions",
+      "description": {
+        "kind": "markdown",
+        "value": "Custom actions for the element that contains it, which VoiceOver lists in its Actions rotor. Each `button` inside is one action, named by its `aria-label` or its text, and picking it runs the button's `onclick` (nothing inside is drawn, and the web doesn't show it)."
+      },
+      "attributes": []
+    },
+    {
       "name": "ios:scene-accessory",
       "description": {
         "kind": "markdown",
@@ -10275,126 +10283,6 @@
   ],
   "globalAttributes": [
     {
-      "name": "a11yactions",
-      "description": {
-        "kind": "markdown",
-        "value": "The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name."
-      }
-    },
-    {
-      "name": "a11ychildren",
-      "description": {
-        "kind": "markdown",
-        "value": "How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label."
-      },
-      "values": [
-        { "name": "combine" },
-        { "name": "contain" },
-        { "name": "ignore" }
-      ]
-    },
-    {
-      "name": "a11yfocused",
-      "description": {
-        "kind": "markdown",
-        "value": "Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search."
-      }
-    },
-    {
-      "name": "a11yinputlabels",
-      "description": {
-        "kind": "markdown",
-        "value": "The names that Voice Control accepts for the element, in addition to its label."
-      }
-    },
-    {
-      "name": "a11ylinkedgroup",
-      "description": {
-        "kind": "markdown",
-        "value": "Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen."
-      }
-    },
-    {
-      "name": "a11yremovetraits",
-      "description": {
-        "kind": "markdown",
-        "value": "Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes."
-      },
-      "values": [
-        { "name": "link" },
-        { "name": "button" },
-        { "name": "staticText" },
-        { "name": "summaryElement" },
-        { "name": "updatesFrequently" },
-        { "name": "playsSound" },
-        { "name": "startsMediaSession" },
-        { "name": "keyboardKey" },
-        { "name": "allowsDirectInteraction" },
-        { "name": "causesPageTurn" },
-        { "name": "header" },
-        { "name": "image" },
-        { "name": "selected" },
-        { "name": "modal" },
-        { "name": "toggle" },
-        { "name": "searchField" },
-        { "name": "link" },
-        { "name": "button" },
-        { "name": "staticText" },
-        { "name": "summaryElement" },
-        { "name": "updatesFrequently" },
-        { "name": "playsSound" },
-        { "name": "startsMediaSession" },
-        { "name": "keyboardKey" },
-        { "name": "allowsDirectInteraction" },
-        { "name": "causesPageTurn" },
-        { "name": "header" },
-        { "name": "image" },
-        { "name": "selected" },
-        { "name": "modal" },
-        { "name": "toggle" },
-        { "name": "searchField" }
-      ]
-    },
-    {
-      "name": "a11yrotor",
-      "description": {
-        "kind": "markdown",
-        "value": "The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element."
-      }
-    },
-    {
-      "name": "a11yrotors",
-      "description": {
-        "kind": "markdown",
-        "value": "The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name."
-      }
-    },
-    {
-      "name": "a11ytraits",
-      "description": {
-        "kind": "markdown",
-        "value": "Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`."
-      },
-      "values": [
-        { "name": "staticText" },
-        { "name": "summaryElement" },
-        { "name": "updatesFrequently" },
-        { "name": "playsSound" },
-        { "name": "startsMediaSession" },
-        { "name": "keyboardKey" },
-        { "name": "allowsDirectInteraction" },
-        { "name": "causesPageTurn" },
-        { "name": "staticText" },
-        { "name": "summaryElement" },
-        { "name": "updatesFrequently" },
-        { "name": "playsSound" },
-        { "name": "startsMediaSession" },
-        { "name": "keyboardKey" },
-        { "name": "allowsDirectInteraction" },
-        { "name": "causesPageTurn" }
-      ]
-    },
-    {
       "name": "alignmentguide",
       "description": {
         "kind": "markdown",
@@ -10461,7 +10349,7 @@
       "name": "aria-label",
       "description": {
         "kind": "markdown",
-        "value": "The label that VoiceOver reads for the element, in place of its own label."
+        "value": "The label that VoiceOver reads for the element in place of its own label, which on a box or stack without a `role` also groups the children under that label."
       }
     },
     {
@@ -11117,6 +11005,59 @@
       ]
     },
     {
+      "name": "ios:accessibility-focused",
+      "description": {
+        "kind": "markdown",
+        "value": "Whether VoiceOver focus is on the element, which you can move there by setting this to `true`, for example to the first result after a search."
+      }
+    },
+    {
+      "name": "ios:input-labels",
+      "description": {
+        "kind": "markdown",
+        "value": "The names that Voice Control accepts for the element, in addition to its label."
+      }
+    },
+    {
+      "name": "ios:linked-group",
+      "description": {
+        "kind": "markdown",
+        "value": "Links this element with the other elements that have the same value, so that VoiceOver users can move between them even when they sit apart on screen."
+      }
+    },
+    {
+      "name": "ios:rotor",
+      "description": {
+        "kind": "markdown",
+        "value": "The custom VoiceOver rotors this element appears in, which VoiceOver offers on the screen that holds its elements, listing them in order, each read by its `aria-label` or its text."
+      }
+    },
+    {
+      "name": "ios:traits",
+      "description": {
+        "kind": "markdown",
+        "value": "Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`."
+      },
+      "values": [
+        { "name": "staticText" },
+        { "name": "summaryElement" },
+        { "name": "updatesFrequently" },
+        { "name": "playsSound" },
+        { "name": "startsMediaSession" },
+        { "name": "keyboardKey" },
+        { "name": "allowsDirectInteraction" },
+        { "name": "causesPageTurn" },
+        { "name": "staticText" },
+        { "name": "summaryElement" },
+        { "name": "updatesFrequently" },
+        { "name": "playsSound" },
+        { "name": "startsMediaSession" },
+        { "name": "keyboardKey" },
+        { "name": "allowsDirectInteraction" },
+        { "name": "causesPageTurn" }
+      ]
+    },
+    {
       "name": "italic",
       "description": {
         "kind": "markdown",
@@ -11262,13 +11203,6 @@
       }
     },
     {
-      "name": "ona11yaction",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name."
-      }
-    },
-    {
       "name": "ona11yactivate",
       "description": {
         "kind": "markdown",
@@ -11283,17 +11217,17 @@
       }
     },
     {
-      "name": "ona11yfocusedchange",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now."
-      }
-    },
-    {
       "name": "ona11ymagictap",
       "description": {
         "kind": "markdown",
         "value": "Runs when the VoiceOver magic tap gesture is used on the element."
+      }
+    },
+    {
+      "name": "onaccessibilityfocusedchange",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now."
       }
     },
     {
@@ -11596,7 +11530,7 @@
       "name": "role",
       "description": {
         "kind": "markdown",
-        "value": "What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, or `slider`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`."
+        "value": "What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, `slider`, or `group`. A role replaces the traits that the element has by default, such as an icon's image trait. On a box or stack, `group`, `button`, `link`, `checkbox`, and `switch` merge the children into one element that reads their labels together, and `img` reads only the element's `aria-label`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`."
       },
       "values": [
         { "name": "link" },
@@ -11606,7 +11540,8 @@
         { "name": "img" },
         { "name": "searchbox" },
         { "name": "slider" },
-        { "name": "switch" }
+        { "name": "switch" },
+        { "name": "group" }
       ]
     },
     {
@@ -11820,7 +11755,7 @@
       "name": "testid",
       "description": {
         "kind": "markdown",
-        "value": "The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`."
+        "value": "The accessibility identifier for UI tests, which also applies to the children of a box or stack, unless an `aria-label` or a `role` groups them."
       }
     },
     {

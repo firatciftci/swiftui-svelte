@@ -290,7 +290,7 @@ describe("features that work", () => {
     ]);
     expect(
       parseHtml(
-        '<p zindex="9" position="absolute" offset="1" overlay="x" a11yrotor="y" animation="z" padding="4" class="c" title="t" aria-label="l" data-k="v">x</p>',
+        '<p zindex="9" position="absolute" offset="1" overlay="x" ios:rotor="y" animation="z" padding="4" class="c" title="t" aria-label="l" data-k="v">x</p>',
       ),
     ).toEqual([
       {

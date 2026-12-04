@@ -27,7 +27,7 @@ const files = readdirSync(directory)
     text: readFileSync(path.join(directory, file), "utf8"),
   }));
 const swift = files.map(({ text }) => text).join("\n");
-const quoted = new Set(captures(swift, /"([a-z][\w-]*)"/gi));
+const quoted = new Set(captures(swift, /"([a-z][\w:-]*)"/gi));
 const typed = new Set([
   ...modifiers,
   ...Object.values(elements).flat(),
@@ -36,6 +36,7 @@ const typed = new Set([
 const resolvedInJavaScript = new Set([
   "android",
   "class",
+  "dialog ontoggle",
   "ios",
   "option icon",
   "sn-empty icon",
@@ -48,7 +49,6 @@ const resolvedInJavaScript = new Set([
 const readInJavaScript = new Set(["href", "data-sveltekit-replacestate"]);
 const readByTheParent = new Set(["completion", "id", "positionanchor", "slot"]);
 const readByStateFeedback = new Set(["pressed", "hovered"]);
-const dispatchedPerAction = new Set(["ona11yaction"]);
 const dispatchedByTheStore = new Set(["onintroend", "onoutroend"]);
 const dispatchedInJavaScript = new Set(["onfocusin", "onfocusout"]);
 const bubbledToForms = new Set(["oninput", "onchange"]);
@@ -181,7 +181,7 @@ function between(start: string, end: string): Set<string> {
     modifierSet.indexOf(start),
     modifierSet.indexOf(end),
   );
-  return new Set(captures(section, /"([a-z\d-]+)"/g));
+  return new Set(captures(section, /"([a-z\d:-]+)"/g));
 }
 
 const groupedAttributes = between("byAttribute", "byEvent");
@@ -252,7 +252,7 @@ describe("the element schema and the Swift host", () => {
     const untyped = new Set<string>();
     for (const { file, text } of files) {
       if (htmlAndSvgReaders.has(file)) continue;
-      for (const name of captures(text, /attributes\[\s*"([\w-]+)"\s*\]/g)) {
+      for (const name of captures(text, /attributes\[\s*"([\w:-]+)"\s*\]/g)) {
         if (
           !typed.has(name) &&
           !internal.has(name) &&
@@ -269,7 +269,6 @@ describe("the element schema and the Swift host", () => {
     const ungrouped = [...modifiers].filter((name) =>
       name.startsWith("on")
         ? !groupedEvents.has(hostEvents[name.slice(2)] ?? name.slice(2)) &&
-          !dispatchedPerAction.has(name) &&
           !dispatchedByTheStore.has(name)
         : !groupedAttributes.has(name) &&
           !resolvedInJavaScript.has(name) &&

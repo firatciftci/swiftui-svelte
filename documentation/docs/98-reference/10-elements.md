@@ -10,7 +10,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 
 - [Navigation](#Navigation): [`sn-stack`](#Navigation-sn-stack), [`sn-link`](#Navigation-sn-link), [`sn-screen`](#Navigation-sn-screen), [`sn-split`](#Navigation-sn-split), [`sn-tabs`](#Navigation-sn-tabs), [`sn-tab`](#Navigation-sn-tab), [`sn-tab-group`](#Navigation-sn-tab-group), [`ios:tab-accessory`](#Navigation-ios:tab-accessory), [`ios:sidebar-bottom-bar`](#Navigation-ios:sidebar-bottom-bar)
 - [Toolbars and search](#Toolbars-and-search): [`sn-toolbar`](#Toolbars-and-search-sn-toolbar), [`sn-toolbar-spacer`](#Toolbars-and-search-sn-toolbar-spacer), [`sn-search`](#Toolbars-and-search-sn-search)
-- [Presentations](#Presentations): [`dialog`](#Presentations-dialog), [`sn-inspector`](#Presentations-sn-inspector), [`sn-context-menu`](#Presentations-sn-context-menu), [`sn-drag-image`](#Presentations-sn-drag-image), [`ios:scene-accessory`](#Presentations-ios:scene-accessory)
+- [Presentations](#Presentations): [`dialog`](#Presentations-dialog), [`sn-inspector`](#Presentations-sn-inspector), [`sn-context-menu`](#Presentations-sn-context-menu), [`sn-drag-image`](#Presentations-sn-drag-image), [`sn-actions`](#Presentations-sn-actions), [`ios:scene-accessory`](#Presentations-ios:scene-accessory)
 - [Stacks and grids](#Stacks-and-grids): [`div`](#Stacks-and-grids-div), [`vstack`](#Stacks-and-grids-vstack), [`hstack`](#Stacks-and-grids-hstack), [`hr`](html-and-svg#hr), [`safeareabar`](#Stacks-and-grids-safeareabar), [`safeareainset`](#Stacks-and-grids-safeareainset), [`ios:arrangement`](#Stacks-and-grids-ios:arrangement), [`primary`](#Stacks-and-grids-primary), [`secondary`](#Stacks-and-grids-secondary)
 - [Lists and forms](#Lists-and-forms): [`sn-list`](#Lists-and-forms-sn-list), [`sn-table`](#Lists-and-forms-sn-table), [`sn-table-column`](#Lists-and-forms-sn-table-column), [`sn-table-row`](#Lists-and-forms-sn-table-row), [`sn-edit-button`](#Lists-and-forms-sn-edit-button), [`sn-section`](#Lists-and-forms-sn-section), [`sn-swipe-actions`](#Lists-and-forms-sn-swipe-actions), [`sn-section-actions`](#Lists-and-forms-sn-section-actions), [`form`](#Lists-and-forms-form), [`fieldset`](#Lists-and-forms-fieldset), [`details`](#Lists-and-forms-details), [`label`](#Lists-and-forms-label), [`sn-control-group`](#Lists-and-forms-sn-control-group)
 - [Text and images](#Text-and-images): [`p`](html-and-svg#p), [`time`](#Text-and-images-time), [`sn-timeline`](#Text-and-images-sn-timeline), [`sn-icon`](#Text-and-images-sn-icon), [`sn-label`](#Text-and-images-sn-label), [`img`](html-and-svg#img), [`iframe`](#Text-and-images-iframe), [`sn-empty`](#Text-and-images-sn-empty)
@@ -794,7 +794,7 @@ This element doesn't take modifiers.
 <vstack spacing={16} padding alignment="leading">
   <hstack
     testid="ticket"
-    a11ychildren="combine"
+    role="group"
     spacing={8}
     padding
     background="orange"
@@ -826,6 +826,44 @@ This element doesn't take modifiers.
   >
     <p testid="board-status">{moved}</p>
   </vstack>
+</vstack>
+```
+
+### `sn-actions`
+
+Custom actions for the element that contains it, which VoiceOver lists in its Actions rotor. Each `button` inside is one action, named by its `aria-label` or its text, and picking it runs the button's `onclick` (nothing inside is drawn, and the web doesn't show it).
+
+This element has no attributes of its own.
+
+This element doesn't take modifiers.
+
+```svelte
+<script lang="ts">
+  let status = $state("Unread");
+</script>
+
+<vstack spacing={16} padding alignment="leading">
+  <hstack
+    testid="message"
+    role="group"
+    spacing={12}
+    padding
+    background="secondarySystemBackground"
+    radius={12}
+  >
+    <sn-icon name="sf:envelope" />
+    <vstack alignment="leading">
+      <p weight="semibold">Weekly report</p>
+      <p color="secondary">{status}</p>
+    </vstack>
+    <sn-actions>
+      <button onclick={() => (status = "Read")}>Mark as read</button>
+      <button onclick={() => (status = "Archived")}>Archive</button>
+    </sn-actions>
+  </hstack>
+  <p color="secondary">
+    To pick an action, turn on VoiceOver and swipe up or down on the message.
+  </p>
 </vstack>
 ```
 

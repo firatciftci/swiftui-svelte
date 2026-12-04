@@ -19,15 +19,7 @@ enum Accessibility {
 
     private static func trait(_ name: String) -> AccessibilityTraits? {
         switch name {
-        case "button": .isButton
-        case "header": .isHeader
-        case "link": .isLink
-        case "image": .isImage
-        case "selected": .isSelected
-        case "modal": .isModal
-        case "toggle": .isToggle
         case "staticText": .isStaticText
-        case "searchField": .isSearchField
         case "summaryElement": .isSummaryElement
         case "updatesFrequently": .updatesFrequently
         case "playsSound": .playsSound
@@ -40,7 +32,7 @@ enum Accessibility {
     }
 
     static func traits(of attributes: [String: JSONValue]) -> AccessibilityTraits {
-        var union = traits(attributes["a11ytraits"]) ?? []
+        var union = traits(attributes["ios:traits"]) ?? []
         if let trait = attributes["role"]?.string.flatMap(role) { union.formUnion(trait) }
         if attributes["aria-pressed"] != nil || attributes["aria-checked"] != nil { union.formUnion(.isToggle) }
         for name in ["aria-selected", "aria-pressed", "aria-checked"] where attributes[name]?.string == "true" {
@@ -48,6 +40,28 @@ enum Accessibility {
         }
         if attributes["aria-modal"]?.string == "true" { union.formUnion(.isModal) }
         return union
+    }
+
+    private static let roleTraits: AccessibilityTraits = [
+        .isButton, .isLink, .isImage, .isHeader, .isSearchField, .isToggle, .isStaticText,
+    ]
+    private static let roles: Set<String> = ["button", "link", "img", "heading", "searchbox", "switch", "checkbox", "slider", "group"]
+    private static let groupingRoles: Set<String> = ["group", "button", "link", "checkbox", "switch"]
+    private static let containers = BoxElement.names.union(["vstack", "hstack"])
+
+    static func replacedTraits(of attributes: [String: JSONValue]) -> AccessibilityTraits {
+        guard let role = attributes["role"]?.string, roles.contains(role) else { return [] }
+        return roleTraits.subtracting(traits(of: attributes))
+    }
+
+    static func children(of node: Node) -> AccessibilityChildBehavior? {
+        guard containers.contains(node.name) else { return nil }
+        switch node.attributes["role"]?.string {
+        case let role? where groupingRoles.contains(role): return .combine
+        case "img": return .ignore
+        case nil: return node.attributes["aria-label"] != nil ? .contain : nil
+        default: return nil
+        }
     }
 
     static func arrow(_ direction: AccessibilityAdjustmentDirection) -> JSONValue {
@@ -78,15 +92,6 @@ enum Accessibility {
         return Array(repeating: event, count: min(abs(steps), 1000))
     }
 
-    static func children(_ name: String?) -> AccessibilityChildBehavior? {
-        switch name {
-        case "combine": .combine
-        case "contain": .contain
-        case "ignore": .ignore
-        default: nil
-        }
-    }
-
     static func announce(_ message: String?, priority: String?) {
         guard let message, !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         var text = AttributedString(message)
@@ -110,15 +115,21 @@ enum Accessibility {
         return Whitespace.normal.collapsed(label).trimmingCharacters(in: .whitespaces)
     }
 
-    static func rotorEntries(_ name: String, in node: Node) -> Array<RotorEntry> {
-        var entries: Array<RotorEntry> = []
-        for child in node.children where child.kind == .element {
-            if names(child.attributes["a11yrotor"]).contains(name) {
-                entries.append(RotorEntry(id: child.id, label: child.attributes["aria-label"]?.string ?? label(of: child)))
+    static func rotorEntries(of node: Node) -> Array<RotorEntry> {
+        let label = node.attributes["aria-label"]?.string ?? label(of: node)
+        return names(node.attributes["ios:rotor"]).map { RotorEntry(id: node.id, rotor: $0, label: label) }
+    }
+
+    static func rotors(_ entries: Array<RotorEntry>) -> Array<(name: String, entries: Array<RotorEntry>)> {
+        var rotors: Array<(name: String, entries: Array<RotorEntry>)> = []
+        for entry in entries {
+            if let index = rotors.firstIndex(where: { $0.name == entry.rotor }) {
+                if !rotors[index].entries.contains(entry) { rotors[index].entries.append(entry) }
+            } else {
+                rotors.append((entry.rotor, [entry]))
             }
-            entries += rotorEntries(name, in: child)
         }
-        return entries
+        return rotors
     }
 
     static func heading(of attributes: [String: JSONValue]) -> AccessibilityHeadingLevel? {
@@ -137,14 +148,36 @@ enum Accessibility {
 
 struct RotorEntry: Equatable, Identifiable {
     let id: Int
+    let rotor: String
     let label: String
+}
+
+struct RotorEntries: PreferenceKey {
+    static let defaultValue: Array<RotorEntry> = []
+
+    static func reduce(value: inout Array<RotorEntry>, nextValue: () -> Array<RotorEntry>) {
+        value += nextValue()
+    }
+}
+
+struct RotorHost: ViewModifier {
+    @State private var entries: Array<RotorEntry> = []
+    @Environment(\.transitionNamespace) private var namespace
+
+    func body(content: Content) -> some View {
+        let rotors = Accessibility.rotors(entries)
+        content
+            .onPreferenceChange(RotorEntries.self) { entries = $0 }
+            .transformPreference(RotorEntries.self) { $0 = [] }
+            .modifier(Rotors(rotors: ArraySlice(rotors), namespace: namespace))
+    }
 }
 
 enum Accessible {
     static func applied(to content: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
         let attributes = node.attributes
         var view = content
-        if let children = Accessibility.children(attributes["a11ychildren"]?.string) {
+        if let children = Accessibility.children(of: node) {
             view = view.accessibilityElement(children: children)
         }
         if modifiers.contains(.acted), attributes["role"]?.string == "slider" {
@@ -172,31 +205,29 @@ private struct AccessibleNavigation: ViewModifier {
     @Environment(\.transitionNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        let attributes = node.attributes
-        let isEntry = !Accessibility.names(attributes["a11yrotor"]).isEmpty
+        let entries = Accessibility.rotorEntries(of: node)
         content
-            .ifLet(isEntry ? namespace : nil) { $0.accessibilityRotorEntry(id: node.id, in: $1) }
-            .ifLet(namespace.flatMap { namespace in attributes["a11ylinkedgroup"]?.string.map { ($0, namespace) } }) {
+            .ifLet(entries.isEmpty ? nil : namespace) { $0.accessibilityRotorEntry(id: node.id, in: $1) }
+            .ifLet(namespace.flatMap { namespace in node.attributes["ios:linked-group"]?.string.map { ($0, namespace) } }) {
                 $0.accessibilityLinkedGroup(id: $1.0, in: $1.1)
             }
-            .modifier(Rotors(node: node, names: ArraySlice(Accessibility.names(attributes["a11yrotors"])), namespace: namespace))
+            .preference(key: RotorEntries.self, value: entries)
     }
 }
 
 private struct Rotors: ViewModifier {
-    let node: Node
-    let names: ArraySlice<String>
+    let rotors: ArraySlice<(name: String, entries: Array<RotorEntry>)>
     let namespace: Namespace.ID?
 
     func body(content: Content) -> some View {
-        if let name = names.first, let namespace {
+        if let rotor = rotors.first, let namespace {
             content
-                .accessibilityRotor(Text(name)) {
-                    ForEach(Accessibility.rotorEntries(name, in: node)) { entry in
+                .accessibilityRotor(Text(rotor.name)) {
+                    ForEach(rotor.entries) { entry in
                         AccessibilityRotorEntry(Text(entry.label), id: entry.id, in: namespace)
                     }
                 }
-                .modifier(Self(node: node, names: names.dropFirst(), namespace: namespace))
+                .modifier(Self(rotors: rotors.dropFirst(), namespace: namespace))
         } else {
             content
         }
@@ -211,12 +242,14 @@ struct AccessibilityFocus: ViewModifier {
     func body(content: Content) -> some View {
         content
             .accessibilityFocused($isFocused)
-            .onChange(of: node.attributes["a11yfocused"], initial: true) { _, value in
+            .onChange(of: node.attributes["ios:accessibility-focused"], initial: true) { _, value in
                 guard case let .bool(focused) = value, focused != isFocused else { return }
                 DispatchQueue.main.async { isFocused = focused }
             }
             .onChange(of: isFocused) { _, focused in
-                if node.listens(to: "a11yfocusedchange") { runtime.dispatch(node.id, "a11yfocusedchange", .bool(focused)) }
+                if node.listens(to: "accessibilityfocusedchange") {
+                    runtime.dispatch(node.id, "accessibilityfocusedchange", .bool(focused))
+                }
             }
     }
 }
@@ -225,7 +258,7 @@ private struct AccessibleDescription: ViewModifier {
     let attributes: [String: JSONValue]
 
     func body(content: Content) -> some View {
-        let inputLabels = Accessibility.names(attributes["a11yinputlabels"])
+        let inputLabels = Accessibility.names(attributes["ios:input-labels"])
         let label = attributes["aria-label"]?.string
         let value = attributes["aria-valuetext"]?.string ?? attributes["aria-valuenow"]?.number?.formatted()
         let hint = attributes["aria-description"]?.string
@@ -235,7 +268,7 @@ private struct AccessibleDescription: ViewModifier {
             .accessibilityHint(Text(hint ?? ""), isEnabled: hint != nil)
             .accessibilityInputLabels(inputLabels.map { Text($0) }, isEnabled: !inputLabels.isEmpty)
             .accessibilityAddTraits(Accessibility.traits(of: attributes))
-            .accessibilityRemoveTraits(Accessibility.traits(attributes["a11yremovetraits"]) ?? [])
+            .accessibilityRemoveTraits(Accessibility.replacedTraits(of: attributes))
             .accessibilityHeading(Accessibility.heading(of: attributes) ?? .unspecified)
             .accessibilitySortPriority(attributes["a11ysortpriority"]?.number ?? 0)
     }
@@ -247,11 +280,13 @@ private struct AccessibleActions: ViewModifier {
 
     func body(content: Content) -> some View {
         let id = node.id
-        let names = Accessibility.names(node.attributes["a11yactions"])
+        let actions = (node.attachment("sn-actions")?.renderedChildren ?? []).filter { $0.name == "button" }
         content
             .accessibilityActions {
-                ForEach(names, id: \.self) { name in
-                    Button(name) { runtime.dispatch(id, "a11yaction", .string(name)) }
+                ForEach(actions) { action in
+                    Button(action.attributes["aria-label"]?.string ?? Accessibility.label(of: action)) {
+                        runtime.dispatch(action.id, "click")
+                    }
                 }
             }
             .ifLet(node.listens(to: "a11yactivate") ? id : nil) { view, id in

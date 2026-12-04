@@ -486,7 +486,8 @@ function isInteractiveDrawing(element: ElementNode): boolean {
   const listeners = element.listeners ?? [];
   for (const listener of listeners)
     if (interactiveEvents.has(listener.type)) return true;
-  if (effective(element, "a11yactions") != null) return true;
+  for (let child = element.first; child != null; child = child.next)
+    if (child.kind === "element" && child.name === "sn-actions") return true;
   const role = effective(element, "role");
   return typeof role === "string" && interactiveRoles.has(role);
 }
@@ -893,8 +894,8 @@ const dispatchers = new Set([
 const observedEvents = new Set([
   "a11yactivate",
   "a11yescape",
-  "a11yfocusedchange",
   "a11ymagictap",
+  "accessibilityfocusedchange",
   "blur",
   "delete",
   "drop",
@@ -1953,11 +1954,10 @@ const textTypes = new Set([
   "number",
 ]);
 const payloadEvents = new Set([
-  "a11yaction",
   "a11yactivate",
   "a11yescape",
-  "a11yfocusedchange",
   "a11ymagictap",
+  "accessibilityfocusedchange",
   "focuschange",
   "introend",
   "outroend",

@@ -22,7 +22,11 @@
   ona11ymagictap={() => (playing = !playing)}
   ona11yescape={() => (favorite = false)}
 >
-  <vstack bind:a11yfocused={isTitleFocused}>
+  <vstack
+    ios:accessibility-focused={isTitleFocused}
+    onaccessibilityfocusedchange={({ detail: focused }) =>
+      (isTitleFocused = focused)}
+  >
     <p font="title2" weight="bold" role="heading" aria-level={1}>
       Accessibility
     </p>
@@ -49,25 +53,23 @@
   </hstack>
   <hstack
     testid="favorite"
-    a11ychildren="combine"
     aria-description="Adds the article to your favorites"
-    a11yinputlabels={["Favorite", "Heart"]}
+    ios:input-labels={["Favorite", "Heart"]}
     role="button"
     aria-pressed={favorite}
-    a11yremovetraits="image"
-    a11yactions={["Share"]}
-    ona11yaction={() => (shared = true)}
     ona11yactivate={() => (favorite = !favorite)}
     onclick={() => (favorite = !favorite)}
   >
     <sn-icon name={favorite ? "sf:heart.fill" : "sf:heart"} color="pink" />
     <p>Favorite</p>
+    <sn-actions>
+      <button onclick={() => (shared = true)}>Share</button>
+    </sn-actions>
   </hstack>
   <hstack
     testid="remember"
     role="checkbox"
     aria-checked={remember}
-    a11ychildren="combine"
     onclick={() => (remember = !remember)}
   >
     <sn-icon name={remember ? "sf:checkmark.square.fill" : "sf:square"} />
@@ -105,14 +107,15 @@
   </button>
   <p
     testid="summary"
-    a11yfocused={isSummaryFocused}
-    ona11yfocusedchange={({ detail: focused }) => (isSummaryFocused = focused)}
+    ios:accessibility-focused={isSummaryFocused}
+    onaccessibilityfocusedchange={({ detail: focused }) =>
+      (isSummaryFocused = focused)}
   >
     3 items, $12.50 in total
   </p>
   <button
     variant="bordered"
-    a11ytraits="startsMediaSession"
+    ios:traits="startsMediaSession"
     onclick={() => (playing = !playing)}
   >
     {playing ? "Pause" : "Play"}
@@ -120,16 +123,16 @@
   <p color="secondary">
     {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
   </p>
-  <vstack spacing={4} a11yrotors={["Warnings"]}>
-    <p a11yrotor="Warnings" color="orange">Battery is low</p>
+  <vstack spacing={4}>
+    <p ios:rotor="Warnings" color="orange">Battery is low</p>
     <p>Backup finished</p>
-    <p a11yrotor="Warnings" aria-label="Storage almost full" color="orange">
+    <p ios:rotor="Warnings" aria-label="Storage almost full" color="orange">
       Storage: 95%
     </p>
   </vstack>
   <hstack spacing={24}>
-    <p a11ylinkedgroup="total" weight="semibold">Total</p>
+    <p ios:linked-group="total" weight="semibold">Total</p>
     <div class="flex-1"></div>
-    <p a11ylinkedgroup="total">$12.50</p>
+    <p ios:linked-group="total">$12.50</p>
   </hstack>
 </vstack>

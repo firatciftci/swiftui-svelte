@@ -492,15 +492,24 @@ describe("accessibility", () => {
   it("passes accessibility attributes and listens for adjustments", async () => {
     await render(Accessible);
     const rating = byTestId("rating");
-    expect(rating?.attributes.get("a11ychildren")).toBe("combine");
     expect(rating?.attributes.get("aria-label")).toBe("Rating");
+    expect(rating?.attributes.get("ios:input-labels")).toEqual([
+      "Rating",
+      "Stars",
+    ]);
     expect(rating?.attributes.get("aria-valuetext")).toBe("3 stars");
     expect(rating?.attributes.get("aria-description")).toBe(
       "Swipe up or down to change the rating",
     );
     expect(rating?.attributes.get("role")).toBe("slider");
     expect(rating?.attributes.get("aria-valuenow")).toBe(3);
-    expect(rating?.attributes.get("a11yactions")).toEqual(["Reset", "Maximum"]);
+    const actions = rating?.children.find(
+      (child) => child.name === "sn-actions",
+    );
+    expect(actions?.children.map((child) => child.name)).toEqual([
+      "button",
+      "button",
+    ]);
     expect(rating?.attributes.get("listens")).toEqual(["keypress"]);
     expect(byTestId("title")?.attributes.get("role")).toBe("heading");
     expect(byTestId("title")?.attributes.get("aria-level")).toBe(1);
@@ -515,11 +524,15 @@ describe("accessibility", () => {
     expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
       "2 stars",
     );
-    await update(() => dispatch(rating, "a11yaction", "Maximum"));
+    await update(() => dispatch(actions?.children[1], "click"));
     expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
       "5 stars",
     );
     expect(byTestId("last")?.children[0]?.text).toBe("Maximum");
+    await update(() => dispatch(byTestId("reset"), "click"));
+    expect(byTestId("rating")?.attributes.get("aria-valuetext")).toBe(
+      "0 stars",
+    );
   });
 });
 

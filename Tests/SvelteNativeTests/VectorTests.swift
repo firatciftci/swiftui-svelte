@@ -86,7 +86,7 @@ struct VectorTests {
         #expect(Vector.isInteractive(element("svg", 1, ["listens": ["tap"]], [])))
         #expect(Vector.isInteractive(element("svg", 1, ["role": "img", "listens": ["pointer"]], [])))
         #expect(Vector.isInteractive(element("svg", 1, ["listens": ["keypress"]], [])))
-        #expect(Vector.isInteractive(element("svg", 1, ["a11yactions": ["Delete"]], [])))
+        #expect(Vector.isInteractive(element("svg", 1, [:], [element("sn-actions", 2, [:], [element("button", 3, [:], [])])])))
         #expect(Vector.isInteractive(element("svg", 1, ["role": "button"], [])))
         #expect(!Vector.isInteractive(element("svg", 1, ["role": "img", "viewBox": "0 0 256 256"], [])))
         #expect(!Vector.isInteractive(element("svg", 1, ["role": "heading"], [])))

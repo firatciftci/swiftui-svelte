@@ -4,21 +4,6 @@ title: Value types
 
 The attribute types on the other reference pages refer to these types from `src/elements.ts`.
 
-## `AccessibilityTrait`
-
-```ts
-type AccessibilityTrait =
-  | NativeTrait
-  | "button"
-  | "header"
-  | "link"
-  | "image"
-  | "selected"
-  | "modal"
-  | "toggle"
-  | "searchField";
-```
-
 ## `AlignmentGuide`
 
 Sets where an alignment falls on an element.
@@ -91,7 +76,8 @@ type AriaRole =
   | "link"
   | "searchbox"
   | "slider"
-  | "switch";
+  | "switch"
+  | "group";
 ```
 
 ## `BarVisibility`

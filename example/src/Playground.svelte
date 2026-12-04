@@ -971,9 +971,6 @@
           aria-valuemax={5}
           aria-valuetext="{rating} of 5 stars"
           aria-description="Swipe up or down to change the rating"
-          a11yactions={["Clear rating", "Rate 5 stars"]}
-          ona11yaction={({ detail: name }) =>
-            (rating = name === "Clear rating" ? 0 : 5)}
           onkeydown={(event) =>
             (rating = Math.min(
               5,
@@ -995,6 +992,10 @@
               />
             </button>
           {/each}
+          <sn-actions>
+            <button onclick={() => (rating = 0)}>Clear rating</button>
+            <button onclick={() => (rating = 5)}>Rate 5 stars</button>
+          </sn-actions>
         </hstack>
         <button onclick={() => announce(`Rated ${rating} of 5 stars`)}>
           Announce the rating
@@ -1003,7 +1004,6 @@
           alignment="leading"
           spacing={6}
           testid="grouped"
-          a11ychildren="contain"
           aria-label="Grouped controls"
         >
           <p font="headline" role="heading" aria-level={2}>Grouped controls</p>

@@ -287,6 +287,7 @@ private struct SheetOptions: ViewModifier {
         let attributes = node.attributes
         let confirms = Presenting.confirmsDismissal(attributes)
         content
+            .modifier(RotorHost())
             .presentationDetents(Presenting.detents(attributes))
             .presentationDragIndicator(Bars.visibility(attributes["dragindicator"]) ?? .automatic)
             .presentationBackgroundInteraction(Presenting.backgroundInteraction(attributes["backgroundinteraction"]))

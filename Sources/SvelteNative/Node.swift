@@ -224,7 +224,7 @@ final class Node: Identifiable {
     var location: String? { attributes["data-loc"]?.string }
 
     static let attachments: Set<String> = Presenting.names.union([
-        "sn-context-menu", "sn-drag-image", "safeareabar", "safeareainset", "ios:scene-accessory",
+        "sn-actions", "sn-context-menu", "sn-drag-image", "safeareabar", "safeareainset", "ios:scene-accessory",
         "sn-search",
         "sn-swipe-actions",
         "sn-toolbar",

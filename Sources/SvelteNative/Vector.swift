@@ -91,7 +91,7 @@ enum Vector {
         let attributes = node.attributes
         guard !isHidden(attributes) else { return false }
         if interactiveEvents.contains(where: node.listens(to:)) { return true }
-        if attributes["a11yactions"] != nil { return true }
+        if node.attachment("sn-actions") != nil { return true }
         return attributes["role"]?.string.map(interactiveRoles.contains) == true
     }
 

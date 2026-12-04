@@ -187,16 +187,18 @@ describe("bind: on elements", () => {
     expect(notes?.attributes.get("selection")).toEqual({ start: 0, end: 2 });
   });
 
-  it("bind VoiceOver focus both ways", async () => {
+  it("sync VoiceOver focus both ways", async () => {
     const total = byTestId("total");
-    expect(total?.attributes.get("a11yfocused")).toBe(false);
-    expect(total?.attributes.get("listens")).toContain("a11yfocusedchange");
+    expect(total?.attributes.get("ios:accessibility-focused")).toBe(false);
+    expect(total?.attributes.get("listens")).toContain(
+      "accessibilityfocusedchange",
+    );
     await update(() => dispatch(byTestId("read-total"), "click"));
-    expect(total?.attributes.get("a11yfocused")).toBe(true);
-    await update(() => dispatch(total, "a11yfocusedchange", false));
+    expect(total?.attributes.get("ios:accessibility-focused")).toBe(true);
+    await update(() => dispatch(total, "accessibilityfocusedchange", false));
     expect(state().isTotalFocused).toBe(false);
-    expect(total?.attributes.get("a11yfocused")).toBe(false);
-    await update(() => dispatch(total, "a11yfocusedchange", true));
+    expect(total?.attributes.get("ios:accessibility-focused")).toBe(false);
+    await update(() => dispatch(total, "accessibilityfocusedchange", true));
     expect(state().isTotalFocused).toBe(true);
   });
 
@@ -265,6 +267,22 @@ function compiles(source: string): void {
     experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
   });
 }
+
+describe("the platform attribute preprocess", () => {
+  it("spreads ios: attributes so Svelte passes their names through", () => {
+    expect(
+      rewriteMarkup(
+        '<p ios:rotor="Warnings" ios:traits={traits} ios:linked-group="row {index}" ios:accessibility-focused class="ios:text-blue-600">Low</p>',
+        "A.svelte",
+      )?.code,
+    ).toBe(
+      `<p {...{ "ios:rotor": "Warnings" }} {...{ "ios:traits": traits }} {...{ "ios:linked-group": \`row \${index}\` }} {...{ "ios:accessibility-focused": true }} class="ios:text-blue-600">Low</p>`,
+    );
+    expect(
+      rewriteMarkup('<p class="ios:text-blue-600">Low</p>', "A.svelte"),
+    ).toBeNull();
+  });
+});
 
 describe("the bind: preprocess", () => {
   it("rewrites bindings into a value and an attachment", () => {
@@ -394,17 +412,17 @@ describe("the bind: preprocess", () => {
     expect(() =>
       rewriteMarkup('<input type="checkbox" bind:value={on} />', "A.svelte"),
     ).toThrow(
-      "A.svelte:1:24: <input> supports bind:a11yfocused, bind:focused, bind:focus, or bind:checked, not bind:value.",
+      "A.svelte:1:24: <input> supports bind:focused, bind:focus, or bind:checked, not bind:value.",
     );
     expect(() =>
       rewriteMarkup("<input bind:checked={on} />", "A.svelte"),
     ).toThrow(
-      "A.svelte:1:8: <input> supports bind:a11yfocused, bind:focused, bind:focus, bind:value, or bind:selection, not bind:checked.",
+      "A.svelte:1:8: <input> supports bind:focused, bind:focus, bind:value, or bind:selection, not bind:checked.",
     );
     expect(() =>
       rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
     ).toThrow(
-      "<vstack> supports bind:a11yfocused, bind:focused, or bind:focus, not bind:spacing.",
+      "<vstack> supports bind:focused or bind:focus, not bind:spacing.",
     );
     expect(() =>
       rewriteMarkup("<input bind:value={name + 1} />", "A.svelte"),

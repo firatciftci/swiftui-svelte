@@ -587,6 +587,48 @@ function fixSvgCasing(
   }
 }
 
+const namespacedAttribute = /^(?:ios|android):[a-z]/;
+
+function namespacedValue(content: string, attribute: Directive): string {
+  if (attribute.value == null || attribute.value === true) return "true";
+  const parts = Array.isArray(attribute.value)
+    ? attribute.value
+    : [attribute.value];
+  const [only] = parts;
+  const source = (part: Part): string =>
+    content.slice(part.start + 1, part.end - 1).trim();
+  if (only != null && parts.length === 1)
+    return only.type === "Text"
+      ? JSON.stringify(only.data ?? "")
+      : source(only);
+  const pieces = parts.map((part) =>
+    part.type === "Text"
+      ? (part.data ?? "").replaceAll(/[\\`]|\$\{/g, (found) => `\\${found}`)
+      : `\${${source(part)}}`,
+  );
+  return `\`${pieces.join("")}\``;
+}
+
+function spreadNamespaced(
+  code: MagicString,
+  content: string,
+  node: Node,
+): void {
+  if (!isElement(node)) return;
+  for (const attribute of node.attributes) {
+    if (
+      attribute.type !== "Attribute" ||
+      !namespacedAttribute.test(attribute.name)
+    )
+      continue;
+    code.overwrite(
+      attribute.start,
+      attribute.end,
+      `{...{ ${JSON.stringify(attribute.name)}: ${namespacedValue(content, attribute)} }}`,
+    );
+  }
+}
+
 function removeHead(
   content: string,
   filename: string | undefined,
@@ -991,7 +1033,11 @@ export function rewriteMarkup(
   { htmlSchemes = [] }: { htmlSchemes?: ReadonlyArray<string> } = {},
 ): { code: string; map: ReturnType<MagicString["generateMap"]> } | null {
   const isLegacy = legacyPattern.test(content);
-  if (!isLegacy && triggers.every((trigger) => !content.includes(trigger)))
+  if (
+    !isLegacy &&
+    triggers.every((trigger) => !content.includes(trigger)) &&
+    !/\s(?:ios|android):[a-z]/.test(content)
+  )
     return null;
   const root = parse(content, { modern: true, filename });
   if (isLegacy) rejectLegacy(content, filename, root);
@@ -1040,6 +1086,7 @@ export function rewriteMarkup(
     const message = unsupported[node.type];
     if (message != null) fail(content, filename, node.start, message);
     fixSvgCasing(code, node, ancestors, isSvgRoot);
+    spreadNamespaced(code, content, node);
     if (isBindable(node)) rewriteDirectives(rewrite, node, ancestors, groups);
   });
   for (const offset of lazyScrollers(root)) code.appendLeft(offset, " lazy");

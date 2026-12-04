@@ -224,6 +224,8 @@ describe("development checks", () => {
       ["src/Chart.svelte:3:1", { clickable: true }],
       ["src/Chart.svelte:3:1", { clickable: true }],
       ["src/Toggle.svelte:3:1", { role: "button" }],
+      ["src/Actions.svelte:3:1", { actionable: true }],
+      ["src/NamedActions.svelte:3:1", { actionable: true, label: "Chart" }],
       ["node_modules/lib/Chart.svelte:1:1", { clickable: true }],
       ["src/Named.svelte:3:1", { clickable: true, label: "Chart" }],
       ["src/Heading.svelte:3:1", { role: "heading" }],
@@ -234,6 +236,6 @@ describe("development checks", () => {
       await settle();
       stop();
     }
-    expect(warn.mock.calls).toEqual([[message], [message]]);
+    expect(warn.mock.calls).toEqual([[message], [message], [message]]);
   });
 });

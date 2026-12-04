@@ -99,20 +99,19 @@ struct ModifierSet: OptionSet, Hashable {
             .glass: ["glasseffect", "glassid", "glassunion"],
             .transforms: ["offset", "position", "rotation", "rotationanchor", "scale", "scaleanchor"],
             .accessible: [
-                "a11ychildren", "aria-hidden", "testid", "aria-level", "aria-description", "a11yinputlabels", "aria-label",
-                "a11yremovetraits", "a11ysortpriority", "a11ytraits", "role", "aria-selected", "aria-pressed", "aria-checked",
-                "aria-modal", "aria-valuenow", "aria-valuetext", "a11yactions", "a11yrotor", "a11yrotors", "a11ylinkedgroup",
+                "aria-hidden", "testid", "aria-level", "aria-description", "ios:input-labels", "aria-label", "a11ysortpriority",
+                "ios:traits", "role", "aria-selected", "aria-pressed", "aria-checked", "aria-modal", "aria-valuenow",
+                "aria-valuetext", "ios:rotor", "ios:linked-group",
             ],
             .described: [
-                "aria-level", "aria-description", "a11yinputlabels", "aria-label", "a11yremovetraits", "a11ysortpriority",
-                "a11ytraits", "role", "aria-selected", "aria-pressed", "aria-checked", "aria-modal", "aria-valuenow",
-                "aria-valuetext",
+                "aria-level", "aria-description", "ios:input-labels", "aria-label", "a11ysortpriority", "ios:traits", "role",
+                "aria-selected", "aria-pressed", "aria-checked", "aria-modal", "aria-valuenow", "aria-valuetext",
             ],
-            .acted: ["a11yactions", "role", "aria-valuenow", "aria-valuemin", "aria-valuemax"],
+            .acted: ["role", "aria-valuenow", "aria-valuemin", "aria-valuemax"],
             .identified: ["testid"],
             .a11yHidden: ["aria-hidden"],
-            .navigated: ["a11yrotor", "a11yrotors", "a11ylinkedgroup"],
-            .accessibilityFocused: ["a11yfocused"],
+            .navigated: ["ios:rotor", "ios:linked-group"],
+            .accessibilityFocused: ["ios:accessibility-focused"],
             .gestures: ["dragdistance", "gesture", "tapcount", "signals"],
             .pointer: ["hovereffect", "touchaction"],
             .attachments: ["toolbarrole", "popovertip"],
@@ -155,7 +154,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let byEvent: [String: Self] = [
         "a11yactivate": [.accessible, .acted], "a11yescape": [.accessible, .acted],
         "a11ymagictap": [.accessible, .acted],
-        "a11yfocusedchange": .accessibilityFocused,
+        "accessibilityfocusedchange": .accessibilityFocused,
         "tap": .gestures, "pinch": .gestures,
         "hover": .pointer, "pointer": .pointer,
         "keypress": [.keyboard, .accessible, .acted], "submit": .keyboard, "focus": .keyboard, "blur": .keyboard, "focuschange": .keyboard,
@@ -171,7 +170,7 @@ struct ModifierSet: OptionSet, Hashable {
         "sn-search": .attachments, "sn-context-menu": .attachments, "sn-drag-image": .dragDrop, "sn-swipe-actions": .rowTraits,
         "sn-toolbar": .attachments,
         "sn-toolbar-spacer": .attachments,
-        "ios:scene-accessory": .attachments,
+        "ios:scene-accessory": .attachments, "sn-actions": [.accessible, .acted],
     ]
 
     private static let scrollStyles: Set<String> = ["indicators", "bounce", "anchor", "scrolldisabled", "snap", "rowspacing"]

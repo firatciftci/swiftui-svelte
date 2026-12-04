@@ -69,6 +69,16 @@ describe("the web preprocess", () => {
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
 
+  it("leaves the accessibility actions out of the page", async () => {
+    const code = await transform(
+      "<hstack><p>Row</p><sn-actions><button>Archive</button></sn-actions></hstack>",
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnActions><button>Archive</button></SvelteNative_SnActions>",
+    );
+    expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
+  });
+
   it("passes native elements without a web version through", async () => {
     const code = await transform("<sn-gauge value={1}><p>One</p></sn-gauge>");
     expect(code).toContain("<SvelteNative_Passthrough value={1}><p>One</p>");

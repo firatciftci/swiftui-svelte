@@ -897,16 +897,6 @@ type NativeTrait =
   | "keyboardKey"
   | "allowsDirectInteraction"
   | "causesPageTurn";
-type AccessibilityTrait =
-  | NativeTrait
-  | "button"
-  | "header"
-  | "link"
-  | "image"
-  | "selected"
-  | "modal"
-  | "toggle"
-  | "searchField";
 type AriaRole =
   | "button"
   | "checkbox"
@@ -915,7 +905,8 @@ type AriaRole =
   | "link"
   | "searchbox"
   | "slider"
-  | "switch";
+  | "switch"
+  | "group";
 type AriaBoolean = boolean | "true" | "false";
 type DynamicTypeSize = HostEnvironment["dynamicTypeSize"];
 type SensoryFeedback =
@@ -1271,9 +1262,9 @@ type Modifiers = {
   in?: Transition;
   /** The transition that plays only when the element is removed. @class motion */
   out?: Transition;
-  /** The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`. @class html */
+  /** The accessibility identifier for UI tests, which also applies to the children of a box or stack, unless an `aria-label` or a `role` groups them. @class html */
   testid?: string;
-  /** The label that VoiceOver reads for the element, in place of its own label. @class html */
+  /** The label that VoiceOver reads for the element in place of its own label, which on a box or stack without a `role` also groups the children under that label. @class html */
   "aria-label"?: string;
   /** The value that VoiceOver reads for the element, such as a rating. @class html */
   "aria-valuetext"?: string;
@@ -1288,8 +1279,8 @@ type Modifiers = {
   /** A description that VoiceOver reads after the label, such as what happens when the user activates the element. @class html */
   "aria-description"?: string;
   /** The names that Voice Control accepts for the element, in addition to its label. @class ios */
-  a11yinputlabels?: Array<string>;
-  /** What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, or `slider`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`. @class html */
+  "ios:input-labels"?: Array<string>;
+  /** What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, `slider`, or `group`. A role replaces the traits that the element has by default, such as an icon's image trait. On a box or stack, `group`, `button`, `link`, `checkbox`, and `switch` merge the children into one element that reads their labels together, and `img` reads only the element's `aria-label`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`. @class html */
   role?: AriaRole;
   /** The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level. @class html */
   "aria-level"?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -1302,29 +1293,17 @@ type Modifiers = {
   /** Marks the element as modal, so VoiceOver ignores the elements beside it. @class html */
   "aria-modal"?: AriaBoolean;
   /** Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`. @class ios */
-  a11ytraits?: NativeTrait | Array<NativeTrait>;
-  /** Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes. @class ios */
-  a11yremovetraits?: AccessibilityTrait | Array<AccessibilityTrait>;
-  /** How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label. @class ios */
-  a11ychildren?: "combine" | "contain" | "ignore";
+  "ios:traits"?: NativeTrait | Array<NativeTrait>;
   /** Hides the element from assistive technologies when `true`. @class html */
   "aria-hidden"?: AriaBoolean;
-  /** Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search. @class ios */
-  a11yfocused?: boolean;
-  /** The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name. @class ios */
-  a11yrotors?: string | Array<string>;
-  /** The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element. @class ios */
-  a11yrotor?: string | Array<string>;
-  /** Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen. @class ios */
-  a11ylinkedgroup?: string;
-  /** Keeps your state in sync with `a11yfocused`, in both directions. @bind a11yfocusedchange */
-  "bind:a11yfocused"?: boolean;
+  /** Whether VoiceOver focus is on the element, which you can move there by setting this to `true`, for example to the first result after a search. @class ios */
+  "ios:accessibility-focused"?: boolean;
+  /** The custom VoiceOver rotors this element appears in, which VoiceOver offers on the screen that holds its elements, listing them in order, each read by its `aria-label` or its text. @class ios */
+  "ios:rotor"?: string | Array<string>;
+  /** Links this element with the other elements that have the same value, so that VoiceOver users can move between them even when they sit apart on screen. @class ios */
+  "ios:linked-group"?: string;
   /** Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now. @class ios */
-  ona11yfocusedchange?: DetailHandler<boolean>;
-  /** The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name. @class ios */
-  a11yactions?: Array<string>;
-  /** Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name. @class ios */
-  ona11yaction?: DetailHandler<string>;
+  onaccessibilityfocusedchange?: DetailHandler<boolean>;
   /** Runs when VoiceOver activates the element by default, such as with a double tap. @class ios */
   ona11yactivate?: DetailHandler;
   /** Runs when the VoiceOver escape gesture is used on the element. @class ios */
@@ -2211,6 +2190,8 @@ export interface NativeElements {
   "sn-context-menu": Record<string, never>;
   /** Its children are drawn under the finger in place of its parent, which has `draggable`, while the user drags the parent, and on the web it's passed to `dataTransfer.setDragImage()` when the drag starts. */
   "sn-drag-image": Record<string, never>;
+  /** Custom actions for the element that contains it, which VoiceOver lists in its Actions rotor. Each `button` inside is one action, named by its `aria-label` or its text, and picking it runs the button's `onclick` (nothing inside is drawn, and the web doesn't show it). */
+  "sn-actions": Record<string, never>;
   /** A `.sceneAccessory`: content the system can show outside the app's window, on an external display (`external`) or while the app is capturing from the camera (`camera`). Put it inside any element, and its children become its content. The system decides when to show it, so the app must work without it. iOS 27 and later, and iOS 27.1 for `camera`. @platform ios */
   "ios:scene-accessory": {
     /** `external` shows non-interactive content on an external display or over AirPlay. `camera` shows content the user can interact with while the app captures from the camera, such as a teleprompter. Defaults to `external`. */

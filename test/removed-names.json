@@ -112,7 +112,16 @@
     "titlevisibility",
     "taskid",
     "visibilitythreshold",
-    "longpressduration"
+    "longpressduration",
+    "a11yactions",
+    "a11yrotor",
+    "a11yrotors",
+    "a11ychildren",
+    "a11yinputlabels",
+    "a11yremovetraits",
+    "a11yfocused",
+    "a11ylinkedgroup",
+    "a11ytraits"
   ],
   "events": [
     "ona11yadjust",
@@ -131,7 +140,9 @@
     "onappear",
     "ondisappear",
     "onscrollvisibility",
-    "onlongpress"
+    "onlongpress",
+    "ona11yfocusedchange",
+    "ona11yaction"
   ],
   "elementAttributes": {
     "option": ["symbol"],

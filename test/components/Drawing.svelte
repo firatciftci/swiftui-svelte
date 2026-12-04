@@ -6,6 +6,7 @@
     titled = false,
     role = "img",
     clickable = false,
+    actionable = false,
   }: {
     location: string;
     label?: string;
@@ -13,10 +14,16 @@
     titled?: boolean;
     role?: "img" | "button" | "heading";
     clickable?: boolean;
+    actionable?: boolean;
   } = $props();
 </script>
 
-{#if !clickable}
+{#if actionable}
+  <svg data-loc={location} aria-label={label}>
+    <path d="M0 0" />
+    <sn-actions><button>Delete</button></sn-actions>
+  </svg>
+{:else if !clickable}
   <svg
     {role}
     data-loc={location}
