@@ -1,5 +1,8 @@
-import { execFile } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { once } from "node:events";
 import {
+  cpSync,
   existsSync,
   globSync,
   mkdirSync,
@@ -12,7 +15,7 @@ import path from "node:path";
 import process from "node:process";
 import { compile } from "svelte/compiler";
 import { resolveConfig } from "vite";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Platform } from "../src/platform.ts";
 import { cssOf } from "../src/dom/modifiers.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
@@ -471,6 +474,90 @@ describe("svelteNativeWeb() class checks", () => {
     expect(builds.nativeClean).toEqual([]);
     expect(builds.webClean).toEqual([]);
   });
+});
+
+const probe = {
+  "src/probe.ts":
+    'import { mountApp } from "@sveltenative/core";\nimport Probe from "./Probe.svelte";\n\nmountApp(Probe);\n',
+  "src/Probe.svelte":
+    '<script lang="ts">\n  import App from "./App.svelte";\n  import Report from "./Report.svelte";\n</script>\n\n<App />\n<Report />\n',
+  "src/Report.svelte": [
+    '<script module lang="ts">',
+    "  const waiting: Array<() => void> = [];",
+    "",
+    "  async function meet(): Promise<void> {",
+    "    const { promise, resolve } = Promise.withResolvers<void>();",
+    "    waiting.push(resolve);",
+    "    if (waiting.length === 2) for (const release of waiting.splice(0)) release();",
+    "    return promise;",
+    "  }",
+    "</script>",
+    "",
+    '<script lang="ts">',
+    '  import { page } from "@sveltenative/core/kit/state.ts";',
+    '  import { history } from "@sveltenative/core/kit";',
+    "",
+    '  if (page.url.searchParams.has("pair")) await meet();',
+    '  const titles = history.entries.map((entry) => entry.title).join(" > ");',
+    "</script>",
+    "",
+    '<p data-testid="probe">{page.url.pathname}: {titles}</p>',
+    "",
+  ].join("\n"),
+  "vite.config.js": `import { svelteNativeWeb } from ${JSON.stringify(path.join(repository, "src/dom/vite.ts"))};\nexport default {\n  logLevel: "silent",\n  cacheDir: "node_modules/.vite",\n  ssr: { optimizeDeps: { noDiscovery: true } },\n  plugins: [await svelteNativeWeb({ kit: { compilerOptions: { experimental: { async: true } } }, entry: "src/probe.ts" })],\n  resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },\n};\n`,
+  "serve.js":
+    'import { createServer } from "vite";\n\nconst server = await createServer({ server: { port: 0 } });\nawait server.listen();\nprocess.stdout.write(server.resolvedUrls.local[0] + "\\n");\n',
+};
+
+describe("the web host", () => {
+  const host = { root: "", base: "", server: null as ChildProcess | null };
+
+  beforeAll(async () => {
+    const scratch = path.join(repository, "build");
+    mkdirSync(scratch, { recursive: true });
+    host.root = mkdtempSync(path.join(scratch, "requests-"));
+    cpSync(path.join(repository, "test/dom/src"), path.join(host.root, "src"), {
+      recursive: true,
+    });
+    for (const [name, text] of Object.entries(probe))
+      writeFileSync(path.join(host.root, name), text);
+    const server = spawn(process.execPath, ["serve.js"], {
+      cwd: host.root,
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+    host.server = server;
+    server.stdout.setEncoding("utf8");
+    const [line] = (await once(server.stdout, "data")) as [string];
+    host.base = line.trim();
+  }, 60_000);
+
+  afterAll(() => {
+    host.server?.kill();
+    rmSync(host.root, { recursive: true, force: true });
+  });
+
+  async function probeOf(pathname: string): Promise<string | undefined> {
+    const response = await fetch(new URL(pathname, host.base));
+    const html = await response.text();
+    return /<p data-testid="probe">([^<]*)<\/p>/.exec(html)?.[1];
+  }
+
+  it("renders requests at once, each with its own router", async () => {
+    await probeOf("/");
+    expect(
+      await Promise.all([
+        probeOf("/settings?pair"),
+        probeOf("/messages/1?pair"),
+      ]),
+    ).toEqual(["/settings: Settings", "/messages/1: Inbox > Engine notes"]);
+  }, 60_000);
+
+  it("opens a deep link in its own tab after a request for another tab", async () => {
+    expect(await probeOf("/settings")).toBe("/settings: Settings");
+    expect(await probeOf("/messages/2")).toBe(
+      "/messages/2: Inbox > Compiler draft",
+    );
+  }, 60_000);
 });
 
 describe("svelteNativeWeb()", () => {

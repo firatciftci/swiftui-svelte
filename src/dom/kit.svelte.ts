@@ -1,3 +1,4 @@
+import { createContext } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { hooks as appHooks } from "virtual:sveltenative/routes";
 import type { Entry, Router } from "../kit/client.svelte.ts";
@@ -7,6 +8,7 @@ import {
   loadRoot,
   matchRoute,
   navigate,
+  provideRouter,
   routing,
   visit,
 } from "../kit/client.svelte.ts";
@@ -20,11 +22,14 @@ export type Prepared = {
   parents: ReadonlyMap<string, Entry>;
 };
 
-const client = {
-  initialized: null as Promise<void> | null,
-  prepared: null as Prepared | null,
-  isStarted: false,
+export type RequestScope = {
+  readonly router: Router;
+  readonly prepared: Prepared;
 };
+
+const [getRequest, setRequest] = createContext<RequestScope>();
+
+const client = { initialized: null as Promise<void> | null, isStarted: false };
 
 function toRouter(url: URL | string): URL {
   const target = new URL(
@@ -72,8 +77,9 @@ export async function prepare(
   return { rootData, rootDeps: root?.deps ?? new SvelteSet(), target, parents };
 }
 
-export function adopt(prepared: Prepared): void {
-  client.prepared = prepared;
+export function provideRequest(request: RequestScope): void {
+  provideRouter(request.router);
+  setRequest(request);
 }
 
 function assemble(
@@ -84,7 +90,6 @@ function assemble(
   router.navigating = null;
   router.modal = null;
   router.rootData = rootData;
-  router.tab = 0;
   router.stacks = roots.length > 0 ? roots.map(() => []) : [[]];
   const tab = router.destination(target.url);
   const rootPath = roots[tab];
@@ -207,14 +212,14 @@ export function start(
   _shouldRestore = true,
   tabs: ReadonlyArray<string> = [],
 ): void {
-  const prepared = client.prepared;
+  const { prepared } = getRequest();
   const hasHome = matchRoute(appURL("/")) != null;
   const roots = !hasHome || tabs.length > 0 ? tabs : ["/"];
   router.tabs = tabs;
   routing.hosts = () =>
     typeof location === "undefined" ? hosts() : [...hosts(), location.host];
-  if (prepared != null) assemble(router, prepared, roots);
-  router.rootDeps = new SvelteSet(prepared?.rootDeps);
+  assemble(router, prepared, roots);
+  router.rootDeps = new SvelteSet(prepared.rootDeps);
   if (typeof window === "undefined" || client.isStarted) return;
   client.isStarted = true;
   follow(router, roots);
