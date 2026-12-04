@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { emit } from "../events.ts";
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
@@ -14,11 +16,13 @@
     presented = $bindable(false),
     onpresentedchange,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-search"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
+
+  let element: HTMLElement | undefined = $state();
 
   const id = $props.id();
   let text = $derived(value);
@@ -58,7 +62,7 @@
   }
 </script>
 
-<search bind:this={element} class="sn-search">
+<search bind:this={element} {@attach bindThis(sn_this)} class="sn-search">
   <form
     action=""
     onsubmit={(event) => {

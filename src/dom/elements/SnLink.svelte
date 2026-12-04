@@ -1,22 +1,26 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { getStack, hasStack } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import Glyph from "./Glyph.svelte";
 
-  let {
+  const {
     value,
     onclick,
     testid,
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-link"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
+
+  let element: HTMLButtonElement | undefined = $state();
 
   const stack = hasStack() ? getStack() : null;
   const isLink = $derived(stack != null && value != null);
@@ -24,6 +28,7 @@
 
 <button
   bind:this={element}
+  {@attach bindThis(sn_this)}
   type="button"
   class={["sn-link", className]}
   {style}

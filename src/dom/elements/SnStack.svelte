@@ -2,7 +2,9 @@
   import type { Snippet } from "svelte";
   import { onDestroy, tick } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
   import { getRouteStack, hasRouteStack } from "../../kit/route-stack.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { hasStack, setStack, StackModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import { reconcile, register } from "../history.ts";
@@ -15,11 +17,13 @@
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-stack"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
+
+  let element: HTMLDivElement | undefined = $state();
 
   const id = $props.id();
   const route = !hasStack() && hasRouteStack() ? getRouteStack() : null;
@@ -71,6 +75,7 @@
 
 <div
   bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-stack", className]}
   {style}
   data-testid={testid}

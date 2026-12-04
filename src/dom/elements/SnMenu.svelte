@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { hasMenu, setMenu } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import SnIcon from "./SnIcon.svelte";
 
-  let {
+  const {
     title,
     icon,
     variant = "automatic",
@@ -15,11 +17,11 @@
     style,
     children,
     sn_label,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-menu"] & {
     children?: Snippet;
     sn_label?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
 
   const id = $props.id();
@@ -190,7 +192,7 @@
 </script>
 
 <div
-  bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-menu", className]}
   {style}
   data-variant={variant}

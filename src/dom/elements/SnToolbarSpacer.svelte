@@ -1,13 +1,18 @@
 <script lang="ts">
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
 
-  let {
+  const {
     variant = "flexible",
-    element = $bindable(),
-  }: NativeElements["sn-toolbar-spacer"] & { element?: HTMLElement } = $props();
+    sn_this,
+  }: NativeElements["sn-toolbar-spacer"] & { sn_this?: ThisBinding } = $props();
 </script>
 
-<span bind:this={element} class="sn-toolbar-spacer" data-variant={variant}
+<span
+  {@attach bindThis(sn_this)}
+  class="sn-toolbar-spacer"
+  data-variant={variant}
 ></span>
 
 <style>

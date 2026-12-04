@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
   import SnIcon from "./SnIcon.svelte";
 
-  let {
+  const {
     title,
     icon,
     description,
@@ -15,10 +17,10 @@
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-empty"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
 
   const isSearch = $derived(variant === "search");
@@ -32,7 +34,7 @@
 </script>
 
 <div
-  bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-empty", className]}
   {style}
   role="status"

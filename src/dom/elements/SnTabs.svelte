@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { setTabs, TabsModel } from "../context.svelte.ts";
   import { emit } from "../events.ts";
 
@@ -12,11 +14,13 @@
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-tabs"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
+
+  let element: HTMLDivElement | undefined = $state();
 
   let chosen: string | number | undefined = $state();
   let bar: HTMLDivElement | undefined = $state();
@@ -72,6 +76,7 @@
 
 <div
   bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-tabs", className]}
   {style}
   data-variant={variant}

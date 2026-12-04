@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { hasMenu } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import Glyph from "./Glyph.svelte";
@@ -16,13 +18,15 @@
     children,
     sn_header,
     sn_footer,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-section"] & {
     children?: Snippet;
     sn_header?: Snippet;
     sn_footer?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
+
+  let element: HTMLElement | undefined = $state();
 
   const id = $props.id();
   const isMenu = hasMenu();
@@ -39,6 +43,7 @@
 {#if isMenu}
   <ul
     bind:this={element}
+    {@attach bindThis(sn_this)}
     class={["sn-menu-group", className]}
     {style}
     role="group"
@@ -50,6 +55,7 @@
 {:else}
   <section
     bind:this={element}
+    {@attach bindThis(sn_this)}
     class={["sn-section", className]}
     {style}
     aria-labelledby={hasHeader ? `${id}-header` : undefined}

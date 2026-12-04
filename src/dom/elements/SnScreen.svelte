@@ -2,13 +2,15 @@
   import type { Snippet } from "svelte";
   import { onDestroy } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { ScreenHandle } from "../context.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { getStack, hasStack, setScreen } from "../context.svelte.ts";
   import { slide } from "../motion.ts";
   import { strings } from "../strings.ts";
   import Glyph from "./Glyph.svelte";
 
-  let {
+  const {
     title = "",
     subtitle,
     titledisplaymode = "automatic",
@@ -18,10 +20,10 @@
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-screen"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
 
   const id = $props.id();
@@ -83,7 +85,7 @@
 {/snippet}
 
 <section
-  bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-screen", className]}
   {style}
   aria-labelledby="{id}-title"

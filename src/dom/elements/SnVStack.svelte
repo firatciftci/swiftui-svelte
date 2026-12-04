@@ -1,23 +1,25 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
 
-  let {
+  const {
     spacing,
     alignment = "center",
     testid,
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["vstack"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
 </script>
 
 <div
-  bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-vstack", className]}
   style:gap={spacing == null ? undefined : `${String(spacing)}px`}
   data-alignment={alignment}

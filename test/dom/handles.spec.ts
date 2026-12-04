@@ -7,6 +7,13 @@ declare global {
   var handles: Record<Handle, HTMLElement | undefined> & {
     rows: Array<HTMLElement | undefined>;
   };
+  var rowHandles: {
+    rows: Array<HTMLElement | null | undefined>;
+    plain: Array<HTMLElement | null | undefined>;
+    search: HTMLElement | null | undefined;
+    clicks: Array<{ name: string; target: EventTarget | null }>;
+    inputs: Array<EventTarget | null>;
+  };
 }
 
 const names = ["Ada", "Grace", "Edsger"];
@@ -105,5 +112,101 @@ test.describe("bind:this without JavaScript", () => {
     await expect(
       page.getByTestId("handles-list").getByRole("listitem"),
     ).toHaveText(names);
+  });
+});
+
+type Slot = string | null | undefined;
+
+async function slotsOf(page: Page): Promise<Array<Array<Slot>>> {
+  return page.evaluate(() => {
+    const { rows, plain } = globalThis.rowHandles;
+    return [rows, plain].map((handles) =>
+      Array.from(handles, (element) =>
+        element == null ? element : element.textContent.trim(),
+      ),
+    );
+  });
+}
+
+async function expectSlots(page: Page): Promise<void> {
+  const shown = await page
+    .getByTestId("rows")
+    .locator(".sn-link")
+    .allTextContents();
+  const names = shown.map((name) => name.trim());
+  const [rows = [], plain] = await slotsOf(page);
+  expect(rows).toEqual(plain);
+  expect(rows.slice(0, names.length)).toEqual(names);
+  expect(rows.slice(names.length).every((row) => row === null)).toBe(true);
+}
+
+async function expectOwnClicks(page: Page): Promise<void> {
+  const links = page.getByTestId("rows").locator(".sn-link");
+  const all = await links.all();
+  for (const link of all) {
+    const text = await link.textContent();
+    const name = text?.trim() ?? "";
+    await link.click();
+    const isOwn = await link.evaluate((element, own) => {
+      const last = globalThis.rowHandles.clicks.at(-1);
+      return last?.name === own && last.target === element;
+    }, name);
+    expect(isOwn, name).toBe(true);
+  }
+}
+
+test.describe("bind:this on native elements in a keyed each", () => {
+  test("the handles follow their rows like bind:this on HTML elements", async ({
+    page,
+  }) => {
+    await page.goto("/handles/rows");
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await expectSlots(page);
+    await page.getByTestId("remove-first").click();
+    await expect(page.getByTestId("rows").locator(".sn-link")).toHaveText([
+      "Grace",
+      "Edsger",
+    ]);
+    await expectSlots(page);
+    await page.getByTestId("reverse").click();
+    await expect(page.getByTestId("rows").locator(".sn-link")).toHaveText([
+      "Edsger",
+      "Grace",
+    ]);
+    await expectSlots(page);
+    await page.getByTestId("toggle").click();
+    await expect(page.getByTestId("rows")).toHaveCount(0);
+    await expectSlots(page);
+  });
+
+  test("each row's events reach its own handler and element", async ({
+    page,
+  }) => {
+    await page.goto("/handles/rows");
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await expectOwnClicks(page);
+    await page.getByTestId("remove-first").click();
+    await expectOwnClicks(page);
+    await page.getByTestId("reverse").click();
+    await expectOwnClicks(page);
+  });
+
+  test("sn-search events don't go through the bound handle", async ({
+    page,
+  }) => {
+    await page.goto("/handles/rows");
+    await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+    await page.getByTestId("forget-search").click();
+    await page.getByRole("searchbox", { name: "Find people" }).fill("ada");
+    const result = await page
+      .locator("search.sn-search")
+      .evaluate((element) => {
+        const { rowHandles } = globalThis;
+        return {
+          search: rowHandles.search,
+          isOwn: rowHandles.inputs.at(-1) === element,
+        };
+      });
+    expect(result).toEqual({ search: null, isOwn: true });
   });
 });

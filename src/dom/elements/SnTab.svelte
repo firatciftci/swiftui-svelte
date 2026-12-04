@@ -2,10 +2,12 @@
   import type { Snippet } from "svelte";
   import { onDestroy } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { TabHandle } from "../context.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { getTabs } from "../context.svelte.ts";
 
-  let {
+  const {
     title,
     badge,
     value,
@@ -13,10 +15,10 @@
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-tab"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
 
   const id = $props.id();
@@ -44,7 +46,7 @@
 </script>
 
 <div
-  bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-tab-panel", className]}
   {style}
   role="tabpanel"

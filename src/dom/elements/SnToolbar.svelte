@@ -1,15 +1,17 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { getScreen, hasScreen } from "../context.svelte.ts";
 
-  let {
+  const {
     placement = "trailing",
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-toolbar"] & {
     children?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
 
   const screen = hasScreen() ? getScreen() : null;
@@ -38,7 +40,7 @@
 </script>
 
 <div
-  bind:this={element}
+  {@attach bindThis(sn_this)}
   class="sn-toolbar"
   data-placement={side}
   data-inline={screen == null ? "" : undefined}

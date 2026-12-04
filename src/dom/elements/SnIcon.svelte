@@ -2,9 +2,11 @@
   import type { Snippet } from "svelte";
   import iconOf from "virtual:sveltenative/dom-icons";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import { dev } from "../kit-environment.ts";
 
-  let {
+  const {
     name,
     web,
     label,
@@ -14,10 +16,10 @@
     class: className,
     style,
     children,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-icon"] & {
     children?: Snippet;
-    element?: HTMLElement | SVGSVGElement;
+    sn_this?: ThisBinding;
   } = $props();
 
   const requested = $derived(web ?? name);
@@ -38,7 +40,7 @@
 
 {#if icon != null}
   <svg
-    bind:this={element}
+    {@attach bindThis(sn_this)}
     class={["sn-icon", className]}
     {style}
     style:font-size={fontSize}
@@ -54,7 +56,7 @@
   </svg>
 {:else}
   <span
-    bind:this={element}
+    {@attach bindThis(sn_this)}
     class={["sn-icon", className]}
     {style}
     style:font-size={fontSize}

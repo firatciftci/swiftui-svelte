@@ -1,9 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { NativeElements } from "../../elements.ts";
+  import type { ThisBinding } from "../bind-this.svelte.ts";
+  import { bindThis } from "../bind-this.svelte.ts";
   import SnIcon from "./SnIcon.svelte";
 
-  let {
+  const {
     title,
     icon,
     variant = "automatic",
@@ -12,11 +14,11 @@
     style,
     children,
     sn_icon,
-    element = $bindable(),
+    sn_this,
   }: NativeElements["sn-label"] & {
     children?: Snippet;
     sn_icon?: Snippet;
-    element?: HTMLElement;
+    sn_this?: ThisBinding;
   } = $props();
 
   const hasIcon = $derived(
@@ -26,7 +28,7 @@
 </script>
 
 <span
-  bind:this={element}
+  {@attach bindThis(sn_this)}
   class={["sn-label", className]}
   {style}
   data-testid={testid}

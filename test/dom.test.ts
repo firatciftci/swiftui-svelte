@@ -142,19 +142,25 @@ describe("the web preprocess", () => {
 
   it("binds bind:this on native elements to their root element", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-share bind:this={tip}><p>Share</p></sn-share>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>',
+      '<script lang="ts">\n  let query = $state("");\n  let search: HTMLElement | undefined = $state();\n  let list: HTMLElement | undefined = $state();\n  let tip: HTMLElement | undefined = $state();\n  let box: HTMLElement | undefined = $state();\n  const rows: Array<HTMLElement | undefined> = $state([]);\n  const groups = [{ id: 1, rows: [{ name: "a" }] }];\n  const table: Array<{ links: Record<string, HTMLElement | undefined> }> = $state([]);\n</script>\n<sn-search bind:this={search} bind:value={query} />\n<sn-list bind:this={list}>{#each ["a", "b"] as row, index (row)}<sn-label title={row} bind:this={rows[index]} />{/each}</sn-list>\n<sn-share bind:this={tip}><p>Share</p></sn-share>\n<sn-actions bind:this={tip}><button>Archive</button></sn-actions>\n<div bind:this={box}></div>\n{#each groups as { id, rows: cells }, group (id)}{#each cells as cell (cell)}<sn-link bind:this={table[group].links[cell.name]} />{/each}{/each}\n<sn-link bind:this={() => box, (value) => (box = value)} />',
     );
     expect(code).toContain(
-      "<SvelteNative_SnSearch bind:element={search} bind:value={query} />",
+      "<SvelteNative_SnSearch sn_this={{ get: () => search, set: (sn_element) => (search = sn_element) }} bind:value={query} />",
     );
     expect(code).toContain(
-      '<SvelteNative_SnList bind:element={list}>{#each ["a", "b"] as row, index (row)}<li class="sn-row"><SvelteNative_SnLabel title={row} bind:element={rows[index]} /></li>{/each}</SvelteNative_SnList>',
+      '<SvelteNative_SnList sn_this={{ get: () => list, set: (sn_element) => (list = sn_element) }}>{#each ["a", "b"] as row, index (row)}<li class="sn-row"><SvelteNative_SnLabel title={row} sn_this={{ get: (index) => rows?.[index], set: (sn_element, index) => (rows[index] = sn_element), parts: () => [index] }} /></li>{/each}</SvelteNative_SnList>',
     );
     expect(code).toContain(
-      '<SvelteNative_Passthrough bind:element={tip} sn_tag="sn-share">',
+      "<SvelteNative_SnLink sn_this={{ get: (cell, group) => table?.[group]?.links?.[cell.name], set: (sn_element, cell, group) => (table[group].links[cell.name] = sn_element), parts: () => [cell, group] }} />",
     );
     expect(code).toContain(
-      '<SvelteNative_SnActions bind:element={tip} sn_tag="sn-actions">',
+      "<SvelteNative_SnLink sn_this={{ get: () => (() => box)(), set: (sn_element) => (((value) => (box = value))(sn_element)) }} />",
+    );
+    expect(code).toContain(
+      '<SvelteNative_Passthrough sn_tag="sn-share"><p>Share</p>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnActions sn_tag="sn-actions"><button>Archive</button>',
     );
     expect(code).toContain("<div bind:this={box}></div>");
     expect(code).not.toMatch(/<SvelteNative_[^>]*bind:this/);

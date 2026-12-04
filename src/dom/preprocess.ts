@@ -135,6 +135,7 @@ type Edit = {
   s: MagicString;
   used: Map<string, string>;
   isLowering: boolean;
+  each: ReadonlySet<string>;
 };
 
 function rename(edit: Edit, element: Element, component: string): void {
@@ -448,17 +449,126 @@ function lowerModifiers(edit: Edit, element: Element): void {
 
 const elementless = new Set(["Passthrough", "SnActions"]);
 
+const patternParts: Readonly<Record<string, string>> = {
+  ObjectPattern: "properties",
+  Property: "value",
+  ArrayPattern: "elements",
+  RestElement: "argument",
+  AssignmentPattern: "left",
+};
+
+function namesOf(pattern: unknown): Array<string> {
+  const names: Array<string> = [];
+  const pending: Array<unknown> = [pattern];
+  while (pending.length > 0) {
+    const node = pending.shift();
+    if (!isNode(node)) continue;
+    const key = patternParts[node.type];
+    if (node.type === "Identifier" && typeof node.name === "string")
+      names.push(node.name);
+    else if (key != null) pending.push(...[node[key]].flat());
+  }
+  return names;
+}
+
+function childrenOf(node: unknown): Array<unknown> {
+  if (Array.isArray(node)) return node as Array<unknown>;
+  if (!isNode(node) || node.type === "Identifier") return [];
+  const isStatic = node.computed !== true;
+  return Object.entries(node)
+    .filter(
+      ([key]) =>
+        key !== "loc" &&
+        !(isStatic && key === "property" && node.type === "MemberExpression") &&
+        !(isStatic && key === "key" && node.type === "Property"),
+    )
+    .map(([, child]) => child);
+}
+
+function eachPartsOf(edit: Edit, expression: unknown): Array<string> {
+  const parts = new Set<string>();
+  const pending: Array<unknown> = [expression];
+  while (pending.length > 0) {
+    const node = pending.shift();
+    if (
+      isNode(node) &&
+      node.type === "Identifier" &&
+      typeof node.name === "string" &&
+      edit.each.has(node.name)
+    )
+      parts.add(node.name);
+    pending.push(...childrenOf(node));
+  }
+  return [...parts];
+}
+
+function rangeOf(node: unknown): [number, number] | null {
+  return isNode(node) &&
+    typeof node.start === "number" &&
+    typeof node.end === "number"
+    ? [node.start, node.end]
+    : null;
+}
+
+function sourceOf(edit: Edit, node: unknown): string {
+  const range = rangeOf(node);
+  return range == null ? "" : edit.content.slice(...range);
+}
+
+function optionalRead(edit: Edit, expression: unknown): string {
+  const read = new MagicString(edit.content);
+  let node = expression;
+  while (isNode(node) && node.type === "MemberExpression") {
+    const { object } = node;
+    if (
+      node.optional !== true &&
+      isNode(object) &&
+      typeof object.end === "number"
+    ) {
+      const at = edit.content.indexOf(
+        node.computed === true ? "[" : ".",
+        object.end,
+      );
+      if (node.computed === true) read.appendLeft(at, "?.");
+      else read.overwrite(at, at + 1, "?.");
+    }
+    node = object;
+  }
+  const range = rangeOf(expression);
+  return range == null ? "" : read.slice(...range);
+}
+
+function bindingOf(
+  edit: Edit,
+  expression: AST.BindDirective["expression"],
+): string {
+  const [getter, setter] =
+    expression.type === "SequenceExpression" ? expression.expressions : [];
+  const parts = eachPartsOf(edit, getter ?? expression).join(", ");
+  const rest = parts === "" ? "" : `, ${parts}`;
+  const get =
+    getter == null
+      ? optionalRead(edit, expression)
+      : `(${sourceOf(edit, getter)})()`;
+  const set =
+    setter == null
+      ? `${sourceOf(edit, expression)} = sn_element`
+      : `(${sourceOf(edit, setter)})(sn_element)`;
+  const tracked = parts === "" ? "" : `, parts: () => [${parts}]`;
+  return `{ get: (${parts}) => ${get}, set: (sn_element${rest}) => (${set})${tracked} }`;
+}
+
 function bindElement(edit: Edit, element: Element, component: string): void {
   for (const attribute of element.attributes) {
     if (attribute.type !== "BindDirective" || attribute.name !== "this")
       continue;
-    const name = attribute.start + "bind:".length;
-    edit.s.overwrite(name, name + "this".length, "element");
-    if (elementless.has(component))
-      edit.s.appendLeft(
-        attribute.end,
-        ` sn_tag=${JSON.stringify(element.name)}`,
-      );
+    edit.s.overwrite(
+      attribute.start,
+      attribute.end,
+      elementless.has(component)
+        ? `sn_tag=${JSON.stringify(element.name)}`
+        : `sn_this={${bindingOf(edit, attribute.expression)}}`,
+    );
   }
 }
 
@@ -490,6 +600,19 @@ function visit(edit: Edit, node: unknown): void {
   }
   if ("type" in node && node.type === "RegularElement") {
     transform(edit, node as Element);
+    return;
+  }
+  if ("type" in node && node.type === "EachBlock") {
+    const block = node as AST.EachBlock;
+    const outer = edit.each;
+    edit.each = new Set([
+      ...outer,
+      ...namesOf(block.context),
+      ...(block.index == null ? [] : [block.index]),
+    ]);
+    visit(edit, block.body);
+    edit.each = outer;
+    visit(edit, block.fallback);
     return;
   }
   for (const [key, child] of Object.entries(node)) {
@@ -531,6 +654,7 @@ export function svelteNativeWebPreprocess(): PreprocessorGroup {
         content,
         s: new MagicString(content),
         used: new Map(),
+        each: new Set(),
         isLowering:
           filename == null ||
           !path
