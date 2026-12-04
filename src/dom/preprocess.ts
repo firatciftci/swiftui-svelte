@@ -6,7 +6,7 @@ import { parse } from "svelte/compiler";
 type Node = AST.Fragment["nodes"][number];
 type Element = AST.RegularElement;
 
-const elements: Readonly<Record<string, string>> = {
+export const elements: Readonly<Record<string, string>> = {
   "sn-actions": "SnActions",
   "sn-context-menu": "SnContextMenu",
   "sn-drag-image": "SnDragImage",

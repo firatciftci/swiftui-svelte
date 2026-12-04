@@ -151,6 +151,7 @@ export default antfu({
       "src/web/index.ts",
       "test/catalog.test.ts",
       "test/dom.test.ts",
+      "test/dom-parity.test.ts",
       "test/jsc/main.ts",
       "test/jsc/run.ts",
       "test/hmr-harness.ts",

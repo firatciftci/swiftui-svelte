@@ -1,0 +1,91 @@
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { elementNames, markupElements } from "@sveltenative/core/known";
+import { elements as components } from "../src/dom/preprocess.ts";
+import unsupported from "../src/dom/unsupported.json" with { type: "json" };
+
+const helpers = new Set(["Glyph", "Passthrough"]);
+
+const nativeHTML = new Set([
+  "article",
+  "aside",
+  "button",
+  "details",
+  "dialog",
+  "div",
+  "fieldset",
+  "footer",
+  "form",
+  "header",
+  "iframe",
+  "input",
+  "label",
+  "legend",
+  "main",
+  "meter",
+  "nav",
+  "optgroup",
+  "option",
+  "output",
+  "progress",
+  "section",
+  "select",
+  "summary",
+  "textarea",
+  "time",
+  ...Object.keys(markupElements),
+]);
+
+const schema = new Set([...elementNames, ...Object.keys(markupElements)]);
+
+const files = new Set(
+  readdirSync(path.join(import.meta.dirname, "../src/dom/elements"))
+    .filter((file) => file.endsWith(".svelte"))
+    .map((file) => file.slice(0, -".svelte".length))
+    .filter((name) => !helpers.has(name)),
+);
+
+const reasons: Readonly<Record<string, string>> = unsupported;
+
+function isSupported(name: string): boolean {
+  return nativeHTML.has(name) || Object.hasOwn(components, name);
+}
+
+describe("dom parity", () => {
+  it("supports every element or says why not", () => {
+    expect(
+      [...schema].filter((name) => !isSupported(name) && reasons[name] == null),
+    ).toEqual([]);
+  });
+
+  it("lists only elements that are still unsupported", () => {
+    expect(
+      Object.keys(reasons).filter(
+        (name) => !schema.has(name) || isSupported(name),
+      ),
+    ).toEqual([]);
+  });
+
+  it("gives every unsupported element a reason", () => {
+    expect(
+      Object.entries(reasons)
+        .filter(([, reason]) => reason.trim() === "")
+        .map(([name]) => name),
+    ).toEqual([]);
+  });
+
+  it("names only schema elements as native HTML", () => {
+    expect([...nativeHTML].filter((name) => !schema.has(name))).toEqual([]);
+  });
+
+  it("maps only schema elements to components", () => {
+    expect(Object.keys(components).filter((name) => !schema.has(name))).toEqual(
+      [],
+    );
+  });
+
+  it("has a component file for every mapped element and no other", () => {
+    expect(files).toEqual(new Set(Object.values(components)));
+  });
+});
