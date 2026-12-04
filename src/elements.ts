@@ -1137,7 +1137,7 @@ type Modifiers = {
       };
   /** Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind. @class css */
   hittestable?: boolean;
-  /** Sets which scrolling can still begin when a touch starts on the element, like CSS `touch-action`: `none` keeps the scroll views around the element from taking the touch, so its pointer events go to `onpointerup`, and `pan-x` or `pan-y` lets only the scroll views along that axis take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`. @class css */
+  /** Sets which scrolling and system swipes can still begin when a touch starts on the element, like CSS `touch-action`. With `none`, the scroll views around the element and the swipe back to the previous screen cannot take the touch, so its pointer events go to `onpointerup`. `pan-y` lets only vertical scroll views take it, which suits a card you drag sideways, and `pan-x` lets only horizontal scroll views and the swipe back take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`. @class css */
   touchaction?: "none" | "pan-x" | "pan-y";
   /** Moves the element by `{ x, y }` points without changing the layout around it. @class css */
   offset?: Point;
@@ -1405,7 +1405,7 @@ type Modifiers = {
   submitscope?: boolean;
   /** Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`). @class html */
   onpointerenter?: EventHandler<PointerEvent>;
-  /** Runs as the pointer moves over the element from a trackpad or mouse, including right after it arrives, and as a finger that touched the element moves, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events. @class html */
+  /** Runs as the pointer moves over the element with a trackpad or mouse, including right after it arrives, and as a finger that started on the element moves. The position in the element's own coordinates is in `offsetX` and `offsetY`, and the position in the window is in `clientX` and `clientY`. To follow a drag that moves the element, compute the distance from `clientX` and `clientY`, since `offsetX` and `offsetY` move along with the element. The event bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events. @class html */
   onpointermove?: EventHandler<PointerEvent>;
   /** Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`). @class html */
   onpointerleave?: EventHandler<PointerEvent>;

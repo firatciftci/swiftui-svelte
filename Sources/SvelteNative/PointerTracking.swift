@@ -2,21 +2,20 @@ import SwiftUI
 
 struct PointerTracking: ViewModifier {
     let node: Node
+    let origin: CGPoint
     @Environment(SvelteRuntime.self) private var runtime
-    @State private var origin = CGPoint.zero
 
     func body(content: Content) -> some View {
         let id = node.id
         let runtime = runtime
-        let origin = origin
         let action = node.attributes["touchaction"]?.string
         let isOn = node.listens(to: "pointer")
         let report = { (phase: String, location: CGPoint) in
             let local = CGPoint(x: location.x - origin.x, y: location.y - origin.y)
-            runtime.dispatch(id, "pointer", ["phase": .string(phase), "location": Gestures.point(local)])
+            runtime.dispatch(
+                id, "pointer", ["phase": .string(phase), "location": Gestures.point(local), "client": Gestures.point(location)])
         }
         content
-            .onGeometryChange(for: CGPoint.self, of: { $0.frame(in: .global).origin }, action: { self.origin = $0 })
             #if canImport(UIKit)
                 .background(TouchTracker(node: node, action: action, isOn: isOn, report: report))
             #else
@@ -79,7 +78,7 @@ struct PointerTracking: ViewModifier {
         private var touch: UITouch?
         private var isCaptured = false
         private var pans: Array<UIPanGestureRecognizer> = []
-        private var held: Array<UIPanGestureRecognizer> = []
+        private var held: Array<UIGestureRecognizer> = []
 
         override init(target: Any?, action: Selector?) {
             super.init(target: target, action: action)
@@ -159,6 +158,25 @@ struct PointerTracking: ViewModifier {
                     }
                 }
                 ancestor = current.superview
+            }
+            if touchAction == "none" || touchAction == "pan-y" { holdBackSwipe(from: start ?? view) }
+        }
+
+        private func holdBackSwipe(from start: UIView?) {
+            guard let start, let root = start.window?.rootViewController else { return }
+            var controllers = [root]
+            while let controller = controllers.popLast() {
+                controllers.append(contentsOf: controller.children)
+                if let presented = controller.presentedViewController { controllers.append(presented) }
+                guard let navigation = controller as? UINavigationController, controller.isViewLoaded,
+                    start.isDescendant(of: controller.view)
+                else { continue }
+                var swipes = [navigation.interactivePopGestureRecognizer]
+                if #available(iOS 26, visionOS 26, *) { swipes.append(navigation.interactiveContentPopGestureRecognizer) }
+                for case let swipe? in swipes where swipe.isEnabled {
+                    swipe.isEnabled = false
+                    held.append(swipe)
+                }
             }
         }
 

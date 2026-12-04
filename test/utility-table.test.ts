@@ -47,6 +47,24 @@ type Row = {
 
 const rows: Array<Row> = [
   {
+    finding: "touch-action",
+    tag: "vstack",
+    classes: "touch-none",
+    attrs: { touchaction: "none" },
+  },
+  {
+    finding: "touch-action",
+    tag: "vstack",
+    classes: "touch-pan-x",
+    attrs: { touchaction: "pan-x" },
+  },
+  {
+    finding: "touch-action",
+    tag: "vstack",
+    classes: "touch-pan-y",
+    attrs: { touchaction: "pan-y" },
+  },
+  {
     finding: "QA-1",
     tag: "button",
     classes: "px-4 has-[>svg]:px-3",

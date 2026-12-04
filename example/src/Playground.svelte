@@ -1077,14 +1077,14 @@
             (lastGesture = `double tap at ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
           {@attach longpress(() => (lastGesture = "long press"))}
           onpointerdown={(event) => {
-            dragStart = { x: event.offsetX, y: event.offsetY };
+            dragStart = { x: event.clientX, y: event.clientY };
             isPinching = false;
           }}
           onpointermove={(event) => {
             if (dragStart != null && !isPinching)
               cardOffset = {
-                x: event.offsetX - dragStart.x,
-                y: event.offsetY - dragStart.y,
+                x: event.clientX - dragStart.x,
+                y: event.clientY - dragStart.y,
               };
           }}
           onpointerup={() => {

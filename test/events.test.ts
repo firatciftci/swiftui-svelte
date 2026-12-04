@@ -453,6 +453,47 @@ describe("events of native elements", () => {
     ]);
   });
 
+  it("give the window position in clientX and the element's own in offsetX", async () => {
+    await act(() =>
+      dispatch(byTestId("word"), "tap", {
+        x: 4,
+        y: 8,
+        client: { x: 24, y: 108 },
+      }),
+    );
+    await act(() =>
+      dispatch(byTestId("hover-card"), "hover", {
+        phase: "move",
+        location: { x: 2, y: 9 },
+        client: { x: 40, y: 309 },
+      }),
+    );
+    await act(() =>
+      dispatch(byTestId("drag-knob"), "pointer", {
+        phase: "down",
+        location: { x: 1, y: 2 },
+        client: { x: 61, y: 402 },
+      }),
+    );
+    expect(
+      seen.map((event) => {
+        const pointer = event as PointerEvent;
+        return [
+          pointer.type,
+          pointer.offsetX,
+          pointer.offsetY,
+          pointer.clientX,
+          pointer.clientY,
+          pointer.pageX,
+        ];
+      }),
+    ).toEqual([
+      ["click", 4, 8, 24, 108, 24],
+      ["pointermove", 2, 9, 40, 309, 40],
+      ["pointerdown", 1, 2, 61, 402, 61],
+    ]);
+  });
+
   it("leave a native component's own hover event as a CustomEvent", async () => {
     unmount?.();
     reset();

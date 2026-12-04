@@ -10,9 +10,9 @@
   testid="canvas"
   tapcount={2}
   onclick={() => taps++}
-  onpointerdown={(event) => (start = event.offsetX)}
+  onpointerdown={(event) => (start = event.clientX)}
   onpointerup={() => (start = 0)}
-  onpointermove={(event) => (drag = event.offsetX - start)}
+  onpointermove={(event) => (drag = event.clientX - start)}
   ongesturestart={(event) => gestures.push(event.type)}
   ongesturechange={(event) => gestures.push(event.type)}
   ongestureend={(event) => {

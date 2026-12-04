@@ -917,7 +917,7 @@ Every element takes these attributes, except the few whose entries say they don'
 | `ongesturechange` | `EventHandler<GestureEvent>`                      | Runs as the fingers move, with the gesture's `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `ongestureend`    | `EventHandler<GestureEvent>`                      | Runs when the fingers lift, with the final `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `onpointerenter`  | `EventHandler<PointerEvent>`                      | Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `onpointermove`   | `EventHandler<PointerEvent>`                      | Runs as the pointer moves over the element from a trackpad or mouse, including right after it arrives, and as a finger that touched the element moves, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events.                                                                                                                                                                                                                                                                                                                                       |
+| `onpointermove`   | `EventHandler<PointerEvent>`                      | Runs as the pointer moves over the element with a trackpad or mouse, including right after it arrives, and as a finger that started on the element moves. The position in the element's own coordinates is in `offsetX` and `offsetY`, and the position in the window is in `clientX` and `clientY`. To follow a drag that moves the element, compute the distance from `clientX` and `clientY`, since `offsetX` and `offsetY` move along with the element. The event bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events.                                                                                                      |
 | `onpointerleave`  | `EventHandler<PointerEvent>`                      | Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `hovereffect`     | `"automatic" \| "highlight" \| "lift" \| boolean` | The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac.                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `hittestable`     | `boolean`                                         | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -1020,13 +1020,14 @@ Every element takes these attributes, except the few whose entries say they don'
       height={120}
       background="quaternarySystemFill"
       radius={16}
+      class="touch-none"
       onpointerdown={(event) =>
-        (dragStart = { x: event.offsetX, y: event.offsetY })}
+        (dragStart = { x: event.clientX, y: event.clientY })}
       onpointermove={(event) => {
         if (dragStart != null)
           drag = {
-            x: event.offsetX - dragStart.x,
-            y: event.offsetY - dragStart.y,
+            x: event.clientX - dragStart.x,
+            y: event.clientY - dragStart.y,
           };
       }}
       onpointerup={() => {
@@ -1148,10 +1149,10 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ## Gesture composition
 
-| Attribute     | Type                                                   | Description                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gesture`     | `{ priority?: "normal" \| "high" \| "simultaneous"; }` | This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`.                                                        |
-| `touchaction` | `"none" \| "pan-x" \| "pan-y"`                         | Sets which scrolling can still begin when a touch starts on the element, like CSS `touch-action`: `none` keeps the scroll views around the element from taking the touch, so its pointer events go to `onpointerup`, and `pan-x` or `pan-y` lets only the scroll views along that axis take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`. |
+| Attribute     | Type                                                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `gesture`     | `{ priority?: "normal" \| "high" \| "simultaneous"; }` | This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`.                                                                                                                                                                                                          |
+| `touchaction` | `"none" \| "pan-x" \| "pan-y"`                         | Sets which scrolling and system swipes can still begin when a touch starts on the element, like CSS `touch-action`. With `none`, the scroll views around the element and the swipe back to the previous screen cannot take the touch, so its pointer events go to `onpointerup`. `pan-y` lets only vertical scroll views take it, which suits a card you drag sideways, and `pan-x` lets only horizontal scroll views and the swipe back take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`. |
 
 ```svelte
 <script lang="ts">
@@ -1202,9 +1203,9 @@ Every element takes these attributes, except the few whose entries say they don'
           fill="blue"
           width={56}
           height={56}
-          onpointerdown={(event) => (knobStart = event.offsetX)}
+          onpointerdown={(event) => (knobStart = event.clientX)}
           onpointermove={(event) => {
-            if (knobStart != null) knob = Math.round(event.offsetX - knobStart);
+            if (knobStart != null) knob = Math.round(event.clientX - knobStart);
           }}
           onpointerup={() => (knobStart = null)}
         />
@@ -1258,13 +1259,13 @@ Every element takes these attributes, except the few whose entries say they don'
       offset={lift}
       {@attach longpress(() => (lifted = true))}
       onpointerdown={(event) =>
-        (liftStart = { x: event.offsetX, y: event.offsetY })}
+        (liftStart = { x: event.clientX, y: event.clientY })}
       onpointermove={(event) => {
         if (liftStart == null || !lifted) return;
         drags += 1;
         lift = {
-          x: event.offsetX - liftStart.x,
-          y: event.offsetY - liftStart.y,
+          x: event.clientX - liftStart.x,
+          y: event.clientY - liftStart.y,
         };
       }}
       onpointerup={() => {

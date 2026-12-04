@@ -33,9 +33,17 @@ enum Gestures {
         ]
     }
 
-    static func hover(_ phase: String, _ location: CGPoint?) -> JSONValue {
+    static func hover(_ phase: String, _ location: CGPoint?, origin: CGPoint = .zero) -> JSONValue {
         guard let location else { return ["phase": .string(phase)] }
-        return ["phase": .string(phase), "location": point(location)]
+        return [
+            "phase": .string(phase), "location": point(location),
+            "client": point(CGPoint(x: location.x + origin.x, y: location.y + origin.y)),
+        ]
+    }
+
+    static func tap(_ location: CGPoint, client: CGPoint?) -> JSONValue {
+        guard let client else { return point(location) }
+        return ["x": .number(rounded(location.x)), "y": .number(rounded(location.y)), "client": point(client)]
     }
 
     static func pinch(scale: CGFloat?, rotation: Angle?, phase: String) -> JSONValue {
@@ -119,9 +127,14 @@ struct GestureHandlers: ViewModifier {
         guard node.listens(to: "tap") else { return nil }
         let id = node.id
         let runtime = runtime
+        let count = max(node.attributes["tapcount"]?.integer ?? 1, 1)
         return AnyGesture(
-            SpatialTapGesture(count: max(node.attributes["tapcount"]?.integer ?? 1, 1))
-                .onEnded { runtime.dispatch(id, "tap", Gestures.point($0.location)) }
+            SpatialTapGesture(count: count)
+                .simultaneously(with: SpatialTapGesture(count: count, coordinateSpace: .global))
+                .onEnded { taps in
+                    guard let local = taps.first?.location else { return }
+                    runtime.dispatch(id, "tap", Gestures.tap(local, client: taps.second?.location))
+                }
                 .map { _ in () })
     }
 
@@ -192,16 +205,19 @@ struct PointerEvents: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
     @State private var isInside = false
+    @State private var origin = CGPoint.zero
 
     func body(content: Content) -> some View {
         let id = node.id
+        let origin = origin
         content.modifier(PointerHover(style: PointerStyle(node.attributes["hovereffect"])))
-            .modifier(PointerTracking(node: node))
+            .modifier(PointerTracking(node: node, origin: origin))
+            .onGeometryChange(for: CGPoint.self, of: { $0.frame(in: .global).origin }, action: { self.origin = $0 })
             .onContinuousHover { phase in
                 guard node.listens(to: "hover") else { return }
                 switch phase {
                 case let .active(location):
-                    runtime.dispatch(id, "hover", Gestures.hover(isInside ? "move" : "enter", location))
+                    runtime.dispatch(id, "hover", Gestures.hover(isInside ? "move" : "enter", location, origin: origin))
                     isInside = true
                 case .ended:
                     runtime.dispatch(id, "hover", Gestures.hover("exit", nil))

@@ -3023,17 +3023,28 @@ function keyboardEvent(type: string, payload: unknown): EventShim {
   });
 }
 
+function positionOf(
+  location: unknown,
+  payload: unknown,
+): { clientX: number; clientY: number; offsetX: number; offsetY: number } {
+  const client = fieldOf(payload, "client") ?? location;
+  return {
+    clientX: numberIn(client, "x"),
+    clientY: numberIn(client, "y"),
+    offsetX: numberIn(location, "x"),
+    offsetY: numberIn(location, "y"),
+  };
+}
+
 function dragEvent(
   type: string,
   init: EventInit,
   payload: unknown,
 ): DragEventShim {
-  const location = fieldOf(payload, "location");
   const dataTransfer = fieldOf(payload, "dataTransfer");
   return new DragEventShim(type, {
     ...init,
-    clientX: numberIn(location, "x"),
-    clientY: numberIn(location, "y"),
+    ...positionOf(fieldOf(payload, "location"), payload),
     dataTransfer:
       dataTransfer instanceof DataTransferShim ? dataTransfer : null,
   });
@@ -3044,12 +3055,10 @@ function pointerEvent(
   init: EventInit,
   payload: unknown,
 ): PointerEventShim {
-  const location = fieldOf(payload, "location");
   const isTouch = dispatchState.gesture === "pointer";
   return new PointerEventShim(type, {
     ...init,
-    clientX: numberIn(location, "x"),
-    clientY: numberIn(location, "y"),
+    ...positionOf(fieldOf(payload, "location"), payload),
     buttons:
       isTouch && type !== "pointerup" && type !== "pointercancel" ? 1 : 0,
     isPrimary: true,
@@ -3069,8 +3078,7 @@ function createEvent(
       return new PointerEventShim(type, {
         ...init,
         detail: Number(effective(element, "tapcount") ?? 1),
-        clientX: numberIn(payload, "x"),
-        clientY: numberIn(payload, "y"),
+        ...positionOf(payload, payload),
         isPrimary: true,
         pointerType: "touch",
       });

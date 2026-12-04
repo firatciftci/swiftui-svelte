@@ -300,23 +300,32 @@ export class KeyboardEventShim extends ModifierEventShim {
   }
 }
 
+type PositionedEventInit = MouseEventInit & {
+  offsetX?: number;
+  offsetY?: number;
+};
+
 export class MouseEventShim extends ModifierEventShim {
   readonly screenX: number;
   readonly screenY: number;
   readonly clientX: number;
   readonly clientY: number;
+  readonly offsetX: number;
+  readonly offsetY: number;
   readonly button: number;
   readonly buttons: number;
   readonly relatedTarget: EventTargetShim | null;
   readonly movementX = 0;
   readonly movementY = 0;
 
-  constructor(type: string, init: MouseEventInit = {}) {
+  constructor(type: string, init: PositionedEventInit = {}) {
     super(type, init);
     this.screenX = init.screenX ?? 0;
     this.screenY = init.screenY ?? 0;
     this.clientX = init.clientX ?? 0;
     this.clientY = init.clientY ?? 0;
+    this.offsetX = init.offsetX ?? this.clientX;
+    this.offsetY = init.offsetY ?? this.clientY;
     this.button = init.button ?? 0;
     this.buttons = init.buttons ?? 0;
     this.relatedTarget = toTarget(init.relatedTarget);
@@ -327,14 +336,6 @@ export class MouseEventShim extends ModifierEventShim {
   }
 
   get y(): number {
-    return this.clientY;
-  }
-
-  get offsetX(): number {
-    return this.clientX;
-  }
-
-  get offsetY(): number {
     return this.clientY;
   }
 
@@ -374,7 +375,7 @@ export class PointerEventShim extends MouseEventShim {
   readonly azimuthAngle: number;
   readonly persistentDeviceId = 0;
 
-  constructor(type: string, init: PointerEventInit = {}) {
+  constructor(type: string, init: PointerEventInit & PositionedEventInit = {}) {
     super(type, init);
     this.pointerId = init.pointerId ?? 0;
     this.pointerType = init.pointerType ?? "";
@@ -731,7 +732,7 @@ export class DragEventShim extends MouseEventShim {
 
   constructor(
     type: string,
-    init: MouseEventInit & { dataTransfer?: DataTransferShim | null } = {},
+    init: PositionedEventInit & { dataTransfer?: DataTransferShim | null } = {},
   ) {
     super(type, init);
     this.dataTransfer = init.dataTransfer ?? null;

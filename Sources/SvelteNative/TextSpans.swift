@@ -105,13 +105,17 @@ nonisolated final class SpanGeometry: Sendable {
     }
 
     @MainActor static func payload(location: CGPoint, rects: Array<CGRect>, origin: CGPoint) -> JSONValue {
-        guard case let .object(fields) = Gestures.point(relative(location, to: rects)) else { return .null }
+        guard case var .object(fields) = Gestures.point(relative(location, to: rects)) else { return .null }
+        fields["client"] = client(location, origin)
         return framed(fields, rects: rects, origin: origin)
     }
 
     @MainActor static func hoverPayload(phase: String, location: CGPoint?, rects: Array<CGRect>, origin: CGPoint) -> JSONValue {
         var fields: [String: JSONValue] = ["phase": .string(phase)]
-        if let location { fields["location"] = Gestures.point(relative(location, to: rects)) }
+        if let location {
+            fields["location"] = Gestures.point(relative(location, to: rects))
+            fields["client"] = client(location, origin)
+        }
         return framed(fields, rects: rects, origin: origin)
     }
 
@@ -119,6 +123,10 @@ nonisolated final class SpanGeometry: Sendable {
         guard var union = rects.first else { return nil }
         for line in rects.dropFirst() { union = union.union(line) }
         return union
+    }
+
+    @MainActor private static func client(_ point: CGPoint, _ origin: CGPoint) -> JSONValue {
+        Gestures.point(CGPoint(x: point.x + origin.x, y: point.y + origin.y))
     }
 
     private static func relative(_ point: CGPoint, to rects: Array<CGRect>) -> CGPoint {

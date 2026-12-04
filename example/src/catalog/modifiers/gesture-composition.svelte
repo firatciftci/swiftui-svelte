@@ -46,9 +46,9 @@
           fill="blue"
           width={56}
           height={56}
-          onpointerdown={(event) => (knobStart = event.offsetX)}
+          onpointerdown={(event) => (knobStart = event.clientX)}
           onpointermove={(event) => {
-            if (knobStart != null) knob = Math.round(event.offsetX - knobStart);
+            if (knobStart != null) knob = Math.round(event.clientX - knobStart);
           }}
           onpointerup={() => (knobStart = null)}
         />
@@ -102,13 +102,13 @@
       offset={lift}
       {@attach longpress(() => (lifted = true))}
       onpointerdown={(event) =>
-        (liftStart = { x: event.offsetX, y: event.offsetY })}
+        (liftStart = { x: event.clientX, y: event.clientY })}
       onpointermove={(event) => {
         if (liftStart == null || !lifted) return;
         drags += 1;
         lift = {
-          x: event.offsetX - liftStart.x,
-          y: event.offsetY - liftStart.y,
+          x: event.clientX - liftStart.x,
+          y: event.clientY - liftStart.y,
         };
       }}
       onpointerup={() => {

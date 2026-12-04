@@ -870,7 +870,11 @@ const HANDLERS = new Map<string, Handler>([
     "touch-action",
     (_value, _context, raw) => {
       if (TOUCH_ACTIONS.has(raw)) return [{ attrs: { touchaction: raw } }];
-      return raw === "auto" || raw === "manipulation" ? [{ attrs: {} }] : null;
+      return raw === "auto" ||
+        raw === "manipulation" ||
+        raw.startsWith("var(--tw-pan-x")
+        ? [{ attrs: {} }]
+        : null;
     },
   ],
   [
@@ -1191,6 +1195,10 @@ function customProperty(
           },
         },
       ];
+    }
+    case "--tw-pan-x":
+    case "--tw-pan-y": {
+      return TOUCH_ACTIONS.has(raw) ? [{ attrs: { touchaction: raw } }] : [];
     }
     case "--tw-ring-color": {
       return [{ attrs: { $ringColor: colorOf(value, context) } }];

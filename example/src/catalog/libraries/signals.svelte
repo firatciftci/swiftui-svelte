@@ -111,6 +111,7 @@
           </p>
           <vstack
             testid="signals-card"
+            class="touch-pan-y"
             width={120}
             height={72}
             background="white"
@@ -119,12 +120,12 @@
             rotation={moved.x / 12}
             opacity={1 - clamp(Math.abs(moved.x) / 300, 0, 0.6)}
             onpointerdown={(event) =>
-              (swipeStart = { x: event.offsetX, y: event.offsetY })}
+              (swipeStart = { x: event.clientX, y: event.clientY })}
             onpointermove={(event) => {
               if (swipeStart != null)
                 moved = {
-                  x: event.offsetX - swipeStart.x,
-                  y: event.offsetY - swipeStart.y,
+                  x: event.clientX - swipeStart.x,
+                  y: event.clientY - swipeStart.y,
                 };
             }}
             onpointerup={() => {

@@ -61,8 +61,13 @@ struct DragDropTests {
 
     @Test func reportsTheDroppedValuesAndWhereTheyLanded() {
         let drop = DragPayload.drop(
-            [DragPayload(value: ["text/plain": "a"]), DragPayload(value: ["application/json": "2"])], at: CGPoint(x: 12, y: 30.5))
-        #expect(drop == ["items": [["text/plain": "a"], ["application/json": "2"]], "location": ["x": 12, "y": 30.5]])
+            [DragPayload(value: ["text/plain": "a"]), DragPayload(value: ["application/json": "2"])], at: CGPoint(x: 12, y: 30.5),
+            origin: CGPoint(x: 8, y: 100))
+        #expect(
+            drop == [
+                "items": [["text/plain": "a"], ["application/json": "2"]], "location": ["x": 12, "y": 30.5],
+                "client": ["x": 20, "y": 130.5],
+            ])
     }
 
     @MainActor @Test func keepsTheDragImageOutOfTheContent() {

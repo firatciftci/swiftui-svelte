@@ -11,9 +11,14 @@ struct GestureTests {
     }
 
     @Test func reportsHoverPhasesWithAndWithoutALocation() {
-        let enter = Gestures.hover("enter", CGPoint(x: 4.5, y: 2))
-        #expect(enter == ["phase": "enter", "location": ["x": 4.5, "y": 2]])
+        let enter = Gestures.hover("enter", CGPoint(x: 4.5, y: 2), origin: CGPoint(x: 10, y: 100))
+        #expect(enter == ["phase": "enter", "location": ["x": 4.5, "y": 2], "client": ["x": 14.5, "y": 102]])
         #expect(Gestures.hover("exit", nil) == ["phase": "exit"])
+    }
+
+    @Test func reportsATapAtTheElementAndInTheWindow() {
+        #expect(Gestures.tap(CGPoint(x: 3, y: 4), client: CGPoint(x: 23, y: 104)) == ["x": 3, "y": 4, "client": ["x": 23, "y": 104]])
+        #expect(Gestures.tap(CGPoint(x: 3, y: 4), client: nil) == ["x": 3, "y": 4])
     }
 
     @Test func readsTheHoverEffect() {

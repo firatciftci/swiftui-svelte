@@ -93,13 +93,14 @@
       height={120}
       background="quaternarySystemFill"
       radius={16}
+      class="touch-none"
       onpointerdown={(event) =>
-        (dragStart = { x: event.offsetX, y: event.offsetY })}
+        (dragStart = { x: event.clientX, y: event.clientY })}
       onpointermove={(event) => {
         if (dragStart != null)
           drag = {
-            x: event.offsetX - dragStart.x,
-            y: event.offsetY - dragStart.y,
+            x: event.clientX - dragStart.x,
+            y: event.clientY - dragStart.y,
           };
       }}
       onpointerup={() => {

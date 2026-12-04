@@ -76,7 +76,7 @@ struct TextSpanTests {
         #expect(
             payload
                 == [
-                    "x": .number(12), "y": .number(28),
+                    "x": .number(12), "y": .number(28), "client": ["x": .number(112), "y": .number(228)],
                     "rect": ["x": .number(100), "y": .number(200), "width": .number(50), "height": .number(40)],
                     "rects": [
                         ["x": .number(110), "y": .number(200), "width": .number(40), "height": .number(20)],
@@ -91,6 +91,7 @@ struct TextSpanTests {
             SpanGeometry.hoverPayload(phase: "enter", location: CGPoint(x: 13, y: 4), rects: rects, origin: CGPoint(x: 1, y: 2))
                 == [
                     "phase": .string("enter"), "location": ["x": .number(3), "y": .number(4)],
+                    "client": ["x": .number(14), "y": .number(6)],
                     "rect": ["x": .number(11), "y": .number(2), "width": .number(40), "height": .number(20)],
                     "rects": [["x": .number(11), "y": .number(2), "width": .number(40), "height": .number(20)]],
                 ])

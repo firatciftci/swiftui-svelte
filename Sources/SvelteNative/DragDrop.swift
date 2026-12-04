@@ -38,24 +38,29 @@ nonisolated struct DragPayload: Transferable, Codable, Equatable {
         }
     }
 
-    static func drop(_ items: Array<Self>, at location: CGPoint) -> JSONValue {
-        ["items": .array(items.map(\.value)), "location": Gestures.point(location)]
+    static func drop(_ items: Array<Self>, at location: CGPoint, origin: CGPoint = .zero) -> JSONValue {
+        [
+            "items": .array(items.map(\.value)), "location": Gestures.point(location),
+            "client": Gestures.point(CGPoint(x: location.x + origin.x, y: location.y + origin.y)),
+        ]
     }
 }
 
 struct DragAndDrop: ViewModifier {
     let node: Node
     @Environment(SvelteRuntime.self) private var runtime
+    @State private var origin = CGPoint.zero
 
     func body(content: Content) -> some View {
         dragging(content, isDraggable: DragPayload.isDraggable(node.attributes["draggable"]), preview: node.attachment("sn-drag-image"))
             .gated(node.listens(to: "drop") || node.listens(to: "droptargetchange")) {
-                $0.dropDestination(for: DragPayload.self) { items, location in
-                    runtime.dispatch(node.id, "drop", DragPayload.drop(items, at: location))
-                    return true
-                } isTargeted: { isTargeted in
-                    if node.listens(to: "droptargetchange") { runtime.dispatch(node.id, "droptargetchange", .bool(isTargeted)) }
-                }
+                $0.onGeometryChange(for: CGPoint.self, of: { $0.frame(in: .global).origin }, action: { origin = $0 })
+                    .dropDestination(for: DragPayload.self) { items, location in
+                        runtime.dispatch(node.id, "drop", DragPayload.drop(items, at: location, origin: origin))
+                        return true
+                    } isTargeted: { isTargeted in
+                        if node.listens(to: "droptargetchange") { runtime.dispatch(node.id, "droptargetchange", .bool(isTargeted)) }
+                    }
             }
     }
 

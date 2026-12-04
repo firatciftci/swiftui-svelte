@@ -6,11 +6,11 @@
 
 <div
   testid="card"
-  onpointerdown={(event) => (start = { x: event.offsetX, y: event.offsetY })}
+  onpointerdown={(event) => (start = { x: event.clientX, y: event.clientY })}
   onpointermove={(event) => {
     if (start == null) return;
-    x = event.offsetX - start.x;
-    y = event.offsetY - start.y;
+    x = event.clientX - start.x;
+    y = event.clientY - start.y;
   }}
   onpointerup={() => {
     start = null;

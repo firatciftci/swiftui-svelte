@@ -82,7 +82,7 @@
   let speed = 0;
 
   function onPointerDown(event: PointerEvent): void {
-    dragStart = { x: event.offsetX, y: event.offsetY };
+    dragStart = { x: event.clientX, y: event.clientY };
     lastMove = { ...dragStart, time: event.timeStamp };
     speed = 0;
   }
@@ -92,13 +92,13 @@
     const elapsed = event.timeStamp - lastMove.time;
     if (elapsed > 0)
       speed =
-        (Math.hypot(event.offsetX - lastMove.x, event.offsetY - lastMove.y) /
+        (Math.hypot(event.clientX - lastMove.x, event.clientY - lastMove.y) /
           elapsed) *
         1000;
-    lastMove = { x: event.offsetX, y: event.offsetY, time: event.timeStamp };
+    lastMove = { x: event.clientX, y: event.clientY, time: event.timeStamp };
     const translation = {
-      x: event.offsetX - dragStart.x,
-      y: event.offsetY - dragStart.y,
+      x: event.clientX - dragStart.x,
+      y: event.clientY - dragStart.y,
     };
     isDragging = true;
     axis ??=
