@@ -8,11 +8,11 @@ Svelte Native runs Svelte's own runtime tests on every change, and a test may fa
 
 ## `<svelte:document>`, `<svelte:body>`, and DOM-only `<svelte:window>` features
 
-`<svelte:document>` and `<svelte:body>` fail the build, because there's no document or body to listen to. `<svelte:window>` supports the view's size, the network state, the pixel ratio, and hardware keyboard events, and the rest of its events and bindings fail the build. [What needs the DOM](svelte-features.md#what-needs-the-dom) lists what to use instead.
+`<svelte:document>` and `<svelte:body>` fail the build, because there is no document or body to listen to, while `<svelte:window>` supports the view's size, the network state, the pixel ratio, and hardware keyboard events, and the rest of its events and bindings fail the build.
 
 ## DOM globals
 
-Because the JavaScript runtime has no DOM, `document`, `customElements`, `HTMLElement`, `SVGElement`, `getComputedStyle`, and `window.name` aren't defined. The web APIs that apps use without a DOM, such as `fetch`, storage, and timers, are there; see [Web APIs](web-apis.md). To reach an element, use `bind:this`, and keep the values you'd read back from the DOM in your own state.
+Because the JavaScript runtime has no DOM, `document`, `customElements`, `HTMLElement`, `SVGElement`, `getComputedStyle`, and `window.name` aren't defined, but the web APIs that apps use without a DOM, such as `fetch`, storage, and timers, are there. To reach an element, use `bind:this` and keep in your own state the values you would otherwise read back from the DOM.
 
 ## `createRawSnippet`
 

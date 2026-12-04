@@ -3,7 +3,7 @@
   "packages": {
     "@ai-sdk/svelte": {
       "status": "setup",
-      "note": "Its `Chat` streams replies over `fetch`. Give its transport a full URL, as [AI SDK](libraries.md#ai-sdk) shows."
+      "note": "Its `Chat` streams replies over `fetch`; give its transport a full URL."
     },
     "@animotion/core": {
       "status": "none",
@@ -31,7 +31,7 @@
     },
     "@embedpdf/svelte-pdf-viewer": {
       "status": "none",
-      "note": "It renders PDFs into a `div` with a WebAssembly engine. Show PDFs with PDFKit through a [native component](native-modules.md#native-components) instead."
+      "note": "It renders PDFs into a `div` with a WebAssembly engine; show PDFs with PDFKit through a native component instead."
     },
     "@event-calendar/core": {
       "status": "none",
@@ -47,11 +47,11 @@
     },
     "@inlang/paraglide-js": {
       "status": "setup",
-      "note": "Messages compile ahead of time, and the app picks the device's language. See [Localization](environment.md#localization)."
+      "note": "The app picks the device's language from messages that compile ahead of time."
     },
     "@lottiefiles/dotlottie-svelte": {
       "status": "none",
-      "note": "It plays animations on a `canvas` with WebAssembly. Use lottie-ios through a [native component](native-modules.md#native-components) instead."
+      "note": "It plays animations on a `canvas` with WebAssembly; use lottie-ios through a native component instead."
     },
     "@lucide/svelte": {
       "status": "works",
@@ -67,11 +67,11 @@
     },
     "@orpc/svelte-query": {
       "status": "setup",
-      "note": "It connects oRPC to TanStack Query. See [oRPC](libraries.md#orpc)."
+      "note": "It connects oRPC to TanStack Query."
     },
     "@passlock/browser": {
       "status": "none",
-      "note": "It signs in with passkeys through the browser's WebAuthn API, which the app doesn't have. Use passkeys from AuthenticationServices through a [native module](native-modules.md) instead."
+      "note": "Passkey sign-in uses the browser's WebAuthn API, which the app doesn't have; use passkeys from AuthenticationServices through a native module instead."
     },
     "@poppanator/sveltekit-svg": {
       "status": "unchecked",
@@ -83,7 +83,7 @@
     },
     "@roxi/routify": {
       "status": "none",
-      "note": "It routes on the browser's URL with Svelte 4 components. Use Svelte Native's [routing](routing.md), which uses native navigation stacks."
+      "note": "It routes on the browser's URL with Svelte 4 components; use Svelte Native's routing, which uses native navigation stacks."
     },
     "@sentry/svelte": {
       "status": "unchecked",
@@ -95,7 +95,7 @@
     },
     "@skeletonlabs/skeleton": {
       "status": "partial",
-      "note": "Its themes and its button, card, input, and preset classes map in both color schemes. Its components, in `@skeletonlabs/skeleton-svelte`, render HTML elements. See [daisyUI and Skeleton](tailwind.md#daisyui-and-skeleton)."
+      "note": "Its themes and its button, card, input, and preset classes map in both color schemes, while its components, in `@skeletonlabs/skeleton-svelte`, render HTML elements."
     },
     "@storyblok/svelte": {
       "status": "unchecked",
@@ -135,11 +135,11 @@
     },
     "@sveltejs/mcp": {
       "status": "works",
-      "note": "It runs next to Svelte Native's own MCP server. See [AI coding tools](ai-tools.md)."
+      "note": "It runs alongside Svelte Native's own MCP server."
     },
     "@sveltejs/vite-plugin-svelte": {
       "status": "partial",
-      "note": "It compiles the app's components with the custom renderer set in `svelte.config.js`, as [Getting started](getting-started.md) shows. Its Svelte inspector needs the DOM."
+      "note": "It compiles the app's components with the custom renderer set in `svelte.config.js`, but its Svelte inspector needs the DOM."
     },
     "@sveltepress/vite": {
       "status": "server",
@@ -155,7 +155,7 @@
     },
     "@tanstack/svelte-query": {
       "status": "setup",
-      "note": "Queries run over `fetch`, and `connectQueryManagers` refetches them when the app comes to the foreground. See [TanStack Query](libraries.md#tanstack-query)."
+      "note": "Queries run over `fetch`, and `connectQueryManagers` refetches them when the app comes to the foreground."
     },
     "@tanstack/svelte-table": {
       "status": "works",
@@ -167,11 +167,11 @@
     },
     "@testing-library/svelte": {
       "status": "none",
-      "note": "It renders into the DOM. Use `@sveltenative/swiftui/testing`, which has similar queries. See [Testing](testing.md)."
+      "note": "It renders into the DOM; use `@sveltenative/swiftui/testing`, which has similar queries."
     },
     "@threlte/core": {
       "status": "none",
-      "note": "Three.js renders into a `canvas` with WebGL. Use RealityKit through a [native component](native-modules.md#native-components) instead."
+      "note": "Three.js renders into a `canvas` with WebGL; use RealityKit through a native component instead."
     },
     "@tsparticles/svelte": {
       "status": "none",
@@ -195,7 +195,7 @@
     },
     "@wuchale/svelte": {
       "status": "setup",
-      "note": "It finds the text in native elements too. Add its Vite plugin and config, as [wuchale](libraries.md#wuchale) shows."
+      "note": "It finds the text in native elements too; add its Vite plugin and config."
     },
     "@xyflow/svelte": {
       "status": "none",
@@ -211,7 +211,7 @@
     },
     "better-auth": {
       "status": "setup",
-      "note": "The client signs in over `fetch`, and its session store works with `$session`. Social sign-in doesn't work yet. See [Better Auth](libraries.md#better-auth)."
+      "note": "The client signs in over `fetch`, and its session store works with `$session`, but social sign-in doesn't work yet."
     },
     "bits-ui": {
       "status": "none",
@@ -227,7 +227,7 @@
     },
     "daisyui": {
       "status": "partial",
-      "note": "Its button, card, and input classes map in both color schemes, along with modifiers such as `btn-primary` and `btn-outline`. Styles for children, pseudo-elements, and disabled states don't. See [daisyUI and Skeleton](tailwind.md#daisyui-and-skeleton)."
+      "note": "Its button, card, and input classes map in both color schemes, along with modifiers such as `btn-primary` and `btn-outline`, but styles for children, pseudo-elements, and disabled states don't."
     },
     "drizzle-orm": {
       "status": "server",
@@ -263,11 +263,11 @@
     },
     "layercake": {
       "status": "none",
-      "note": "Its `Svg` layers compile, but the `LayerCake` component measures a `div`, so nothing renders. Draw charts with d3 in an `svg`, as [d3 and SVG](libraries.md#d3-and-svg) shows, or use [Charts](charts.md)."
+      "note": "Its `Svg` layers compile, but the `LayerCake` component measures a `div`, so nothing renders; draw charts with d3 in an `svg`, or use `@sveltenative/charts`."
     },
     "layerchart": {
       "status": "none",
-      "note": "Its charts measure `div` elements, and some draw on a `canvas`. Draw charts with d3 in an `svg`, as [d3 and SVG](libraries.md#d3-and-svg) shows, or use [Charts](charts.md)."
+      "note": "Its charts measure `div` elements, and some draw on a `canvas`; draw charts with d3 in an `svg`, or use `@sveltenative/charts`."
     },
     "m3-svelte": {
       "status": "none",
@@ -275,7 +275,7 @@
     },
     "mdsvex": {
       "status": "setup",
-      "note": "Markdown compiles to the HTML tags the host draws. See [mdsvex](libraries.md#mdsvex)."
+      "note": "Markdown compiles to the HTML tags that the host draws."
     },
     "melt": {
       "status": "none",
@@ -307,7 +307,7 @@
     },
     "shadcn-svelte": {
       "status": "none",
-      "note": "Its components are built on bits-ui and HTML elements. Use native elements with Tailwind classes: the shadcn/ui theme variables map, as [shadcn/ui](tailwind.md#shadcnui) shows."
+      "note": "Its components are built on bits-ui and HTML elements; use native elements with Tailwind classes, where the shadcn/ui theme variables map."
     },
     "sonda": {
       "status": "server",
@@ -339,7 +339,7 @@
     },
     "svelte-clerk": {
       "status": "none",
-      "note": "Clerk's components mount Clerk's own DOM interface into a `div`. Use Clerk's iOS SDK through a [native module](native-modules.md) instead."
+      "note": "Clerk's components mount Clerk's own DOM interface into a `div`; use Clerk's iOS SDK through a native module instead."
     },
     "svelte-easy-crop": {
       "status": "none",
@@ -371,11 +371,11 @@
     },
     "svelte-maplibre": {
       "status": "none",
-      "note": "MapLibre draws maps into a `div` with WebGL. Show maps with MapKit through a [native component](native-modules.md#native-components) instead."
+      "note": "MapLibre draws maps into a `div` with WebGL; show maps with MapKit through a native component instead."
     },
     "svelte-maplibre-gl": {
       "status": "none",
-      "note": "MapLibre draws maps into a `div` with WebGL. Show maps with MapKit through a [native component](native-modules.md#native-components) instead."
+      "note": "MapLibre draws maps into a `div` with WebGL; show maps with MapKit through a native component instead."
     },
     "svelte-material-ui": {
       "status": "none",
@@ -391,15 +391,15 @@
     },
     "svelte-pathfinder": {
       "status": "none",
-      "note": "Its store follows the browser's URL and history. Use Svelte Native's [routing](routing.md), which uses native navigation stacks."
+      "note": "Its store follows the browser's URL and history; use Svelte Native's routing, which uses native navigation stacks."
     },
     "svelte-pdf": {
       "status": "none",
-      "note": "It draws PDF.js pages on a `canvas` and uses `on:` directives. Show PDFs with PDFKit through a [native component](native-modules.md#native-components) instead."
+      "note": "It draws PDF.js pages on a `canvas` and uses `on:` directives. Show PDFs with PDFKit through a native component instead."
     },
     "svelte-render-scan": {
       "status": "none",
-      "note": "It outlines DOM elements when they render again. See [Performance](performance.md) for measuring renders."
+      "note": "It outlines DOM elements when they render again."
     },
     "svelte-seo": {
       "status": "works",
@@ -411,23 +411,23 @@
     },
     "svelte-stripe": {
       "status": "none",
-      "note": "Stripe Elements mount iframes into `div` elements. Use Stripe's iOS SDK through a [native component](native-modules.md#native-components) instead."
+      "note": "Stripe Elements mount iframes into `div` elements; use Stripe's iOS SDK through a native component instead."
     },
     "svelte5-router": {
       "status": "none",
-      "note": "It routes on the browser's URL and history. Use Svelte Native's [routing](routing.md), which uses native navigation stacks."
+      "note": "It routes on the browser's URL and history; use Svelte Native's routing, which uses native navigation stacks."
     },
     "sveltekit-superforms": {
       "status": "partial",
-      "note": "`superForm`, its stores, and client validation run. `use:enhance` and `SuperDebug` need the DOM. See [Superforms and zod](libraries.md#superforms-and-zod)."
+      "note": "`superForm`, its stores, and client validation run, but `use:enhance` and `SuperDebug` need the DOM."
     },
     "tailwindcss": {
       "status": "setup",
-      "note": "Classes become native modifiers through the Vite plugin. See [Tailwind CSS](tailwind.md)."
+      "note": "Classes become native modifiers through the Vite plugin."
     },
     "trpc-sveltekit": {
       "status": "server",
-      "note": "It serves tRPC from SvelteKit hooks. Call it from the app with the tRPC client, as [tRPC](libraries.md#trpc) shows."
+      "note": "It serves tRPC from SvelteKit hooks; call it from the app with the tRPC client."
     },
     "typewriter-editor": {
       "status": "none",
@@ -451,7 +451,7 @@
     },
     "vitest": {
       "status": "setup",
-      "note": "Render components with `@sveltenative/swiftui/testing`. See [Testing](testing.md)."
+      "note": "Render components with `@sveltenative/swiftui/testing`."
     },
     "wxt": { "status": "none", "note": "It builds browser extensions." }
   }

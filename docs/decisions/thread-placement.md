@@ -6,7 +6,7 @@ Status: accepted, December 2026.
 
 The `svelteNative()` Vite plugin decides at compile time which code runs on the main thread. A component imports `drag()`, `scroll()`, or `time` from `@sveltenative/swiftui/signals`, and the plugin compiles each attribute expression and each `$derived` that reads one of them into a small JSON expression, which the host evaluates on the main thread on every frame of the gesture. Everything else stays in JavaScript, and when a signal is read somewhere the plugin can't compile, such as text or an `{#if}`, the signal sends its values to JavaScript on every frame and the plugin warns with the file, the line, and the reason.
 
-The compiler pass lives in `src/placement.ts`, the expression format and its JavaScript evaluator in `src/signals-ir.ts`, and the Swift evaluator in `Sources/SvelteNative/SignalExpression.swift`, `SignalBinding.swift`, and `Signals.swift` (section 3.11 of [Host protocol](../protocol.md) specifies the format).
+The compiler pass lives in `src/placement.ts`, the expression format and its JavaScript evaluator in `src/signals-ir.ts`, and the Swift evaluator in `Sources/SvelteNative/SignalExpression.swift`, `SignalBinding.swift`, and `Signals.swift` (section 3.11 of [Host protocol](../../contributing/protocol.md) specifies the format).
 
 ## Candidates
 

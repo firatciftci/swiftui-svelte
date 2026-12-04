@@ -113,7 +113,7 @@ const BLEND_MODES = new Set([
   "plus-darker",
 ]);
 
-export const ignoredProperties = new Set([
+const ignoredProperties = new Set([
   "accent-color",
   "animation-timing-function",
   "appearance",

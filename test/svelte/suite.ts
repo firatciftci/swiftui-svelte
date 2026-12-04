@@ -13,7 +13,7 @@ const expected = JSON.parse(
   readFileSync(path.join(import.meta.dirname, "expected.json"), "utf8"),
 ) as Expected;
 const compatibility = readFileSync(
-  path.join(import.meta.dirname, "../../docs/svelte-compatibility.md"),
+  path.join(import.meta.dirname, "../../contributing/svelte-compatibility.md"),
   "utf8",
 );
 const headings = new Set(

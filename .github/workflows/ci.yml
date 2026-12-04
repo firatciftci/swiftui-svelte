@@ -58,7 +58,7 @@ jobs:
           else
             changed=$(git diff --name-only "$base" HEAD)
             apple=false
-            if printf '%s\n' "$changed" | grep -qvE '^(docs/|[^/]+\.md$|android/|src/dom/|test/dom/|\.github/assets/|scripts/hero\.ts$)'; then apple=true; fi
+            if printf '%s\n' "$changed" | grep -qvE '^(docs/|contributing/|[^/]+\.md$|android/|src/dom/|test/dom/|\.github/assets/|scripts/hero\.ts$)'; then apple=true; fi
           fi
           full=$apple
           if [ "$EVENT" = pull_request ] && [ "$FULL_LABEL" != true ]; then full=false; fi

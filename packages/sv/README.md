@@ -17,5 +17,3 @@ The app's name on the home screen. It defaults to a name made from the project f
 ```sh
 npx sv add @sveltenative/sv="name:My App"
 ```
-
-[Getting started](https://github.com/sveltenative/sveltenative/blob/main/docs/getting-started.md#add-an-app-beside-a-svelte-or-sveltekit-app) has the rest.

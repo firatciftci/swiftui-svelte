@@ -13,4 +13,4 @@ await notifications.schedule({
 });
 ```
 
-This package exports the module and its types, and the `SvelteNativeNotifications` product of the SvelteNative Swift package implements it. Install both at the same version as `@sveltenative/swiftui`. [Notifications](https://github.com/sveltenative/sveltenative/blob/main/docs/notifications.md) covers the setup and every option.
+The module and its types are exported by this package, and the `SvelteNativeNotifications` product of the SvelteNative Swift package implements it; install both at the same version as `@sveltenative/swiftui`.

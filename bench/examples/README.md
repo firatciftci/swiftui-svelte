@@ -4,7 +4,7 @@ This survey lists the public example and sample apps that Svelte, SvelteKit, Swi
 
 ## Baseline
 
-"What a port needs today" is measured against `main` on 2026-12-02: the elements in [docs/reference.md](../../docs/reference.md), the packages in [docs/ecosystem.md](../../docs/ecosystem.md), the web APIs and built-in modules in [docs/web-apis.md](../../docs/web-apis.md) and [docs/native-modules.md](../../docs/native-modules.md), the charts, maps, and notifications add-ons, and the cross-platform element names from [#25](https://github.com/sveltenative/sveltenative/pull/25) (`sn-stack`, `sn-tabs`, `sn-list`, `button`, `textarea`, and so on). Several things that the ports depend on are open pull requests, not `main`:
+"What a port needs today" is measured against `main` on 2026-12-02, which covers the elements in [docs/reference.md](../../docs/reference.md), the packages in [docs/ecosystem.md](../../docs/ecosystem.md), the web APIs and built-in modules that the guides listed at the time, the charts, maps, and notifications add-ons, and the cross-platform element names from [#25](https://github.com/sveltenative/sveltenative/pull/25) (`sn-stack`, `sn-tabs`, `sn-list`, `button`, `textarea`, and so on). Several things that the ports depend on are open pull requests, not `main`:
 
 - the Android host on Compose ([#26](https://github.com/sveltenative/sveltenative/pull/26), for [#16](https://github.com/sveltenative/sveltenative/issues/16) and [#87](https://github.com/sveltenative/sveltenative/issues/87)), which renders only what its example's screens need;
 - the web target that renders apps to the DOM through SvelteKit ([#187](https://github.com/sveltenative/sveltenative/pull/187), for [#17](https://github.com/sveltenative/sveltenative/issues/17));

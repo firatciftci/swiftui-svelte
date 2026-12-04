@@ -29,17 +29,50 @@ type Diagnostic = {
   message: string;
 };
 
-function pages(): Array<string> {
-  const docs = readdirSync(path.join(root, "docs"))
+function markdown(folder: string): Array<string> {
+  return readdirSync(path.join(root, folder))
     .filter((name) => name.endsWith(".md"))
-    .map((name) => `docs/${name}`);
+    .map((name) => `${folder}/${name}`);
+}
+
+function pages(): Array<string> {
   const packages = readdirSync(path.join(root, "packages"), {
     withFileTypes: true,
   })
     .filter((entry) => entry.isDirectory())
     .map((entry) => `packages/${entry.name}/README.md`)
     .filter((page) => existsSync(path.join(root, page)));
-  return ["README.md", ...docs, ...packages];
+  return [
+    "README.md",
+    ...markdown("docs"),
+    ...markdown("contributing"),
+    ...packages,
+  ];
+}
+
+function brokenLinks(): Array<string> {
+  const repository = "https://github.com/sveltenative/sveltenative/blob/main/";
+  const broken: Array<string> = [];
+  const tracked = spawnSync(
+    "git",
+    ["ls-files", "--", "*.md", ":!test/svelte", ":!test/web/wpt"],
+    { cwd: root, encoding: "utf8" },
+  ).stdout;
+  for (const page of tracked.split("\n")) {
+    if (page === "" || !existsSync(path.join(root, page))) continue;
+    const text = readFileSync(path.join(root, page), "utf8");
+    for (const [, target = ""] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+      const [file = ""] = target.split("#", 1);
+      let local: string | null = null;
+      if (file.startsWith(repository))
+        local = path.join(root, file.slice(repository.length));
+      else if (file !== "" && !/^[a-z]+:/.test(file))
+        local = path.resolve(root, path.dirname(page), file);
+      if (local != null && !existsSync(local))
+        broken.push(`${page}: ${target}`);
+    }
+  }
+  return broken;
 }
 
 function extract(): Map<string, Snippet> {
@@ -79,6 +112,10 @@ function extract(): Map<string, Snippet> {
     }),
   );
   writeFileSync(
+    path.join(out, "vite.d.ts"),
+    '/// <reference types="vite" />\n',
+  );
+  writeFileSync(
     path.join(out, "svelte.config.js"),
     `import { svelteNativePreprocess } from "../../src/preprocess.ts";
 
@@ -112,6 +149,11 @@ function isFragment(diagnostic: Diagnostic): boolean {
   );
 }
 
+const broken = brokenLinks();
+if (broken.length > 0)
+  throw new Error(
+    `${broken.length} doc links point at missing files:\n${broken.join("\n")}`,
+  );
 const snippets = extract();
 const result = spawnSync(
   path.join(root, "node_modules", ".bin", "svelte-check"),

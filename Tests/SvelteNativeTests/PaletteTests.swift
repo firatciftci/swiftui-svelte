@@ -79,18 +79,20 @@ struct PaletteTests {
         #expect(Palette.style(.string("crimson.gradient")) != nil)
     }
 
-    @Test func readsEveryStyleThatTheElementsDocsShow() throws {
-        let docs = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../docs/elements.md")
-        let text = try String(contentsOf: docs, encoding: .utf8)
-        let section = try #require(text.components(separatedBy: "## Colors and shapes").last)
-        let rows = section.split(separator: "\n").prefix { !$0.hasPrefix("Gradient colors") }
-            .filter { $0.hasPrefix("| A") && !$0.hasPrefix("| A gradient object") }
-        #expect(rows.count == 9)
-        for row in rows {
-            let values = row.split(separator: "`").enumerated().filter { $0.offset % 2 == 1 }.map { String($0.element) }
-            #expect(!values.isEmpty, "\(row)")
-            for value in values { #expect(Palette.style(.string(value)) != nil, "\(value)") }
-        }
+    @Test func readsEveryKindOfStyleString() {
+        let values = [
+            "blue", "pink", "clear", "accent",
+            "systemBackground", "secondaryLabel", "separator", "systemGray4",
+            "crimson", "steelblue", "rebeccapurple", "transparent",
+            "#f80", "#f808", "#ff8800", "#ff880080",
+            "rgb(255 62 0 / 50%)", "rgba(255, 62, 0, 0.5)", "hsl(14 100% 50%)", "hsla(14, 100%, 50%, 0.5)", "hwb(14 0% 0%)",
+            "lab(56 66 70)", "lch(56 96 47)", "oklab(0.66 0.17 0.14)", "oklch(66% 0.22 40)", "color(display-p3 1 0.25 0)",
+            "light-dark(#00000026, #ffffff40)", "light-dark(white, systemGray6)",
+            "primary", "secondary", "tertiary", "quaternary", "quinary",
+            "ultraThinMaterial", "thinMaterial", "regularMaterial", "thickMaterial", "ultraThickMaterial", "bar",
+            "blue.gradient", "#3366ff.gradient",
+        ]
+        for value in values { #expect(Palette.style(.string(value)) != nil, "\(value)") }
     }
 
     @Test func rejectsHexWithASignOrOtherNonHexCharacters() {

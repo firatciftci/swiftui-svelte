@@ -234,8 +234,7 @@ const KNOWN: Partial<
   Record<string, { reason: string; differences: Array<string> }>
 > = {
   "flex-row": {
-    reason:
-      "A vstack keeps its column, as docs/tailwind.md says. flex-row matches an hstack.",
+    reason: "A vstack keeps its column. flex-row matches an hstack.",
     differences: [
       "flex-direction: the browser has row, and the native table sets nothing",
     ],

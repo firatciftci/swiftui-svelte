@@ -584,7 +584,7 @@ it("keeps the bridge protocol frozen at the version that 1.0 ships", () => {
   const conformance: unknown = JSON.parse(
     readRepoFile("conformance/batches.json"),
   );
-  const spec = readRepoFile("docs/protocol.md");
+  const spec = readRepoFile("contributing/protocol.md");
   expect({ protocol, opcodes }).toEqual({
     protocol: 6,
     opcodes: {
@@ -694,27 +694,6 @@ it("runs changelogithub from the pinned dev dependency", () => {
       );
 });
 
-it("documents the Svelte range that the package accepts", () => {
-  const manifest: unknown = JSON.parse(readRepoFile("package.json"));
-  const range =
-    typeof manifest === "object" &&
-    manifest != null &&
-    "peerDependencies" in manifest &&
-    typeof manifest.peerDependencies === "object" &&
-    manifest.peerDependencies != null &&
-    "svelte" in manifest.peerDependencies
-      ? manifest.peerDependencies.svelte
-      : undefined;
-  expect(range).toBeTypeOf("string");
-  expect(readRepoFile("docs/getting-started.md")).toContain(
-    `npm install -D @sveltenative/swiftui @sveltenative/cli "svelte@${String(range)}"`,
-  );
-  expect(readRepoFile("docs/svelte-versions.md")).toContain(
-    `The current range is \`${String(range)}\`.`,
-  );
-  expect(readRepoFile("docs/README.md")).toContain("(svelte-versions.md)");
-});
-
 it("states the bundle budget that the size test enforces", () => {
   const limits =
     /const budget = \{ minified: ([\d_]+), gzipped: ([\d_]+) \}/.exec(
@@ -726,24 +705,4 @@ it("states the bundle budget that the size test enforces", () => {
   expect(readRepoFile("CONTRIBUTING.md")).toContain(
     `about ${minified} KB minified or ${gzipped} KB gzipped`,
   );
-});
-
-it("answers every Tailwind warning in the debugging FAQ", () => {
-  const headings = new Set(
-    Array.from(
-      readRepoFile("docs/debugging.md").matchAll(/^### (.+)$/gm),
-      (match) => match[1],
-    ),
-  );
-  const build = readRepoFile("src/tailwind/build.ts");
-  for (const [phrase, heading] of [
-    [
-      "isn't supported by Svelte Native: ",
-      'Tailwind class "…" isn\'t supported by Svelte Native',
-    ],
-    ["isn't a Tailwind utility.", '"…" isn\'t a Tailwind utility'],
-  ]) {
-    expect(build).toContain(phrase);
-    expect(headings).toContain(heading);
-  }
 });

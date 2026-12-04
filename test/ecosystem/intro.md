@@ -5,7 +5,7 @@ This page lists every package on svelte.dev's [packages page](https://svelte.dev
 The **Status** column has one of these values:
 
 - **Works**: it runs without changes.
-- **Works with setup**: it runs after the setup that its note links to.
+- **Works with setup**: it runs after the setup that its note describes.
 - **Partly works**: part of it runs, and the note says which part doesn't.
 - **Build or server only**: it runs on your build machine or your backend, not in the app.
 - **Doesn't run**: it needs the DOM, a canvas, or a browser, and the note says what to use instead.

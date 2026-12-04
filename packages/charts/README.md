@@ -10,4 +10,4 @@ Swift Charts elements for [Svelte Native](https://github.com/sveltenative/svelte
 </chart>
 ```
 
-This package provides types for the elements, and the `SvelteNativeCharts` product of the SvelteNative Swift package draws them. Install both at the same version as `@sveltenative/swiftui`. [Charts](https://github.com/sveltenative/sveltenative/blob/main/docs/charts.md) covers the setup and every option.
+This package provides the types for the elements, which the `SvelteNativeCharts` product of the SvelteNative Swift package draws; install both at the same version as `@sveltenative/swiftui`.

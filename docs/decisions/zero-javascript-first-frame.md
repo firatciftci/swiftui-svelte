@@ -4,7 +4,7 @@ Status: accepted for the prototype in #84, with the production rollout in #147.
 
 ## Decision
 
-`vite build` prerenders the first screen of the app into a snapshot file, `app.snapshot`, which sits next to the bundle. On a cold start, the iOS host checks that the snapshot fits the bundle, the stored data, and the device, then draws it before it loads the bundle, and it starts the JavaScript engine only after the frame that shows the snapshot has been drawn. The bundle then mounts the component with the snapshot's node IDs and takes over the native nodes with the `adopt` opcode of protocol 5, which [the host protocol](../protocol.md#312-snapshots-and-hydration) describes.
+`vite build` prerenders the first screen of the app into a snapshot file, `app.snapshot`, which sits next to the bundle. On a cold start, the iOS host checks that the snapshot fits the bundle, the stored data, and the device, then draws it before it loads the bundle, and it starts the JavaScript engine only after the frame that shows the snapshot has been drawn. The bundle then mounts the component with the snapshot's node IDs and takes over the native nodes with the `adopt` opcode of protocol 5, which [the host protocol](../../contributing/protocol.md#312-snapshots-and-hydration) describes.
 
 ## Snapshot format
 
