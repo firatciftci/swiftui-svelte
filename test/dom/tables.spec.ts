@@ -385,3 +385,19 @@ test.describe("sn-table", () => {
     await expect(locked.locator("table")).toHaveAttribute("tabindex", "-1");
   });
 });
+
+test("a column without an id keeps its position after an earlier column returns", async ({
+  page,
+}) => {
+  await openTables(page);
+  const table = page.getByTestId("columns");
+  await page.getByTestId("toggle-size").click();
+  await page.getByTestId("toggle-size").click();
+  await table.getByRole("button", { name: "Kind" }).click();
+  await expect(page.getByTestId("columns-sort")).toHaveText("2 forward");
+  await expect(
+    table.getByRole("columnheader", { name: "Kind" }),
+  ).toHaveAttribute("aria-sort", "ascending");
+  await table.getByRole("button", { name: "Size" }).click();
+  await expect(page.getByTestId("columns-sort")).toHaveText("1 forward");
+});

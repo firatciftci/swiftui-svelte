@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { ColumnHandle } from "../table.svelte.ts";
@@ -24,6 +24,7 @@
 
 <th
   {@attach bindThis(sn_this)}
+  {@attach (node) => untrack(() => table.place(handle, node))}
   class="sn-table-column"
   scope="col"
   style={modifiers.columnWidth(width)}

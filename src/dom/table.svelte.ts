@@ -2,6 +2,7 @@ import type { Attachment } from "svelte/attachments";
 import { createContext } from "svelte";
 import type { TableSort } from "../elements.ts";
 import type { RowSelection, SelectionMode, Tag } from "./selection.ts";
+import { compare } from "./context.svelte.ts";
 
 export type ColumnHandle = object;
 
@@ -14,6 +15,7 @@ export class TableModel {
   readonly #sort: () => TableSort | null | undefined;
   readonly #resort: (sort: TableSort) => void;
   readonly #rows = new WeakMap<Element, () => Tag | undefined>();
+  readonly #cells = new WeakMap<ColumnHandle, Element>();
   readonly selection: RowSelection;
   columns: Array<ColumnHandle> = $state.raw([]);
   active: HTMLTableRowElement | null = $state(null);
@@ -149,6 +151,15 @@ export class TableModel {
     return () => {
       this.columns = this.columns.filter((candidate) => candidate !== column);
     };
+  }
+
+  place(column: ColumnHandle, cell: Element): void {
+    this.#cells.set(column, cell);
+    const ordered = this.columns.toSorted((left, right) =>
+      compare(this.#cells.get(left), this.#cells.get(right)),
+    );
+    if (ordered.some((candidate, index) => candidate !== this.columns[index]))
+      this.columns = ordered;
   }
 
   position(column: ColumnHandle): number {

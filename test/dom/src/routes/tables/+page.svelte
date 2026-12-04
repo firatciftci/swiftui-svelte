@@ -24,6 +24,8 @@
   });
 
   let picked = $state<Array<string | number>>([]);
+  let isSizeShown = $state(true);
+  let columnSort = $state<TableSort | null>(null);
   const tasks = ["Draft", "Review", "Book", "Ship", "Rest"];
 
   const hostile: Array<unknown> = [
@@ -134,6 +136,31 @@
       {/each}
     </sn-table-row>
   </sn-table>
+
+  <sn-table testid="columns" bind:sort={columnSort}>
+    <sn-table-column title="Name" />
+    {#if isSizeShown}
+      <sn-table-column title="Size" />
+    {/if}
+    <sn-table-column title="Kind" />
+    <sn-table-row tag="notes">
+      <span>Notes.txt</span>
+      {#if isSizeShown}
+        <span>2 KB</span>
+      {/if}
+      <span>Text</span>
+    </sn-table-row>
+  </sn-table>
+  <p testid="columns-sort">
+    {columnSort == null
+      ? "none"
+      : `${String(columnSort.column)} ${columnSort.order}`}
+  </p>
+  <button
+    testid="toggle-size"
+    type="button"
+    onclick={() => (isSizeShown = !isSizeShown)}>Toggle size</button
+  >
 
   <sn-table testid="locked" disabled selection={null}>
     <sn-table-column title="Locked" />

@@ -19,7 +19,7 @@ type StackOptions = {
   below?: () => Below | null;
 };
 
-function compare(
+export function compare(
   left: Element | undefined,
   right: Element | undefined,
 ): number {
