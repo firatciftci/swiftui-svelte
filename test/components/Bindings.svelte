@@ -107,7 +107,7 @@
     scopes={["all", { value: "recent", title: "Recent" }]}
     onsubmit={() => searches++}
   >
-    <p completion="Apple">Apple</p>
+    <p ios:completion="Apple">Apple</p>
   </sn-search>
 </vstack>
 <sn-tabs testid="tabs" bind:selection={tab}>

@@ -86,6 +86,34 @@ describe("platform elements", () => {
     }
   }, 60_000);
 
+  it("fail on an ios: modifier on a div when nothing narrows platform", async () => {
+    const entry = app({
+      "App.svelte": '<div>\n  <div ios:glass-effect="clear">Hi</div>\n</div>\n',
+    });
+    for (const platform of ["android", "web"] as const) {
+      const message = await failure(entry, platform);
+      expect(message.match(/App\.svelte:\d+:\d+:/g)).toEqual([
+        "App.svelte:2:8:",
+      ]);
+      expect(message).toContain(
+        "The ios:glass-effect attribute is for iOS only",
+      );
+    }
+    await expect(bundle(entry, "ios")).resolves.not.toBe("");
+  }, 60_000);
+
+  it("compile an ios: modifier on a div inside a branch that narrows platform", async () => {
+    const entry = app({
+      "App.svelte": `${imported}<div ios:glass-effect={platform === "ios"}>Hi</div>\n{#if platform === "ios"}\n  <div ios:glass-effect>Glass</div>\n{/if}\n`,
+    });
+    await expect(bundle(entry, "android")).rejects.toThrow("App.svelte:4:6:");
+    const guarded = app({
+      "App.svelte": `${imported}{#if platform === "ios"}\n  <div ios:glass-effect>Glass</div>\n{:else}\n  <div>Plain</div>\n{/if}\n`,
+    });
+    for (const platform of ["ios", "android", "web"] as const)
+      await expect(bundle(guarded, platform)).resolves.not.toBe("");
+  }, 60_000);
+
   it("compile inside a branch that narrows platform, or in a file with the platform's name", async () => {
     const entry = app({
       "App.svelte": `<script>\n  import { platform as target } from "@sveltenative/swiftui/platform";\n  import Tip from "./Tip.ios.svelte";\n  const ready = true;\n</script>\n{#if target === "ios"}\n  <ios:tip />\n{:else if "web" !== target && ready}\n  <vstack android:ripple="bounded" />\n{:else}\n  {#if !(target === "android" || target === "web")}<ios:glass-effect />{/if}\n{/if}\n<Tip />\n`,

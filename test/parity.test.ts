@@ -10,7 +10,7 @@ import {
   colorNames,
   markupAttributes,
 } from "../scripts/elements.ts";
-import { opcodes, protocol } from "../src/protocol.ts";
+import { opcodes, protocol, wireName } from "../src/protocol.ts";
 
 function captures(text: string, pattern: RegExp): Array<string> {
   const names: Array<string> = [];
@@ -28,8 +28,9 @@ const files = readdirSync(directory)
   }));
 const swift = files.map(({ text }) => text).join("\n");
 const quoted = new Set(captures(swift, /"([a-z][\w:-]*)"/gi));
+const wired = new Set([...modifiers].map((name) => wireName(name)));
 const typed = new Set([
-  ...modifiers,
+  ...wired,
   ...Object.values(elements).flat(),
   ...Object.values(markupAttributes()).flat(),
 ]);
@@ -236,7 +237,7 @@ describe("the element schema and the Swift host", () => {
 
   it("has a Swift reader for every modifier", () => {
     expect(
-      [...modifiers].filter(
+      [...wired].filter(
         (name) =>
           !resolvedInJavaScript.has(name) &&
           !quoted.has(
@@ -266,7 +267,7 @@ describe("the element schema and the Swift host", () => {
   });
 
   it("puts every shared modifier in a ModifierSet group", () => {
-    const ungrouped = [...modifiers].filter((name) =>
+    const ungrouped = [...wired].filter((name) =>
       name.startsWith("on")
         ? !groupedEvents.has(hostEvents[name.slice(2)] ?? name.slice(2)) &&
           !dispatchedByTheStore.has(name)
@@ -288,9 +289,10 @@ describe("the element schema and the Swift host", () => {
     expect(
       captures(styles, /"([a-z]+)"/g).toSorted((a, b) => a.localeCompare(b)),
     ).toEqual(
-      colorAttributes().filter(
-        (name) => name !== "value" && !name.startsWith("bind:"),
-      ),
+      colorAttributes()
+        .filter((name) => name !== "value" && !name.startsWith("bind:"))
+        .map((name) => wireName(name))
+        .toSorted((a, b) => a.localeCompare(b)),
     );
     expect(checks).toContain('name == "value" && node.name == "input"');
   });
@@ -313,14 +315,23 @@ describe("the element schema and the Swift host", () => {
     );
   });
 
+  it("spells each ios: modifier in Swift as the wire name it arrives under", () => {
+    let count = 0;
+    const misspelled: Array<string> = [];
+    for (const [pair, key = "", name = ""] of swift.matchAll(
+      /"([a-z]+)": "(ios:[a-z-]+)"/g,
+    )) {
+      count++;
+      if (!modifiers.has(name) || wireName(name) !== key) misspelled.push(pair);
+    }
+    expect(count).toBeGreaterThan(0);
+    expect(misspelled).toEqual([]);
+  });
+
   it("groups only typed modifiers", () => {
     const unknown: Array<string> = [];
     for (const name of groupedAttributes)
-      if (
-        !modifiers.has(name) &&
-        !internal.has(name) &&
-        !loweredFromCss.has(name)
-      )
+      if (!wired.has(name) && !internal.has(name) && !loweredFromCss.has(name))
         unknown.push(name);
     expect(unknown).toEqual([]);
   });

@@ -15,11 +15,11 @@
   {#each rows as row (row)}
     <p
       tag={row}
-      deletedisabled={row === "Pinned"}
-      selectiondisabled={row === "Pinned"}
-      movedisabled={row === "Pinned"}
-      rowbackground={row === "Pinned" ? "#FFCC0033" : undefined}
-      rowseparatortint="orange"
+      ios:delete-disabled={row === "Pinned"}
+      ios:selection-disabled={row === "Pinned"}
+      ios:move-disabled={row === "Pinned"}
+      ios:row-background={row === "Pinned" ? "#FFCC0033" : undefined}
+      ios:row-separator-tint="orange"
     >
       {row}
     </p>
@@ -27,10 +27,10 @@
   <p
     testid="selected"
     color="secondary"
-    rowinsets={{ vertical: 16, horizontal: 32 }}
-    rowseparator="hidden"
-    deletedisabled
-    movedisabled
+    ios:row-insets={{ vertical: 16, horizontal: 32 }}
+    ios:row-separator="hidden"
+    ios:delete-disabled
+    ios:move-disabled
   >
     Selected: {selected ?? "nothing"}
   </p>

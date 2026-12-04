@@ -143,7 +143,7 @@ describe("development checks", () => {
     checkValue("vstack", "dir", "sideways");
     checkValue("p", "font", "headline");
     checkValue("p", "font", 17);
-    checkValue("p", "fixedsize", "");
+    checkValue("p", "ios:fixed-size", "");
     checkValue("vstack", "role", "headng");
     checkValue("p", "color", "chartreuse-ish");
     checkValue("vstack", "blendmode", "zzzz");

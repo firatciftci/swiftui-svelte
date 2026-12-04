@@ -21,8 +21,8 @@
     <p textcase="none">Except This One</p>
   </vstack>
   <hstack spacing={16}>
-    <sn-label title="Small" icon="sf:star.fill" imagescale="small" />
+    <sn-label title="Small" icon="sf:star.fill" ios:image-scale="small" />
     <sn-label title="Medium" icon="sf:star.fill" />
-    <sn-label title="Large" icon="sf:star.fill" imagescale="large" />
+    <sn-label title="Large" icon="sf:star.fill" ios:image-scale="large" />
   </hstack>
 </vstack>

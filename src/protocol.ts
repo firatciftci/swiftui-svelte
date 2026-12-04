@@ -13,3 +13,7 @@ export const opcodes = {
   name: 7,
   adopt: 8,
 } as const;
+
+export function wireName(name: string): string {
+  return name.startsWith("ios:") ? name.slice(4).replaceAll("-", "") : name;
+}

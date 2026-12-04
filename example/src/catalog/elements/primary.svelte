@@ -6,7 +6,7 @@
       minHeight: 120,
       idealHeight: 180,
     }}
-    layoutpriority={1}
+    ios:layout-priority={1}
   >
     <p
       color="white"

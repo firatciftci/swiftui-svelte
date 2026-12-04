@@ -3,7 +3,7 @@
   let style = $state("Plain");
 </script>
 
-<vstack toolbarrole="editor" spacing={8}>
+<vstack ios:toolbar-role="editor" spacing={8}>
   <p font="largeTitle" weight="bold">{count}</p>
   <p testid="text-style">Style: {style}</p>
   <sn-toolbar visibilitypriority="high">

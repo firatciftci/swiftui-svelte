@@ -927,6 +927,7 @@ Each of these must be a documented no-op or fallback, not a failure.
 
 - `class` is resolved in the bundle and never sent (Section 3.4.5).
 - `listens` is owned by the bundle (Section 3.6.1).
+- An `ios:` attribute arrives under its name without the namespace and the hyphens, so `ios:glass-effect` arrives as `glasseffect` and `ios:rotor` arrives as `rotor`. The bundle renames the `ios:` keys of a `pressed` or `hovered` object the same way.
 - `disabled` is sent to the host as an attribute. The bundle also reads it to evaluate `disabled:` class conditions.
 - Event handler attributes (`on...`) are never sent. The bundle maps each one to its event type and sends the `listens` array.
 - Two-way bound attributes are written back by the host through events, as when a toggle sends its `change` event and the bundle writes the new `checked` value back as an attribute. Tab views, lists, search fields, and split views follow the same pattern, with each one using its own event names.

@@ -10283,13 +10283,6 @@
   ],
   "globalAttributes": [
     {
-      "name": "alignmentguide",
-      "description": {
-        "kind": "markdown",
-        "value": "Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis."
-      }
-    },
-    {
       "name": "anchorname",
       "description": {
         "kind": "markdown",
@@ -10426,13 +10419,6 @@
       }
     },
     {
-      "name": "backgroundextensioneffect",
-      "description": {
-        "kind": "markdown",
-        "value": "Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it."
-      }
-    },
-    {
       "name": "blendmode",
       "description": {
         "kind": "markdown",
@@ -10537,13 +10523,6 @@
       }
     },
     {
-      "name": "colormultiply",
-      "description": {
-        "kind": "markdown",
-        "value": "Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only."
-      }
-    },
-    {
       "name": "colorscheme",
       "description": {
         "kind": "markdown",
@@ -10552,50 +10531,11 @@
       "values": [{ "name": "light" }, { "name": "dark" }]
     },
     {
-      "name": "completion",
-      "description": {
-        "kind": "markdown",
-        "value": "The text that fills the search field when the user taps this suggestion inside an `sn-search`."
-      }
-    },
-    {
       "name": "compositinggroup",
       "description": {
         "kind": "markdown",
         "value": "Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole."
       }
-    },
-    {
-      "name": "containerrelativeframe",
-      "description": {
-        "kind": "markdown",
-        "value": "Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border."
-      },
-      "values": [
-        { "name": "horizontal" },
-        { "name": "vertical" },
-        { "name": "both" }
-      ]
-    },
-    {
-      "name": "contentmargins",
-      "description": {
-        "kind": "markdown",
-        "value": "Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges."
-      }
-    },
-    {
-      "name": "contentshape",
-      "description": {
-        "kind": "markdown",
-        "value": "The shape that responds to taps, using the same values as `clipshape`."
-      },
-      "values": [
-        { "name": "rectangle" },
-        { "name": "circle" },
-        { "name": "capsule" },
-        { "name": "ellipse" }
-      ]
     },
     {
       "name": "contenttransition",
@@ -10619,33 +10559,12 @@
       }
     },
     {
-      "name": "controlsize",
-      "description": {
-        "kind": "markdown",
-        "value": "The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`."
-      },
-      "values": [
-        { "name": "regular" },
-        { "name": "mini" },
-        { "name": "small" },
-        { "name": "large" },
-        { "name": "extraLarge" }
-      ]
-    },
-    {
       "name": "cornerstyle",
       "description": {
         "kind": "markdown",
         "value": "The style of the corners that `radius` rounds, and of the corners of `roundedrectangle`, `unevenroundedrectangle`, and `capsule`: `\"continuous\"` (the default, Apple's smooth squircle curve) or `\"circular\"` (quarter-circle arcs)."
       },
       "values": [{ "name": "continuous" }, { "name": "circular" }]
-    },
-    {
-      "name": "deletedisabled",
-      "description": {
-        "kind": "markdown",
-        "value": "Keeps the user from deleting the row with a swipe or in edit mode."
-      }
     },
     {
       "name": "design",
@@ -10683,62 +10602,12 @@
       }
     },
     {
-      "name": "dragdistance",
-      "description": {
-        "kind": "markdown",
-        "value": "The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10."
-      }
-    },
-    {
       "name": "draggable",
       "description": {
         "kind": "markdown",
         "value": "Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, the way it works on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and other apps also accept data in `text/plain` as dropped text. If you want to show something other than the element under the finger, add an `sn-drag-image` child."
       },
       "values": [{ "name": "true" }, { "name": "false" }]
-    },
-    {
-      "name": "drawinggroup",
-      "description": {
-        "kind": "markdown",
-        "value": "Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off."
-      }
-    },
-    {
-      "name": "dynamictypesize",
-      "description": {
-        "kind": "markdown",
-        "value": "Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`."
-      },
-      "values": [
-        { "name": "medium" },
-        { "name": "small" },
-        { "name": "large" },
-        { "name": "xSmall" },
-        { "name": "xLarge" },
-        { "name": "xxLarge" },
-        { "name": "xxxLarge" },
-        { "name": "accessibility1" },
-        { "name": "accessibility2" },
-        { "name": "accessibility3" },
-        { "name": "accessibility4" },
-        { "name": "accessibility5" }
-      ]
-    },
-    {
-      "name": "feedbacktrigger",
-      "description": {
-        "kind": "markdown",
-        "value": "The value to watch for `sensoryfeedback`. Feedback plays each time it changes."
-      }
-    },
-    {
-      "name": "fixedsize",
-      "description": {
-        "kind": "markdown",
-        "value": "Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`."
-      },
-      "values": [{ "name": "horizontal" }, { "name": "vertical" }]
     },
     {
       "name": "focus",
@@ -10834,39 +10703,6 @@
       }
     },
     {
-      "name": "gesture",
-      "description": {
-        "kind": "markdown",
-        "value": "This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`."
-      }
-    },
-    {
-      "name": "glasseffect",
-      "description": {
-        "kind": "markdown",
-        "value": "Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass."
-      },
-      "values": [
-        { "name": "regular" },
-        { "name": "clear" },
-        { "name": "identity" }
-      ]
-    },
-    {
-      "name": "glassid",
-      "description": {
-        "kind": "markdown",
-        "value": "Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear."
-      }
-    },
-    {
-      "name": "glassunion",
-      "description": {
-        "kind": "markdown",
-        "value": "Groups elements inside an `ios:glass-effect` so that they share one glass shape."
-      }
-    },
-    {
       "name": "grayscale",
       "description": {
         "kind": "markdown",
@@ -10909,18 +10745,6 @@
       }
     },
     {
-      "name": "hovereffect",
-      "description": {
-        "kind": "markdown",
-        "value": "The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac."
-      },
-      "values": [
-        { "name": "automatic" },
-        { "name": "highlight" },
-        { "name": "lift" }
-      ]
-    },
-    {
       "name": "huerotation",
       "description": {
         "kind": "markdown",
@@ -10933,55 +10757,6 @@
         "kind": "markdown",
         "value": "Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it."
       }
-    },
-    {
-      "name": "idealheight",
-      "description": {
-        "kind": "markdown",
-        "value": "The ideal height in points, or `infinity`, used as the preferred size in a flexible frame."
-      },
-      "values": [{ "name": "infinity" }]
-    },
-    {
-      "name": "idealwidth",
-      "description": {
-        "kind": "markdown",
-        "value": "The ideal width in points, or `infinity`, used as the preferred size in a flexible frame."
-      },
-      "values": [{ "name": "infinity" }]
-    },
-    {
-      "name": "ignoressafearea",
-      "description": {
-        "kind": "markdown",
-        "value": "Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`."
-      },
-      "values": [
-        { "name": "top" },
-        { "name": "bottom" },
-        { "name": "leading" },
-        { "name": "trailing" },
-        { "name": "horizontal" },
-        { "name": "vertical" },
-        { "name": "container" },
-        { "name": "keyboard" },
-        { "name": "all" },
-        { "name": "top" },
-        { "name": "bottom" },
-        { "name": "leading" },
-        { "name": "trailing" },
-        { "name": "horizontal" },
-        { "name": "vertical" },
-        { "name": "all" }
-      ]
-    },
-    {
-      "name": "imagescale",
-      "description": {
-        "kind": "markdown",
-        "value": "Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too."
-      },
-      "values": [{ "name": "medium" }, { "name": "small" }, { "name": "large" }]
     },
     {
       "name": "in",
@@ -11012,10 +10787,256 @@
       }
     },
     {
+      "name": "ios:alignment-guide",
+      "description": {
+        "kind": "markdown",
+        "value": "Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis."
+      }
+    },
+    {
+      "name": "ios:background-extension-effect",
+      "description": {
+        "kind": "markdown",
+        "value": "Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it."
+      }
+    },
+    {
+      "name": "ios:color-multiply",
+      "description": {
+        "kind": "markdown",
+        "value": "Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only."
+      }
+    },
+    {
+      "name": "ios:completion",
+      "description": {
+        "kind": "markdown",
+        "value": "The text that fills the search field when the user taps this suggestion inside an `sn-search`."
+      }
+    },
+    {
+      "name": "ios:container-relative-frame",
+      "description": {
+        "kind": "markdown",
+        "value": "Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border."
+      },
+      "values": [
+        { "name": "horizontal" },
+        { "name": "vertical" },
+        { "name": "both" }
+      ]
+    },
+    {
+      "name": "ios:content-margins",
+      "description": {
+        "kind": "markdown",
+        "value": "Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges."
+      }
+    },
+    {
+      "name": "ios:content-shape",
+      "description": {
+        "kind": "markdown",
+        "value": "The shape that responds to taps, using the same values as `clipshape`."
+      },
+      "values": [
+        { "name": "rectangle" },
+        { "name": "circle" },
+        { "name": "capsule" },
+        { "name": "ellipse" }
+      ]
+    },
+    {
+      "name": "ios:control-size",
+      "description": {
+        "kind": "markdown",
+        "value": "The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`."
+      },
+      "values": [
+        { "name": "regular" },
+        { "name": "mini" },
+        { "name": "small" },
+        { "name": "large" },
+        { "name": "extraLarge" }
+      ]
+    },
+    {
+      "name": "ios:delete-disabled",
+      "description": {
+        "kind": "markdown",
+        "value": "Keeps the user from deleting the row with a swipe or in edit mode."
+      }
+    },
+    {
+      "name": "ios:drag-distance",
+      "description": {
+        "kind": "markdown",
+        "value": "The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10."
+      }
+    },
+    {
+      "name": "ios:drawing-group",
+      "description": {
+        "kind": "markdown",
+        "value": "Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off."
+      }
+    },
+    {
+      "name": "ios:dynamic-type-size",
+      "description": {
+        "kind": "markdown",
+        "value": "Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`."
+      },
+      "values": [
+        { "name": "medium" },
+        { "name": "small" },
+        { "name": "large" },
+        { "name": "xSmall" },
+        { "name": "xLarge" },
+        { "name": "xxLarge" },
+        { "name": "xxxLarge" },
+        { "name": "accessibility1" },
+        { "name": "accessibility2" },
+        { "name": "accessibility3" },
+        { "name": "accessibility4" },
+        { "name": "accessibility5" }
+      ]
+    },
+    {
+      "name": "ios:feedback-trigger",
+      "description": {
+        "kind": "markdown",
+        "value": "The value to watch for `ios:sensory-feedback`. Feedback plays each time it changes."
+      }
+    },
+    {
+      "name": "ios:fixed-size",
+      "description": {
+        "kind": "markdown",
+        "value": "Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`."
+      },
+      "values": [{ "name": "horizontal" }, { "name": "vertical" }]
+    },
+    {
+      "name": "ios:gesture",
+      "description": {
+        "kind": "markdown",
+        "value": "This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`."
+      }
+    },
+    {
+      "name": "ios:glass-effect",
+      "description": {
+        "kind": "markdown",
+        "value": "Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass."
+      },
+      "values": [
+        { "name": "regular" },
+        { "name": "clear" },
+        { "name": "identity" }
+      ]
+    },
+    {
+      "name": "ios:glass-id",
+      "description": {
+        "kind": "markdown",
+        "value": "Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear."
+      }
+    },
+    {
+      "name": "ios:glass-union",
+      "description": {
+        "kind": "markdown",
+        "value": "Groups elements inside an `ios:glass-effect` so that they share one glass shape."
+      }
+    },
+    {
+      "name": "ios:hover-effect",
+      "description": {
+        "kind": "markdown",
+        "value": "The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac."
+      },
+      "values": [
+        { "name": "automatic" },
+        { "name": "highlight" },
+        { "name": "lift" }
+      ]
+    },
+    {
+      "name": "ios:ideal-height",
+      "description": {
+        "kind": "markdown",
+        "value": "The ideal height in points, or `infinity`, used as the preferred size in a flexible frame."
+      },
+      "values": [{ "name": "infinity" }]
+    },
+    {
+      "name": "ios:ideal-width",
+      "description": {
+        "kind": "markdown",
+        "value": "The ideal width in points, or `infinity`, used as the preferred size in a flexible frame."
+      },
+      "values": [{ "name": "infinity" }]
+    },
+    {
+      "name": "ios:ignores-safe-area",
+      "description": {
+        "kind": "markdown",
+        "value": "Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`."
+      },
+      "values": [
+        { "name": "top" },
+        { "name": "bottom" },
+        { "name": "leading" },
+        { "name": "trailing" },
+        { "name": "horizontal" },
+        { "name": "vertical" },
+        { "name": "container" },
+        { "name": "keyboard" },
+        { "name": "all" },
+        { "name": "top" },
+        { "name": "bottom" },
+        { "name": "leading" },
+        { "name": "trailing" },
+        { "name": "horizontal" },
+        { "name": "vertical" },
+        { "name": "all" }
+      ]
+    },
+    {
+      "name": "ios:image-scale",
+      "description": {
+        "kind": "markdown",
+        "value": "Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too."
+      },
+      "values": [{ "name": "medium" }, { "name": "small" }, { "name": "large" }]
+    },
+    {
       "name": "ios:input-labels",
       "description": {
         "kind": "markdown",
         "value": "The names that Voice Control accepts for the element, in addition to its label."
+      }
+    },
+    {
+      "name": "ios:labels-hidden",
+      "description": {
+        "kind": "markdown",
+        "value": "Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again."
+      }
+    },
+    {
+      "name": "ios:layout-priority",
+      "description": {
+        "kind": "markdown",
+        "value": "The priority the element has when its parent doesn't have room for every child. Higher values keep their size first."
+      }
+    },
+    {
+      "name": "ios:lighten",
+      "description": {
+        "kind": "markdown",
+        "value": "Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once."
       }
     },
     {
@@ -11026,11 +11047,176 @@
       }
     },
     {
+      "name": "ios:luminance-to-alpha",
+      "description": {
+        "kind": "markdown",
+        "value": "Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent."
+      }
+    },
+    {
+      "name": "ios:move-disabled",
+      "description": {
+        "kind": "markdown",
+        "value": "Keeps the user from moving the row in edit mode."
+      }
+    },
+    {
+      "name": "ios:popover-tip",
+      "description": {
+        "kind": "markdown",
+        "value": "A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`."
+      }
+    },
+    {
+      "name": "ios:preferred-color-scheme",
+      "description": {
+        "kind": "markdown",
+        "value": "Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode."
+      },
+      "values": [{ "name": "light" }, { "name": "dark" }]
+    },
+    {
+      "name": "ios:privacy-sensitive",
+      "description": {
+        "kind": "markdown",
+        "value": "Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted=\"privacy\"` hides it, and a `placeholder` redaction leaves it visible."
+      }
+    },
+    {
+      "name": "ios:redacted",
+      "description": {
+        "kind": "markdown",
+        "value": "Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `ios:unredacted` or `ios:privacy-sensitive`. `privacy` hides only `ios:privacy-sensitive` elements. Pass a list to combine reasons, or `false` to turn it off."
+      },
+      "values": [
+        { "name": "placeholder" },
+        { "name": "privacy" },
+        { "name": "invalidated" },
+        { "name": "placeholder" },
+        { "name": "privacy" },
+        { "name": "invalidated" }
+      ]
+    },
+    {
       "name": "ios:rotor",
       "description": {
         "kind": "markdown",
         "value": "The custom VoiceOver rotors this element appears in, which VoiceOver offers on the screen that holds its elements, listing them in order, each read by its `aria-label` or its text."
       }
+    },
+    {
+      "name": "ios:row-background",
+      "description": {
+        "kind": "markdown",
+        "value": "The background style of a list row."
+      }
+    },
+    {
+      "name": "ios:row-insets",
+      "description": {
+        "kind": "markdown",
+        "value": "The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands."
+      }
+    },
+    {
+      "name": "ios:row-separator",
+      "description": {
+        "kind": "markdown",
+        "value": "Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean."
+      },
+      "values": [
+        { "name": "hidden" },
+        { "name": "automatic" },
+        { "name": "visible" }
+      ]
+    },
+    {
+      "name": "ios:row-separator-tint",
+      "description": {
+        "kind": "markdown",
+        "value": "The color of a list row's separator."
+      }
+    },
+    {
+      "name": "ios:safe-area-padding",
+      "description": {
+        "kind": "markdown",
+        "value": "Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge."
+      }
+    },
+    {
+      "name": "ios:scroll-dismisses-keyboard",
+      "description": {
+        "kind": "markdown",
+        "value": "Whether scrolling hides the keyboard: `automatic`, `immediately`, `interactively`, or `never`."
+      },
+      "values": [
+        { "name": "automatic" },
+        { "name": "immediately" },
+        { "name": "interactively" },
+        { "name": "never" }
+      ]
+    },
+    {
+      "name": "ios:selection-disabled",
+      "description": {
+        "kind": "markdown",
+        "value": "Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps."
+      }
+    },
+    {
+      "name": "ios:sensory-feedback",
+      "description": {
+        "kind": "markdown",
+        "value": "The haptic feedback to play each time `ios:feedback-trigger` changes: a name such as `success` or `impact`, or an object describing an impact."
+      },
+      "values": [
+        { "name": "success" },
+        { "name": "warning" },
+        { "name": "error" },
+        { "name": "selection" },
+        { "name": "increase" },
+        { "name": "decrease" },
+        { "name": "start" },
+        { "name": "stop" },
+        { "name": "alignment" },
+        { "name": "levelChange" },
+        { "name": "impact" }
+      ]
+    },
+    {
+      "name": "ios:shader",
+      "description": {
+        "kind": "markdown",
+        "value": "Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU."
+      }
+    },
+    {
+      "name": "ios:submit-scope",
+      "description": {
+        "kind": "markdown",
+        "value": "Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run."
+      }
+    },
+    {
+      "name": "ios:tap-count",
+      "description": {
+        "kind": "markdown",
+        "value": "The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap."
+      }
+    },
+    {
+      "name": "ios:toolbar-role",
+      "description": {
+        "kind": "markdown",
+        "value": "The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge."
+      },
+      "values": [
+        { "name": "automatic" },
+        { "name": "navigationStack" },
+        { "name": "browser" },
+        { "name": "editor" }
+      ]
     },
     {
       "name": "ios:traits",
@@ -11058,6 +11244,13 @@
       ]
     },
     {
+      "name": "ios:unredacted",
+      "description": {
+        "kind": "markdown",
+        "value": "Shows the element normally inside a `ios:redacted` element."
+      }
+    },
+    {
       "name": "italic",
       "description": {
         "kind": "markdown",
@@ -11079,13 +11272,6 @@
       }
     },
     {
-      "name": "labelshidden",
-      "description": {
-        "kind": "markdown",
-        "value": "Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again."
-      }
-    },
-    {
       "name": "lang",
       "description": {
         "kind": "markdown",
@@ -11093,31 +11279,10 @@
       }
     },
     {
-      "name": "layoutpriority",
-      "description": {
-        "kind": "markdown",
-        "value": "The priority the element has when its parent doesn't have room for every child. Higher values keep their size first."
-      }
-    },
-    {
-      "name": "lighten",
-      "description": {
-        "kind": "markdown",
-        "value": "Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once."
-      }
-    },
-    {
       "name": "linebox",
       "description": {
         "kind": "markdown",
         "value": "The height in points of one line of text, as CSS `line-height` sets it on the web. Text that fits on one line gets exactly this height, centered in it, and text that wraps gets its own height, or this one if that's taller. Within a point of its ideal width, the text keeps its ideal width, so that pixel rounding at fractional font sizes doesn't push its last letter onto a second line."
-      }
-    },
-    {
-      "name": "luminancetoalpha",
-      "description": {
-        "kind": "markdown",
-        "value": "Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent."
       }
     },
     {
@@ -11182,13 +11347,6 @@
       "values": [{ "name": "infinity" }]
     },
     {
-      "name": "movedisabled",
-      "description": {
-        "kind": "markdown",
-        "value": "Keeps the user from moving the row in edit mode."
-      }
-    },
-    {
       "name": "namespace",
       "description": {
         "kind": "markdown",
@@ -11241,7 +11399,7 @@
       "name": "onclick",
       "description": {
         "kind": "markdown",
-        "value": "Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it."
+        "value": "Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `ios:gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it."
       }
     },
     {
@@ -11448,13 +11606,6 @@
       }
     },
     {
-      "name": "popovertip",
-      "description": {
-        "kind": "markdown",
-        "value": "A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`."
-      }
-    },
-    {
       "name": "position",
       "description": {
         "kind": "markdown",
@@ -11469,25 +11620,10 @@
       }
     },
     {
-      "name": "preferredcolorscheme",
-      "description": {
-        "kind": "markdown",
-        "value": "Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode."
-      },
-      "values": [{ "name": "light" }, { "name": "dark" }]
-    },
-    {
       "name": "pressed",
       "description": {
         "kind": "markdown",
-        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed (a `button` tracks presses, as does any element with an `onclick` or `onpointerdown` handler). Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
-      }
-    },
-    {
-      "name": "privacysensitive",
-      "description": {
-        "kind": "markdown",
-        "value": "Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted=\"privacy\"` hides it, and a `placeholder` redaction leaves it visible."
+        "value": "The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed (a `button` tracks presses, as does any element with an `onclick` or `onpointerdown` handler). Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `ios:color-multiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them."
       }
     },
     {
@@ -11496,21 +11632,6 @@
         "kind": "markdown",
         "value": "Rounds the corners of the element to this radius in points."
       }
-    },
-    {
-      "name": "redacted",
-      "description": {
-        "kind": "markdown",
-        "value": "Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `unredacted` or `privacysensitive`. `privacy` hides only `privacysensitive` elements. Pass a list to combine reasons, or `false` to turn it off."
-      },
-      "values": [
-        { "name": "placeholder" },
-        { "name": "privacy" },
-        { "name": "invalidated" },
-        { "name": "placeholder" },
-        { "name": "privacy" },
-        { "name": "invalidated" }
-      ]
     },
     {
       "name": "removed",
@@ -11570,46 +11691,6 @@
       ]
     },
     {
-      "name": "rowbackground",
-      "description": {
-        "kind": "markdown",
-        "value": "The background style of a list row."
-      }
-    },
-    {
-      "name": "rowinsets",
-      "description": {
-        "kind": "markdown",
-        "value": "The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands."
-      }
-    },
-    {
-      "name": "rowseparator",
-      "description": {
-        "kind": "markdown",
-        "value": "Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean."
-      },
-      "values": [
-        { "name": "hidden" },
-        { "name": "automatic" },
-        { "name": "visible" }
-      ]
-    },
-    {
-      "name": "rowseparatortint",
-      "description": {
-        "kind": "markdown",
-        "value": "The color of a list row's separator."
-      }
-    },
-    {
-      "name": "safeareapadding",
-      "description": {
-        "kind": "markdown",
-        "value": "Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge."
-      }
-    },
-    {
       "name": "saturation",
       "description": {
         "kind": "markdown",
@@ -11642,57 +11723,10 @@
       ]
     },
     {
-      "name": "scrolldismisseskeyboard",
-      "description": {
-        "kind": "markdown",
-        "value": "Whether scrolling hides the keyboard: `automatic`, `immediately`, `interactively`, or `never`."
-      },
-      "values": [
-        { "name": "automatic" },
-        { "name": "immediately" },
-        { "name": "interactively" },
-        { "name": "never" }
-      ]
-    },
-    {
       "name": "scrolltransition",
       "description": {
         "kind": "markdown",
         "value": "Changes the element as it scrolls into and out of view, like SwiftUI's `scrollTransition`. Swift computes each frame, so no JavaScript runs while the user scrolls. Each effect takes `[edge, identity]`: its value when the element sits at the edge of the scroll view, and its value when the element is in view, such as `opacity: [0, 1]`. Pass `[top, identity, bottom]` for different values at the top or leading edge and at the bottom or trailing edge."
-      }
-    },
-    {
-      "name": "selectiondisabled",
-      "description": {
-        "kind": "markdown",
-        "value": "Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps."
-      }
-    },
-    {
-      "name": "sensoryfeedback",
-      "description": {
-        "kind": "markdown",
-        "value": "The haptic feedback to play each time `feedbacktrigger` changes: a name such as `success` or `impact`, or an object describing an impact."
-      },
-      "values": [
-        { "name": "success" },
-        { "name": "warning" },
-        { "name": "error" },
-        { "name": "selection" },
-        { "name": "increase" },
-        { "name": "decrease" },
-        { "name": "start" },
-        { "name": "stop" },
-        { "name": "alignment" },
-        { "name": "levelChange" },
-        { "name": "impact" }
-      ]
-    },
-    {
-      "name": "shader",
-      "description": {
-        "kind": "markdown",
-        "value": "Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU."
       }
     },
     {
@@ -11731,24 +11765,10 @@
       }
     },
     {
-      "name": "submitscope",
-      "description": {
-        "kind": "markdown",
-        "value": "Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run."
-      }
-    },
-    {
       "name": "tag",
       "description": {
         "kind": "markdown",
         "value": "Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag."
-      }
-    },
-    {
-      "name": "tapcount",
-      "description": {
-        "kind": "markdown",
-        "value": "The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap."
       }
     },
     {
@@ -11779,19 +11799,6 @@
       }
     },
     {
-      "name": "toolbarrole",
-      "description": {
-        "kind": "markdown",
-        "value": "The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge."
-      },
-      "values": [
-        { "name": "automatic" },
-        { "name": "navigationStack" },
-        { "name": "browser" },
-        { "name": "editor" }
-      ]
-    },
-    {
       "name": "touchaction",
       "description": {
         "kind": "markdown",
@@ -11819,13 +11826,6 @@
         { "name": "move" },
         { "name": "push" }
       ]
-    },
-    {
-      "name": "unredacted",
-      "description": {
-        "kind": "markdown",
-        "value": "Shows the element normally inside a `redacted` element."
-      }
     },
     {
       "name": "weight",

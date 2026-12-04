@@ -77,7 +77,7 @@
       padding
       background="mint"
       radius={8}
-      gesture={{ priority }}
+      ios:gesture={{ priority }}
       onclick={() => (outer += 1)}
     >
       <p

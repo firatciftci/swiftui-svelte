@@ -25,7 +25,7 @@
     }}
   >
     {#each rows as row (row)}
-      <p tag={row} rowseparator="hidden">{row}</p>
+      <p tag={row} ios:row-separator="hidden">{row}</p>
     {/each}
   </sn-section>
   <p testid="picked">{pickedText}</p>

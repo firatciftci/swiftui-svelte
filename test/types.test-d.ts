@@ -75,10 +75,10 @@ describe("the attribute map", () => {
     expectTypeOf<Txt["alignment"]>().toEqualTypeOf<
       "leading" | "center" | "trailing" | undefined
     >();
-    expectTypeOf<Txt["controlsize"]>().toEqualTypeOf<
+    expectTypeOf<Txt["ios:control-size"]>().toEqualTypeOf<
       "mini" | "small" | "regular" | "large" | "extraLarge" | undefined
     >();
-    expectTypeOf<Txt["imagescale"]>().toEqualTypeOf<
+    expectTypeOf<Txt["ios:image-scale"]>().toEqualTypeOf<
       "small" | "medium" | "large" | undefined
     >();
     expectTypeOf<MarkupElements["img"]["fit"]>().toEqualTypeOf<
@@ -212,8 +212,8 @@ export const radial: SvelteHTMLElements["circleshape"] = {
   fill: { radial: ["red", "blue"] },
 };
 export const impact: MarkupElements["p"] = {
-  // @ts-expect-error the object form of sensoryfeedback is always an impact
-  sensoryfeedback: { type: "impact" },
+  // @ts-expect-error the object form of ios:sensory-feedback is always an impact
+  "ios:sensory-feedback": { type: "impact" },
 };
 // @ts-expect-error shadow takes a radius or an object, so write { color: "red" }
 export const shadowColor: MarkupElements["p"] = { shadow: "red" };

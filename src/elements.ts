@@ -472,7 +472,7 @@ type ArrangementPart = {
   /** The share of the split that this part prefers, from 0 to 1, such as `0.3`. */
   ratio?: number;
   /** Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`. */
-  fixedsize?: boolean | "horizontal" | "vertical";
+  "ios:fixed-size"?: boolean | "horizontal" | "vertical";
   /** The size limits of this part in a split, in points: `minWidth`, `idealWidth`, and `maxWidth` for a side-by-side split, and `minHeight`, `idealHeight`, and `maxHeight` for a split one above the other. */
   splitsize?: {
     minWidth?: number;
@@ -483,7 +483,7 @@ type ArrangementPart = {
     maxHeight?: number;
   };
   /** Sets which part the split sizes first. The higher priority goes first. Defaults to 0. */
-  layoutpriority?: number;
+  "ios:layout-priority"?: number;
   /** The edge this part moves to when an `overlay` arrangement puts its parts side by side: `top`, `bottom`, `leading`, or `trailing`. */
   overlayedge?: "top" | "bottom" | "leading" | "trailing";
   /** Runs when the part's place in the arrangement changes, with `zindex`, its layer in an `overlay` arrangement (higher is in front), and `axis`, the direction of the split, which is `horizontal`, `vertical`, or `null` when the parts aren't split. Use it to show less in a part that's behind or narrow. */
@@ -514,7 +514,7 @@ type LayerAlignment =
   | "centerLastTextBaseline"
   | "trailingLastTextBaseline"
   | CustomAlignment;
-/** The name of a custom alignment, which starts with two dashes, such as `--value`. Set it as a stack's `alignment`, and the children line up where their `alignmentguide` puts it. A child without a guide lines up its leading or top edge. An app can use up to 16 custom names. */
+/** The name of a custom alignment, which starts with two dashes, such as `--value`. Set it as a stack's `alignment`, and the children line up where their `ios:alignment-guide` puts it. A child without a guide lines up its leading or top edge. An app can use up to 16 custom names. */
 export type CustomAlignment = `--${string}`;
 type HorizontalAlignment =
   | "leading"
@@ -828,7 +828,7 @@ type PresentationOptions = {
     | "clear"
     | { glass?: "regular" | "clear" };
 };
-/** A TipKit tip that `ios:tip` and `popovertip` show. */
+/** A TipKit tip that `ios:tip` and `ios:popover-tip` show. */
 export type Tip = {
   /** Identifies the tip. TipKit remembers by this `id` that the user closed the tip, and doesn't show it again. */
   id: string;
@@ -840,7 +840,7 @@ export type Tip = {
   icon?: IconName;
   /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
   actions?: Array<{ id?: string; title: string }>;
-  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
+  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. An `ios:popover-tip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
   edge?: "top" | "bottom" | "leading" | "trailing";
   /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
   invalidated?: boolean;
@@ -1033,11 +1033,11 @@ type Modifiers = {
   /** The tint of the controls inside the element. Takes a color only. @class css */
   tint?: Color;
   /** The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`. @class ios */
-  controlsize?: "mini" | "small" | "regular" | "large" | "extraLarge";
+  "ios:control-size"?: "mini" | "small" | "regular" | "large" | "extraLarge";
   /** Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `p`, `h1` to `h6`, and `span` elements, including those inside labels. @class css */
   textcase?: "uppercase" | "lowercase" | "capitalize" | "none";
   /** Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too. @class ios */
-  imagescale?: "small" | "medium" | "large";
+  "ios:image-scale"?: "small" | "medium" | "large";
   /** The background style, such as a color, a material, or a gradient, drawn behind the element. @class css */
   background?: ShapeStyle;
   /** Rounds the corners of the element to this radius in points. @class css */
@@ -1049,7 +1049,7 @@ type Modifiers = {
   /** Adds brightness to the element, from -1 (darker) to 1 (brighter). Defaults to 0, which leaves the element unchanged. @class css */
   brightness?: number;
   /** Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only. @class ios */
-  colormultiply?: Color;
+  "ios:color-multiply"?: Color;
   /** Removes color from the element, from 0 (unchanged, the default) to 1 (fully gray). `true` means 1. @class css */
   grayscale?: number | boolean;
   /** Scales how vivid the element's colors are. 0 removes all color, 1 (the default) leaves them unchanged, and values above 1 make them more vivid. @class css */
@@ -1061,18 +1061,18 @@ type Modifiers = {
   /** Inverts every color of the element, so white becomes black and red becomes cyan. @class css */
   colorinvert?: boolean;
   /** Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent. @class ios */
-  luminancetoalpha?: boolean;
+  "ios:luminance-to-alpha"?: boolean;
   /** How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`. @class css */
   blendmode?: BlendMode;
   /** Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole. @class css */
   compositinggroup?: boolean;
   /** Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off. @class ios */
-  drawinggroup?: boolean;
+  "ios:drawing-group"?: boolean;
   /** Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up. @class motion */
   geometrygroup?: boolean;
   /** Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once. @class ios */
-  lighten?: number;
-  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed (a `button` tracks presses, as does any element with an `onclick` or `onpointerdown` handler). Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. @class css */
+  "ios:lighten"?: number;
+  /** The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed (a `button` tracks presses, as does any element with an `onclick` or `onpointerdown` handler). Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `ios:color-multiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. @class css */
   pressed?: ButtonFeedback;
   /** The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply. @class css */
   hovered?: ButtonFeedback;
@@ -1085,13 +1085,13 @@ type Modifiers = {
   /** The minimum width in points, or `infinity` to fill the available width. @class css */
   minwidth?: Length;
   /** The ideal width in points, or `infinity`, used as the preferred size in a flexible frame. @class ios */
-  idealwidth?: Length;
+  "ios:ideal-width"?: Length;
   /** The maximum width in points, or `infinity` to grow to fill the available width. @class css */
   maxwidth?: Length;
   /** The minimum height in points, or `infinity` to fill the available height. @class css */
   minheight?: Length;
   /** The ideal height in points, or `infinity`, used as the preferred size in a flexible frame. @class ios */
-  idealheight?: Length;
+  "ios:ideal-height"?: Length;
   /** The maximum height in points, or `infinity` to grow to fill the available height. @class css */
   maxheight?: Length;
   /** Where the content sits inside a flexible frame, such as `center` or `topLeading`. @class css */
@@ -1099,17 +1099,17 @@ type Modifiers = {
   /** The ratio of width to height that the element keeps. @class css */
   aspectratio?: number;
   /** Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`. @class ios */
-  fixedsize?: boolean | "horizontal" | "vertical";
+  "ios:fixed-size"?: boolean | "horizontal" | "vertical";
   /** The priority the element has when its parent doesn't have room for every child. Higher values keep their size first. @class ios */
-  layoutpriority?: number;
+  "ios:layout-priority"?: number;
   /** Grows the element along its parent stack's direction to fill the space left over, like CSS `flex-grow`. It grows wider in an `hstack` and taller in a `vstack`, and does nothing elsewhere. Tailwind's `flex-1` and `grow` set it. @class css */
   grow?: boolean;
   /** Set to `false` to keep the element at its ideal size along its parent stack's direction, like CSS `flex-shrink: 0`. Tailwind's `shrink-0` sets it. @class css */
   shrink?: boolean;
   /** Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis. @class ios */
-  alignmentguide?: AlignmentGuide | Array<AlignmentGuide>;
+  "ios:alignment-guide"?: AlignmentGuide | Array<AlignmentGuide>;
   /** Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border. @class ios */
-  containerrelativeframe?:
+  "ios:container-relative-frame"?:
     | true
     | ContainerAxes
     | {
@@ -1151,7 +1151,7 @@ type Modifiers = {
     trigger?: string | number | boolean;
   };
   /** Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. @class ios */
-  shader?: {
+  "ios:shader"?: {
     /** The name of a `[[ stitchable ]]` function in the app's Metal library. */
     function: string;
     /** How SwiftUI applies the function: `color` (the default) changes each pixel's color, `distortion` moves where each pixel is drawn from, and `layer` can sample the element's rendered pixels anywhere. Each type expects its own function signature. */
@@ -1200,9 +1200,9 @@ type Modifiers = {
   /** Clips the element's content to its frame, so a child that's scaled, offset, or larger than the element is cut off at the frame's edges. To clip to another shape, use `clipshape`. @class css */
   clipped?: boolean;
   /** Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. @class ios */
-  backgroundextensioneffect?: boolean;
+  "ios:background-extension-effect"?: boolean;
   /** The shape that responds to taps, using the same values as `clipshape`. @class ios */
-  contentshape?: ClipShape;
+  "ios:content-shape"?: ClipShape;
   /** Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1. @class css */
   border?: Color | { color?: ShapeStyle; width?: number };
   /** Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this. @class css */
@@ -1238,11 +1238,11 @@ type Modifiers = {
   /** Disables every control inside the element. @class html */
   disabled?: boolean;
   /** Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`. @class ios */
-  ignoressafearea?: SafeAreaIgnoring;
+  "ios:ignores-safe-area"?: SafeAreaIgnoring;
   /** Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge. @class ios */
-  safeareapadding?: Insets;
+  "ios:safe-area-padding"?: Insets;
   /** Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges. @class ios */
-  contentmargins?: Insets;
+  "ios:content-margins"?: Insets;
   /** Animates the element's children as they're added, removed, or reordered, using the curve from `animation`. @class motion */
   animated?: boolean;
   /** The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off. @class motion */
@@ -1311,31 +1311,31 @@ type Modifiers = {
   /** Runs when the VoiceOver magic tap gesture is used on the element. @class ios */
   ona11ymagictap?: DetailHandler;
   /** The text that fills the search field when the user taps this suggestion inside an `sn-search`. @class ios */
-  completion?: string;
+  "ios:completion"?: string;
   /** Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag. @class ios */
   tag?: string | number;
   /** The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands. @class ios */
-  rowinsets?: Insets;
+  "ios:row-insets"?: Insets;
   /** Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean. @class ios */
-  rowseparator?: BarVisibility;
+  "ios:row-separator"?: BarVisibility;
   /** The color of a list row's separator. @class ios */
-  rowseparatortint?: Color;
+  "ios:row-separator-tint"?: Color;
   /** The background style of a list row. @class ios */
-  rowbackground?: ShapeStyle;
+  "ios:row-background"?: ShapeStyle;
   /** Keeps the user from deleting the row with a swipe or in edit mode. @class ios */
-  deletedisabled?: boolean;
+  "ios:delete-disabled"?: boolean;
   /** Keeps the user from moving the row in edit mode. @class ios */
-  movedisabled?: boolean;
+  "ios:move-disabled"?: boolean;
   /** Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps. @class ios */
-  selectiondisabled?: boolean;
+  "ios:selection-disabled"?: boolean;
   /** Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes. @class ios */
   onresize?: DetailHandler<Size>;
   /** Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. @class ios */
   onreservedregionschange?: DetailHandler<Array<ReservedRegion>>;
-  /** Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it. @class html */
+  /** Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `ios:gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it. @class html */
   onclick?: EventHandler<PointerEvent>;
   /** The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap. @class ios */
-  tapcount?: number;
+  "ios:tap-count"?: number;
   /** Runs as soon as a finger touches the element, before it moves, with the touch position in `offsetX` and `offsetY`. Scroll views around the element keep scrolling, and when one of them takes over the touch, `onpointercancel` runs in place of `onpointerup`. @class html */
   onpointerdown?: EventHandler<PointerEvent>;
   /** Runs when the finger lifts and gives the last position in `offsetX` and `offsetY`. @class html */
@@ -1343,9 +1343,9 @@ type Modifiers = {
   /** Runs in place of `onpointerup` when a scroll view around the element takes over the touch, the same way a browser cancels a pointer when it starts scrolling. @class html */
   onpointercancel?: EventHandler<PointerEvent>;
   /** The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10. @class ios */
-  dragdistance?: number;
+  "ios:drag-distance"?: number;
   /** This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`. @class ios */
-  gesture?: { priority?: "normal" | "high" | "simultaneous" };
+  "ios:gesture"?: { priority?: "normal" | "high" | "simultaneous" };
   /** Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, the way it works on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and other apps also accept data in `text/plain` as dropped text. If you want to show something other than the element under the finger, add an `sn-drag-image` child. @class html */
   draggable?: boolean | "true" | "false";
   /** Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data). @class html */
@@ -1381,7 +1381,7 @@ type Modifiers = {
   /** Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself. @class html */
   onsubmit?: DetailHandler;
   /** Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run. @class ios */
-  submitscope?: boolean;
+  "ios:submit-scope"?: boolean;
   /** Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`). @class html */
   onpointerenter?: EventHandler<PointerEvent>;
   /** Runs as the pointer moves over the element with a trackpad or mouse, including right after it arrives, and as a finger that started on the element moves. The position in the element's own coordinates is in `offsetX` and `offsetY`, and the position in the window is in `clientX` and `clientY`. To follow a drag that moves the element, compute the distance from `clientX` and `clientY`, since `offsetX` and `offsetY` move along with the element. The event bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events. @class html */
@@ -1389,11 +1389,11 @@ type Modifiers = {
   /** Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`). @class html */
   onpointerleave?: EventHandler<PointerEvent>;
   /** The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac. @class ios */
-  hovereffect?: "automatic" | "highlight" | "lift" | boolean;
+  "ios:hover-effect"?: "automatic" | "highlight" | "lift" | boolean;
   /** The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. @class ios */
-  toolbarrole?: "automatic" | "navigationStack" | "browser" | "editor";
+  "ios:toolbar-role"?: "automatic" | "navigationStack" | "browser" | "editor";
   /** A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`. @class ios */
-  popovertip?: Tip | null;
+  "ios:popover-tip"?: Tip | null;
   /** Runs when the user taps one of the tip's `actions`, with that action's `id`. @class ios */
   ontipaction?: DetailHandler<string>;
   /** Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it. @class html */
@@ -1418,24 +1418,24 @@ type Modifiers = {
   lang?: string;
   /** The layout direction of the element and everything inside it: `ltr` or `rtl`. @class html */
   dir?: "ltr" | "rtl";
-  /** The haptic feedback to play each time `feedbacktrigger` changes: a name such as `success` or `impact`, or an object describing an impact. @platform ios @class ios */
-  sensoryfeedback?: SensoryFeedback;
-  /** The value to watch for `sensoryfeedback`. Feedback plays each time it changes. @platform ios @class ios */
-  feedbacktrigger?: unknown;
+  /** The haptic feedback to play each time `ios:feedback-trigger` changes: a name such as `success` or `impact`, or an object describing an impact. @platform ios @class ios */
+  "ios:sensory-feedback"?: SensoryFeedback;
+  /** The value to watch for `ios:sensory-feedback`. Feedback plays each time it changes. @platform ios @class ios */
+  "ios:feedback-trigger"?: unknown;
   /** Forces `light` or `dark` mode on the element and everything inside it. @class css */
   colorscheme?: "light" | "dark";
-  /** Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `unredacted` or `privacysensitive`. `privacy` hides only `privacysensitive` elements. Pass a list to combine reasons, or `false` to turn it off. @class ios */
-  redacted?: boolean | RedactionReason | Array<RedactionReason>;
-  /** Shows the element normally inside a `redacted` element. @class ios */
-  unredacted?: boolean;
+  /** Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `ios:unredacted` or `ios:privacy-sensitive`. `privacy` hides only `ios:privacy-sensitive` elements. Pass a list to combine reasons, or `false` to turn it off. @class ios */
+  "ios:redacted"?: boolean | RedactionReason | Array<RedactionReason>;
+  /** Shows the element normally inside a `ios:redacted` element. @class ios */
+  "ios:unredacted"?: boolean;
   /** Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again. @class ios */
-  labelshidden?: boolean;
+  "ios:labels-hidden"?: boolean;
   /** Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted="privacy"` hides it, and a `placeholder` redaction leaves it visible. @class ios */
-  privacysensitive?: boolean;
+  "ios:privacy-sensitive"?: boolean;
   /** Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode. @class ios */
-  preferredcolorscheme?: "light" | "dark";
+  "ios:preferred-color-scheme"?: "light" | "dark";
   /** Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`. @platform ios @class ios */
-  dynamictypesize?:
+  "ios:dynamic-type-size"?:
     | DynamicTypeSize
     | {
         /** The smallest Dynamic Type size. */
@@ -1444,7 +1444,7 @@ type Modifiers = {
         max?: DynamicTypeSize;
       };
   /** Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. @platform ios @class ios */
-  glasseffect?:
+  "ios:glass-effect"?:
     | boolean
     | "regular"
     | "clear"
@@ -1460,11 +1460,11 @@ type Modifiers = {
         shape?: ClipShape;
       };
   /** Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. @platform ios @class ios */
-  glassid?: string | number;
+  "ios:glass-id"?: string | number;
   /** Groups elements inside an `ios:glass-effect` so that they share one glass shape. @platform ios @class ios */
-  glassunion?: string | number;
+  "ios:glass-union"?: string | number;
   /** Whether scrolling hides the keyboard: `automatic`, `immediately`, `interactively`, or `never`. @platform ios @class ios */
-  scrolldismisseskeyboard?:
+  "ios:scroll-dismisses-keyboard"?:
     | "automatic"
     | "immediately"
     | "interactively"

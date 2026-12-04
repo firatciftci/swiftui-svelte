@@ -15,6 +15,11 @@ enum AttributeChecks {
         "svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "title",
     ]
 
+    private static let spelled = [
+        "alignmentguide": "ios:alignment-guide", "colormultiply": "ios:color-multiply", "gesture": "ios:gesture",
+        "rowbackground": "ios:row-background", "rowseparatortint": "ios:row-separator-tint", "shader": "ios:shader",
+    ]
+
     private static let structured: [String: (isValid: (JSONValue) -> Bool, problem: String)] = [
         "phases": (
             { PhaseSpec($0) != nil },
@@ -118,7 +123,8 @@ enum AttributeChecks {
             attribute, font, on: node, diagnostics: diagnostics)
     }
 
-    private static func report(_ problem: String, _ attribute: String, _ value: String, on node: Node, diagnostics: Diagnostics) {
+    private static func report(_ problem: String, _ key: String, _ value: String, on node: Node, diagnostics: Diagnostics) {
+        let attribute = spelled[key] ?? key
         diagnostics.report(
             "<\(node.name)> \(attribute)=\"\(value)\" \(problem)", element: node.name, attribute: attribute, value: value,
             location: node.location)

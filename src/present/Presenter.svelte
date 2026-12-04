@@ -32,7 +32,7 @@
       <rectangle
         class="absolute inset-0"
         fill={scrim}
-        ignoressafearea
+        ios:ignores-safe-area
         transition="opacity"
         {animation}
         aria-label={label}

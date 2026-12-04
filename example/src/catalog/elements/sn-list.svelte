@@ -13,7 +13,7 @@
 
 <sn-list
   variant="insetGrouped"
-  contentmargins={{ top: 24 }}
+  ios:content-margins={{ top: 24 }}
   testid="tasks"
   {editing}
   bind:scrollid={topTask}

@@ -7,7 +7,7 @@
   spacing={12}
   padding={{ horizontal: 16, vertical: 12 }}
   radius={20}
-  glasseffect={{ tint: "purple" }}
+  ios:glass-effect={{ tint: "purple" }}
   background="regularMaterial"
 >
   <sn-icon name="sf:sparkles" font="title3" color="purple"></sn-icon>

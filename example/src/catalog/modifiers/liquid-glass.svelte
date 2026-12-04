@@ -9,7 +9,7 @@
     maxwidth="infinity"
     height={160}
     clipped
-    backgroundextensioneffect
+    ios:background-extension-effect
     alt="Svelte Native logo"
   />
   <vstack
@@ -29,8 +29,8 @@
             font="title"
             width={56}
             height={56}
-            glasseffect={{ interactive: true }}
-            glassid="brush"
+            ios:glass-effect={{ interactive: true }}
+            ios:glass-id="brush"
           />
         </button>
         {#if expanded}
@@ -39,24 +39,24 @@
             font="title"
             width={56}
             height={56}
-            glasseffect
-            glassid="eraser"
+            ios:glass-effect
+            ios:glass-id="eraser"
           />
           <sn-icon
             name="sf:scissors"
             font="title"
             width={56}
             height={56}
-            glasseffect="clear"
-            glassunion="tools"
+            ios:glass-effect="clear"
+            ios:glass-union="tools"
           />
           <sn-icon
             name="sf:ruler"
             font="title"
             width={56}
             height={56}
-            glasseffect="clear"
-            glassunion="tools"
+            ios:glass-effect="clear"
+            ios:glass-union="tools"
           />
         {/if}
       </hstack>

@@ -20,7 +20,7 @@
     pressed={{
       scale: 0.95,
       opacity: 0.8,
-      colormultiply: "#dddddd",
+      "ios:color-multiply": "#dddddd",
       shadow: false,
       animation: "snappy",
     }}
@@ -54,7 +54,7 @@
         radius={12}
         shadow={{ color: "#00000033", radius: 6, y: 3 }}
         pressed={{ shadow: false }}
-        hovered={{ lighten: 0.125 }}
+        hovered={{ "ios:lighten": 0.125 }}
       >
         <p color="black" pressed={{ color: "red" }}>Nested press</p>
         <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />

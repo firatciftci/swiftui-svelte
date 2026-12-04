@@ -9,7 +9,7 @@
   let guests = $state(2);
 </script>
 
-<div class="overflow-y-auto" scrolldismisseskeyboard="interactively">
+<div class="overflow-y-auto" ios:scroll-dismisses-keyboard="interactively">
   <vstack spacing={16} padding>
     <label>
       <p>Japanese dates</p>
@@ -20,8 +20,8 @@
       <p>2</p>
       <p>3</p>
     </hstack>
-    <p dynamictypesize="xxxLarge">Extra large text</p>
-    <p dynamictypesize={{ max: "large" }}>Never larger than Large</p>
+    <p ios:dynamic-type-size="xxxLarge">Extra large text</p>
+    <p ios:dynamic-type-size={{ max: "large" }}>Never larger than Large</p>
     <vstack
       colorscheme="dark"
       padding
@@ -40,8 +40,8 @@
     <vstack disabled={locked}>
       <button
         variant="bordered"
-        sensoryfeedback="success"
-        feedbacktrigger={taps}
+        ios:sensory-feedback="success"
+        ios:feedback-trigger={taps}
         onclick={() => taps++}
       >
         Tap for a haptic ({taps})
@@ -53,7 +53,7 @@
       oninput={(event) => (note = event.currentTarget.value)}
     />
     <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
-    <vstack spacing={10} labelshidden>
+    <vstack spacing={10} ios:labels-hidden>
       <hstack>
         <p>Wi-Fi</p>
         <div class="flex-1"></div>
@@ -89,12 +89,12 @@
     <vstack
       alignment="leading"
       spacing={6}
-      redacted={loading ? "placeholder" : false}
+      ios:redacted={loading ? "placeholder" : false}
       testid="order"
     >
       <p font="headline">Order #1042</p>
       <p color="secondary">Three items, arriving Tuesday</p>
-      <p unredacted font="caption" color="secondary">Updated just now</p>
+      <p ios:unredacted font="caption" color="secondary">Updated just now</p>
     </vstack>
     <label
       ><input
@@ -103,18 +103,18 @@
         onchange={(event) => (hidden = event.currentTarget.checked)}
       />Hide private details</label
     >
-    <vstack spacing={6} redacted={hidden ? "privacy" : false}>
+    <vstack spacing={6} ios:redacted={hidden ? "privacy" : false}>
       <label>
         Name on card
         <output><p>Alex Morgan</p></output>
       </label>
       <label>
         Card number
-        <output><p privacysensitive>•••• 4242</p></output>
+        <output><p ios:privacy-sensitive>•••• 4242</p></output>
       </label>
     </vstack>
   </vstack>
 </div>
 <dialog bind:open={darkSheet} detents={["medium"]}>
-  <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
+  <p ios:preferred-color-scheme="dark">This sheet asks for dark mode.</p>
 </dialog>

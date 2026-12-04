@@ -643,7 +643,7 @@
           <button
             variant="bordered"
             bordershape="circle"
-            controlsize="large"
+            ios:control-size="large"
             testid="favorite-shape"
           >
             <sn-icon name="sf:heart.fill" label="Heart" />
@@ -1028,7 +1028,9 @@
         </vstack>
         <hstack spacing={16}>
           <p testid="regular-text">Regular text</p>
-          <p dynamictypesize="accessibility2" testid="large-text">Large text</p>
+          <p ios:dynamic-type-size="accessibility2" testid="large-text">
+            Large text
+          </p>
         </hstack>
         <ios:glass-effect spacing={24}>
           <hstack spacing={24} padding={8}>
@@ -1037,7 +1039,7 @@
               font="title"
               width={64}
               height={64}
-              glasseffect
+              ios:glass-effect
             />
             <sn-icon
               name="sf:eraser.fill"
@@ -1045,20 +1047,20 @@
               font="title"
               width={64}
               height={64}
-              glasseffect={{ tint: "blue", interactive: true }}
+              ios:glass-effect={{ tint: "blue", interactive: true }}
             />
             <sn-icon
               name="sf:paintbrush.fill"
               font="title"
               width={64}
               height={64}
-              glasseffect={{ variant: "clear", shape: 16 }}
+              ios:glass-effect={{ variant: "clear", shape: 16 }}
             />
           </hstack>
         </ios:glass-effect>
         <button
-          sensoryfeedback="success"
-          feedbacktrigger={haptics}
+          ios:sensory-feedback="success"
+          ios:feedback-trigger={haptics}
           onclick={() => haptics++}
         >
           Tap for a success haptic
@@ -1071,8 +1073,8 @@
           testid="gesture-card"
           height={120}
           maxwidth="infinity"
-          contentshape="rectangle"
-          tapcount={2}
+          ios:content-shape="rectangle"
+          ios:tap-count={2}
           onclick={(event) =>
             (lastGesture = `double tap at ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
           {@attach longpress(() => (lastGesture = "long press"))}

@@ -39,10 +39,10 @@
       <p padding={8} background="orange" radius={8} brightness={0.3}>
         Brighter
       </p>
-      <p padding={8} background="orange" radius={8} lighten={0.125}>
+      <p padding={8} background="orange" radius={8} ios:lighten={0.125}>
         Lightened
       </p>
-      <p padding={8} background="orange" radius={8} colormultiply="blue">
+      <p padding={8} background="orange" radius={8} ios:color-multiply="blue">
         Tinted
       </p>
       <p
@@ -151,7 +151,7 @@
             start: "topLeading",
             end: "bottomTrailing",
           }}
-          luminancetoalpha
+          ios:luminance-to-alpha
         />
         <p font="caption2">Luminance</p>
       </vstack>
@@ -161,7 +161,7 @@
       padding
       background="secondarySystemBackground"
       radius={12}
-      hovered={{ lighten: 0.125 }}
+      hovered={{ "ios:lighten": 0.125 }}
     >
       <p>Lightened on hover</p>
       <rectangle
@@ -201,7 +201,12 @@
         },
       ]}
     />
-    <div class="grid place-items-center" drawinggroup width={160} height={60}>
+    <div
+      class="grid place-items-center"
+      ios:drawing-group
+      width={160}
+      height={60}
+    >
       {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
         <circleshape
           class="col-start-1 row-start-1"
@@ -215,7 +220,7 @@
     </div>
     <hstack spacing={12}>
       <vstack
-        drawinggroup
+        ios:drawing-group
         width={50}
         height={50}
         framealignment="leading"
@@ -231,7 +236,7 @@
     <hstack compositinggroup opacity={0.5}>
       <span color="red">Grouped</span> <span color="blue">spans</span>
     </hstack>
-    <button variant="prominent" tint="green" controlsize="large">
+    <button variant="prominent" tint="green" ios:control-size="large">
       Large green button
     </button>
   </vstack>

@@ -32,7 +32,7 @@ enum Accessibility {
     }
 
     static func traits(of attributes: [String: JSONValue]) -> AccessibilityTraits {
-        var union = traits(attributes["ios:traits"]) ?? []
+        var union = traits(attributes["traits"]) ?? []
         if let trait = attributes["role"]?.string.flatMap(role) { union.formUnion(trait) }
         if attributes["aria-pressed"] != nil || attributes["aria-checked"] != nil { union.formUnion(.isToggle) }
         for name in ["aria-selected", "aria-pressed", "aria-checked"] where attributes[name]?.string == "true" {
@@ -117,7 +117,7 @@ enum Accessibility {
 
     static func rotorEntries(of node: Node) -> Array<RotorEntry> {
         let label = node.attributes["aria-label"]?.string ?? label(of: node)
-        return names(node.attributes["ios:rotor"]).map { RotorEntry(id: node.id, rotor: $0, label: label) }
+        return names(node.attributes["rotor"]).map { RotorEntry(id: node.id, rotor: $0, label: label) }
     }
 
     static func rotors(_ entries: Array<RotorEntry>) -> Array<(name: String, entries: Array<RotorEntry>)> {
@@ -208,7 +208,7 @@ private struct AccessibleNavigation: ViewModifier {
         let entries = Accessibility.rotorEntries(of: node)
         content
             .ifLet(entries.isEmpty ? nil : namespace) { $0.accessibilityRotorEntry(id: node.id, in: $1) }
-            .ifLet(namespace.flatMap { namespace in node.attributes["ios:linked-group"]?.string.map { ($0, namespace) } }) {
+            .ifLet(namespace.flatMap { namespace in node.attributes["linkedgroup"]?.string.map { ($0, namespace) } }) {
                 $0.accessibilityLinkedGroup(id: $1.0, in: $1.1)
             }
             .preference(key: RotorEntries.self, value: entries)
@@ -242,7 +242,7 @@ struct AccessibilityFocus: ViewModifier {
     func body(content: Content) -> some View {
         content
             .accessibilityFocused($isFocused)
-            .onChange(of: node.attributes["ios:accessibility-focused"], initial: true) { _, value in
+            .onChange(of: node.attributes["accessibilityfocused"], initial: true) { _, value in
                 guard case let .bool(focused) = value, focused != isFocused else { return }
                 DispatchQueue.main.async { isFocused = focused }
             }
@@ -258,7 +258,7 @@ private struct AccessibleDescription: ViewModifier {
     let attributes: [String: JSONValue]
 
     func body(content: Content) -> some View {
-        let inputLabels = Accessibility.names(attributes["ios:input-labels"])
+        let inputLabels = Accessibility.names(attributes["inputlabels"])
         let label = attributes["aria-label"]?.string
         let value = attributes["aria-valuetext"]?.string ?? attributes["aria-valuenow"]?.number?.formatted()
         let hint = attributes["aria-description"]?.string

@@ -105,14 +105,14 @@ struct DiagnosticsTests {
                 """)
         let expected = [
             Diagnostic(
-                element: "span", attribute: "shader", value: "duotone",
+                element: "span", attribute: "ios:shader", value: "duotone",
                 message:
-                    "<span> shader=\"duotone\" needs a Metal function, but the app has no default.metallib, so the element draws without the shader. Add a .metal file with a [[ stitchable ]] function named duotone to the app target."
+                    "<span> ios:shader=\"duotone\" needs a Metal function, but the app has no default.metallib, so the element draws without the shader. Add a .metal file with a [[ stitchable ]] function named duotone to the app target."
             ),
             Diagnostic(
-                element: "span", attribute: "shader", value: "ripple",
+                element: "span", attribute: "ios:shader", value: "ripple",
                 message:
-                    "<span> shader=\"ripple\" isn't a shader, so it has no effect. Give it a function name, a type of color, distortion, or layer, and arguments that are numbers, arrays of 2 to 4 numbers, { color }, { floats }, \"time\", or \"bounds\"."
+                    "<span> ios:shader=\"ripple\" isn't a shader, so it has no effect. Give it a function name, a type of color, distortion, or layer, and arguments that are numbers, arrays of 2 to 4 numbers, { color }, { floats }, \"time\", or \"bounds\"."
             ),
         ]
         try await eventually { runtime.diagnostics == expected }
@@ -153,14 +153,14 @@ struct DiagnosticsTests {
                     #"<span> textreveal="{"progress":0.5,"unit":"letter"}" isn't a text reveal, so all of the text shows. Give it a progress from 0 to 1, or { progress, unit } with a unit of character, word, or line."#
             ),
             Diagnostic(
-                element: "span", attribute: "alignmentguide", value: #"{"at":"leading","id":"top"}"#,
+                element: "span", attribute: "ios:alignment-guide", value: #"{"at":"leading","id":"top"}"#,
                 message:
-                    #"<span> alignmentguide="{"at":"leading","id":"top"}" isn't an alignment guide, so it has no effect. Give it { id, at } or an array of them. id is a custom name such as --value or a built-in alignment such as leading, and at is an edge, center, or a number of points that fits that alignment's direction. An app can use up to 16 custom names."#
+                    #"<span> ios:alignment-guide="{"at":"leading","id":"top"}" isn't an alignment guide, so it has no effect. Give it { id, at } or an array of them. id is a custom name such as --value or a built-in alignment such as leading, and at is an edge, center, or a number of points that fits that alignment's direction. An app can use up to 16 custom names."#
             ),
             Diagnostic(
-                element: "span", attribute: "gesture", value: #"{"priority":"urgent"}"#,
+                element: "span", attribute: "ios:gesture", value: #"{"priority":"urgent"}"#,
                 message:
-                    #"<span> gesture="{"priority":"urgent"}" isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority }, where priority is normal, high, or simultaneous."#
+                    #"<span> ios:gesture="{"priority":"urgent"}" isn't a gesture rule, so the element's gestures keep their defaults. Give it { priority }, where priority is normal, high, or simultaneous."#
             ),
             Diagnostic(
                 element: "span", attribute: "keys", value: #"["sideways"]"#,

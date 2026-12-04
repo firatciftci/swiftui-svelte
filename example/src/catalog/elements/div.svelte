@@ -113,7 +113,7 @@
     class="flex gap-3 overflow-x-auto"
     snap="view"
     indicators={false}
-    safeareapadding={{ horizontal: 16 }}
+    ios:safe-area-padding={{ horizontal: 16 }}
     onscroll={({ detail: scroll }) => (offset = Math.round(scroll.x))}
   >
     {#each colors as color (color)}

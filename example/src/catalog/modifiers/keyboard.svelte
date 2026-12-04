@@ -66,7 +66,7 @@
       {#if naming}
         <p font="caption" color="secondary">Press Return to save the name.</p>
       {/if}
-      <vstack submitscope>
+      <vstack ios:submit-scope>
         <input
           testid="search-field"
           placeholder="Search"

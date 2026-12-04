@@ -8,7 +8,8 @@
 
 <div
   testid="canvas"
-  tapcount={2}
+  ios:tap-count={2}
+  pressed={{ "ios:color-multiply": "gray", opacity: 0.5 }}
   onclick={() => taps++}
   onpointerdown={(event) => (start = event.clientX)}
   onpointerup={() => (start = 0)}

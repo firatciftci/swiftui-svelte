@@ -189,15 +189,15 @@ describe("bind: on elements", () => {
 
   it("sync VoiceOver focus both ways", async () => {
     const total = byTestId("total");
-    expect(total?.attributes.get("ios:accessibility-focused")).toBe(false);
+    expect(total?.attributes.get("accessibilityfocused")).toBe(false);
     expect(total?.attributes.get("listens")).toContain(
       "accessibilityfocusedchange",
     );
     await update(() => dispatch(byTestId("read-total"), "click"));
-    expect(total?.attributes.get("ios:accessibility-focused")).toBe(true);
+    expect(total?.attributes.get("accessibilityfocused")).toBe(true);
     await update(() => dispatch(total, "accessibilityfocusedchange", false));
     expect(state().isTotalFocused).toBe(false);
-    expect(total?.attributes.get("ios:accessibility-focused")).toBe(false);
+    expect(total?.attributes.get("accessibilityfocused")).toBe(false);
     await update(() => dispatch(total, "accessibilityfocusedchange", true));
     expect(state().isTotalFocused).toBe(true);
   });

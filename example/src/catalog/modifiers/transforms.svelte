@@ -83,7 +83,7 @@
       class="overflow-x-auto"
       snap="view"
       indicators={false}
-      safeareapadding={{ horizontal: 16 }}
+      ios:safe-area-padding={{ horizontal: 16 }}
     >
       <hstack spacing={12}>
         {#each cards as color (color)}
@@ -105,7 +105,7 @@
         {/each}
       </hstack>
     </div>
-    <hstack padding contentshape="rectangle" onclick={() => taps++}>
+    <hstack padding ios:content-shape="rectangle" onclick={() => taps++}>
       <p>Tap anywhere in this row</p>
       <div class="flex-1"></div>
       <p>{taps}</p>

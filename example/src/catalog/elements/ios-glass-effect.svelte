@@ -14,21 +14,21 @@
         font="title"
         width={64}
         height={64}
-        glasseffect
+        ios:glass-effect
       />
       <sn-icon
         name="sf:eraser.fill"
         font="title"
         width={64}
         height={64}
-        glasseffect
+        ios:glass-effect
       />
       <sn-icon
         name="sf:paintbrush.fill"
         font="title"
         width={64}
         height={64}
-        glasseffect
+        ios:glass-effect
       />
     </hstack>
   </ios:glass-effect>

@@ -6,7 +6,7 @@
         src="asset:Logo"
         fit="fit"
         height={120}
-        shader={{
+        ios:shader={{
           function: "duotone",
           arguments: [{ color: "#1a0a3d" }, { color: "#00ff00" }],
         }}
@@ -19,7 +19,7 @@
         font="largeTitle"
         weight="bold"
         padding={{ vertical: 12 }}
-        shader={{
+        ios:shader={{
           function: "wave",
           type: "distortion",
           arguments: ["time", 6],
@@ -37,7 +37,7 @@
         src="asset:Logo"
         fit="fit"
         height={120}
-        shader={{ function: "pixelate", type: "layer", arguments: [8] }}
+        ios:shader={{ function: "pixelate", type: "layer", arguments: [8] }}
         alt="Svelte Native logo, pixelated"
       />
       <p font="caption" color="secondary">Layer shader: pixelate</p>

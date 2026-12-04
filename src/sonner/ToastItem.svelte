@@ -150,7 +150,7 @@
   onpointerdown={toast.dismissible === false ? undefined : onPointerDown}
   onpointermove={toast.dismissible === false ? undefined : onPointerMove}
   onpointerup={toast.dismissible === false ? undefined : onPointerUp}
-  dragdistance={4}
+  ios:drag-distance={4}
 >
   <hstack {offset} opacity={isLeaving ? 0 : 1}>
     {#if CustomComponent != null}
@@ -173,7 +173,7 @@
           maxwidth={400}
           color={tint == null ? undefined : "white"}
           opacity={stackDepth > 0 ? 0 : 1}
-          glasseffect={env.liquidGlass ? { tint, shape: 16 } : undefined}
+          ios:glass-effect={env.liquidGlass ? { tint, shape: 16 } : undefined}
           background={env.liquidGlass ? undefined : "regularMaterial"}
         >
           {#if toast.type === "loading"}

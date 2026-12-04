@@ -24,7 +24,7 @@ import handleGaps from "./handle-gaps.json";
 import { bindings, sharedBindings } from "./known.ts";
 import { textContainers } from "./markup.ts";
 import { links } from "./native.ts";
-import { opcodes, protocol, version } from "./protocol.ts";
+import { opcodes, protocol, version, wireName } from "./protocol.ts";
 import { hasNativeStyle } from "./tailwind/native-style.ts";
 import {
   attributesOf,
@@ -270,7 +270,18 @@ function requiresWire(value: unknown, depth: number): boolean {
   return items.some((item) => requiresWire(item, depth + 1));
 }
 
-function sendable(element: ElementNode, name: string, value: unknown): unknown {
+const feedbackNames: ReadonlySet<string> = new Set(["pressed", "hovered"]);
+
+function wireKeys(value: unknown): unknown {
+  return value != null && typeof value === "object"
+    ? Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [wireName(key), item]),
+      )
+    : value;
+}
+
+function sendable(element: ElementNode, name: string, given: unknown): unknown {
+  const value = feedbackNames.has(name) ? wireKeys(given) : given;
   if (typeof value !== "object" && typeof value !== "bigint") return value;
   try {
     if (!requiresWire(value, 1)) return value;
@@ -316,6 +327,10 @@ function nameRef(name: string): number {
   return ref;
 }
 
+function attributeRef(name: string): number {
+  return nameRef(wireName(name));
+}
+
 function isMaterial(node: ChildNode): boolean {
   if (node.kind === "element") return true;
   if (node.kind !== "text" || node.data === "") return false;
@@ -347,7 +362,7 @@ const iconKeys: Readonly<Record<string, ReadonlySet<string>>> = {
 };
 const noIconKeys: ReadonlySet<string> = new Set();
 const iconFields: ReadonlySet<string> = new Set([
-  "popovertip",
+  "ios:popover-tip",
   "suggestedtokens",
   "tip",
   "tokens",
@@ -422,7 +437,7 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   const keys = iconKeys[node.name] ?? noIconKeys;
   for (const [name, value] of Object.entries(attributes)) {
     if (typeof value === "function" || keys.has(name)) continue;
-    record.push(nameRef(name), sendable(node, name, value) ?? null);
+    record.push(attributeRef(name), sendable(node, name, value) ?? null);
     (record[count] as number)++;
   }
   if (keys.size > 0) encodeIconValues(node, record, count);
@@ -435,13 +450,13 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   const declared = node.declared ?? [];
   for (const name of declared) {
     if (hasOwnAttribute(node, name) || isSent(derived[name])) continue;
-    record.push(nameRef(name), null);
+    record.push(attributeRef(name), null);
     (record[count] as number)++;
   }
   node.declared = null;
   for (const [name, value] of Object.entries(derived)) {
     if (!isSent(value) || hasOwnAttribute(node, name)) continue;
-    record.push(nameRef(name), value);
+    record.push(attributeRef(name), value);
     (record[count] as number)++;
   }
   if (!isDevelopment) return;
@@ -567,7 +582,7 @@ function sendAttribute(
   value: unknown,
 ): void {
   const sent = sendable(element, name, value);
-  const ref = nameRef(name);
+  const ref = attributeRef(name);
   if (!isSent(sent)) {
     send(opcodes.unattr, element.id, ref);
   } else {
@@ -3077,7 +3092,7 @@ function createEvent(
     case "click": {
       return new PointerEventShim(type, {
         ...init,
-        detail: Number(effective(element, "tapcount") ?? 1),
+        detail: Number(effective(element, "ios:tap-count") ?? 1),
         ...positionOf(payload, payload),
         isPrimary: true,
         pointerType: "touch",

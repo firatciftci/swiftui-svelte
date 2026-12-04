@@ -74,7 +74,7 @@
         padding
         background="yellow"
         radius={8}
-        tapcount={2}
+        ios:tap-count={2}
         onclick={() => (last = "Double tap")}
       >
         Double-tap me
@@ -144,7 +144,7 @@
     <vstack width={240} height={80}>
       <circleshape
         {@attach knob}
-        dragdistance={0}
+        ios:drag-distance={0}
         fill="orange"
         width={40}
         height={40}
@@ -212,9 +212,9 @@
       </p>
     </button>
     <hstack spacing={12}>
-      <button variant="bordered" hovereffect="lift">Lift</button>
-      <button variant="bordered" hovereffect="highlight">Highlight</button>
-      <button variant="bordered" hovereffect={false}>No effect</button>
+      <button variant="bordered" ios:hover-effect="lift">Lift</button>
+      <button variant="bordered" ios:hover-effect="highlight">Highlight</button>
+      <button variant="bordered" ios:hover-effect={false}>No effect</button>
     </hstack>
   </vstack>
 </div>

@@ -444,6 +444,17 @@ function labels(): Array<string | undefined> {
 }
 
 describe("gestures", () => {
+  it("sends ios: attributes and the ios: keys of pressed under the host's names", async () => {
+    await render(Gestures);
+    const canvas = byTestId("canvas");
+    expect(canvas?.attributes.get("tapcount")).toBe(2);
+    expect(canvas?.attributes.has("ios:tap-count")).toBe(false);
+    expect(canvas?.attributes.get("pressed")).toEqual({
+      colormultiply: "gray",
+      opacity: 0.5,
+    });
+  });
+
   it("tells the host which gestures an element handles and passes their payloads", async () => {
     await render(Gestures);
     const canvas = byTestId("canvas");
@@ -493,10 +504,7 @@ describe("accessibility", () => {
     await render(Accessible);
     const rating = byTestId("rating");
     expect(rating?.attributes.get("aria-label")).toBe("Rating");
-    expect(rating?.attributes.get("ios:input-labels")).toEqual([
-      "Rating",
-      "Stars",
-    ]);
+    expect(rating?.attributes.get("inputlabels")).toEqual(["Rating", "Stars"]);
     expect(rating?.attributes.get("aria-valuetext")).toBe("3 stars");
     expect(rating?.attributes.get("aria-description")).toBe(
       "Swipe up or down to change the rating",

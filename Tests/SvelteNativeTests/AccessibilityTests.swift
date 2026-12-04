@@ -19,17 +19,17 @@ struct AccessibilityTests {
     }
 
     @Test func gathersTheEntriesOfEachRotorInOrder() {
-        let battery = Accessibility.rotorEntries(of: element(2, ["ios:rotor": "Warnings"], [text(3, "Low  battery")]))
+        let battery = Accessibility.rotorEntries(of: element(2, ["rotor": "Warnings"], [text(3, "Low  battery")]))
         let disk = Accessibility.rotorEntries(
-            of: element(5, ["ios:rotor": ["Warnings", "Errors"], "aria-label": "Disk full"], [text(6, "Disk")]))
+            of: element(5, ["rotor": ["Warnings", "Errors"], "aria-label": "Disk full"], [text(6, "Disk")]))
         #expect(battery == [RotorEntry(id: 2, rotor: "Warnings", label: "Low battery")])
         #expect(Accessibility.rotorEntries(of: element(7, [:], [text(8, "Saved")])).isEmpty)
         let rotors = Accessibility.rotors(battery + disk + battery)
         #expect(rotors.map(\.name) == ["Warnings", "Errors"])
         #expect(rotors.first?.entries.map(\.label) == ["Low battery", "Disk full"])
         #expect(rotors.last?.entries == [RotorEntry(id: 5, rotor: "Errors", label: "Disk full")])
-        #expect(ModifierSet.byAttribute["ios:rotor"] == [.accessible, .navigated])
-        #expect(ModifierSet.byAttribute["ios:linked-group"] == [.accessible, .navigated])
+        #expect(ModifierSet.byAttribute["rotor"] == [.accessible, .navigated])
+        #expect(ModifierSet.byAttribute["linkedgroup"] == [.accessible, .navigated])
     }
 
     @Test func turnsTheButtonsOfSnActionsIntoActions() {
@@ -75,7 +75,7 @@ struct AccessibilityTests {
         #expect(Accessibility.traits(of: ["aria-pressed": "mixed"]) == .isToggle)
         #expect(Accessibility.traits(of: ["aria-selected": true, "aria-modal": "true"]) == [.isSelected, .isModal])
         #expect(Accessibility.traits(of: ["aria-selected": false, "aria-modal": "false"]).isEmpty)
-        #expect(Accessibility.traits(of: ["role": "destructive", "ios:traits": "playsSound"]) == .playsSound)
+        #expect(Accessibility.traits(of: ["role": "destructive", "traits": "playsSound"]) == .playsSound)
         #expect(ModifierSet.byAttribute["role"] == [.accessible, .described, .acted])
         #expect(ModifierSet.byAttribute["aria-hidden"] == [.accessible, .a11yHidden])
     }
@@ -85,7 +85,7 @@ struct AccessibilityTests {
         #expect(Accessibility.replacedTraits(of: ["role": "button"]) == replaced)
         #expect(Accessibility.replacedTraits(of: ["role": "group"]) == replaced.union(.isButton))
         #expect(Accessibility.replacedTraits(of: ["role": "switch"]) == replaced.subtracting(.isToggle))
-        #expect(Accessibility.replacedTraits(of: ["role": "heading", "ios:traits": "staticText"]).contains(.isStaticText) == false)
+        #expect(Accessibility.replacedTraits(of: ["role": "heading", "traits": "staticText"]).contains(.isStaticText) == false)
         #expect(Accessibility.replacedTraits(of: ["role": "destructive"]).isEmpty)
         #expect(Accessibility.replacedTraits(of: [:]).isEmpty)
     }

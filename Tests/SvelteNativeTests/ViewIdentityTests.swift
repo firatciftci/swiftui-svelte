@@ -42,15 +42,15 @@
         "ring": "{ width: 2 }", "glasseffect": "true", "glassid": "\"a\"", "glassunion": "\"u\"", "offset": "{ x: 4 }",
         "position": "{ x: 4, y: 4 }", "rotation": "10", "rotationanchor": "\"top\"", "scale": "2", "scaleanchor": "\"top\"",
         "aria-hidden": "true", "testid": "\"probe\"", "role": "\"heading\"", "aria-level": "1",
-        "aria-description": "\"Hint\"", "ios:input-labels": "[\"Probe\"]", "aria-label": "\"Probe\"",
-        "a11ysortpriority": "1", "ios:traits": "[\"playsSound\"]",
+        "aria-description": "\"Hint\"", "inputlabels": "[\"Probe\"]", "aria-label": "\"Probe\"",
+        "a11ysortpriority": "1", "traits": "[\"playsSound\"]",
         "aria-selected": "true", "aria-pressed": "false", "aria-checked": "true", "aria-modal": "true",
         "aria-valuetext": "\"Value\"", "aria-valuenow": "3", "aria-valuemin": "1", "aria-valuemax": "5",
-        "ios:accessibility-focused": "false",
+        "accessibilityfocused": "false",
         "dragdistance": "5", "signals": "[]",
         "tapcount": "2", "hovereffect": "\"lift\"", "touchaction": "\"none\"", "toolbarrole": "\"editor\"",
         "popovertip": "{ id: \"probe\", title: \"Probe\" }",
-        "ios:rotor": "\"Warnings\"", "ios:linked-group": "\"total\"", "gesture": "{ \"priority\": \"high\" }",
+        "rotor": "\"Warnings\"", "linkedgroup": "\"total\"", "gesture": "{ \"priority\": \"high\" }",
         "focus": "\"email\"", "focusid": "\"email\"",
         "focusable": "true",
         "focused": "false", "keys": "[\"left\"]", "draggable": "true",
@@ -74,7 +74,7 @@
         "geometrygroup", "labelshidden", "privacysensitive", "colorinvert", "luminancetoalpha", "backgroundextensioneffect", "shader",
         "phases", "keyframes",
         "hidden", "removed", "lighten", "linebox", "position", "tag", "focusable", "draggable", "listens a11yactivate",
-        "listens a11yescape", "toolbarrole", "ios:rotor", "ios:linked-group",
+        "listens a11yescape", "toolbarrole", "rotor", "linkedgroup",
     ]
 
     private let restructuringOnce = Set(ModifierSet.byValue.keys)
@@ -206,7 +206,7 @@
         private var drawnByImageRenderer: Array<String> {
             let fixed = ProcessInfo.processInfo.isOperatingSystemAtLeast(
                 OperatingSystemVersion(majorVersion: 27, minorVersion: 2, patchVersion: 0))
-            let blank: Set<String> = fixed ? [] : ["ios:accessibility-focused"]
+            let blank: Set<String> = fixed ? [] : ["accessibilityfocused"]
             return samples.keys.filter { !blank.contains($0) }
         }
 

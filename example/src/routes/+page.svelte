@@ -73,7 +73,10 @@
       : undefined}
   >
     {#each visible as todo (todo.id)}
-      <hstack spacing={12} rowbackground={todo.done ? "#34C7591F" : undefined}>
+      <hstack
+        spacing={12}
+        ios:row-background={todo.done ? "#34C7591F" : undefined}
+      >
         <label
           ><input
             type="checkbox"

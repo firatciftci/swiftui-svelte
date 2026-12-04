@@ -5,7 +5,7 @@
 <vstack spacing={16} padding>
   <button
     variant="bordered"
-    popovertip={{
+    ios:popover-tip={{
       id: "catalog-share",
       title: "Share a page",
       message: "Send this page to a friend.",

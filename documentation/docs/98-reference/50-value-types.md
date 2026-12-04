@@ -413,7 +413,7 @@ type Curve =
 
 ## `CustomAlignment`
 
-The name of a custom alignment, which starts with two dashes, such as `--value`. Set it as a stack's `alignment`, and the children line up where their `alignmentguide` puts it. A child without a guide lines up its leading or top edge. An app can use up to 16 custom names.
+The name of a custom alignment, which starts with two dashes, such as `--value`. Set it as a stack's `alignment`, and the children line up where their `ios:alignment-guide` puts it. A child without a guide lines up its leading or top edge. An app can use up to 16 custom names.
 
 ```ts
 type CustomAlignment = `--${string}`;
@@ -1306,7 +1306,7 @@ type TextRange = {
 
 ## `Tip`
 
-A TipKit tip that `ios:tip` and `popovertip` show.
+A TipKit tip that `ios:tip` and `ios:popover-tip` show.
 
 ```ts
 type Tip = {
@@ -1320,7 +1320,7 @@ type Tip = {
   icon?: IconName;
   /** Buttons at the bottom of the tip. Each one runs `ontipaction` with its `id`, or with its `title` when it has no `id`. */
   actions?: Array<{ id?: string; title: string }>;
-  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. A `popovertip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
+  /** The edge the tip's arrow points from: `top`, `bottom`, `leading`, or `trailing`. An `ios:popover-tip` points from the top by default, and an `ios:tip` shows an arrow only when `edge` is set. */
   edge?: "top" | "bottom" | "leading" | "trailing";
   /** Set to `true` once the user does what the tip suggests. TipKit then hides the tip for good. */
   invalidated?: boolean;

@@ -6,7 +6,7 @@
       <sn-icon name="sf:forward.fill" />
     </hstack>
   </primary>
-  <secondary overlayedge="top" fixedsize="vertical">
+  <secondary overlayedge="top" ios:fixed-size="vertical">
     <p
       font="largeTitle"
       color="white"

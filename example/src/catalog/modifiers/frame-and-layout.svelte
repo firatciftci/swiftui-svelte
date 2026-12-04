@@ -8,7 +8,7 @@
   <rectangle
     class="absolute inset-0 -z-10"
     fill="secondarySystemBackground"
-    ignoressafearea
+    ios:ignores-safe-area
   />
   <div class="overflow-y-auto">
     <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
@@ -17,7 +17,7 @@
           <p color="secondary">Name</p>
           <p
             testid="guide-name"
-            alignmentguide={{ id: "--value", at: "leading" }}
+            ios:alignment-guide={{ id: "--value", at: "leading" }}
           >
             Ada Lovelace
           </p>
@@ -26,7 +26,7 @@
           <p color="secondary">Occupation</p>
           <p
             testid="guide-job"
-            alignmentguide={{ id: "--value", at: "leading" }}
+            ios:alignment-guide={{ id: "--value", at: "leading" }}
           >
             Mathematician
           </p>
@@ -34,7 +34,7 @@
       </vstack>
       <p width={200} height={44} background="mint">200 by 44 points</p>
       <p linebox={32} background="yellow">One line, 32 points tall</p>
-      <p fixedsize layoutpriority={1} background="green">
+      <p ios:fixed-size ios:layout-priority={1} background="green">
         Keeps its ideal size
       </p>
       <hstack spacing={8}>
@@ -51,10 +51,10 @@
       </p>
       <p
         minwidth={80}
-        idealwidth={160}
+        ios:ideal-width={160}
         maxwidth={240}
         minheight={32}
-        idealheight={44}
+        ios:ideal-height={44}
         maxheight={60}
         background="cyan"
       >
@@ -65,8 +65,8 @@
         class="overflow-x-auto"
         snap="view"
         indicators={false}
-        safeareapadding={{ horizontal: 16 }}
-        contentmargins={{ vertical: 8 }}
+        ios:safe-area-padding={{ horizontal: 16 }}
+        ios:content-margins={{ vertical: 8 }}
       >
         <hstack spacing={12}>
           {#each pages as color (color)}
@@ -74,7 +74,7 @@
               fill={color}
               height={80}
               cornerradius={16}
-              containerrelativeframe={{ fraction: 0.8 }}
+              ios:container-relative-frame={{ fraction: 0.8 }}
             />
           {/each}
         </hstack>

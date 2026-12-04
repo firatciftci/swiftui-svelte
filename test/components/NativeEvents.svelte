@@ -70,7 +70,7 @@
   Zone
 </div>
 <div testid="card" onclick={record}>
-  <p testid="word" tapcount={2} onclick={record}>Word</p>
+  <p testid="word" ios:tap-count={2} onclick={record}>Word</p>
   <button testid="action" type="button" onclick={record}>Action</button>
 </div>
 <a

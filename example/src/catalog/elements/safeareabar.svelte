@@ -15,7 +15,7 @@
     {/each}
   </vstack>
   <safeareabar edge="bottom">
-    <button variant="prominent" controlsize="large" onclick={() => {}}>
+    <button variant="prominent" ios:control-size="large" onclick={() => {}}>
       Check out
     </button>
   </safeareabar>

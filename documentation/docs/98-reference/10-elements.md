@@ -1053,7 +1053,7 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
     class="flex gap-3 overflow-x-auto"
     snap="view"
     indicators={false}
-    safeareapadding={{ horizontal: 16 }}
+    ios:safe-area-padding={{ horizontal: 16 }}
     onscroll={({ detail: scroll }) => (offset = Math.round(scroll.x))}
   >
     {#each colors as color (color)}
@@ -1218,7 +1218,7 @@ This element doesn't take modifiers.
     {/each}
   </vstack>
   <safeareabar edge="bottom">
-    <button variant="prominent" controlsize="large" onclick={() => {}}>
+    <button variant="prominent" ios:control-size="large" onclick={() => {}}>
       Check out
     </button>
   </safeareabar>
@@ -1346,9 +1346,9 @@ The main part of an `ios:arrangement`. In an `overlay` arrangement, it's in fron
 | Attribute             | Type                                                                                                                           | Description                                                                                                                                                                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ratio`               | `number`                                                                                                                       | The share of the split that this part prefers, from 0 to 1, such as `0.3`.                                                                                                                                                                                                                                 |
-| `fixedsize`           | `boolean \| "horizontal" \| "vertical"`                                                                                        | Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`.                                                                                                                                                                                                   |
+| `ios:fixed-size`      | `boolean \| "horizontal" \| "vertical"`                                                                                        | Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`.                                                                                                                                                                                                   |
 | `splitsize`           | `{ minWidth?: number; idealWidth?: number; maxWidth?: number; minHeight?: number; idealHeight?: number; maxHeight?: number; }` | The size limits of this part in a split, in points: `minWidth`, `idealWidth`, and `maxWidth` for a side-by-side split, and `minHeight`, `idealHeight`, and `maxHeight` for a split one above the other.                                                                                                    |
-| `layoutpriority`      | `number`                                                                                                                       | Sets which part the split sizes first. The higher priority goes first. Defaults to 0.                                                                                                                                                                                                                      |
+| `ios:layout-priority` | `number`                                                                                                                       | Sets which part the split sizes first. The higher priority goes first. Defaults to 0.                                                                                                                                                                                                                      |
 | `overlayedge`         | `"top" \| "bottom" \| "leading" \| "trailing"`                                                                                 | The edge this part moves to when an `overlay` arrangement puts its parts side by side: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                                                                          |
 | `onarrangementchange` | `(event: CustomEvent<{ zindex: number; axis: "horizontal" \| "vertical" \| null; }>) => void`                                  | Runs when the part's place in the arrangement changes, with `zindex`, its layer in an `overlay` arrangement (higher is in front), and `axis`, the direction of the split, which is `horizontal`, `vertical`, or `null` when the parts aren't split. Use it to show less in a part that's behind or narrow. |
 
@@ -1363,7 +1363,7 @@ This element doesn't take modifiers.
       minHeight: 120,
       idealHeight: 180,
     }}
-    layoutpriority={1}
+    ios:layout-priority={1}
   >
     <p
       color="white"
@@ -1395,9 +1395,9 @@ The second part of an `ios:arrangement`. In an `overlay` arrangement, it's behin
 | Attribute             | Type                                                                                                                           | Description                                                                                                                                                                                                                                                                                                |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ratio`               | `number`                                                                                                                       | The share of the split that this part prefers, from 0 to 1, such as `0.3`.                                                                                                                                                                                                                                 |
-| `fixedsize`           | `boolean \| "horizontal" \| "vertical"`                                                                                        | Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`.                                                                                                                                                                                                   |
+| `ios:fixed-size`      | `boolean \| "horizontal" \| "vertical"`                                                                                        | Keeps this part at its ideal size in a split: `true` for both directions, or `horizontal` or `vertical`.                                                                                                                                                                                                   |
 | `splitsize`           | `{ minWidth?: number; idealWidth?: number; maxWidth?: number; minHeight?: number; idealHeight?: number; maxHeight?: number; }` | The size limits of this part in a split, in points: `minWidth`, `idealWidth`, and `maxWidth` for a side-by-side split, and `minHeight`, `idealHeight`, and `maxHeight` for a split one above the other.                                                                                                    |
-| `layoutpriority`      | `number`                                                                                                                       | Sets which part the split sizes first. The higher priority goes first. Defaults to 0.                                                                                                                                                                                                                      |
+| `ios:layout-priority` | `number`                                                                                                                       | Sets which part the split sizes first. The higher priority goes first. Defaults to 0.                                                                                                                                                                                                                      |
 | `overlayedge`         | `"top" \| "bottom" \| "leading" \| "trailing"`                                                                                 | The edge this part moves to when an `overlay` arrangement puts its parts side by side: `top`, `bottom`, `leading`, or `trailing`.                                                                                                                                                                          |
 | `onarrangementchange` | `(event: CustomEvent<{ zindex: number; axis: "horizontal" \| "vertical" \| null; }>) => void`                                  | Runs when the part's place in the arrangement changes, with `zindex`, its layer in an `overlay` arrangement (higher is in front), and `axis`, the direction of the split, which is `horizontal`, `vertical`, or `null` when the parts aren't split. Use it to show less in a part that's behind or narrow. |
 
@@ -1412,7 +1412,7 @@ This element doesn't take modifiers.
       <sn-icon name="sf:forward.fill" />
     </hstack>
   </primary>
-  <secondary overlayedge="top" fixedsize="vertical">
+  <secondary overlayedge="top" ios:fixed-size="vertical">
     <p
       font="largeTitle"
       color="white"
@@ -1476,7 +1476,7 @@ A `List`: a scrolling list of rows that can be selected, edited, and refreshed.
 
 <sn-list
   variant="insetGrouped"
-  contentmargins={{ top: 24 }}
+  ios:content-margins={{ top: 24 }}
   testid="tasks"
   {editing}
   bind:scrollid={topTask}
@@ -2298,17 +2298,17 @@ A `ContentUnavailableView`: an empty state with a symbol, a title, a description
 
 A `Button`: runs `onclick` when tapped.
 
-| Attribute     | Type                                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onclick`     | `EventHandler<PointerEvent>`                                                                         | Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it. Runs when the button is tapped. |
-| `type`        | `"submit" \| "reset" \| "button"`                                                                    | What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`.                                                                                                                                                                                                                                                                                                                                                                    |
-| `name`        | `string`                                                                                             | The name that `new FormData(form, submitter)` gives the button's `value` when the button submits the form.                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `value`       | `string`                                                                                             | The value that `new FormData(form, submitter)` records under the button's `name`.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `variant`     | `"automatic" \| "borderless" \| "plain" \| "bordered" \| "prominent" \| "glass" \| "glassProminent"` | The button style:`automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions.                                                                                                                                                                                                                                                                                              |
-| `role`        | `"destructive" \| "cancel" \| "confirm" \| "close"`                                                  | The role of the button: `destructive` or `cancel`, or `confirm` and `close` on iOS 26 and later.                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `bordershape` | `"automatic" \| "capsule" \| "roundedRectangle" \| "circle" \| number`                               | The shape of a bordered or glass button: `automatic`, `capsule`, `roundedRectangle`, `circle`, or a corner radius in points.                                                                                                                                                                                                                                                                                                                                                                                         |
-| `repeat`      | `boolean`                                                                                            | Runs `onclick` again and again while the button is held down, as a stepper does.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `shortcut`    | `"default" \| "cancel" \| (string & {})`                                                             | A keyboard shortcut that triggers the button from a hardware keyboard, such as `cmd+s`, `cmd+shift+n`, or `escape`. Join modifiers (`cmd`, `shift`, `option`, and `ctrl`) and a key with `+`. `default` makes the button the default for the Return key, and `cancel` makes it the cancel button for the Escape key. On iPad, holding Command lists the shortcuts of buttons in menus and toolbars.                                                                                                                  |
+| Attribute     | Type                                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onclick`     | `EventHandler<PointerEvent>`                                                                         | Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `ios:gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it. Runs when the button is tapped. |
+| `type`        | `"submit" \| "reset" \| "button"`                                                                    | What the button does in a `form`: `submit` submits it, `reset` resets it, and `button` does neither, but inside a `form` it defaults to `submit`.                                                                                                                                                                                                                                                                                                                                                                        |
+| `name`        | `string`                                                                                             | The name that `new FormData(form, submitter)` gives the button's `value` when the button submits the form.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `value`       | `string`                                                                                             | The value that `new FormData(form, submitter)` records under the button's `name`.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `variant`     | `"automatic" \| "borderless" \| "plain" \| "bordered" \| "prominent" \| "glass" \| "glassProminent"` | The button style:`automatic`, `borderless` (the default), `plain`, `bordered`, `prominent`, `glass`, or `glassProminent`. The glass styles need iOS 26 and fall back to `bordered` and `prominent` on earlier versions.                                                                                                                                                                                                                                                                                                  |
+| `role`        | `"destructive" \| "cancel" \| "confirm" \| "close"`                                                  | The role of the button: `destructive` or `cancel`, or `confirm` and `close` on iOS 26 and later.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `bordershape` | `"automatic" \| "capsule" \| "roundedRectangle" \| "circle" \| number`                               | The shape of a bordered or glass button: `automatic`, `capsule`, `roundedRectangle`, `circle`, or a corner radius in points.                                                                                                                                                                                                                                                                                                                                                                                             |
+| `repeat`      | `boolean`                                                                                            | Runs `onclick` again and again while the button is held down, as a stepper does.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `shortcut`    | `"default" \| "cancel" \| (string & {})`                                                             | A keyboard shortcut that triggers the button from a hardware keyboard, such as `cmd+s`, `cmd+shift+n`, or `escape`. Join modifiers (`cmd`, `shift`, `option`, and `ctrl`) and a key with `+`. `default` makes the button the default for the Return key, and `cancel` makes it the cancel button for the Escape key. On iPad, holding Command lists the shortcuts of buttons in menus and toolbars.                                                                                                                      |
 
 ```svelte
 <script lang="ts">
@@ -2333,7 +2333,7 @@ A `Button`: runs `onclick` when tapped.
     pressed={{
       scale: 0.95,
       opacity: 0.8,
-      colormultiply: "#dddddd",
+      "ios:color-multiply": "#dddddd",
       shadow: false,
       animation: "snappy",
     }}
@@ -2367,7 +2367,7 @@ A `Button`: runs `onclick` when tapped.
         radius={12}
         shadow={{ color: "#00000033", radius: 6, y: 3 }}
         pressed={{ shadow: false }}
-        hovered={{ lighten: 0.125 }}
+        hovered={{ "ios:lighten": 0.125 }}
       >
         <p color="black" pressed={{ color: "red" }}>Nested press</p>
         <sn-icon name="sf:arrow.right" hovered={{ offset: { x: 2 } }} />
@@ -3177,21 +3177,21 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
         font="title"
         width={64}
         height={64}
-        glasseffect
+        ios:glass-effect
       />
       <sn-icon
         name="sf:eraser.fill"
         font="title"
         width={64}
         height={64}
-        glasseffect
+        ios:glass-effect
       />
       <sn-icon
         name="sf:paintbrush.fill"
         font="title"
         width={64}
         height={64}
-        glasseffect
+        ios:glass-effect
       />
     </hstack>
   </ios:glass-effect>

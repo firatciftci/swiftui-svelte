@@ -48,15 +48,15 @@
 
 <sn-screen title="Produce" titledisplaymode="inline">
   <sn-list bind:selection={picked} sectionindex="visible">
-    <p color="secondary" rowseparator="hidden">
+    <p color="secondary" ios:row-separator="hidden">
       Type a name, or pick Fruit or Vegetable to filter by kind.
     </p>
     <p
       testid="search-state"
       font="caption"
       color="secondary"
-      rowseparator="hidden"
-      rowinsets={{ top: 2, bottom: 2, horizontal: 20 }}
+      ios:row-separator="hidden"
+      ios:row-insets={{ top: 2, bottom: 2, horizontal: 20 }}
     >
       {searching ? "Searching" : "Not searching"} · {submitted == null
         ? "No search yet"
@@ -66,7 +66,7 @@
       testid="selected-produce"
       font="caption"
       color="secondary"
-      rowinsets={{ top: 2, bottom: 10, horizontal: 20 }}
+      ios:row-insets={{ top: 2, bottom: 10, horizontal: 20 }}
     >
       {picked == null ? "Tap a row to select it" : `Selected: ${picked}`}
     </p>
@@ -106,7 +106,7 @@
       <sn-label
         title={item.name}
         icon="sf:magnifyingglass"
-        completion={item.name}
+        ios:completion={item.name}
       />
     {/each}
   </sn-search>
