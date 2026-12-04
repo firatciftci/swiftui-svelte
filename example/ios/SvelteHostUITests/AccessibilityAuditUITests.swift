@@ -135,16 +135,6 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
                 "Each bar of this chart is an accessibility element as narrow as the bar. Plain Swift Charts doesn't reproduce this, so it comes from how Svelte Native builds the chart."
         ),
         Excuse(
-            type: .textClipped, scope: .element("month-picker"), size: .largest, issue: catalog,
-            reason:
-                "The month menu picker clips its text at the largest size. A plain SwiftUI Picker doesn't reproduce this, so it comes from how Svelte Native lays out the pickers."
-        ),
-        Excuse(
-            type: .textClipped, scope: .element("month-picker"), size: .standard, issue: catalog,
-            reason:
-                "The audit also reports the month menu picker's text as clipped at the default size. The cause isn't known yet."
-        ),
-        Excuse(
             type: .textClipped, scope: .label("Toolbar roles and customization"), issue: catalog,
             reason:
                 "The inline navigation bar truncates this long title, which the page keeps long to show the truncation. A plain SwiftUI title doesn't reproduce the finding."
@@ -222,8 +212,10 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
             type: .contrast, scope: .below("checkout-button"), issue: catalog,
             reason: "Rows scroll under the bar, and its scroll edge effect fades them."),
         Excuse(
-            type: .contrast, scope: .below("list-top"), page: "sn-list", issue: catalog,
-            reason: "Rows scroll under the bar, which covers them, and the audit measures the bar's background in their frames."),
+            type: .contrast, scope: .below("show-task"), page: "sn-list", issue: catalog,
+            reason:
+                "Plain SwiftUI reproduces this: the audit reports the rows that a bar covers in List { ForEach(tasks, id: \\.self) { Text($0) } }.listStyle(.insetGrouped).safeAreaBar(edge: .bottom) { HStack { Button(\"Show task 25\") {}; Text(\"Top: none\") }.padding().background(Color(.systemBackground)) } at both sizes, and does the same with safeAreaInset or with a bar that has no background."
+        ),
         Excuse(
             type: .contrast, scope: .below("now-playing-track"), issue: catalog,
             reason: "Rows scroll under the tab view accessory and the tab bar, and their scroll edge effect fades them."),

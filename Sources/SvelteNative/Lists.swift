@@ -62,6 +62,7 @@ struct ListElement: View {
         #if !os(macOS)
             if node.modifiers.contains(.scrollStyled) { view = view.listRowSpacing(attributes["rowspacing"]?.number.map { CGFloat($0) }) }
         #endif
+        view = Accessible.identified(view, attributes["testid"]?.string)
         return view
     }
 

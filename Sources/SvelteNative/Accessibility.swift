@@ -167,7 +167,7 @@ enum Accessible {
         view.accessibilityHidden(value?.string == "true", isEnabled: value != nil)
     }
 
-    private static func identified(_ view: some View, _ id: String?) -> any View {
+    static func identified(_ view: some View, _ id: String?) -> any View {
         view.accessibilityIdentifier(id ?? "", isEnabled: id != nil)
     }
 }

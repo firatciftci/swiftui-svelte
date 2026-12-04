@@ -124,7 +124,7 @@ struct MonthInputControl: View {
         let year = current.year ?? 2000
         let month = current.month ?? 1
         ViewThatFits(in: .horizontal) {
-            HStack { pickers(year: year, month: month) }
+            HStack { pickers(year: year, month: month) }.fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading) { pickers(year: year, month: month) }
         }
         .labelsHidden()

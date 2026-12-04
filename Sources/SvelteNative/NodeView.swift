@@ -95,6 +95,7 @@ enum NodeShape {
     ) -> any View {
         var modifiers = node.modifiers.subtracting(.traits)
         if isBoxItem { modifiers.remove(.margins) }
+        if node.name == "sn-list" { modifiers.remove(.identified) }
         let shapedElement =
             ButtonElement.shapesLabel(node)
             ? boxed(ButtonElement(node: node, labelFlow: flow), node, isBoxItem)

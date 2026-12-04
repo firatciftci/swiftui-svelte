@@ -28,8 +28,10 @@
   {/each}
   <sn-bar edge="bottom">
     <div class="flex items-center gap-3 p-4" background="systemBackground">
-      <button variant="bordered" onclick={() => (topTask = "Task 25")}
-        >Show task 25</button
+      <button
+        testid="show-task"
+        variant="bordered"
+        onclick={() => (topTask = "Task 25")}>Show task 25</button
       >
       <p testid="list-top" font="caption" color="secondary">
         Top: {topTask ?? "none"}
