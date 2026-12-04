@@ -36,11 +36,28 @@ nonisolated struct SharedItem: Transferable, Sendable {
         self.files = files
         if let blob = WiredBlob(value) {
             content = .file(blob)
-        } else if case let .string(text) = value {
-            content = URL(string: text).flatMap { $0.scheme == nil ? nil : .link($0) } ?? .text(text)
+        } else if case let .string(text) = value, !text.allSatisfy(\.isWhitespace), !Self.isScript(text) {
+            let link = Self.linkSchemes.contains(Self.scheme(of: text) ?? "") ? URL(string: text) : nil
+            content = link.map { .link($0) } ?? .text(text)
         } else {
             return nil
         }
+    }
+
+    private static let linkSchemes: Set<String> = ["http", "https", "mailto", "tel", "sms"]
+    private static let scriptSchemes: Set<String> = ["javascript", "vbscript", "data"]
+
+    private static func scheme(of text: String) -> String? {
+        let stripped = String(
+            String.UnicodeScalarView(
+                text.unicodeScalars.drop { $0.value <= 0x20 }.filter { !["\t", "\n", "\r"].contains($0) }))
+        guard let colon = stripped.firstIndex(of: ":"), let first = stripped.first, first.isASCII, first.isLetter else { return nil }
+        let scheme = stripped[..<colon]
+        return scheme.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "+.-".contains($0)) } ? scheme.lowercased() : nil
+    }
+
+    private static func isScript(_ text: String) -> Bool {
+        scriptSchemes.contains(scheme(of: text) ?? "")
     }
 
     var title: String {
@@ -123,6 +140,10 @@ struct ShareElement: View {
         let attributes = node.attributes
         let items = SharedItem.items(attributes["item"])
         let chosen = items.count == 1 ? attributes["preview"] : nil
+        Group { shareLink(items, chosen: chosen) }.disabled(items.isEmpty)
+    }
+
+    @ViewBuilder private func shareLink(_ items: Array<SharedItem>, chosen: JSONValue?) -> some View {
         let pictured = items.compactMap { item in
             let preview = SharePreviewContent(item: item, chosen: chosen)
             return preview.image.map { PicturedItem(item: item, title: preview.title, image: $0) }

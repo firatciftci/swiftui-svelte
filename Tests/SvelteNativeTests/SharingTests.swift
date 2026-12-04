@@ -28,6 +28,24 @@ struct SharingTests {
         #expect(file == WiredBlob(token: info.token, type: "text/plain", name: "Notes.txt"))
     }
 
+    @Test func sharesOnlyWebAndContactSchemesAsLinksAndDropsScriptURLs() throws {
+        let scripts = [
+            "javascript:alert(1)", "JAVASCRIPT:alert(1)", " javascript:alert(1)", "java\tscript:alert(1)", "\u{1}javascript:x",
+            "vbscript:x", "data:text/html,x", "javascript://[/%0aalert(1)",
+        ]
+        for script in scripts {
+            #expect(SharedItem.items(.string(script), files: store()).isEmpty, "\(script)")
+        }
+        for link in ["https://example.com", "http://x.test", "mailto:a@b.test", "tel:+1", "sms:+1"] {
+            let url = try #require(URL(string: link))
+            #expect(SharedItem.items(.string(link), files: store()).map(\.content) == [.link(url)], "\(link)")
+        }
+        #expect(SharedItem.items(.string("hello"), files: store()).map(\.content) == [.text("hello")])
+        #expect(SharedItem.items(.string("ftp://x.test"), files: store()).map(\.content) == [.text("ftp://x.test")])
+        #expect(SharedItem.items(.string("  "), files: store()).isEmpty)
+        #expect(SharedItem.items(.array([.string("javascript:x"), .string("hello")]), files: store()).map(\.content) == [.text("hello")])
+    }
+
     @Test func titlesItemsByTheirTextLinkOrFileName() throws {
         let files = store()
         let info = try files.add(Data("hi".utf8), name: "blob", type: "text/plain")
