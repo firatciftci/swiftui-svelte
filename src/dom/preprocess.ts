@@ -2,9 +2,23 @@ import type { AST, PreprocessorGroup } from "svelte/compiler";
 import MagicString from "magic-string";
 import path from "node:path";
 import { parse } from "svelte/compiler";
+import {
+  elements as elementAttributes,
+  elementNames,
+  markupElements,
+  modifiers as modifierNames,
+} from "../known.ts";
+import modifierHelpers, {
+  attributeOf,
+  cssOf,
+  isLowered,
+  mapped,
+  styled,
+} from "./modifiers.ts";
 
 type Node = AST.Fragment["nodes"][number];
 type Element = AST.RegularElement;
+type Attribute = AST.Attribute;
 
 export const elements: Readonly<Record<string, string>> = {
   "sn-actions": "SnActions",
@@ -44,10 +58,14 @@ const notRows = new Set([
   "dialog",
 ]);
 
-const folder = path
-  .join(import.meta.dirname, "elements")
-  .split(path.sep)
-  .join("/");
+const here = import.meta.dirname.split(path.sep).join("/");
+const folder = `${here}/elements`;
+const helper = "SvelteNative_modifiers";
+
+const schema = new Set([...elementNames, ...Object.keys(markupElements)]);
+const loweredAttribute = new RegExp(
+  String.raw`\s(?:${[...mapped].join("|")})[\s=/>]`,
+);
 
 function componentOf(name: string): string | null {
   if (Object.hasOwn(elements, name)) return elements[name] ?? null;
@@ -112,7 +130,12 @@ const tags = new RegExp(
 
 const skippedKeys = new Set(["metadata", "loc", "expression"]);
 
-type Edit = { content: string; s: MagicString; used: Map<string, string> };
+type Edit = {
+  content: string;
+  s: MagicString;
+  used: Map<string, string>;
+  isLowering: boolean;
+};
 
 function rename(edit: Edit, element: Element, component: string): void {
   const local = `SvelteNative_${component}`;
@@ -203,8 +226,229 @@ function renameTestID(edit: Edit, element: Element): void {
   }
 }
 
+const dynamic = Symbol("dynamic");
+
+type Value = { source: string; value: unknown };
+
+function isNode(
+  node: unknown,
+): node is { type: string } & Readonly<Record<string, unknown>> {
+  return (
+    typeof node === "object" &&
+    node != null &&
+    "type" in node &&
+    typeof node.type === "string"
+  );
+}
+
+function evaluateTemplate(node: Readonly<Record<string, unknown>>): unknown {
+  if (!Array.isArray(node.quasis) || !Array.isArray(node.expressions))
+    return dynamic;
+  const quasi: unknown = node.quasis[0];
+  return node.expressions.length === 0 && isNode(quasi) && isNode(quasi.value)
+    ? quasi.value.cooked
+    : dynamic;
+}
+
+function evaluateUnary(node: Readonly<Record<string, unknown>>): unknown {
+  const argument = evaluate(node.argument);
+  if (typeof argument !== "number") return dynamic;
+  if (node.operator === "-") return -argument;
+  return node.operator === "+" ? argument : dynamic;
+}
+
+function evaluateArray(node: Readonly<Record<string, unknown>>): unknown {
+  if (!Array.isArray(node.elements)) return dynamic;
+  const items: Array<unknown> = [];
+  for (const item of node.elements) {
+    const value = evaluate(item);
+    if (value === dynamic) return dynamic;
+    items.push(value);
+  }
+  return items;
+}
+
+function propertyOf(property: unknown): [string, unknown] | null {
+  if (
+    !isNode(property) ||
+    property.type !== "Property" ||
+    property.computed === true ||
+    property.kind !== "init" ||
+    !isNode(property.key)
+  )
+    return null;
+  const key = property.key.name ?? property.key.value;
+  if (typeof key !== "string" && typeof key !== "number") return null;
+  const value = evaluate(property.value);
+  return value === dynamic ? null : [String(key), value];
+}
+
+function evaluateObject(node: Readonly<Record<string, unknown>>): unknown {
+  if (!Array.isArray(node.properties)) return dynamic;
+  const result: Record<string, unknown> = {};
+  for (const property of node.properties) {
+    const entry = propertyOf(property);
+    if (entry == null) return dynamic;
+    result[entry[0]] = entry[1];
+  }
+  return result;
+}
+
+function evaluate(node: unknown): unknown {
+  if (!isNode(node)) return dynamic;
+  switch (node.type) {
+    case "Literal": {
+      return node.regex == null && node.bigint == null ? node.value : dynamic;
+    }
+    case "Identifier": {
+      return node.name === "undefined" ? undefined : dynamic;
+    }
+    case "TemplateLiteral": {
+      return evaluateTemplate(node);
+    }
+    case "UnaryExpression": {
+      return evaluateUnary(node);
+    }
+    case "ArrayExpression": {
+      return evaluateArray(node);
+    }
+    case "ObjectExpression": {
+      return evaluateObject(node);
+    }
+    default: {
+      return dynamic;
+    }
+  }
+}
+
+function valueOf(edit: Edit, attribute: Attribute): Value {
+  const { value } = attribute;
+  if (value === true) return { source: "true", value: true };
+  if (!Array.isArray(value)) {
+    return {
+      source: `(${edit.content.slice(value.start + 1, value.end - 1)})`,
+      value: evaluate(value.expression),
+    };
+  }
+  const parts = value.map((part) =>
+    part.type === "Text"
+      ? JSON.stringify(part.data)
+      : `String(${edit.content.slice(part.start + 1, part.end - 1)})`,
+  );
+  const isStatic = value.every((part) => part.type === "Text");
+  return {
+    source: parts.length === 0 ? '""' : parts.join(" + "),
+    value: isStatic ? value.map((part) => part.data).join("") : dynamic,
+  };
+}
+
+function rawText(edit: Edit, attribute: Attribute): string | null {
+  const { value } = attribute;
+  if (!Array.isArray(value) || value.some((part) => part.type !== "Text"))
+    return null;
+  const head = value[0];
+  const tail = value.at(-1);
+  return head == null || tail == null
+    ? ""
+    : edit.content.slice(head.start, tail.end);
+}
+
+function ariaOf(
+  edit: Edit,
+  name: string,
+  aria: string,
+  value: Value,
+): string | null {
+  if (value.value !== dynamic) {
+    const text = modifierHelpers.attribute(name, value.value);
+    return text == null ? null : `${aria}="${text}"`;
+  }
+  edit.used.set(helper, `${here}/modifiers.ts`);
+  return `${aria}={${helper}.attribute(${JSON.stringify(name)}, ${value.source})}`;
+}
+
+function styleOf(
+  edit: Edit,
+  base: Attribute | null,
+  values: Array<[string, Value]>,
+): string | null {
+  const baseText = base == null ? "" : rawText(edit, base);
+  const isStatic =
+    baseText != null && values.every(([, value]) => value.value !== dynamic);
+  if (isStatic) {
+    const css = cssOf(
+      Object.fromEntries(values.map(([name, value]) => [name, value.value])),
+    );
+    const style = [baseText, css].filter((part) => part !== "").join("; ");
+    return style === "" ? null : `style="${style}"`;
+  }
+  edit.used.set(helper, `${here}/modifiers.ts`);
+  const entries = values
+    .map(([name, value]) => `${JSON.stringify(name)}: ${value.source}`)
+    .join(", ");
+  const baseSource = base == null ? "undefined" : valueOf(edit, base).source;
+  return `style={${helper}.style(${baseSource}, { ${entries} })}`;
+}
+
+function isLowerable(element: Element, name: string): boolean {
+  return (
+    modifierNames.has(name) &&
+    isLowered(element.name, name) &&
+    !(elementAttributes[element.name] ?? []).includes(name) &&
+    !(markupElements[element.name] ?? []).includes(name)
+  );
+}
+
+type Lowering = {
+  removed: Array<Attribute>;
+  values: Array<[string, Value]>;
+  replacements: Array<string | null>;
+};
+
+function lowerAttribute(
+  edit: Edit,
+  element: Element,
+  attribute: Attribute,
+  lowering: Lowering,
+): void {
+  const { name } = attribute;
+  const aria = componentOf(element.name) == null ? attributeOf(name) : null;
+  if (aria == null && !styled.has(name)) return;
+  const value = valueOf(edit, attribute);
+  lowering.removed.push(attribute);
+  if (styled.has(name)) lowering.values.push([name, value]);
+  if (aria != null) lowering.replacements.push(ariaOf(edit, name, aria, value));
+}
+
+function lowerModifiers(edit: Edit, element: Element): void {
+  if (!edit.isLowering || !schema.has(element.name)) return;
+  const base =
+    element.attributes.find(
+      (attribute): attribute is Attribute =>
+        attribute.type === "Attribute" && attribute.name === "style",
+    ) ?? null;
+  const lowering: Lowering = { removed: [], values: [], replacements: [] };
+  for (const attribute of element.attributes) {
+    if (attribute.type === "Attribute" && isLowerable(element, attribute.name))
+      lowerAttribute(edit, element, attribute, lowering);
+  }
+  const { removed, values, replacements } = lowering;
+  const anchor = base ?? removed[0];
+  if (anchor == null || removed.length === 0) return;
+  replacements.push(styleOf(edit, base, values));
+  for (const attribute of removed) {
+    if (attribute !== anchor) edit.s.remove(attribute.start, attribute.end);
+  }
+  edit.s.overwrite(
+    anchor.start,
+    anchor.end,
+    replacements.filter((part) => part != null).join(" "),
+  );
+}
+
 function transform(edit: Edit, element: Element): void {
   visit(edit, element.fragment);
+  lowerModifiers(edit, element);
   const component = componentOf(element.name);
   if (component == null) {
     renameTestID(edit, element);
@@ -254,12 +498,24 @@ export function svelteNativeWebPreprocess(): PreprocessorGroup {
   return {
     name: "sveltenative-web",
     markup({ content, filename }) {
-      if (!tags.test(content) && !content.includes("testid")) return;
+      if (
+        !tags.test(content) &&
+        !content.includes("testid") &&
+        !loweredAttribute.test(content)
+      )
+        return;
       const root = parse(content, { modern: true });
       const edit: Edit = {
         content,
         s: new MagicString(content),
         used: new Map(),
+        isLowering:
+          filename == null ||
+          !path
+            .resolve(filename)
+            .split(path.sep)
+            .join("/")
+            .startsWith(`${here}/`),
       };
       visit(edit, root.fragment);
       if (!edit.s.hasChanged()) return;

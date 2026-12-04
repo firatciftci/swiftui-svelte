@@ -12,6 +12,7 @@ import process from "node:process";
 import { compile } from "svelte/compiler";
 import { resolveConfig } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
+import { cssOf } from "../src/dom/modifiers.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
 import { svelteNative } from "../src/vite.ts";
@@ -123,6 +124,106 @@ describe("the web preprocess", () => {
   it("renames testid on HTML elements", async () => {
     expect(await transform('<button testid="save">Save</button>')).toBe(
       '<button data-testid="save">Save</button>',
+    );
+  });
+
+  it("lowers static modifiers to an inline style after the element's own", async () => {
+    expect(
+      await transform(
+        '<div style="color: red" padding radius={12} opacity="0.5">One</div>',
+      ),
+    ).toBe(
+      '<div style="color: red; padding-top: 16px; padding-inline-start: 16px; padding-bottom: 16px; padding-inline-end: 16px; border-radius: 12px; contain: paint; opacity: 0.5"   >One</div>',
+    );
+  });
+
+  it("lowers dynamic modifiers through the runtime helper", async () => {
+    const code = await transform(
+      '<script lang="ts">\n  let on = $state(false);\n</script>\n<vstack padding={8} hidden={on}>One</vstack><div disabled={on}>Two</div>',
+    );
+    expect(code).toContain("import SvelteNative_modifiers from");
+    expect(code).toContain(
+      '<SvelteNative_SnVStack style={SvelteNative_modifiers.style(undefined, { "padding": (8), "hidden": (on) })} >',
+    );
+    expect(code).toContain(
+      '<div aria-disabled={SvelteNative_modifiers.attribute("disabled", (on))} style={SvelteNative_modifiers.style(undefined, { "disabled": (on) })}>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("leaves the web components' own HTML attributes alone", async () => {
+    const processed = await preprocessor.markup?.({
+      content: '<header class="sn-bar" hidden={isBarHidden}></header>',
+      filename: path.join(
+        import.meta.dirname,
+        "../src/dom/elements/SnScreen.svelte",
+      ),
+    });
+    expect(processed).toBeUndefined();
+  });
+
+  it("keeps disabled on controls that support it and element attributes of the same name", async () => {
+    expect(
+      await transform("<button disabled>Go</button><div disabled>Box</div>"),
+    ).toBe(
+      '<button disabled>Go</button><div aria-disabled="true" style="pointer-events: none">Box</div>',
+    );
+  });
+});
+
+describe("modifier styles", () => {
+  it("matches the native box model order and units", () => {
+    expect(
+      cssOf({
+        padding: { horizontal: 20, top: 4 },
+        margin: "auto",
+        width: 100,
+        maxheight: "infinity",
+        background: "red",
+        color: "secondary",
+        shadow: 6,
+        border: "separator",
+        scale: 2,
+        scaleanchor: "topLeading",
+        offset: { x: 4 },
+      }),
+    ).toBe(
+      [
+        "width: 100px",
+        "max-height: none",
+        "block-size: -webkit-fill-available",
+        "block-size: stretch",
+        "padding-top: 4px",
+        "padding-inline-start: 20px",
+        "padding-bottom: 0px",
+        "padding-inline-end: 20px",
+        "margin-top: auto",
+        "margin-inline-start: auto",
+        "margin-bottom: auto",
+        "margin-inline-end: auto",
+        "border: 1px solid light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.65))",
+        "color: var(--sn-secondary-label)",
+        "background: light-dark(#ff3b30, #ff453a)",
+        "transform-origin: 0 0",
+        "transform: translate(0%, 0%) scale(2, 2) translate(0%, 0%) translate(4px, 0px)",
+        "filter: drop-shadow(0px 0px 6px rgb(0 0 0 / 0.33))",
+      ].join("; "),
+    );
+  });
+
+  it("maps gradients and drops values CSS can't draw", () => {
+    expect(
+      cssOf({
+        background: {
+          radial: ["white", { color: "black", location: 0.5 }],
+          endRadius: 40,
+        },
+        color: "red.gradient",
+        clipshape: { d: "M0 0", viewBox: "0 0 1 1" },
+      }),
+    ).toBe(
+      "background: radial-gradient(circle 40px at 50% 50%, #ffffff 0px, #000000 20px)",
     );
   });
 });

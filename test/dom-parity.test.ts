@@ -1,7 +1,12 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { elementNames, markupElements } from "@sveltenative/core/known";
+import {
+  elementNames,
+  markupElements,
+  modifiers,
+} from "@sveltenative/core/known";
+import { mapped, passedThrough } from "../src/dom/modifiers.ts";
 import { elements as components } from "../src/dom/preprocess.ts";
 import unsupported from "../src/dom/unsupported.json" with { type: "json" };
 
@@ -46,7 +51,8 @@ const files = new Set(
     .filter((name) => !helpers.has(name)),
 );
 
-const reasons: Readonly<Record<string, string>> = unsupported;
+const reasons: Readonly<Record<string, string>> = unsupported.elements;
+const modifierReasons: Readonly<Record<string, string>> = unsupported.modifiers;
 
 function isSupported(name: string): boolean {
   return nativeHTML.has(name) || Object.hasOwn(components, name);
@@ -87,5 +93,42 @@ describe("dom parity", () => {
 
   it("has a component file for every mapped element and no other", () => {
     expect(files).toEqual(new Set(Object.values(components)));
+  });
+});
+
+function isModifierSupported(name: string): boolean {
+  return mapped.has(name) || passedThrough.has(name);
+}
+
+describe("dom modifier parity", () => {
+  it("maps every modifier or says why not", () => {
+    expect(
+      [...modifiers].filter(
+        (name) => !isModifierSupported(name) && modifierReasons[name] == null,
+      ),
+    ).toEqual([]);
+  });
+
+  it("lists only modifiers that are still unsupported", () => {
+    expect(
+      Object.keys(modifierReasons).filter(
+        (name) => !modifiers.has(name) || isModifierSupported(name),
+      ),
+    ).toEqual([]);
+  });
+
+  it("gives every unsupported modifier a reason", () => {
+    expect(
+      Object.entries(modifierReasons)
+        .filter(([, reason]) => reason.trim() === "")
+        .map(([name]) => name),
+    ).toEqual([]);
+  });
+
+  it("maps or passes through only schema modifiers, never both", () => {
+    expect(
+      [...mapped, ...passedThrough].filter((name) => !modifiers.has(name)),
+    ).toEqual([]);
+    expect([...mapped].filter((name) => passedThrough.has(name))).toEqual([]);
   });
 });

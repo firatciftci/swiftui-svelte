@@ -12,7 +12,11 @@ The elements with web versions ignore the attributes that exist only on iOS, suc
 
 ## Modifier attributes
 
-Style elements with `class` and `style`, which the browser applies as CSS. Modifier attributes, which set what CSS can't express (such as `font` for a Dynamic Type text style or `ios:glass-effect` for Liquid Glass), have no effect on the web.
+The web build turns most modifier attributes into CSS on the element itself, so the HTML that the server renders already carries them. A value that's fixed in the markup, such as `padding={16}`, becomes part of the element's `style` attribute at build time, and a value that changes with state, such as `opacity={faded ? 0.5 : 1}`, updates the style at run time. The modifiers come after the element's own `style`, so they win over it, as they do on iOS. Lengths are in CSS pixels, which match iOS points; a bare `padding` adds 16 pixels, and named colors such as `red`, `secondary`, and `systemGray` use their iOS light and dark values. On an element that isn't a form control, `disabled` sets `aria-disabled` and turns off pointer events, though the keyboard still reaches the controls inside it, and `focusable` sets `tabindex`.
+
+Some values draw nothing on the web: a negative `padding`, a `clipshape` path, a mesh gradient, a color's `.gradient`, and a linear gradient whose start and end points aren't opposite each other. Materials draw as a blurred, translucent fill, corners are circular rather than continuous, and a `circle` clip shape also clips the element's box shadow.
+
+The package's `src/dom/unsupported.json` lists the modifiers that have no effect on the web, along with the reason for each. They include every `ios:` attribute, the animation attributes such as `transition`, `phases`, and `matchedid`, and `pressed` and `hovered` (whose looks you can set with the `active:` and `hover:` classes), as well as `brightness`, `cornerstyle`, `framealignment`, `position`, `fontname`, and `fontfallbacks`.
 
 ## Native modules
 

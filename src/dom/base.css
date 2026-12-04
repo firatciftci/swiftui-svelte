@@ -1,44 +1,24 @@
 :root {
   color-scheme: light dark;
-  --sn-background: #ffffff;
-  --sn-grouped: #f2f2f7;
-  --sn-secondary-grouped: #ffffff;
-  --sn-label: #000000;
-  --sn-secondary-label: rgb(60 60 67 / 0.6);
-  --sn-separator: rgb(60 60 67 / 0.29);
-  --sn-fill: rgb(120 120 128 / 0.12);
-  --sn-bar: rgb(249 249 249 / 0.94);
-  --sn-tint: #007aff;
-  --sn-destructive: #ff3b30;
+  --sn-background: light-dark(#ffffff, #000000);
+  --sn-grouped: light-dark(#f2f2f7, #000000);
+  --sn-secondary-grouped: light-dark(#ffffff, #1c1c1e);
+  --sn-label: light-dark(#000000, #ffffff);
+  --sn-secondary-label: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.6));
+  --sn-separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.65));
+  --sn-fill: light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.36));
+  --sn-bar: light-dark(rgb(249 249 249 / 0.94), rgb(29 29 29 / 0.94));
+  --sn-tint: light-dark(#007aff, #0a84ff);
+  --sn-destructive: light-dark(#ff3b30, #ff453a);
   --sn-radius: 0.625rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --sn-background: #000000;
-    --sn-grouped: #000000;
-    --sn-secondary-grouped: #1c1c1e;
-    --sn-label: #ffffff;
-    --sn-secondary-label: rgb(235 235 245 / 0.6);
-    --sn-separator: rgb(84 84 88 / 0.65);
-    --sn-fill: rgb(120 120 128 / 0.36);
-    --sn-bar: rgb(29 29 29 / 0.94);
-    --sn-tint: #0a84ff;
-    --sn-destructive: #ff453a;
-  }
+:root.light {
+  color-scheme: light;
 }
 
 :root.dark {
-  --sn-background: #000000;
-  --sn-grouped: #000000;
-  --sn-secondary-grouped: #1c1c1e;
-  --sn-label: #ffffff;
-  --sn-secondary-label: rgb(235 235 245 / 0.6);
-  --sn-separator: rgb(84 84 88 / 0.65);
-  --sn-fill: rgb(120 120 128 / 0.36);
-  --sn-bar: rgb(29 29 29 / 0.94);
-  --sn-tint: #0a84ff;
-  --sn-destructive: #ff453a;
+  color-scheme: dark;
 }
 
 html,
