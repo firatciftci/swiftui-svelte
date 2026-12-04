@@ -115,31 +115,6 @@ enum Accessibility {
         return Whitespace.normal.collapsed(label).trimmingCharacters(in: .whitespaces)
     }
 
-    private static let rotorHosts = Presenting.hoisted.union(["sn-screen"])
-
-    static func rotors(in host: Node) -> Array<(name: String, entries: Array<RotorEntry>)> {
-        var rotors: Array<(name: String, entries: Array<RotorEntry>)> = []
-        gatherRotors(in: host, into: &rotors)
-        return rotors
-    }
-
-    private static func gatherRotors(in node: Node, into rotors: inout Array<(name: String, entries: Array<RotorEntry>)>) {
-        for child in node.children where child.kind == .element && !rotorHosts.contains(child.name) {
-            let names = child.modifiers.contains(.navigated) ? names(child.attributes["rotor"]) : []
-            if !names.isEmpty {
-                let entry = RotorEntry(id: child.id, label: child.attributes["aria-label"]?.string ?? label(of: child))
-                for name in names {
-                    if let index = rotors.firstIndex(where: { $0.name == name }) {
-                        rotors[index].entries.append(entry)
-                    } else {
-                        rotors.append((name, [entry]))
-                    }
-                }
-            }
-            gatherRotors(in: child, into: &rotors)
-        }
-    }
-
     static func heading(of attributes: [String: JSONValue]) -> AccessibilityHeadingLevel? {
         guard attributes["role"]?.string == "heading" else { return nil }
         switch attributes["aria-level"]?.number {
@@ -165,7 +140,7 @@ struct RotorHost: ViewModifier {
     @Environment(\.transitionNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        let rotors = runtime.store.hasRotors ? Accessibility.rotors(in: node) : []
+        let rotors = runtime.store.rotors.list(for: node)
         content.modifier(Rotors(rotors: ArraySlice(rotors), namespace: namespace))
     }
 }

@@ -94,17 +94,35 @@ struct NodeStoreTests {
         #expect(texts(moved) == ["b", "c"])
     }
 
-    @Test func knowsWhetherAnyElementCarriesARotorEntry() {
+    @Test func tracksTheElementsThatCarryARotorEntry() throws {
         let store = store([7, "rotor"])
-        #expect(!store.hasRotors)
+        let root = try #require(store.root)
+        let entries = { store.rotors.list(for: root).flatMap(\.entries).map(\.id) }
+        #expect(entries().isEmpty)
         store.apply(batch([4, 2, 5, "Headings"]))
-        #expect(store.hasRotors)
+        #expect(entries() == [2])
         store.apply(batch([5, 2, 5]))
-        #expect(!store.hasRotors)
+        #expect(entries().isEmpty)
         store.apply(batch([1, 1, 0, 6, 0, 0, 1, 7, 0, 1, 5, "Headings", 0]))
-        #expect(store.hasRotors)
+        #expect(entries() == [7])
         store.apply(batch([3, 6]))
-        #expect(!store.hasRotors)
+        #expect(entries().isEmpty)
+    }
+
+    @Test func placesRotorEntriesAgainOnlyWhenTheyOrTheirAncestorsChange() throws {
+        let store = store([7, "rotor", 1, 1, 0, 6, 0, 0, 1, 7, 0, 1, 5, "Headings", 0])
+        let root = try #require(store.root)
+        let flag = Flag()
+        withObservationTracking {
+            _ = store.rotors.list(for: root)
+        } onChange: {
+            flag.isSet = true
+        }
+        store.apply(batch([2, 2, 3, 5, 1, 1, 6, -8, "d", 4, 2, 1, 8]))
+        #expect(!flag.isSet)
+        store.apply(batch([2, 1, 2, 6]))
+        #expect(flag.isSet)
+        #expect(store.rotors.list(for: root).flatMap(\.entries).map(\.id) == [7])
     }
 
     @Test func removesASubtree() {

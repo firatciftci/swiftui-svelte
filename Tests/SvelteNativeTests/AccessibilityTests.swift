@@ -3,6 +3,39 @@ import Testing
 
 @testable import SvelteNative
 
+private func batch(_ tokens: Array<Any>) -> String {
+    let data = (try? JSONSerialization.data(withJSONObject: tokens)) ?? Data()
+    return String(bytes: data, encoding: .utf8) ?? ""
+}
+
+private indirect enum Tree {
+    case element(Int, String, [String: Any], Array<Self>)
+    case text(Int, String)
+}
+
+private struct Records {
+    var names: Array<String> = []
+    var tokens: Array<Any> = []
+
+    mutating func name(_ name: String) -> Int {
+        if let index = names.firstIndex(of: name) { return index }
+        names.append(name)
+        return names.count - 1
+    }
+
+    mutating func add(_ tree: Tree) {
+        switch tree {
+        case let .text(id, text):
+            tokens += [-id, text]
+        case let .element(id, name, attributes, children):
+            tokens += [id, self.name(name), attributes.count]
+            for (key, value) in attributes { tokens += [self.name(key), value] }
+            tokens.append(children.count)
+            for child in children { add(child) }
+        }
+    }
+}
+
 @MainActor
 struct AccessibilityTests {
     private func element(
@@ -18,10 +51,35 @@ struct AccessibilityTests {
         Node(id: id, kind: .text, name: "", text: text)
     }
 
+    private func tree(_ id: Int, _ attributes: [String: Any] = [:], _ children: Array<Tree> = [], name: String = "span") -> Tree {
+        .element(id, name, attributes, children)
+    }
+
+    private func store(_ trees: Array<Tree>) -> NodeStore {
+        var records = Records()
+        for tree in trees {
+            records.tokens += [1, 1, 0]
+            records.add(tree)
+        }
+        let store = NodeStore()
+        store.apply(batch([0, 1, NodeStore.protocolVersion, 0] + records.names.flatMap { [7, $0] } + records.tokens))
+        return store
+    }
+
+    private func rotors(of host: Int, in store: NodeStore) -> Array<(name: String, entries: Array<RotorEntry>)> {
+        guard let node = store.node(host) else { return [] }
+        return store.rotors.list(for: node)
+    }
+
+    private func labels(of host: Int, in store: NodeStore) -> Array<String> {
+        rotors(of: host, in: store).first?.entries.map(\.label) ?? []
+    }
+
     @Test func gathersTheEntriesOfEachRotorInOrder() {
-        let battery = element(2, ["rotor": "Warnings"], [text(3, "Low  battery")])
-        let disk = element(5, ["rotor": ["Warnings", "Errors"], "aria-label": "Disk full"], [text(6, "Disk")])
-        let rotors = Accessibility.rotors(in: element(1, [:], [battery, element(4, [:], [disk]), element(7, [:], [text(8, "Saved")])]))
+        let battery = tree(2, ["rotor": "Warnings"], [.text(3, "Low  battery")])
+        let disk = tree(5, ["rotor": ["Warnings", "Errors"], "aria-label": "Disk full"], [.text(6, "Disk")])
+        let store = store([battery, tree(4, [:], [disk]), tree(7, [:], [.text(8, "Saved")])])
+        let rotors = rotors(of: 1, in: store)
         #expect(rotors.map(\.name) == ["Warnings", "Errors"])
         #expect(rotors.first?.entries == [RotorEntry(id: 2, label: "Low battery"), RotorEntry(id: 5, label: "Disk full")])
         #expect(rotors.last?.entries == [RotorEntry(id: 5, label: "Disk full")])
@@ -30,31 +88,79 @@ struct AccessibilityTests {
     }
 
     @Test func keepsEntriesNestedInALinkedGroupOrAnotherEntry() {
-        let inner = element(4, ["rotor": "Warnings"], [text(5, "Battery")])
-        let group = element(2, ["linkedgroup": "totals"], [element(3, [:], [inner])])
-        let outer = element(6, ["rotor": "Warnings", "aria-label": "Disk"], [element(7, ["rotor": "Errors"], [text(8, "Full")])])
-        let rotors = Accessibility.rotors(in: element(1, [:], [group, outer]))
+        let inner = tree(4, ["rotor": "Warnings"], [.text(5, "Battery")])
+        let group = tree(2, ["linkedgroup": "totals"], [tree(3, [:], [inner])])
+        let outer = tree(6, ["rotor": "Warnings", "aria-label": "Disk"], [tree(7, ["rotor": "Errors"], [.text(8, "Full")])])
+        let rotors = rotors(of: 1, in: store([group, outer]))
         #expect(rotors.map(\.name) == ["Warnings", "Errors"])
         #expect(rotors.first?.entries.map(\.label) == ["Battery", "Disk"])
         #expect(rotors.last?.entries == [RotorEntry(id: 7, label: "Full")])
     }
 
     @Test func keepsEntriesInLazyListRowsThatHaveNotLoaded() {
-        var rows: Array<Node> = []
+        var rows: Array<Tree> = []
         for index in 0..<300 {
-            rows.append(element(10 + index * 2, index == 290 ? ["rotor": "Warnings"] : [:], [text(11 + index * 2, "Row \(index)")]))
+            rows.append(tree(10 + index * 2, index == 290 ? ["rotor": "Warnings"] : [:], [.text(11 + index * 2, "Row \(index)")]))
         }
-        let list = element(2, [:], rows, name: "sn-list")
-        #expect(Accessibility.rotors(in: element(1, [:], [list])).first?.entries == [RotorEntry(id: 590, label: "Row 290")])
+        let store = store([tree(2, [:], rows, name: "sn-list")])
+        #expect(rotors(of: 1, in: store).first?.entries == [RotorEntry(id: 590, label: "Row 290")])
     }
 
     @Test func leavesTheEntriesOfNestedScreensAndDialogsToThem() {
-        let screen = element(3, [:], [element(4, ["rotor": "Warnings"], [text(5, "Screen")])], name: "sn-screen")
-        let dialog = element(6, ["open": true], [element(7, ["rotor": "Warnings"], [text(8, "Dialog")])], name: "dialog")
-        let root = element(1, [:], [element(2, ["rotor": "Warnings"], [text(9, "Root")]), screen, dialog])
-        #expect(Accessibility.rotors(in: root).first?.entries.map(\.label) == ["Root"])
-        #expect(Accessibility.rotors(in: screen).first?.entries.map(\.label) == ["Screen"])
-        #expect(Accessibility.rotors(in: dialog).first?.entries.map(\.label) == ["Dialog"])
+        let screen = tree(3, [:], [tree(4, ["rotor": "Warnings"], [.text(5, "Screen")])], name: "sn-screen")
+        let dialog = tree(6, ["open": true], [tree(7, ["rotor": "Warnings"], [.text(8, "Dialog")])], name: "dialog")
+        let store = store([tree(2, ["rotor": "Warnings"], [.text(9, "Root")]), screen, dialog])
+        #expect(labels(of: 1, in: store) == ["Root"])
+        #expect(labels(of: 3, in: store) == ["Screen"])
+        #expect(labels(of: 6, in: store) == ["Dialog"])
+    }
+
+    @Test func ordersEntriesAfterTheyMove() {
+        let rows = (0..<4).map { index in
+            tree(10 + index * 3, [:], [tree(11 + index * 3, ["rotor": "Rows"], [.text(12 + index * 3, "Row \(index)")])])
+        }
+        let store = store([tree(2, [:], rows, name: "sn-list")])
+        #expect(labels(of: 1, in: store) == ["Row 0", "Row 1", "Row 2", "Row 3"])
+        store.apply(batch([2, 2, 10, 19, 2, 2, 10, 16, 2, 2, 0, 10]))
+        #expect(labels(of: 1, in: store) == ["Row 3", "Row 2", "Row 1", "Row 0"])
+        store.apply(batch([2, 19, 0, 14]))
+        #expect(labels(of: 1, in: store) == ["Row 3", "Row 1", "Row 2", "Row 0"])
+    }
+
+    @Test func ordersNewEntriesWhereverTheyArrive() {
+        let rows = [tree(3, ["rotor": "Rows"], [.text(4, "B")]), tree(5, ["rotor": "Rows"], [.text(6, "C")])]
+        let store = store([tree(2, [:], rows, name: "sn-list")])
+        #expect(labels(of: 1, in: store) == ["B", "C"])
+        store.apply(batch([1, 2, 0, 7, 1, 1, 2, "Rows", 1, -8, "D"]))
+        #expect(labels(of: 1, in: store) == ["B", "C", "D"])
+        store.apply(batch([1, 2, 0, 9, 1, 1, 2, "Rows", 1, -10, "E", 1, 2, 3, 11, 1, 1, 2, "Rows", 1, -12, "A"]))
+        #expect(labels(of: 1, in: store) == ["A", "B", "C", "D", "E"])
+    }
+
+    @Test func relabelsAnEntryWhenItsTextOrLabelChanges() {
+        let store = store([tree(2, ["rotor": "Rows"], [tree(3, [:], [.text(4, "Old")])])])
+        #expect(labels(of: 1, in: store) == ["Old"])
+        store.apply(batch([6, 4, "New", 1, 3, 0, -5, "er"]))
+        #expect(labels(of: 1, in: store) == ["Newer"])
+        store.apply(batch([7, "aria-label", 4, 2, 2, "Label"]))
+        #expect(labels(of: 1, in: store) == ["Label"])
+        store.apply(batch([5, 2, 2, 3, 5]))
+        #expect(labels(of: 1, in: store) == ["New"])
+    }
+
+    @Test func givesAnEntryUnderANestedHostToThatHost() {
+        let dialog = tree(5, ["open": true], [tree(6, [:], [tree(7, ["rotor": "Rows"], [.text(8, "In dialog")])])], name: "dialog")
+        let screen = tree(3, [:], [tree(4, ["rotor": "Rows"], [.text(9, "In screen")]), dialog], name: "sn-screen")
+        let store = store([tree(2, [:], [screen], name: "sn-stack"), tree(10, ["rotor": "Rows"], [.text(11, "At root")])])
+        #expect(labels(of: 1, in: store) == ["At root"])
+        #expect(labels(of: 3, in: store) == ["In screen"])
+        #expect(labels(of: 5, in: store) == ["In dialog"])
+        store.apply(batch([2, 3, 4, 6]))
+        #expect(labels(of: 3, in: store) == ["In dialog", "In screen"])
+        #expect(labels(of: 5, in: store).isEmpty)
+        store.apply(batch([2, 1, 2, 4]))
+        #expect(labels(of: 1, in: store) == ["In screen", "At root"])
+        #expect(labels(of: 3, in: store) == ["In dialog"])
     }
 
     @Test func turnsTheButtonsOfSnActionsIntoActions() {
