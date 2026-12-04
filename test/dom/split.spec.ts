@@ -420,3 +420,77 @@ test.describe("sn-split with columns that aren't screens, without JavaScript", (
     await expect(column(page, "content")).not.toHaveAttribute("role", /.*/);
   });
 });
+
+test.describe("sn-split with a dialog and a search beside its columns", () => {
+  for (const [name, viewport] of [
+    ["wide", wide],
+    ["narrow", narrow],
+  ] as const) {
+    test.describe(`when ${name}`, () => {
+      test.use({ viewport });
+
+      test("counts only the two screens as columns", async ({ page }) => {
+        const errors = await open(page, "/split/attachments");
+        await expect(landmark(page, "main")).toHaveAttribute(
+          "data-testid",
+          "detail",
+        );
+        await expect(
+          page.getByRole("navigation", { name: "Mailboxes" }),
+        ).toHaveAttribute("data-testid", "sidebar");
+        if (name === "wide") {
+          await expectColumns(page, ["sidebar", "detail"]);
+          const sidebar = await boxOf(page, "sidebar");
+          const detail = await boxOf(page, "detail");
+          expect(detail.x).toBeCloseTo(sidebar.x + sidebar.width, 0);
+          expect(detail.x + detail.width).toBeCloseTo(wide.width, 0);
+        } else {
+          await expectColumns(page, ["sidebar"]);
+          await page.getByTestId("inbox").click();
+          await expect(page.getByTestId("attachments-state")).toHaveText(
+            "detail",
+          );
+          await expectColumns(page, ["detail"]);
+          await page.getByRole("button", { name: "Back to Mailboxes" }).click();
+          await expectColumns(page, ["sidebar"]);
+          await page.getByTestId("inbox").click();
+        }
+        await page.getByTestId("compose").click();
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        await expect(dialog.getByTestId("composer-text")).toHaveText(
+          "New message",
+        );
+        await expect(landmark(page, "main")).toHaveAttribute(
+          "data-testid",
+          "detail",
+        );
+        expect(errors).toEqual([]);
+      });
+    });
+  }
+});
+
+test.describe("sn-split with a dialog and a search beside its columns, without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("marks the landmarks and lays out the two columns on the server", async ({
+    page,
+  }) => {
+    await page.setViewportSize(wide);
+    await page.goto("/split/attachments");
+    await expect(page.getByRole("main")).toHaveAttribute(
+      "data-testid",
+      "detail",
+    );
+    await expect(
+      page.getByRole("navigation", { name: "Mailboxes" }),
+    ).toHaveAttribute("data-testid", "sidebar");
+    await expectColumns(page, ["sidebar", "detail"]);
+    const sidebar = await boxOf(page, "sidebar");
+    const detail = await boxOf(page, "detail");
+    expect(detail.x).toBeCloseTo(sidebar.x + sidebar.width, 0);
+    await page.setViewportSize(narrow);
+    await expectColumns(page, ["sidebar"]);
+  });
+});

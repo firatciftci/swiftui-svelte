@@ -19,6 +19,7 @@ import { render } from "svelte/server";
 import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Platform } from "../src/platform.ts";
+import { attachments, isSplitColumn } from "../src/dom/columns.ts";
 import { webCSS } from "../src/dom/css-functions.ts";
 import modifierHelpers, { cssOf } from "../src/dom/modifiers.ts";
 import { numberOptions, NumberText } from "../src/dom/number-text.ts";
@@ -272,6 +273,32 @@ describe("the web preprocess", () => {
       "<SvelteNative_SnStack sn_column={1 + (wide ? 1 : 0)}>",
     );
     expect(code).toContain('<SvelteNative_SnScreen title="Root"');
+    expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
+  });
+
+  it("moves a split's presentations, attachments, and positioned or removed children out of its columns", async () => {
+    const code = await transform(
+      '<script>let open = $state(false); let wide = true;</script><sn-split>\n  <sn-screen title="Mailboxes" />\n  <sn-search />\n  {#if wide}<sn-toolbar />{/if}\n  <div class="absolute">Badge</div>\n  <div style="position: fixed">Banner</div>\n  <vstack removed />\n  <div slot="extra" />\n  <sn-screen title="Message" />\n  <dialog bind:open><p>Compose</p></dialog>\n</sn-split>',
+    );
+    expect(code).toContain("<SvelteNative_SnSplit sn_columns={2}>");
+    expect(code).toContain(
+      '<SvelteNative_SnScreen sn_column={1} title="Message"',
+    );
+    const attached =
+      /\{#snippet sn_attachments\(\)\}([\s\S]*?)\{\/snippet\}/.exec(
+        code ?? "",
+      )?.[1];
+    for (const part of [
+      "<SvelteNative_SnSearch",
+      "{#if wide}<SvelteNative_SnToolbar",
+      "Badge",
+      "Banner",
+      "<SvelteNative_SnVStack",
+      'slot="extra"',
+      "<SvelteNative_SnDialog",
+    ])
+      expect(attached).toContain(part);
+    expect(attached).not.toContain("SnScreen");
     expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
   });
 
@@ -532,6 +559,61 @@ describe("native CSS functions on the web", () => {
     expect(webCSS("color: platformColor(sparkle);")).toBe(
       "color: platformColor(sparkle);",
     );
+  });
+});
+
+function swift(file: string): string {
+  return readFileSync(`Sources/SvelteNative/${file}.swift`, "utf8");
+}
+
+function quoted(list = ""): Array<string> {
+  return Array.from(list.matchAll(/"([^"]+)"/g), (match) => match[1] ?? "");
+}
+
+describe("split columns", () => {
+  it("leave out the children that native leaves out of a split", () => {
+    const node = swift("Node");
+    const presenting = swift("Presentations");
+    expect(presenting).toContain("static let names: Set<String> = hoisted\n");
+    const hoisted = /static let hoisted: Set<String> = \[([^\]]*)\]/.exec(
+      presenting,
+    )?.[1];
+    const listed =
+      /static let attachments: Set<String> = Presenting\.names\.union\(\[([^\]]*)\]\)/.exec(
+        node,
+      )?.[1];
+    expect(new Set([...quoted(hoisted), ...quoted(listed)])).toEqual(
+      attachments,
+    );
+    expect(node).toContain(
+      "!Self.attachments.contains(child.name) && (!(Self.slots[name]?.contains(child.name) ?? false) || child.labelsControl)\n            && !child.isSlotted && !isRemoved(child) && !(child.isPositioned && layers(child))",
+    );
+    expect(swift("Navigation")).toContain(
+      "let columns = node.renderedChildren.filter { $0.kind == .element }",
+    );
+    expect(
+      quoted(/static let slots[^\n]*\n([\s\S]*?)\n {4}\]/.exec(node)?.[1]),
+    ).not.toContain("sn-split");
+    expect(
+      quoted(
+        /static let names: Set<String> = (\[[^\]]*\])/.exec(swift("Box"))?.[1],
+      ),
+    ).not.toContain("sn-split");
+  });
+
+  it("read slots, removed, and position from a child's attributes", () => {
+    for (const name of attachments) expect(isSplitColumn(name, {})).toBe(false);
+    expect(isSplitColumn("sn-screen", {})).toBe(true);
+    expect(isSplitColumn("vstack", { removed: false })).toBe(true);
+    expect(isSplitColumn("vstack", { removed: true })).toBe(false);
+    expect(isSplitColumn("div", { slot: "extra" })).toBe(false);
+    expect(isSplitColumn("div", { class: "absolute inset-0" })).toBe(false);
+    expect(isSplitColumn("div", { class: "fixed" })).toBe(false);
+    expect(isSplitColumn("div", { class: "md:absolute" })).toBe(true);
+    expect(isSplitColumn("div", { style: "color: red; position: fixed" })).toBe(
+      false,
+    );
+    expect(isSplitColumn("div", { style: "position: relative" })).toBe(true);
   });
 });
 

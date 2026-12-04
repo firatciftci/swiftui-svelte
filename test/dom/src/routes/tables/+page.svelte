@@ -26,6 +26,8 @@
   let picked = $state<Array<string | number>>([]);
   let isSizeShown = $state(true);
   let columnSort = $state<TableSort | null>(null);
+  let headings = $state(["Alpha", "Beta", "Gamma"]);
+  let headingSort = $state<TableSort | null>(null);
   const tasks = ["Draft", "Review", "Book", "Ship", "Rest"];
 
   const hostile: Array<unknown> = [
@@ -160,6 +162,27 @@
     testid="toggle-size"
     type="button"
     onclick={() => (isSizeShown = !isSizeShown)}>Toggle size</button
+  >
+
+  <sn-table testid="reordered" bind:sort={headingSort}>
+    {#each headings as heading (heading)}
+      <sn-table-column title={heading} />
+    {/each}
+    <sn-table-row tag="letters">
+      {#each headings as heading (heading)}
+        <span>{heading} cell</span>
+      {/each}
+    </sn-table-row>
+  </sn-table>
+  <p testid="reordered-sort">
+    {headingSort == null
+      ? "none"
+      : `${String(headingSort.column)} ${headingSort.order}`}
+  </p>
+  <button
+    testid="reverse-headings"
+    type="button"
+    onclick={() => (headings = headings.toReversed())}>Reverse</button
   >
 
   <sn-table testid="locked" disabled selection={null}>

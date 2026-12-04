@@ -401,3 +401,29 @@ test("a column without an id keeps its position after an earlier column returns"
   await table.getByRole("button", { name: "Size" }).click();
   await expect(page.getByTestId("columns-sort")).toHaveText("1 forward");
 });
+
+test("columns without an id follow document order after a keyed each reorders them", async ({
+  page,
+}) => {
+  await openTables(page);
+  const table = page.getByTestId("reordered");
+  const header = (name: string) =>
+    table.getByRole("columnheader", { name, exact: true });
+  await table.getByRole("button", { name: "Alpha" }).click();
+  await expect(page.getByTestId("reordered-sort")).toHaveText("0 forward");
+  await expect(header("Alpha")).toHaveAttribute("aria-sort", "ascending");
+  await page.getByTestId("reverse-headings").click();
+  await expect(table.getByRole("columnheader")).toHaveText([
+    "Gamma",
+    "Beta",
+    "Alpha",
+  ]);
+  await expect(header("Gamma")).toHaveAttribute("aria-sort", "ascending");
+  await expect(header("Alpha")).not.toHaveAttribute("aria-sort", /.*/);
+  await table.getByRole("button", { name: "Alpha" }).click();
+  await expect(page.getByTestId("reordered-sort")).toHaveText("2 forward");
+  await expect(header("Alpha")).toHaveAttribute("aria-sort", "ascending");
+  await expect(header("Gamma")).not.toHaveAttribute("aria-sort", /.*/);
+  await table.getByRole("button", { name: "Beta" }).click();
+  await expect(page.getByTestId("reordered-sort")).toHaveText("1 forward");
+});

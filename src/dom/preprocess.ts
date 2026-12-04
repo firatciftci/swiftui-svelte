@@ -9,6 +9,7 @@ import {
   modifiers as modifierNames,
 } from "../known.ts";
 import { checkPlatformElements } from "../platform.ts";
+import { isSplitColumn } from "./columns.ts";
 import modifierHelpers, {
   cssOf,
   isLowered,
@@ -315,7 +316,11 @@ function columnsAt(
       return "0";
     }
     case "RegularElement": {
-      if (platformElement.test(node.name)) return "0";
+      if (
+        platformElement.test(node.name) ||
+        !isSplitColumn(node.name, staticAttributes(edit, node))
+      )
+        return "0";
       if (columnElements.has(node.name)) columns.set(node, at);
       return "1";
     }
@@ -330,6 +335,13 @@ function columnsAt(
     }
     case "KeyBlock": {
       return columnsOf(edit, node.fragment, at, columns);
+    }
+    case "EachBlock": {
+      return fragmentsOf(node).every(
+        (fragment) => columnsOf(edit, fragment, at, columns) === "0",
+      )
+        ? "0"
+        : null;
     }
     default: {
       return null;
@@ -352,9 +364,30 @@ function columnsOf(
   return count;
 }
 
+const fixed = new Set<Node["type"]>(["Text", "Comment", "SnippetBlock"]);
+
 function countColumns(edit: Edit, element: Element): void {
   const columns = new Map<Element, string>();
-  const count = columnsOf(edit, element.fragment, "0", columns);
+  const attached: Array<string> = [];
+  let count: string | null = "0";
+  for (const node of element.fragment.nodes) {
+    const added = columnsAt(edit, node, count ?? "0", columns);
+    if (
+      added === "0" &&
+      !fixed.has(node.type) &&
+      !(isElement(node) && platformElement.test(node.name))
+    ) {
+      attached.push(edit.s.slice(node.start, node.end));
+      edit.s.remove(node.start, node.end);
+    }
+    count = added == null || count == null ? null : sum(count, added);
+  }
+  const first = element.fragment.nodes[0];
+  if (first != null && attached.length > 0)
+    edit.s.appendLeft(
+      first.start,
+      `{#snippet sn_attachments()}${attached.join("")}{/snippet}`,
+    );
   if (count == null) return;
   edit.s.appendRight(
     element.start + 1 + element.name.length,
@@ -488,6 +521,19 @@ function valueOf(edit: Edit, attribute: Attribute): Value {
     source: parts.length === 0 ? '""' : parts.join(" + "),
     value: isStatic ? value.map((part) => part.data).join("") : dynamic,
   };
+}
+
+function staticAttributes(
+  edit: Edit,
+  element: Element,
+): Record<string, unknown> {
+  const values: Record<string, unknown> = {};
+  for (const attribute of element.attributes) {
+    if (attribute.type !== "Attribute") continue;
+    const { value } = valueOf(edit, attribute);
+    if (value !== dynamic) values[attribute.name] = value;
+  }
+  return values;
 }
 
 function textOf(attribute: Attribute): string | null {

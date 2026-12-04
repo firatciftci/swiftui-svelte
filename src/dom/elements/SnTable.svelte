@@ -83,7 +83,7 @@
     onkeydown={table.keydown}
   >
     <thead>
-      <tr>
+      <tr {@attach table.observe}>
         {@render sn_columns?.()}
       </tr>
     </thead>

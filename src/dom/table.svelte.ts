@@ -99,6 +99,16 @@ export class TableModel {
     else if (event.shiftKey) this.#select(rows, target, "extend", row);
   };
 
+  observe = (header: Element): (() => void) => {
+    const observer = new MutationObserver(() => {
+      this.#order();
+    });
+    observer.observe(header, { childList: true });
+    return () => {
+      observer.disconnect();
+    };
+  };
+
   constructor(options: {
     selection: RowSelection;
     selectable: () => boolean;
@@ -111,6 +121,14 @@ export class TableModel {
     this.#sortable = options.sortable;
     this.#sort = options.sort;
     this.#resort = options.resort;
+  }
+
+  #order(): void {
+    const ordered = this.columns.toSorted((left, right) =>
+      compare(this.#cells.get(left), this.#cells.get(right)),
+    );
+    if (ordered.some((candidate, index) => candidate !== this.columns[index]))
+      this.columns = ordered;
   }
 
   #ordered(): Array<HTMLTableRowElement> {
@@ -154,11 +172,7 @@ export class TableModel {
 
   place(column: ColumnHandle, cell: Element): void {
     this.#cells.set(column, cell);
-    const ordered = this.columns.toSorted((left, right) =>
-      compare(this.#cells.get(left), this.#cells.get(right)),
-    );
-    if (ordered.some((candidate, index) => candidate !== this.columns[index]))
-      this.columns = ordered;
+    this.#order();
   }
 
   position(column: ColumnHandle): number {

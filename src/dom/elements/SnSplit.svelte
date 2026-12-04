@@ -27,10 +27,12 @@
     children,
     sn_this,
     sn_columns,
+    sn_attachments,
   }: NativeElements["sn-split"] & {
     children?: Snippet;
     sn_this?: ThisBinding;
     sn_columns?: number;
+    sn_attachments?: Snippet;
   } = $props();
 
   let element: HTMLDivElement | undefined = $state();
@@ -167,6 +169,7 @@
   <div class="sn-columns" {@attach (node) => model.observe(node)}>
     {@render children?.()}
   </div>
+  {@render sn_attachments?.()}
 </div>
 
 <style>
