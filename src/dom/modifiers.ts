@@ -424,7 +424,7 @@ function lightDarkOf(text: string): string | null {
   return light == null || dark == null ? null : `light-dark(${light}, ${dark})`;
 }
 
-function colorOf(value: unknown): string | null {
+export function colorOf(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const text = value.trim();
   const lowercased = text.toLowerCase();

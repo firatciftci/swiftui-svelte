@@ -145,6 +145,10 @@
       "types": "./dist/dom/vite.d.ts",
       "default": "./dist/dom/vite.js"
     },
+    "./dom/addon": {
+      "types": "./dist/dom/addon.d.ts",
+      "default": "./dist/dom/addon.js"
+    },
     "./preprocess": {
       "types": "./dist/preprocess.d.ts",
       "default": "./dist/preprocess.js"

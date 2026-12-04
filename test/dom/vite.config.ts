@@ -1,3 +1,4 @@
+import { charts } from "@sveltenative/charts/web";
 import path from "node:path";
 import { defineConfig } from "vite";
 import { svelteNativeWeb } from "../../src/dom/vite.ts";
@@ -6,7 +7,12 @@ import { images } from "./images.ts";
 
 export default defineConfig({
   plugins: [
-    svelteNativeWeb({ tailwind: { css: "src/app.css" }, icons, images }),
+    svelteNativeWeb({
+      tailwind: { css: "src/app.css" },
+      icons,
+      images,
+      components: charts,
+    }),
   ],
   resolve: {
     alias: {

@@ -1,4 +1,5 @@
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import { charts } from "@sveltenative/charts/web";
 import { mdsvex } from "mdsvex";
 import path from "node:path";
 import { defineConfig } from "vite";
@@ -20,6 +21,7 @@ export default defineConfig({
       images: { resources: ["ios/SvelteHost/Resources"] },
       svelte: { extensions: [".svelte", ".md"] },
       platformMarkup: "placeholder",
+      components: charts,
     }),
   ],
   resolve: {

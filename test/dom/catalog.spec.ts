@@ -15,7 +15,6 @@ const pages = [
 ];
 
 const knownFailures = new Map<string, { item: string; problem: RegExp }>([
-  ["charts", { item: "dom-charts", problem: /^unknown element <\w+>$/ }],
   ["maps", { item: "dom-maps", problem: /^unknown element <\w+>$/ }],
 ]);
 

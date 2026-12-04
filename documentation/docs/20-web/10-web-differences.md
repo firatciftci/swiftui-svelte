@@ -8,7 +8,7 @@ The web build renders the same components to HTML and CSS, but a few parts of th
 
 These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-split`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-swipe-actions`, `sn-section-actions`, `sn-edit-button`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-control-group`, `sn-context-menu`, `sn-drag-image`, `sn-share`, `sn-date-picker`, `sn-timeline`, `sn-inspector`, `dialog`, `time`, `vstack`, and `hstack`.
 
-The elements that `src/dom/unsupported.json` lists, such as `sn-bar`, `sn-tab-group`, `canvasview`, and shapes such as `rectangle`, have no web version. While you develop, each one shows a placeholder that names the element and links to this section, followed by its children; a production build renders only its children. Any other `sn-` element, such as a native component that the app registers, also renders only its children, and `sn-actions` renders nothing, since its actions are for VoiceOver.
+The elements that `src/dom/unsupported.json` lists, such as `sn-bar`, `sn-tab-group`, `canvasview`, and shapes such as `rectangle`, have no web version. While you develop, each one shows a placeholder that names the element and links to this section, followed by its children; a production build renders only its children. Any other `sn-` element, such as a native component that the app registers, also renders only its children, and `sn-actions` renders nothing, since its actions are for VoiceOver. An add-on's elements, such as `chart` and its marks, have web versions once the app passes the add-on's components to `svelteNativeWeb()`, as the section on charts shows.
 
 An `sn-table` renders as an HTML `<table>`, with its column titles in a `<thead>` and its rows in a `<tbody>`. When the table has `selection`, `onselectionchange`, or `multiple`, it becomes an ARIA grid: the arrow keys, Home, and End move between rows, and in a table that selects one row, the selection follows the focused row. In a table with `multiple`, a click or Space adds or removes a row, Shift with a click or an arrow key selects the range from the last row you picked, and Control-A or Command-A selects every row. When the window is narrower than 48rem, the table hides its headers and shows only its first column, as it does on iPhone.
 
@@ -71,6 +71,26 @@ svelteNativeWeb({ images: { resources: ["ios/App/Resources"] } });
 Any other relative path, and any URL such as an `https:` or `data:` URL, stays as the app wrote it, so the browser loads it from the app's `static` folder or from the network.
 
 The build copies these images into its assets under hashed file names, and an `asset:` name written in the markup that isn't in a catalog fails the build with an error that names both the name and the file. Because iOS also resolves a `src` that the app computes at run time, the build includes every image in the catalogs and the resources folders, and a computed `asset:` name that isn't among them draws nothing, as on iOS; while you develop, it also logs an error. Only the names in that table resolve, so a name such as `asset:../secret` or `asset:javascript:alert(1)` never turns into a URL.
+
+## Charts
+
+The `@sveltenative/charts` add-on draws its charts as inline SVG on the web. Pass its components to `svelteNativeWeb()`, the same way a native app passes `SvelteCharts.components` to its `SvelteView`:
+
+```ts
+import { charts } from "@sveltenative/charts/web";
+import { svelteNativeWeb } from "@sveltenative/core/web";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [svelteNativeWeb({ components: charts })],
+});
+```
+
+A `chart` lays out its marks the way Swift Charts does, with each axis fitting the data: a numeric axis includes zero and ends on a round tick unless `xdomain` or `ydomain` sets its range, a date axis puts its ticks on calendar boundaries, and each series takes its color from `colors` or from the default palette in the order the series first appears, with a legend at the bottom unless `legend` moves or hides it. Every mark draws on the web, with its `label` drawn as a caption, including `barmark` with its stacking and corner radius, `linemark` and `areamark` with their interpolation, `pointmark` with its symbol and size, `rulemark`, and `sectormark` with its inner radius, angular inset, and corner radius. The web build skips the marks that iOS skips (such as a mark with a `NaN` value or with an x that doesn't match the axis) and logs the same warning while you develop. Colors go through the same checks as modifier colors, so a color that the web build can't check draws in the default color, and labels and series names are always plain text.
+
+Screen readers read the chart as an image whose label is a summary like the one VoiceOver reads for a Swift Charts audio graph, which names the kind of chart, its series, and the range of each axis, and a visually hidden table after the image lists the values of every mark. When the pointer moves over the chart, the chart sets `xselection` and fires `xselectionchange`, or sets `sectorselection` and fires `sectorselectionchange` over a pie, and the value goes back to `null` when the pointer leaves the chart or a finger lifts from it.
+
+The server renders each chart at 400 by 200 pixels, and the browser scales that drawing to fit the chart's box, so the chart shows without JavaScript. Once the page hydrates, the chart redraws at the size of its box and again whenever the box resizes. The server can't know the user's locale and time zone, so it formats numbers and dates in `en-US` and UTC until the page hydrates, when the chart switches to the user's own.
 
 ## Platform elements
 

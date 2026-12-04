@@ -122,8 +122,15 @@ const loweredAttribute = new RegExp(
   String.raw`\s(?:${[...mapped, ...listened].join("|")})[\s=/>]`,
 );
 
-function componentOf(name: string): string | null {
+export type WebComponent = {
+  name: string;
+  component: string;
+  attributes: ReadonlyArray<string>;
+};
+
+function componentOf(edit: Edit, name: string): string | null {
   if (Object.hasOwn(elements, name)) return elements[name] ?? null;
+  if (edit.components.has(name)) return name.replaceAll(/[^\w$]/g, "_");
   if (Object.hasOwn(unsupported.elements, name)) return "Placeholder";
   return name.startsWith("sn-") ? "Passthrough" : null;
 }
@@ -176,14 +183,17 @@ function slotOf(
   return only != null && names.size === 1 ? only : null;
 }
 
-const tags = new RegExp(
-  String.raw`<(?:sn-|ios:|android:|${[
-    ...Object.keys(elements),
-    ...Object.keys(unsupported.elements),
-  ]
-    .filter((name) => !name.startsWith("sn-"))
-    .join("|")})\b`,
-);
+function tagsOf(extra: Iterable<string>): RegExp {
+  return new RegExp(
+    String.raw`<(?:sn-|ios:|android:|${[
+      ...Object.keys(elements),
+      ...Object.keys(unsupported.elements),
+      ...extra,
+    ]
+      .filter((name) => !name.startsWith("sn-"))
+      .join("|")})\b`,
+  );
+}
 
 const skippedKeys = new Set(["metadata", "loc", "expression"]);
 
@@ -198,14 +208,16 @@ type Edit = {
   platformMarkup: PlatformMarkup;
   filename: string | undefined;
   images: () => ImageTable;
+  components: ReadonlyMap<string, WebComponent>;
 };
 
 function rename(edit: Edit, element: Element, component: string): void {
   const local = `SvelteNative_${component}`;
-  edit.used.set(local, `${folder}/${component}.svelte`);
+  const added = edit.components.get(element.name);
+  edit.used.set(local, added?.component ?? `${folder}/${component}.svelte`);
   const open = element.start + 1;
   edit.s.overwrite(open, open + element.name.length, local);
-  if (component === "Placeholder")
+  if (component === "Placeholder" || added != null)
     edit.s.appendRight(open + element.name.length, ` sn_tag="${element.name}"`);
   if (edit.content.slice(element.start, element.end).endsWith("/>")) return;
   const close = edit.content.lastIndexOf(`</${element.name}`, element.end - 1);
@@ -771,7 +783,8 @@ function tabindexOf(edit: Edit, value: Value): string | null {
 }
 
 function disabledOf(edit: Edit, element: Element, value: Value): string | null {
-  if (componentOf(element.name) != null) return `disabled={${value.source}}`;
+  if (componentOf(edit, element.name) != null)
+    return `disabled={${value.source}}`;
   if (value.value !== dynamic && !isSet(value.value)) return null;
   return `{...${helperOf(edit)}.disabled(${value.source})}`;
 }
@@ -828,12 +841,13 @@ function styleOf(
 
 const unstyled = new Set(["sn-table-column", "sn-table-row"]);
 
-function isLowerable(element: Element, name: string): boolean {
+function isLowerable(edit: Edit, element: Element, name: string): boolean {
   return (
     !unstyled.has(element.name) &&
     modifierNames.has(name) &&
     isLowered(element.name, name) &&
     !(elementAttributes[element.name] ?? []).includes(name) &&
+    !(edit.components.get(element.name)?.attributes ?? []).includes(name) &&
     !(markupElements[element.name] ?? []).includes(name)
   );
 }
@@ -851,7 +865,8 @@ function lowerAttribute(
   lowering: Lowering,
 ): void {
   const { name } = attribute;
-  const isFocusable = name === "focusable" && componentOf(element.name) == null;
+  const isFocusable =
+    name === "focusable" && componentOf(edit, element.name) == null;
   if (!isFocusable && !styled.has(name)) return;
   const value = valueOf(edit, attribute);
   lowering.removed.push(attribute);
@@ -862,10 +877,17 @@ function lowerAttribute(
 }
 
 function lowerModifiers(edit: Edit, element: Element): void {
-  if (!edit.isLowering || !schema.has(element.name)) return;
+  if (
+    !edit.isLowering ||
+    (!schema.has(element.name) && !edit.components.has(element.name))
+  )
+    return;
   const lowering: Lowering = { removed: [], values: [], replacements: [] };
   for (const attribute of element.attributes) {
-    if (attribute.type === "Attribute" && isLowerable(element, attribute.name))
+    if (
+      attribute.type === "Attribute" &&
+      isLowerable(edit, element, attribute.name)
+    )
       lowerAttribute(edit, element, attribute, lowering);
   }
   lowerFit(edit, element, lowering);
@@ -975,7 +997,7 @@ function lowerBehaviors(edit: Edit, element: Element): void {
     unstyled.has(element.name)
   )
     return;
-  const component = componentOf(element.name);
+  const component = componentOf(edit, element.name);
   if (
     component != null &&
     (component === "Placeholder" || elementless.has(component))
@@ -1224,7 +1246,7 @@ function transform(edit: Edit, element: Element): void {
   lowerControl(edit, element);
   lowerModifiers(edit, element);
   lowerBehaviors(edit, element);
-  const component = componentOf(element.name);
+  const component = componentOf(edit, element.name);
   if (component == null) {
     renameTestID(edit, element);
     lowerBindings(edit, element);
@@ -1312,7 +1334,7 @@ function scanElement(
     return;
   }
   if (platformElement.test(element.name)) return;
-  const component = componentOf(element.name);
+  const component = componentOf(edit, element.name);
   const isTransparent = component == null || transparent.has(component);
   scanEditing(edit, element.fragment, isTransparent && isHoistable, scope);
 }
@@ -1367,10 +1389,14 @@ function addImports(edit: Edit, root: AST.Root): void {
 export function svelteNativeWebPreprocess({
   platformMarkup = "error",
   images = () => emptyImages,
+  components = [],
 }: {
   platformMarkup?: PlatformMarkup;
   images?: () => ImageTable;
+  components?: ReadonlyArray<WebComponent>;
 } = {}): PreprocessorGroup {
+  const added = new Map(components.map((entry) => [entry.name, entry]));
+  const tags = tagsOf(added.keys());
   return {
     name: "sveltenative-web",
     markup({ content, filename }) {
@@ -1395,6 +1421,7 @@ export function svelteNativeWebPreprocess({
         platformMarkup,
         filename,
         images,
+        components: added,
         isLowering:
           filename == null ||
           !path

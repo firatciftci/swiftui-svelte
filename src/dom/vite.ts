@@ -19,6 +19,7 @@ import process from "node:process";
 import type { IconsOptions, VectorIcon } from "../icons/types.ts";
 import type { TailwindOptions } from "../tailwind/vite.ts";
 import type { ImagesOptions, ImageTable } from "./image-table.ts";
+import type { WebComponent } from "./preprocess.ts";
 import {
   iconContext,
   iconNames,
@@ -269,12 +270,14 @@ export async function svelteNativeWeb({
   icons: iconOptions,
   images: imageOptions,
   platformMarkup,
+  components = [],
 }: {
   entry?: string;
   tailwind?: TailwindOptions;
   icons?: IconsOptions;
   images?: ImagesOptions;
   platformMarkup?: "error" | "placeholder";
+  components?: ReadonlyArray<WebComponent>;
   adapter?: Config["adapter"];
   svelte?: {
     extensions?: Array<string>;
@@ -305,7 +308,11 @@ export async function svelteNativeWeb({
     adapter,
     extensions: svelteOptions.extensions,
     preprocess: [
-      svelteNativeWebPreprocess({ platformMarkup, images: imageTable }),
+      svelteNativeWebPreprocess({
+        platformMarkup,
+        images: imageTable,
+        components,
+      }),
       ...preprocess,
     ],
     env: {
@@ -342,6 +349,7 @@ export async function svelteNativeWeb({
                 app,
                 library,
                 ...Object.values(imageFolders(app, imageOptions)).flat(),
+                ...components.map((entry) => path.dirname(entry.component)),
               ],
             },
           },
@@ -476,3 +484,5 @@ export async function svelteNativeWeb({
     },
   ];
 }
+
+export { type WebComponent } from "./preprocess.ts";

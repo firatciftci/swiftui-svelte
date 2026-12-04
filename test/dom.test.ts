@@ -1330,6 +1330,50 @@ describe("the web host", () => {
   }, 60_000);
 });
 
+describe("the web preprocess with add-on components", () => {
+  const added = svelteNativeWebPreprocess({
+    components: [
+      {
+        name: "chart",
+        component: "/addon/Chart.svelte",
+        attributes: ["legend", "xselection"],
+      },
+      {
+        name: "barmark",
+        component: "/addon/Mark.svelte",
+        attributes: ["x", "y", "opacity", "label"],
+      },
+    ],
+  });
+
+  it("imports the add-on's components, names each element, and lowers only modifiers", async () => {
+    const processed = await added.markup?.({
+      content:
+        '<script>\n  let picked = $state(null);\n</script>\n<chart testid="sales" height={220} legend="bottom" bind:xselection={picked}><barmark x="Jan" y={3} opacity={0.5} label="Jan" /></chart>',
+      filename: "Test.svelte",
+    });
+    const code = processed?.code ?? "";
+    expect(code).toContain(
+      'import SvelteNative_chart from "/addon/Chart.svelte";',
+    );
+    expect(code).toContain(
+      'import SvelteNative_barmark from "/addon/Mark.svelte";',
+    );
+    expect(code).toContain(
+      '<SvelteNative_chart sn_tag="chart" testid="sales" style="height: 220px" legend="bottom" bind:xselection={picked}>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_barmark sn_tag="barmark" x="Jan" y={3} opacity={0.5} label="Jan" />',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code, { generate })).not.toThrow();
+  });
+
+  it("leaves the add-on's elements alone without the option", async () => {
+    expect(await transform('<chart legend="bottom"></chart>')).toBeUndefined();
+  });
+});
+
 describe("svelteNativeWeb()", () => {
   it("stops the build when svelteNative() is also configured", async () => {
     await expect(

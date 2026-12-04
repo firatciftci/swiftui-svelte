@@ -1,6 +1,11 @@
 {
   "extends": "./tsconfig.json",
   "svelteOptions": { "namespace": "svelteHTML" },
-  "include": ["src/dom", "src/*.d.ts", "test/dom/routes.d.ts"],
+  "include": [
+    "src/dom",
+    "src/*.d.ts",
+    "test/dom/routes.d.ts",
+    "packages/charts/web"
+  ],
   "exclude": []
 }

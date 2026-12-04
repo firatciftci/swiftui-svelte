@@ -155,6 +155,7 @@ export default antfu({
       "test/dom-parity.test.ts",
       "test/dom-share.test.ts",
       "test/dom-time.test.ts",
+      "test/charts-web.test.ts",
       "test/jsc/main.ts",
       "test/jsc/run.ts",
       "test/hmr-harness.ts",
