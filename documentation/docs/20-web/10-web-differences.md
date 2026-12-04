@@ -110,7 +110,7 @@ On the server, `localStorage` and `sessionStorage` are empty and keep none of wh
 
 ## Signals and mode-watcher
 
-The `drag()` and `scroll()` signals from `@sveltenative/core/signals` follow pointer and scroll events, so the values that the app reads from them update in JavaScript on every frame. A drag starts once the pointer moves `distance` pixels (10 by default), and the `release` animation doesn't run, so the values go back to rest as soon as the drag ends. `ModeWatcher` from `@sveltenative/core/mode-watcher` adds a `light` or `dark` class to the `html` element, which sets the page's color scheme.
+The `drag()` and `scroll()` signals from `@sveltenative/core/signals` follow pointer and scroll events, so the values that the app reads from them update in JavaScript on every frame. A drag starts once the pointer moves `distance` pixels (10 by default), and when it ends, the values go back to rest with the `release` animation, which JavaScript computes from the same springs and curves that iOS uses, or at once when the signal has no `release` or the user prefers reduced motion. `ModeWatcher` from `@sveltenative/core/mode-watcher` adds a `light` or `dark` class to the `html` element, which sets the page's color scheme.
 
 ## Native modules
 

@@ -1,10 +1,60 @@
+import { releaseOf } from "./motion.ts";
+
 type Point = { x: number; y: number };
 type Send = (
   values: Record<string, unknown>,
   phase: "change" | "settle" | "end",
 ) => void;
 
-function dragOf(node: HTMLElement, distance: number, send: Send): () => void {
+function scaledValue(value: unknown, factor: number): unknown {
+  if (typeof value === "number") return value * factor;
+  return typeof value === "object" && value != null && !Array.isArray(value)
+    ? scaled(Object.fromEntries(Object.entries(value)), factor)
+    : value;
+}
+
+function scaled(
+  values: Readonly<Record<string, unknown>>,
+  factor: number,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(values).map(([key, part]) => [
+      key,
+      scaledValue(part, factor),
+    ]),
+  );
+}
+
+function released(
+  final: Record<string, unknown>,
+  animation: unknown,
+  send: Send,
+): () => void {
+  const remaining = releaseOf(animation);
+  if (remaining == null) return () => {};
+  const start = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const left = remaining((now - start) / 1000);
+    if (left == null) {
+      send({}, "settle");
+      return;
+    }
+    send(scaled(final, left), "change");
+    frame = requestAnimationFrame(step);
+  });
+  send(final, "change");
+  return () => {
+    cancelAnimationFrame(frame);
+  };
+}
+
+function dragOf(
+  node: HTMLElement,
+  distance: number,
+  release: unknown,
+  send: Send,
+): () => void {
+  let stopRelease: (() => void) | null = null;
   let pointer: number | null = null;
   let origin: Point = { x: 0, y: 0 };
   let start: Point = { x: 0, y: 0 };
@@ -49,6 +99,7 @@ function dragOf(node: HTMLElement, distance: number, send: Send): () => void {
       event.clientY - origin.y,
     );
     if (!isActive && moved < distance) return;
+    if (!isActive) stopRelease?.();
     isActive = true;
     const elapsed = event.timeStamp - last.time;
     if (elapsed > 0)
@@ -64,7 +115,9 @@ function dragOf(node: HTMLElement, distance: number, send: Send): () => void {
     pointer = null;
     if (!isActive) return;
     isActive = false;
-    send(stateOf(event, false), "end");
+    const final = stateOf(event, false);
+    send(final, "end");
+    stopRelease = released(final, release, send);
   };
   const touchAction = node.style.touchAction;
   node.style.touchAction = "none";
@@ -73,6 +126,7 @@ function dragOf(node: HTMLElement, distance: number, send: Send): () => void {
   node.addEventListener("pointerup", up);
   node.addEventListener("pointercancel", up);
   return () => {
+    stopRelease?.();
     node.style.touchAction = touchAction;
     node.removeEventListener("pointerdown", down);
     node.removeEventListener("pointermove", move);
@@ -124,6 +178,7 @@ export function attachSignal(
   return dragOf(
     node,
     typeof distance === "number" ? Math.max(distance, 0) : 10,
+    descriptor.release,
     send,
   );
 }
