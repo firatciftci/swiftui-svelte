@@ -67,6 +67,18 @@ final class GestureUITests: UITestCase {
         XCTAssertGreaterThan(state.frame.minY, top + 50, "The scroll view didn't scroll after the box went away.")
     }
 
+    func testSendsPointerEventsFromAnElementsEmptySpace() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "gestures"]
+        app.launch()
+        let box = app.descendants(matching: .any)["hollow-box"].firstMatch
+        let state = app.staticTexts["hollow-state"]
+        scrollToMiddle(state)
+        waitFor(box)
+        box.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.15)).press(forDuration: 0.2)
+        XCTAssertTrue(state.waitForLabel("Touches on the empty space: 1"), "A touch on the element's empty space didn't reach it.")
+    }
+
     func testKeepsPointerEventsFromAnElementUnderAPositionedLayer() {
         app.terminate()
         app.launchArguments = ["-catalog", "gestures"]

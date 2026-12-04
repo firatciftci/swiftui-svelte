@@ -16,6 +16,7 @@
   let taps = $state(0);
   let widest = $state(0);
   let layeredTouches = $state(0);
+  let hollowTouches = $state(0);
 </script>
 
 <div class="overflow-y-auto">
@@ -167,6 +168,16 @@
       </vstack>
     </div>
     <p testid="layered-state">Touches under the layer: {layeredTouches}</p>
+    <vstack
+      testid="hollow-box"
+      alignment="leading"
+      width={240}
+      height={80}
+      onpointerdown={() => (hollowTouches += 1)}
+    >
+      <p>Touch the empty space</p>
+    </vstack>
+    <p testid="hollow-state">Touches on the empty space: {hollowTouches}</p>
     <vstack width={240} height={80}>
       <circleshape
         {@attach knob}
