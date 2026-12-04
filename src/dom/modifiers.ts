@@ -947,6 +947,27 @@ function style(base: unknown, values: Values): string | undefined {
   return own === "" ? css : `${own}; ${css}`;
 }
 
+function points(value: unknown): string | null {
+  return typeof value === "number" && Number.isFinite(value)
+    ? px(Math.max(value, 0))
+    : null;
+}
+
+function columnWidth(value: unknown): string | undefined {
+  const bounds = isRecord(value)
+    ? value
+    : { min: value, ideal: value, max: value };
+  const declarations: Declarations = [
+    ...declared("min-inline-size", points(bounds.min)),
+    ...declared("inline-size", points(bounds.ideal) ?? points(bounds.max)),
+    ...declared("max-inline-size", points(bounds.max)),
+  ];
+  if (declarations.length === 0) return undefined;
+  return declarations
+    .map(([property, length]) => `${property}: ${length}`)
+    .join("; ");
+}
+
 function ownStyle(props: unknown, fallback: unknown): unknown {
   return isRecord(props) && Object.hasOwn(props, "style")
     ? props.style
@@ -1140,4 +1161,4 @@ function disabled(
     : { [attachment]: false };
 }
 
-export default { style, ownStyle, tabindex, disabled };
+export default { style, ownStyle, tabindex, disabled, columnWidth };

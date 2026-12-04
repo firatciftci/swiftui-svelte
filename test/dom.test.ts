@@ -20,7 +20,7 @@ import { resolveConfig } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Platform } from "../src/platform.ts";
 import { iconsModule } from "../src/dom/icons.ts";
-import { cssOf } from "../src/dom/modifiers.ts";
+import modifierHelpers, { cssOf } from "../src/dom/modifiers.ts";
 import { svelteNativeWebPreprocess } from "../src/dom/preprocess.ts";
 import { svelteNativeWeb } from "../src/dom/vite.ts";
 import { svelteNative } from "../src/vite.ts";
@@ -126,6 +126,20 @@ describe("the web preprocess", () => {
       '</SvelteNative_SnSection></li><SvelteNative_SnSearch></SvelteNative_SnSearch>{#if items.length === 0}<li class="sn-row"><SvelteNative_SnEmpty /></li>{/if}',
     );
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
+  });
+
+  it("puts a table's columns in its header and each row's children in cells", async () => {
+    const code = await transform(
+      '<script>let columns = ["Kind"]; let rows = [];</script><sn-table><sn-table-column id="name" title="Name" width={{ min: 160 }} />{#each columns as column (column)}<sn-table-column title={column} width={80} />{/each}{#each rows as row (row)}<sn-table-row tag={row}><span>{row}</span>{#if row}<b>Yes</b>{/if}</sn-table-row>{/each}</sn-table>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnTable>{#snippet sn_columns()}<SvelteNative_SnTableColumn id="name" title="Name" width={{ min: 160 }} />{#each columns as column (column)}<SvelteNative_SnTableColumn title={column} width={80} />{/each}{/snippet}',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnTableRow tag={row}><td class="sn-cell"><span>{row}</span></td>{#if row}<td class="sn-cell"><b>Yes</b></td>{/if}</SvelteNative_SnTableRow>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
   });
 
   it("hoists a menu's label into a snippet", async () => {
@@ -333,6 +347,38 @@ describe("the web preprocess", () => {
     expect(await renderOf(before, { rest: { style: "color: red" } })).toMatch(
       /style="color: blue; padding-top/,
     );
+  });
+});
+
+describe("table column widths", () => {
+  it("takes points or a range of points", () => {
+    expect(modifierHelpers.columnWidth(80)).toBe(
+      "min-inline-size: 80px; inline-size: 80px; max-inline-size: 80px",
+    );
+    expect(modifierHelpers.columnWidth({ min: 120, ideal: 200 })).toBe(
+      "min-inline-size: 120px; inline-size: 200px",
+    );
+    expect(modifierHelpers.columnWidth({ max: 90 })).toBe(
+      "inline-size: 90px; max-inline-size: 90px",
+    );
+    expect(modifierHelpers.columnWidth({ min: -4 })).toBe(
+      "min-inline-size: 0px",
+    );
+  });
+
+  it("ignores anything that isn't a finite number", () => {
+    for (const width of [
+      undefined,
+      null,
+      "80",
+      "100px; background: red",
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      [80],
+      { min: "1px; color: red", ideal: "calc(1px)", max: "url(x)" },
+      { ideal: { toString: () => "1px" } },
+    ])
+      expect(modifierHelpers.columnWidth(width)).toBeUndefined();
   });
 });
 

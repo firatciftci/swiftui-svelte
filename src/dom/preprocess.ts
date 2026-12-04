@@ -37,6 +37,9 @@ export const elements: Readonly<Record<string, string>> = {
   "sn-section": "SnSection",
   "sn-stack": "SnStack",
   "sn-tab": "SnTab",
+  "sn-table": "SnTable",
+  "sn-table-column": "SnTableColumn",
+  "sn-table-row": "SnTableRow",
   "sn-tabs": "SnTabs",
   "sn-toolbar": "SnToolbar",
   "sn-toolbar-spacer": "SnToolbarSpacer",
@@ -54,11 +57,18 @@ const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
       ["footer", "sn_footer"],
     ]),
   ],
+  ["sn-table", new Map([["sn-table-column", "sn_columns"]])],
 ]);
 
 const platformElement = /^(?:ios|android):/;
 const wrappers = new Set(["header", "footer", "label"]);
-const rowContainers = new Set(["sn-list", "sn-section"]);
+const wrappedChildren: ReadonlyMap<string, readonly [string, string]> = new Map(
+  [
+    ["sn-list", ['<li class="sn-row">', "</li>"]],
+    ["sn-section", ['<li class="sn-row">', "</li>"]],
+    ["sn-table-row", ['<td class="sn-cell">', "</td>"]],
+  ],
+);
 const notRows = new Set([
   "sn-toolbar",
   "sn-search",
@@ -118,7 +128,7 @@ function slotOf(
   accepted: ReadonlyMap<string, string>,
 ): string | null {
   if (isElement(node)) return accepted.get(node.name) ?? null;
-  if (node.type !== "IfBlock") return null;
+  if (node.type !== "IfBlock" && node.type !== "EachBlock") return null;
   const names = new Set<string | null>();
   for (const fragment of fragmentsOf(node)) {
     for (const child of fragment.nodes) {
@@ -216,14 +226,19 @@ function hoist(
   return moved;
 }
 
-function wrapRows(edit: Edit, fragment: AST.Fragment, skip: Set<Node>): void {
+function wrapChildren(
+  edit: Edit,
+  fragment: AST.Fragment,
+  skip: Set<Node>,
+  [open, close]: readonly [string, string],
+): void {
   for (const node of fragment.nodes) {
     if (skip.has(node)) continue;
     const parts = fragmentsOf(node);
-    for (const part of parts) wrapRows(edit, part, skip);
+    for (const part of parts) wrapChildren(edit, part, skip, [open, close]);
     if (parts.length > 0 || !isRow(node)) continue;
-    edit.s.appendRight(node.start, '<li class="sn-row">');
-    edit.s.appendLeft(node.end, "</li>");
+    edit.s.appendRight(node.start, open);
+    edit.s.appendLeft(node.end, close);
   }
 }
 
@@ -429,8 +444,11 @@ function styleOf(
   return `style={${helperOf(edit)}.style(${base.source}, { ${entries} })}`;
 }
 
+const unstyled = new Set(["sn-table-column", "sn-table-row"]);
+
 function isLowerable(element: Element, name: string): boolean {
   return (
+    !unstyled.has(element.name) &&
     modifierNames.has(name) &&
     isLowered(element.name, name) &&
     !(elementAttributes[element.name] ?? []).includes(name) &&
@@ -632,7 +650,8 @@ function transform(edit: Edit, element: Element): void {
   const accepted = slots.get(element.name);
   const moved =
     accepted == null ? new Set<Node>() : hoist(edit, element, accepted);
-  if (rowContainers.has(element.name)) wrapRows(edit, element.fragment, moved);
+  const wrapper = wrappedChildren.get(element.name);
+  if (wrapper != null) wrapChildren(edit, element.fragment, moved, wrapper);
   bindElement(edit, element, component);
   rename(edit, element, component);
 }
