@@ -183,7 +183,9 @@ function isSameLocation(left: URL, right: URL): boolean {
 
 const counters = { serial: 0, keys: 0 };
 export const routing = { hosts: (): ReadonlyArray<string> => [] };
-const preloads = new SvelteMap<string, Promise<Entry | Redirect>>();
+type Preloaded = { root: RootLoad | null; page: Entry | Redirect };
+
+const preloads = new SvelteMap<string, Promise<Preloaded>>();
 
 export class Router {
   stacks: Array<Array<Entry>> = $state.raw([[]]);
@@ -194,6 +196,7 @@ export class Router {
   navigating: Navigation | null = $state.raw(null);
   rootDeps = new SvelteSet<string>();
   rootURL: URL | null = null;
+  unrooted = new SvelteSet<number>();
   animation: AnimationOptions = true;
   tabs: ReadonlyArray<string> = [];
 
@@ -230,7 +233,7 @@ export class Router {
     const from = this.target(this.top);
     const to = this.target(stack.at(-1) ?? null);
     if (!isNative && !(await canNavigate(from, to, "popstate"))) return;
-    counters.serial += 1;
+    const serial = ++counters.serial;
     this.navigating = null;
     const apply = (): void => {
       this.#show(tab, stack);
@@ -238,6 +241,15 @@ export class Router {
     if (isNative || stack === this.stack) apply();
     else withAnimation(apply, this.animation);
     arrive(from, to, "popstate");
+    await recheckRoot(this, serial);
+  }
+
+  #isRoot(entry: Entry | undefined, tab: number): boolean {
+    return (
+      entry != null &&
+      entry.url.pathname === this.tabs[tab] &&
+      entry.view.error == null
+    );
   }
 
   get stack(): Array<Entry> {
@@ -287,7 +299,20 @@ export class Router {
 
   tabRoot(url: URL): Entry | null {
     const tab = this.tabs.indexOf(url.pathname);
-    return tab === -1 ? null : (this.stacks[tab]?.[0] ?? null);
+    const entry = this.stacks[tab]?.[0];
+    return entry != null && this.#isRoot(entry, tab) ? entry : null;
+  }
+
+  unroot(): void {
+    for (const tab of this.tabs.keys()) {
+      if (!this.#isRoot(this.stacks[tab]?.[0], tab)) this.unrooted.add(tab);
+    }
+  }
+
+  plant(tab: number, root: Entry): void {
+    this.unrooted.delete(tab);
+    this.stacks = this.stacks.with(tab, [root, ...(this.stacks[tab] ?? [])]);
+    this.#save();
   }
 
   open(tab: number): void {
@@ -307,6 +332,11 @@ export class Router {
       const presentation = entry.route?.page.presentation;
       if (presentation === "sheet" || presentation === "fullScreen") {
         this.modal = entry;
+        return;
+      }
+      if (this.#isRoot(entry, tab)) {
+        this.unrooted.delete(tab);
+        this.#show(tab, [entry]);
         return;
       }
       const stack = this.stacks[tab] ?? [];
@@ -337,10 +367,11 @@ export class Router {
   select(tab: number): void {
     if (tab === this.tab || this.stacks[tab] == null) return;
     const from = this.target(this.top);
-    counters.serial += 1;
+    const serial = ++counters.serial;
     this.navigating = null;
     this.#show(tab, this.stacks[tab]);
     arrive(from, this.target(this.top), "link");
+    void recheckRoot(this, serial);
   }
 
   pop(depth: number, tab = this.tab): void {
@@ -658,40 +689,83 @@ export function failedEntry(url: URL, view: View): Entry {
   return entry;
 }
 
-async function rootFailure(
+async function rootFor(
   router: Router,
   url: URL,
-  isInvalidating: boolean,
-): Promise<Entry | Redirect | null> {
-  if (!isInvalidating && !router.needsRoot(url)) return null;
-  const loaded = await loadRoot(url);
-  if (loaded.kind === "loaded") {
-    router.adopt(loaded);
-    return null;
-  }
-  router.rootState = "unloaded";
+  isForced: boolean,
+): Promise<RootLoad | null> {
+  return isForced || router.needsRoot(url) ? loadRoot(url) : null;
+}
+
+function rootBlock(url: URL, loaded: RootLoad | null): Entry | Redirect | null {
+  if (loaded == null || loaded.kind === "loaded") return null;
   return loaded.kind === "redirect"
     ? loaded.redirect
     : failedEntry(url, loaded.view);
 }
 
-export async function reloadRoot(): Promise<void> {
-  const router = currentRouter();
-  const top = router.top;
-  const url = top?.url ?? appURL("/");
-  const failure = await rootFailure(router, url, true);
-  if (failure instanceof Redirect) {
-    await navigate(
-      redirectURL(failure.location, url),
-      "goto",
-      { replaceState: true },
-      1,
-    );
-  } else if (failure != null && top === router.top) {
-    router.rootState = "failed";
-    if (top == null) router.commit(failure, false, router.destination(url));
-    else router.swap(top, failure);
+function block(router: Router): void {
+  router.rootState = "unloaded";
+  router.unroot();
+}
+
+async function settleRoot(
+  router: Router,
+  loaded: RootLoad,
+  url: URL,
+  shouldReplace: boolean,
+): Promise<void> {
+  if (loaded.kind === "loaded") {
+    router.adopt(loaded);
+    return;
   }
+  block(router);
+  if (loaded.kind === "redirect") {
+    await navigate(
+      redirectURL(loaded.redirect.location, url),
+      "goto",
+      { replaceState: shouldReplace },
+      1,
+      true,
+    );
+    return;
+  }
+  const failure = failedEntry(url, loaded.view);
+  const top = router.top;
+  router.rootState = "failed";
+  if (top == null) router.commit(failure, false, router.destination(url));
+  else router.swap(top, failure);
+}
+
+async function recheckRoot(router: Router, serial: number): Promise<void> {
+  const url = router.top?.url;
+  if (url == null || !router.needsRoot(url)) return;
+  const loaded = await loadRoot(url);
+  if (serial === counters.serial) await settleRoot(router, loaded, url, false);
+}
+
+export async function reloadRoot(): Promise<RootLoad | null> {
+  const router = currentRouter();
+  const serial = counters.serial;
+  const url = router.top?.url ?? appURL("/");
+  const loaded = await loadRoot(url);
+  if (serial !== counters.serial) return null;
+  await settleRoot(router, loaded, url, true);
+  return loaded;
+}
+
+async function fillTabs(router: Router, serial: number): Promise<void> {
+  await Promise.all(
+    [...router.unrooted].map(async (tab) => {
+      const url = appURL(router.tabs[tab] ?? "/");
+      const loaded = await rootFor(router, url, false);
+      if (loaded != null && loaded.kind !== "loaded") return;
+      const entry = await visit(url, matchRoute(url), loaded?.data);
+      if (serial !== counters.serial || !router.unrooted.has(tab)) return;
+      router.unrooted.delete(tab);
+      if (!(entry instanceof Redirect)) router.plant(tab, entry);
+    }),
+  );
 }
 
 export function matchRoute(
@@ -727,11 +801,27 @@ export async function visit(
   return entry;
 }
 
+async function arrival(
+  router: Router,
+  url: URL,
+  isInvalidating: boolean,
+): Promise<{ root: RootLoad | null; page: Entry | Redirect | null }> {
+  const preloaded = isInvalidating ? undefined : preloads.get(url.href);
+  preloads.clear();
+  return (
+    (await preloaded) ?? {
+      root: await rootFor(router, url, isInvalidating),
+      page: null,
+    }
+  );
+}
+
 export async function navigate(
   url: URL,
   type: NavigationType,
   options: NavigateOptions = {},
   redirects = 0,
+  isGuarded = false,
 ): Promise<void> {
   const router = currentRouter();
   const matched = matchRoute(url);
@@ -748,8 +838,14 @@ export async function navigate(
   router.navigating = { from, to, type, willUnload: false, complete };
 
   const isInvalidating = options.invalidateAll === true;
-  if (isInvalidating) preloads.clear();
-  const failure = await rootFailure(router, url, isInvalidating);
+  const { root: loaded, page } = await arrival(router, url, isInvalidating);
+  if (current !== counters.serial) {
+    finish();
+    return;
+  }
+  if (loaded?.kind === "loaded") router.adopt(loaded);
+  else if (loaded != null) block(router);
+  const failure = rootBlock(url, loaded);
   const isRootFailure = failure != null;
   const refreshes =
     isInvalidating && !isRootFailure
@@ -757,10 +853,8 @@ export async function navigate(
       : [];
   const tab = router.destination(url);
   const root = router.tabRoot(url);
-  const preloaded = preloads.get(url.href);
-  preloads.clear();
   const settled = await capRedirects(
-    failure ?? root ?? (await (preloaded ?? visit(url, matched))),
+    failure ?? root ?? page ?? (await visit(url, matched)),
     url,
     redirects,
     isRootFailure,
@@ -780,6 +874,7 @@ export async function navigate(
       type,
       { ...options, invalidateAll: isInvalidating && isRootFailure },
       redirects + 1,
+      isGuarded || isRootFailure,
     );
   } else {
     settled.state = options.state ?? {};
@@ -789,7 +884,11 @@ export async function navigate(
     finish();
     arrive(from, to, type);
   }
-  await Promise.all(refreshes);
+  const isFilling = !isGuarded && !isRootFailure && current === counters.serial;
+  await Promise.all([
+    ...refreshes,
+    isFilling ? fillTabs(router, current) : null,
+  ]);
 }
 
 async function capRedirects(
@@ -865,7 +964,7 @@ export async function invalidate(
     typeof resource === "function"
       ? resource(new SvelteURL(dep))
       : dep === href;
-  const work: Array<Promise<void>> = [];
+  const work: Array<Promise<unknown>> = [];
   for (const entry of router.visits()) {
     if ([...entry.deps].some((dep) => isMatch(dep))) work.push(refresh(entry));
   }
@@ -875,12 +974,13 @@ export async function invalidate(
 
 export async function invalidateAll(): Promise<void> {
   preloads.clear();
-  await Promise.all([
-    reloadRoot(),
-    ...currentRouter()
+  const loaded = await reloadRoot();
+  if (loaded?.kind !== "loaded") return;
+  await Promise.all(
+    currentRouter()
       .visits()
       .map(async (entry) => refresh(entry)),
-  ]);
+  );
 }
 
 export function resolveHref(href: string | URL): URL | null {
@@ -891,12 +991,25 @@ export function resolveHref(href: string | URL): URL | null {
   return isApp ? appURL(url.pathname + url.search + url.hash) : null;
 }
 
-export async function preload(url: URL): Promise<Entry | Redirect> {
-  const pending = preloads.get(url.href) ?? visit(url);
+async function load(router: Router, url: URL): Promise<Preloaded> {
+  const root = await rootFor(router, url, false);
+  const page =
+    rootBlock(url, root) ??
+    (await visit(
+      url,
+      matchRoute(url),
+      root?.kind === "loaded" ? root.data : router.rootData,
+    ));
+  return { root, page };
+}
+
+export async function preload(url: URL): Promise<Preloaded> {
+  const pending = preloads.get(url.href) ?? load(currentRouter(), url);
   preloads.set(url.href, pending);
   return pending;
 }
 
-export function preloadedData(entry: Entry): Data {
-  return merge(currentRouter().rootData, entry.view.steps);
+export function preloadedData(root: RootLoad | null, entry: Entry): Data {
+  if (root == null) return merge(currentRouter().rootData, entry.view.steps);
+  return merge(root.kind === "loaded" ? root.data : {}, entry.view.steps);
 }

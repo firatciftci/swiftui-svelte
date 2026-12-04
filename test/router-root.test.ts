@@ -130,9 +130,31 @@ it("reruns a root load that reads the URL on each navigation", async () => {
   expect(titles()).toEqual(["Home", "Item 1", "Sign in"]);
   expect(page.url.pathname).toBe("/login");
   expect(text("login")).toBe("Sign in as nobody");
+});
+
+it("reruns the root guard on Back and follows its redirect", async () => {
+  await goto("/items/1");
+  await tick();
+  expect(page.data.user).toBe("ada");
+  guard.mode = "redirect";
+  await invalidateAll();
+  await tick();
+  expect(titles()).toEqual(["Home", "Sign in"]);
+  const runs = guard.runs;
   back();
   await tick();
-  expect(titles()).toEqual(["Home", "Item 1"]);
+  expect(guard.runs).toBe(runs + 2);
+  expect(titles()).toEqual(["Home", "Sign in"]);
+  expect(page.url.pathname).toBe("/login");
+  expect(text("login")).toBe("Sign in as nobody");
+  guard.mode = "off";
+  await goto("/items/1");
+  await tick();
+  back();
+  await tick();
+  expect(guard.runs).toBe(runs + 4);
+  expect(page.url.pathname).toBe("/login");
+  expect(page.data.user).toBe("ada");
 });
 
 it("follows a root redirect when invalidateAll reruns the root load", async () => {
@@ -155,6 +177,23 @@ it("follows a root redirect from a goto with invalidateAll, then reruns the open
   expect(titles()).toEqual(["Home", "Item 1", "Sign in"]);
   const runs = Number(before?.split(" ").at(-2));
   expect(texts()).toContain(`Item 1 loaded ${String(runs + 1)} times`);
+});
+
+it("reruns no open screen when invalidateAll's root load redirects or fails", async () => {
+  await goto("/items/1");
+  await goto("/items/2");
+  await tick();
+  const before = texts().find((line) => line?.startsWith("Item 1") === true);
+  guard.mode = "redirect";
+  await invalidateAll();
+  await tick();
+  expect(titles()).toEqual(["Home", "Item 1", "Sign in"]);
+  expect(texts()).toContain(before);
+  guard.mode = "error";
+  await invalidateAll();
+  await tick();
+  expect(page.status).toBe(401);
+  expect(texts()).toContain(before);
 });
 
 it("shows the error screen without the root layout when the root load fails", async () => {
@@ -225,7 +264,7 @@ it("keeps page redirects, page errors, and Back as they were", async () => {
   await tick();
   expect(text("root-error")).toBe("404 No such item");
   expect(byTestId("root-layout")).toBeDefined();
-  expect(guard.runs).toBe(runs + 4);
+  expect(guard.runs).toBe(runs + 5);
 });
 
 it("reruns only the matching page loads with invalidate", async () => {
@@ -250,17 +289,33 @@ it("replaces a refreshed screen in place when its page load redirects", async ()
   expect(page.url.pathname).toBe("/items/1");
 });
 
-it("preloads page data without the root load", async () => {
-  guard.mode = "redirect";
+it("runs a root load that reads the URL when it preloads data", async () => {
   const runs = guard.runs;
   await expect(preloadData("/items/2")).resolves.toMatchObject({
     type: "loaded",
     status: 200,
     data: { id: 2, user: "ada" },
   });
+  expect(guard.runs).toBe(runs + 1);
+  await goto("/items/2");
+  await tick();
+  expect(guard.runs).toBe(runs + 1);
+  expect(titles()).toEqual(["Home", "Item 2"]);
   await expect(preloadData("/redirect")).resolves.toEqual({
     type: "redirect",
     location: "/",
   });
-  expect(guard.runs).toBe(runs);
+  guard.mode = "redirect";
+  await expect(preloadData("/items/1")).resolves.toEqual({
+    type: "redirect",
+    location: "/login",
+  });
+  guard.mode = "error";
+  await expect(preloadData("/items/3")).resolves.toEqual({
+    type: "loaded",
+    status: 401,
+    data: {},
+  });
+  expect(titles()).toEqual(["Home", "Item 2"]);
+  expect(page.data.user).toBe("ada");
 });

@@ -41,14 +41,14 @@ export async function preloadData(
   | { type: "loaded"; status: number; data: Record<string, unknown> }
   | { type: "redirect"; location: string }
 > {
-  const preloaded = await preload(routed(href));
-  if (preloaded instanceof Redirect) {
-    return { type: "redirect", location: preloaded.location };
+  const { root, page } = await preload(routed(href));
+  if (page instanceof Redirect) {
+    return { type: "redirect", location: page.location };
   }
   return {
     type: "loaded",
-    status: preloaded.view.status,
-    data: preloadedData(preloaded),
+    status: page.view.status,
+    data: preloadedData(root, page),
   };
 }
 

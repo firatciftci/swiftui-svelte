@@ -46,6 +46,7 @@ export function start(
       if (roots.length === 0) await reloadRoot();
       for (const path of roots) {
         await navigate(appURL(path), "enter");
+        if (router.unrooted.size > 0) return;
       }
       const links = await launched;
       if (links.some((link) => canRoute(link))) {
