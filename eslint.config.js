@@ -147,6 +147,7 @@ export default antfu({
       "scripts/docs.ts",
       "scripts/ecosystem.ts",
       "scripts/jsc-bench.ts",
+      "test/docs-tree.test.ts",
       "src/web/index.ts",
       "test/catalog.test.ts",
       "test/dom.test.ts",

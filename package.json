@@ -208,7 +208,7 @@
     "test:svelte": "vitest run --config vitest.svelte.config.ts",
     "svelte:expected": "node scripts/svelte-expected.ts && oxfmt test/svelte/expected.json",
     "timings": "node scripts/timings.ts",
-    "docs": "node scripts/docs.ts && oxfmt docs/reference.md",
+    "docs": "node scripts/docs.ts && oxfmt documentation/docs/98-reference",
     "ecosystem": "node scripts/ecosystem.ts",
     "hero": "node scripts/hero.ts",
     "accessibility-tree": "node scripts/accessibility-tree.ts"

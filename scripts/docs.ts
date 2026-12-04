@@ -2,10 +2,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { modifierGroups, sections } from "../example/src/catalog/sections.ts";
+import { slugify } from "./check-docs.ts";
 import { load } from "./elements.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const catalog = path.join(root, "example/src/catalog");
+const reference = path.join(root, "documentation/docs/98-reference");
+const repository = "https://github.com/sveltenative/sveltenative/blob/main";
 const printer = ts.createPrinter({ removeComments: true });
 
 type Attribute = { name: string; types: Array<string>; doc: string };
@@ -63,13 +66,6 @@ function example(folder: string, name: string, uses: Array<string>): string {
       throw new Error(`${path.relative(root, file)} doesn't use ${used}.`);
   }
   return ["```svelte", source, "```"].join("\n");
-}
-
-function anchor(title: string): string {
-  return title
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9 -]/g, "")
-    .replaceAll(" ", "-");
 }
 
 function checkListed(
@@ -209,7 +205,7 @@ class Reader {
       );
       return [
         "",
-        `### \`${name}\``,
+        `## \`${name}\``,
         ...(description === "" ? [] : ["", description]),
         "",
         "```ts",
@@ -220,10 +216,14 @@ class Reader {
   }
 }
 
-function entrySection(name: string, entry: Entry): Array<string> {
+function entrySection(
+  name: string,
+  entry: Entry,
+  heading: string,
+): Array<string> {
   return [
     "",
-    `### \`${name}\``,
+    `${heading} \`${name}\``,
     "",
     entry.doc,
     "",
@@ -234,9 +234,10 @@ function entrySection(name: string, entry: Entry): Array<string> {
   ];
 }
 
-function eventsSection(
+function eventsPage(
   entries: ReadonlyMap<string, Entry>,
   shared: Array<Attribute>,
+  link: (name: string) => string,
 ): Array<string> {
   const events = new Map<
     string,
@@ -252,7 +253,7 @@ function eventsSection(
     if (/^on[a-z]/.test(attribute.name))
       note(
         attribute.name,
-        "Every element (see [modifiers](#modifiers))",
+        "Every element (see [modifiers](modifiers))",
         attribute,
       );
   const elements = sections.flatMap((section) => section.elements);
@@ -260,12 +261,10 @@ function eventsSection(
     const own = entries.get(name)?.own ?? [];
     for (const attribute of own)
       if (/^on[a-z]/.test(attribute.name))
-        note(attribute.name, `[\`${name}\`](#${name})`, attribute);
+        note(attribute.name, `[\`${name}\`](${link(name)})`, attribute);
   }
   const sorted = [...events].toSorted(([a], [b]) => a.localeCompare(b));
   return [
-    "",
-    "## Events",
     "",
     "Every event that an element fires, with the elements that fire it and the type of its handler. Each element's entry describes when its events run.",
     "",
@@ -286,7 +285,7 @@ const examplePages = new Map([["input", "input-text"]]);
 
 function elementSection(name: string, entry: Entry): Array<string> {
   return [
-    ...entrySection(name, entry),
+    ...entrySection(name, entry, "###"),
     "",
     example("elements", examplePages.get(name) ?? name, [name]),
   ];
@@ -390,30 +389,50 @@ function documentedSections(): Array<{
   }));
 }
 
-export function generate(): string {
+function page(title: string, lines: Array<string>): string {
+  return ["---", `title: ${title}`, "---", ...lines, ""].join("\n");
+}
+
+function generate(): Map<string, string> {
   const { entries, markup, shared, reader } = read();
   const documented = documentedSections();
+  const anchors = new Map<string, string>();
+  for (const section of documented)
+    for (const name of section.elements)
+      anchors.set(
+        name,
+        markup.has(name)
+          ? `html-and-svg#${slugify(name)}`
+          : `elements#${slugify(section.title)}-${slugify(name)}`,
+      );
+  const anchor = (name: string): string => {
+    const found = anchors.get(name);
+    if (found == null) throw new Error(`${name} isn't in any section.`);
+    return found;
+  };
   const contents = documented.map((section) => {
-    const links = section.elements.map((name) => `[\`${name}\`](#${name})`);
-    return `- [${section.title}](#${anchor(section.title)}): ${links.join(", ")}`;
+    const links = section.elements.map(
+      (name) => `[\`${name}\`](${anchor(name).replace(/^elements#/, "#")})`,
+    );
+    return `- [${section.title}](#${slugify(section.title)}): ${links.join(", ")}`;
   });
   const groups = modifierGroups.map(
-    (group) => `[${group.title.toLowerCase()}](#${anchor(group.title)})`,
+    (group) =>
+      `[${group.title.toLowerCase()}](modifiers#${slugify(group.title)})`,
   );
-  return [
-    "# Element reference",
+  const elements = page("Elements", [
     "",
-    "This page lists every element and modifier in Svelte Native, with the type of each attribute and an example. A script generates it from the TSDoc in [`src/elements.ts`](../src/elements.ts) and the examples in [`example/src/catalog`](../example/src/catalog), which the example app shows in its Catalog tab. To change the page, edit those files and run `nr docs`.",
+    `These reference pages list every element and modifier in Svelte Native, with the type of each attribute and an example of its use. A script generates them from the TSDoc in [\`src/elements.ts\`](${repository}/src/elements.ts) and the examples in [\`example/src/catalog\`](${repository}/example/src/catalog), which the example app shows in its Catalog tab; to change the pages, edit those files and run \`nr docs\`.`,
     "",
-    "Every element also takes the [modifiers](#modifiers), unless its entry says it doesn't.",
+    "Every element also takes the [modifiers](modifiers), unless its entry says it doesn't.",
     "",
     "Descriptions that end in _iOS-specific_ use iOS names or features, so a host for another platform might not support them.",
     "",
     ...contents,
-    "- [HTML and SVG](#html-and-svg)",
-    `- [Modifiers](#modifiers): ${groups.join(", ")}`,
-    "- [Events](#events)",
-    "- [Value types](#value-types)",
+    "- [HTML and SVG](html-and-svg)",
+    `- [Modifiers](modifiers): ${groups.join(", ")}`,
+    "- [Events](events)",
+    "- [Value types](value-types)",
     ...documented.flatMap((section) => [
       "",
       `## ${section.title}`,
@@ -422,18 +441,18 @@ export function generate(): string {
         return entry == null ? [] : elementSection(name, entry);
       }),
     ]),
-    "",
-    "## HTML and SVG",
+  ]);
+  const html = page("HTML and SVG", [
     "",
     "Besides its own elements, Svelte Native draws the HTML and SVG elements below, and each one takes only the attributes in its table. With `svelteOptions.namespace` set to `svelteNative` in `tsconfig.json`, as the template sets it, `svelte-check` reports any other HTML or SVG element or attribute. Most HTML elements also take the modifiers. The elements inside an `svg` take only their SVG attributes, and an `svg` passes its own presentation attributes, such as `fill` and `stroke`, down to them.",
-    ...[...markup].flatMap(([name, entry]) => entrySection(name, entry)),
-    "",
-    "## Modifiers",
+    ...[...markup].flatMap(([name, entry]) => entrySection(name, entry, "##")),
+  ]);
+  const modifiers = page("Modifiers", [
     "",
     "Every element takes these attributes, except the few whose entries say they don't. They're grouped by what they do, and each group ends with an example.",
     ...modifierGroups.flatMap((group) => [
       "",
-      `### ${group.title}`,
+      `## ${group.title}`,
       "",
       ...(group.modifiers.length === 0
         ? []
@@ -447,15 +466,22 @@ export function generate(): string {
           ]),
       example("modifiers", group.name, group.modifiers),
     ]),
-    ...eventsSection(entries, shared),
+  ]);
+  const events = page("Events", eventsPage(entries, shared, anchor));
+  const values = page("Value types", [
     "",
-    "## Value types",
-    "",
-    "The attribute types above refer to these types from `src/elements.ts`.",
+    "The attribute types on the other reference pages refer to these types from `src/elements.ts`.",
     ...reader.aliasSections(),
-    "",
-  ].join("\n");
+  ]);
+  return new Map([
+    ["10-elements.md", elements],
+    ["20-html-and-svg.md", html],
+    ["30-modifiers.md", modifiers],
+    ["40-events.md", events],
+    ["50-value-types.md", values],
+  ]);
 }
 
 if (import.meta.main)
-  writeFileSync(path.join(root, "docs/reference.md"), generate());
+  for (const [name, text] of generate())
+    writeFileSync(path.join(reference, name), text);

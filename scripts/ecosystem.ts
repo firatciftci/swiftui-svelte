@@ -32,7 +32,7 @@ const config = JSON.parse(
   readFileSync(path.join(directory, "packages.json"), "utf8"),
 ) as Config;
 const cache = path.join(root, "node_modules/.cache/sveltenative-ecosystem");
-const page = path.join(root, "docs/ecosystem.md");
+const page = path.join(root, "documentation/docs/98-reference/60-ecosystem.md");
 const labels: Record<Status, string> = {
   works: "Works",
   setup: "Works with setup",
@@ -221,6 +221,7 @@ await Promise.all(
 const rendered = renderTests();
 
 const sections: Array<string> = [
+  "---\ntitle: Svelte packages\n---",
   readFileSync(path.join(directory, "intro.md"), "utf8").trimEnd(),
 ];
 const shown = new Set<string>();

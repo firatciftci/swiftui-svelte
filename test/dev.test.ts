@@ -158,7 +158,7 @@ describe("development checks", () => {
       `<p> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`,
       `<vstack> dir="sideways" isn't a value dir accepts, so it has no effect. Use "ltr" or "rtl".`,
       `<vstack> role="headng" isn't a value role accepts, so it has no effect. Did you mean "heading"?`,
-      `<vstack> blendmode="zzzz" isn't a value blendmode accepts, so it has no effect. docs/reference.md lists the values it takes.`,
+      `<vstack> blendmode="zzzz" isn't a value blendmode accepts, so it has no effect. The reference in documentation/docs/98-reference lists the values it takes.`,
       `<hstack> alignment="--" isn't a value alignment accepts, so it has no effect. Use "center", "top", "bottom", "firstTextBaseline", "lastTextBaseline", or a custom name that starts with --.`,
       `<hstack> alignment="firstTextBaselin" isn't a value alignment accepts, so it has no effect. Did you mean "firstTextBaseline"?`,
     ]);

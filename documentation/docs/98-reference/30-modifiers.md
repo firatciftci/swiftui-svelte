@@ -1,0 +1,2518 @@
+---
+title: Modifiers
+---
+
+Every element takes these attributes, except the few whose entries say they don't. They're grouped by what they do, and each group ends with an example.
+
+## Typography
+
+| Attribute       | Type                                                   | Description                                                                                                                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `font`          | `Font`                                                 | The text style, which follows Dynamic Type, such as `headline` or `caption`. Applies to all the text inside the element.                                                                                                                                                                                                                                         |
+| `fontname`      | `string`                                               | The PostScript name of a font to use instead of a system font, such as `Georgia-Bold`. With `size`, the font has that fixed size. With `font`, the size scales with Dynamic Type relative to that text style. _iOS-specific._                                                                                                                                    |
+| `fontfallbacks` | `Array<string>`                                        | PostScript names of fonts to try, in order, for characters that `fontname` doesn't have, such as an Arabic font for Arabic text. Each fallback is used when the font before it lacks the character. _iOS-specific._                                                                                                                                              |
+| `size`          | `number`                                               | A font size in points. Without `fontname`, it's a fixed size, like `.system(size:)`, and it doesn't follow Dynamic Type. When an element has both, it replaces `font`, and development builds warn. With `fontname` and `font`, it's the base size that scales with Dynamic Type relative to that text style.                                                    |
+| `design`        | `"default" \| "rounded" \| "serif" \| "monospaced"`    | The font design: `default`, `rounded`, `serif`, or `monospaced`.                                                                                                                                                                                                                                                                                                 |
+| `weight`        | `Weight`                                               | The font weight, from `ultraLight` through `black`.                                                                                                                                                                                                                                                                                                              |
+| `italic`        | `boolean`                                              | Draws the text in italics.                                                                                                                                                                                                                                                                                                                                       |
+| `textcase`      | `"uppercase" \| "lowercase" \| "capitalize" \| "none"` | Changes the case of the text in the element and its children: `uppercase`, `lowercase`, `capitalize` (the first letter of each word), or `none` to turn off a case set by an enclosing element. It changes how the text is drawn; the text itself stays the same. `capitalize` applies to `p`, `h1` to `h6`, and `span` elements, including those inside labels. |
+| `imagescale`    | `"small" \| "medium" \| "large"`                       | Sizes the SF Symbols in the element and its children relative to the font: `small`, `medium` (the default), or `large`. Label and button icons take it too.                                                                                                                                                                                                      |
+
+```svelte
+<vstack alignment="leading" spacing={8} padding>
+  <p font="largeTitle">Large title</p>
+  <p font="headline" weight="black">Black headline</p>
+  <p size={28} design="rounded">Rounded at 28 points</p>
+  <p font="callout" design="monospaced">let monospaced = true</p>
+  <p design="serif" weight="light">Light serif</p>
+  <p fontname="Georgia-Bold" size={24}>Georgia Bold at 24 points</p>
+  <p fontname="Georgia" font="body" italic>
+    Georgia italic, scaled with Dynamic Type
+  </p>
+  <p fontname="Georgia" size={24} weight="bold">Georgia family, weight bold</p>
+  <p fontname="Georgia" size={20} fontfallbacks={["GeezaPro"]}>
+    Georgia with a fallback: مرحبا
+  </p>
+  <p font="caption" weight="semibold" color="secondary" textcase="uppercase">
+    Section label in capitals
+  </p>
+  <p textcase="capitalize">every word starts with a capital</p>
+  <vstack alignment="leading" spacing={4} textcase="lowercase">
+    <p>LOWERCASE FROM THE STACK</p>
+    <p textcase="none">Except This One</p>
+  </vstack>
+  <hstack spacing={16}>
+    <sn-label title="Small" icon="sf:star.fill" imagescale="small" />
+    <sn-label title="Medium" icon="sf:star.fill" />
+    <sn-label title="Large" icon="sf:star.fill" imagescale="large" />
+  </hstack>
+</vstack>
+```
+
+## Color and style
+
+| Attribute          | Type                                                                             | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`            | `ShapeStyle`                                                                     | The foreground style of the content, such as a named color, a CSS color, or a gradient.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `tint`             | `Color`                                                                          | The tint of the controls inside the element. Takes a color only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `background`       | `ShapeStyle`                                                                     | The background style, such as a color, a material, or a gradient, drawn behind the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `opacity`          | `number`                                                                         | The opacity of the element, from 0 (transparent) to 1 (opaque). Defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `brightness`       | `number`                                                                         | Adds brightness to the element, from -1 (darker) to 1 (brighter). Defaults to 0, which leaves the element unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `colormultiply`    | `Color`                                                                          | Multiplies the colors of the element by this color, which darkens or tints the element. Takes a color only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `grayscale`        | `number \| boolean`                                                              | Removes color from the element, from 0 (unchanged, the default) to 1 (fully gray). `true` means 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `saturation`       | `number`                                                                         | Scales how vivid the element's colors are. 0 removes all color, 1 (the default) leaves them unchanged, and values above 1 make them more vivid.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `contrast`         | `number`                                                                         | Scales the difference between the element's light and dark colors. 0 turns every color into the same gray, 1 (the default) leaves them unchanged, and values above 1 raise the contrast.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `huerotation`      | `number`                                                                         | Shifts every color of the element around the color wheel by this many degrees, so 120 turns red into green. Defaults to 0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `colorinvert`      | `boolean`                                                                        | Inverts every color of the element, so white becomes black and red becomes cyan.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `luminancetoalpha` | `boolean`                                                                        | Turns the element into a black mask whose opacity follows the brightness of each color: white becomes opaque black, and black becomes transparent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `blendmode`        | `BlendMode`                                                                      | How the element's colors blend with the views behind it, such as `multiply` or `screen`. Defaults to `normal`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `compositinggroup` | `boolean`                                                                        | Draws the element and its children as one layer before blending, so `opacity` and `blendmode` apply to the group as a whole.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `drawinggroup`     | `boolean`                                                                        | Draws the element's content into one offscreen image with Metal before showing it, like SwiftUI's `drawingGroup`. This speeds up complex drawing, such as hundreds of shapes, but cuts off anything drawn outside the element's frame, such as an offset child. The element's own background, shadows, and transforms are drawn outside the image, so they aren't cut off.                                                                                                                                                                                                                                                        |
+| `lighten`          | `number`                                                                         | Brightens the element by multiplying its colors by one plus this amount, like CSS's `brightness()` filter, so 0.125 adds an eighth of each color again and leaves the alpha alone. Unlike `brightness`, which adds the same amount to every color, dark colors change less than light ones. The content is drawn once.                                                                                                                                                                                                                                                                                                            |
+| `boxshadow`        | `false \| BoxShadowLayer \| Array<BoxShadowLayer>`                               | Draws CSS box shadows: one layer, or a list of layers with the first on top. The element's shape casts each layer: its `clipshape`, or a rectangle with the corners that `radius` sets. A layer is drawn outside the shape, or inside it with `inset: true`, above the background and below the content. `blur` is a CSS blur radius, which is twice the standard deviation of the blur, and `spread` grows the shape, or shrinks it when it's negative. A layer without a `color` uses the foreground color, as in CSS. `false` draws no box shadow. Unlike `shadow`, a box shadow follows the element's shape, not its content. |
+| `border`           | `Color \| { color?: ShapeStyle; width?: number; }`                               | Draws a border in a color, or as `{ color, width }`, where `width` is in points and defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `ring`             | `{ width: number; color?: ShapeStyle; }`                                         | Draws a ring around the element, outside its bounds, in `color` (the current color by default) with the given `width` in points. The ring takes no space in the layout, as a CSS ring doesn't. The ring-* classes set this.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `shadow`           | `false \| number \| { color?: Color; radius?: number; x?: number; y?: number; }` | Draws a shadow. A number sets the blur radius, and an object sets the `color`, `radius`, `x`, and `y` of the shadow in points. `false` draws no shadow, which removes the shadow that a button's label has.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `blur`             | `number`                                                                         | Blurs the element by this radius in points.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `mask`             | `Array<MaskLayer>`                                                               | Masks the element with gradients, as CSS `mask-image` does with Tailwind's `mask-*` classes: where the mask is transparent, the element is hidden. Several layers intersect.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `radius`           | `number`                                                                         | Rounds the corners of the element to this radius in points.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `cornerstyle`      | `"continuous" \| "circular"`                                                     | The style of the corners that `radius` rounds, and of the corners of `roundedrectangle`, `unevenroundedrectangle`, and `capsule`: `"continuous"` (the default, Apple's smooth squircle curve) or `"circular"` (quarter-circle arcs).                                                                                                                                                                                                                                                                                                                                                                                              |
+| `controlsize`      | `"mini" \| "small" \| "regular" \| "large" \| "extraLarge"`                      | The size of the controls inside the element: `mini`, `small`, `regular`, `large`, or `extraLarge`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+```svelte
+<div class="overflow-y-auto">
+  <vstack spacing={16} padding>
+    <p
+      font="title"
+      weight="bold"
+      color={{ linear: ["pink", "purple"], start: "leading", end: "trailing" }}
+    >
+      Gradient text
+    </p>
+    <p
+      padding
+      background="yellow"
+      radius={8}
+      border={{ color: "orange", width: 2 }}
+    >
+      Bordered
+    </p>
+    <p
+      padding
+      background="systemBackground"
+      radius={12}
+      shadow={{ color: "#00000033", radius: 8, y: 4 }}
+    >
+      Shadow
+    </p>
+    <hstack spacing={16}>
+      <p padding background="yellow" radius={16} cornerstyle="continuous">
+        Continuous
+      </p>
+      <p padding background="yellow" radius={16} cornerstyle="circular">
+        Circular
+      </p>
+    </hstack>
+    <hstack spacing={16}>
+      <p opacity={0.4}>Faded</p>
+      <p blur={2}>Blurred</p>
+    </hstack>
+    <hstack spacing={8} font="subheadline">
+      <p padding={8} background="orange" radius={8} brightness={0.3}>
+        Brighter
+      </p>
+      <p padding={8} background="orange" radius={8} lighten={0.125}>
+        Lightened
+      </p>
+      <p padding={8} background="orange" radius={8} colormultiply="blue">
+        Tinted
+      </p>
+      <p
+        padding={8}
+        background="white"
+        radius={8}
+        blendmode="multiply"
+        color="red"
+      >
+        Multiplied
+      </p>
+    </hstack>
+    <hstack spacing={12} alignment="top">
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+        />
+        <p font="caption2">Original</p>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          grayscale
+        />
+        <p font="caption2">Grayscale</p>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          saturation={1.8}
+        />
+        <p font="caption2">Saturated</p>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          contrast={0.5}
+        />
+        <p font="caption2">Low contrast</p>
+      </vstack>
+    </hstack>
+    <hstack spacing={12} alignment="top">
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          huerotation={120}
+        />
+        <p font="caption2">Hue +120°</p>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          colorinvert
+        />
+        <p font="caption2">Inverted</p>
+      </vstack>
+      <vstack spacing={4}>
+        <rectangle
+          width={56}
+          height={56}
+          radius={12}
+          fill={{
+            linear: ["orange", "pink", "purple"],
+            start: "topLeading",
+            end: "bottomTrailing",
+          }}
+          luminancetoalpha
+        />
+        <p font="caption2">Luminance</p>
+      </vstack>
+    </hstack>
+    <hstack
+      spacing={16}
+      padding
+      background="secondarySystemBackground"
+      radius={12}
+      hovered={{ lighten: 0.125 }}
+    >
+      <p>Lightened on hover</p>
+      <rectangle
+        fill="clear"
+        radius={12}
+        boxshadow={{
+          inset: true,
+          y: 2,
+          blur: 6,
+          color: "light-dark(#00000026, #00000080)",
+        }}
+      />
+    </hstack>
+    <p
+      padding
+      background="white"
+      radius={12}
+      boxshadow={[
+        { y: 4, blur: 6, spread: -1, color: "#0000001a" },
+        { y: 2, blur: 4, spread: -2, color: "#0000001a" },
+      ]}
+    >
+      Two-layer box shadow
+    </p>
+    <p ring={{ width: 2, color: "orange" }} radius={8} padding={8}>Ringed</p>
+    <rectangle
+      fill="indigo"
+      width={160}
+      height={40}
+      mask={[
+        {
+          linear: [
+            { color: "black", location: 0.5 },
+            { color: "transparent", location: 1 },
+          ],
+          angle: 90,
+        },
+      ]}
+    />
+    <div class="grid place-items-center" drawinggroup width={160} height={60}>
+      {#each Array.from({ length: 24 }, (_, index) => index) as index (index)}
+        <circleshape
+          class="col-start-1 row-start-1"
+          fill="purple"
+          opacity={0.15}
+          width={30}
+          height={30}
+          offset={{ x: index * 5 - 58, y: Math.sin(index / 3) * 14 }}
+        />
+      {/each}
+    </div>
+    <hstack spacing={12}>
+      <vstack
+        drawinggroup
+        width={50}
+        height={50}
+        framealignment="leading"
+        background="green"
+        testid="clipped-group"
+      >
+        <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
+      </vstack>
+      <p font="footnote" color="secondary">
+        A drawing group cuts off what's outside its frame
+      </p>
+    </hstack>
+    <hstack compositinggroup opacity={0.5}>
+      <span color="red">Grouped</span> <span color="blue">spans</span>
+    </hstack>
+    <button variant="prominent" tint="green" controlsize="large">
+      Large green button
+    </button>
+  </vstack>
+</div>
+```
+
+## Frame and layout
+
+| Attribute                | Type                                                                                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `padding`                | `Insets`                                                                                                                                             | Pads the element. A number pads every edge by that many points, an object such as `{ horizontal: 20, top: 4 }` pads each edge separately, and a bare `padding` adds 16 points. A negative value works as it does in SwiftUI: the element's frame shrinks by that much, and content that fills the space it's offered, such as a shape, draws that far past the frame. Use it for shadows and backgrounds that spread beyond their element. |
+| `width`                  | `number`                                                                                                                                             | A fixed width in points.                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `height`                 | `number`                                                                                                                                             | A fixed height in points.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `linebox`                | `number`                                                                                                                                             | The height in points of one line of text, as CSS `line-height` sets it on the web. Text that fits on one line gets exactly this height, centered in it, and text that wraps gets its own height, or this one if that's taller. Within a point of its ideal width, the text keeps its ideal width, so that pixel rounding at fractional font sizes doesn't push its last letter onto a second line.                                         |
+| `minwidth`               | `Length`                                                                                                                                             | The minimum width in points, or `infinity` to fill the available width.                                                                                                                                                                                                                                                                                                                                                                    |
+| `idealwidth`             | `Length`                                                                                                                                             | The ideal width in points, or `infinity`, used as the preferred size in a flexible frame.                                                                                                                                                                                                                                                                                                                                                  |
+| `maxwidth`               | `Length`                                                                                                                                             | The maximum width in points, or `infinity` to grow to fill the available width.                                                                                                                                                                                                                                                                                                                                                            |
+| `minheight`              | `Length`                                                                                                                                             | The minimum height in points, or `infinity` to fill the available height.                                                                                                                                                                                                                                                                                                                                                                  |
+| `idealheight`            | `Length`                                                                                                                                             | The ideal height in points, or `infinity`, used as the preferred size in a flexible frame.                                                                                                                                                                                                                                                                                                                                                 |
+| `maxheight`              | `Length`                                                                                                                                             | The maximum height in points, or `infinity` to grow to fill the available height.                                                                                                                                                                                                                                                                                                                                                          |
+| `fixedsize`              | `boolean \| "horizontal" \| "vertical"`                                                                                                              | Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`.                                                                                                                                                                                                                                                                                                          |
+| `layoutpriority`         | `number`                                                                                                                                             | The priority the element has when its parent doesn't have room for every child. Higher values keep their size first.                                                                                                                                                                                                                                                                                                                       |
+| `grow`                   | `boolean`                                                                                                                                            | Grows the element along its parent stack's direction to fill the space left over, like CSS `flex-grow`. It grows wider in an `hstack` and taller in a `vstack`, and does nothing elsewhere. Tailwind's `flex-1` and `grow` set it.                                                                                                                                                                                                         |
+| `shrink`                 | `boolean`                                                                                                                                            | Set to `false` to keep the element at its ideal size along its parent stack's direction, like CSS `flex-shrink: 0`. Tailwind's `shrink-0` sets it.                                                                                                                                                                                                                                                                                         |
+| `alignmentguide`         | `AlignmentGuide \| Array<AlignmentGuide>`                                                                                                            | Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis.                                                                                                                                                                                                                                              |
+| `framealignment`         | `LayerAlignment`                                                                                                                                     | Where the content sits inside a flexible frame, such as `center` or `topLeading`.                                                                                                                                                                                                                                                                                                                                                          |
+| `aspectratio`            | `number`                                                                                                                                             | The ratio of width to height that the element keeps.                                                                                                                                                                                                                                                                                                                                                                                       |
+| `containerrelativeframe` | `true \| ContainerAxes \| { axes?: ContainerAxes; count?: number; span?: number; spacing?: number; fraction?: number; alignment?: LayerAlignment; }` | Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border.                          |
+| `ignoressafearea`        | `SafeAreaIgnoring`                                                                                                                                   | Lets the element extend under the safe area: `true` for every edge, `keyboard` or `container` for only that region, an edge, an array of edges, or `{ regions, edges }`.                                                                                                                                                                                                                                                                   |
+| `safeareapadding`        | `Insets`                                                                                                                                             | Like SwiftUI's `safeAreaPadding`, it adds space to the safe area that the element's content sees and takes the same values as `padding`. The content of a scrolling `div` still scrolls into the extra space, so `{ horizontal: 20 }` on a `div` that scrolls horizontally starts the first item 20 points in and lets items scroll to the edge.                                                                                           |
+| `contentmargins`         | `Insets`                                                                                                                                             | Insets the content of a scrolling `div` or an `sn-list`, or of the scrolling elements and lists inside the element, like SwiftUI's `contentMargins`. It takes the same values as `padding` and sets only the edges you give, so `{ top: 24 }` keeps a list's default side margins. The scroll indicators stay at the edges.                                                                                                                |
+| `zindex`                 | `number`                                                                                                                                             | The stacking order of the element among its siblings. Higher values draw in front.                                                                                                                                                                                                                                                                                                                                                         |
+| `anchorname`             | `string`                                                                                                                                             | Names the element as an anchor that a positioned sibling or descendant of its parent can lay out against with `positionanchor`, as CSS `anchor-name` does with `[anchor-name:--name]`. A native component publishes one of its parts the same way with `.svelteAnchor(name)`.                                                                                                                                                              |
+| `positionanchor`         | `string`                                                                                                                                             | The name of an anchor that an element publishes with `anchorname`, or that a native component publishes with `.svelteAnchor(name)`, as CSS `position-anchor` sets with `[position-anchor:--name]`. An absolutely positioned element with it lays out against that anchor instead of its parent, and shows nothing until the anchor appears.                                                                                                |
+| `hidden`                 | `boolean`                                                                                                                                            | Hides the element but keeps its space in the layout.                                                                                                                                                                                                                                                                                                                                                                                       |
+| `removed`                | `boolean`                                                                                                                                            | Takes the element out of the layout, as CSS `display: none` does.                                                                                                                                                                                                                                                                                                                                                                          |
+
+```svelte
+<script lang="ts">
+  const pages = ["orange", "pink", "purple"] as const;
+  let hidden = $state(false);
+  let removed = $state(false);
+</script>
+
+<div class="relative size-full">
+  <rectangle
+    class="absolute inset-0 -z-10"
+    fill="secondarySystemBackground"
+    ignoressafearea
+  />
+  <div class="overflow-y-auto">
+    <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
+      <vstack alignment="--value" spacing={4}>
+        <hstack spacing={12}>
+          <p color="secondary">Name</p>
+          <p
+            testid="guide-name"
+            alignmentguide={{ id: "--value", at: "leading" }}
+          >
+            Ada Lovelace
+          </p>
+        </hstack>
+        <hstack spacing={12}>
+          <p color="secondary">Occupation</p>
+          <p
+            testid="guide-job"
+            alignmentguide={{ id: "--value", at: "leading" }}
+          >
+            Mathematician
+          </p>
+        </hstack>
+      </vstack>
+      <p width={200} height={44} background="mint">200 by 44 points</p>
+      <p linebox={32} background="yellow">One line, 32 points tall</p>
+      <p fixedsize layoutpriority={1} background="green">
+        Keeps its ideal size
+      </p>
+      <hstack spacing={8}>
+        <p shrink={false} background="orange">Never wraps</p>
+        <p grow background="brown">Takes the rest of the row</p>
+      </hstack>
+      <p
+        maxwidth="infinity"
+        framealignment="leading"
+        padding={8}
+        background="teal"
+      >
+        Fills the width
+      </p>
+      <p
+        minwidth={80}
+        idealwidth={160}
+        maxwidth={240}
+        minheight={32}
+        idealheight={44}
+        maxheight={60}
+        background="cyan"
+      >
+        Flexible frame
+      </p>
+      <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
+      <div
+        class="overflow-x-auto"
+        snap="view"
+        indicators={false}
+        safeareapadding={{ horizontal: 16 }}
+        contentmargins={{ vertical: 8 }}
+      >
+        <hstack spacing={12}>
+          {#each pages as color (color)}
+            <roundedrectangle
+              fill={color}
+              height={80}
+              cornerradius={16}
+              containerrelativeframe={{ fraction: 0.8 }}
+            />
+          {/each}
+        </hstack>
+      </div>
+      <div class="grid place-items-center">
+        <circleshape
+          class="col-start-1 row-start-1"
+          fill="red"
+          width={60}
+          height={60}
+          offset={{ x: -15 }}
+          zindex={1}
+        />
+        <circleshape
+          class="col-start-1 row-start-1"
+          fill="blue"
+          width={60}
+          height={60}
+          offset={{ x: 15 }}
+        />
+      </div>
+      <div class="relative">
+        <hstack spacing={8}>
+          <p>Inbox</p>
+          <sn-icon name="sf:tray" anchorname="inbox" />
+        </hstack>
+        <p
+          class="absolute -top-2 -right-2"
+          positionanchor="inbox"
+          font="caption2"
+          color="white"
+          background="red"
+          padding={{ horizontal: 4 }}
+          clipshape="capsule"
+          testid="anchored-badge"
+        >
+          3
+        </p>
+      </div>
+      <hstack>
+        <label
+          ><input
+            type="checkbox"
+            checked={hidden}
+            onchange={(event) => (hidden = event.currentTarget.checked)}
+          />
+          Hide the badge
+        </label>
+        <p
+          {hidden}
+          color="white"
+          background="red"
+          padding={{ horizontal: 8, vertical: 2 }}
+          clipshape="capsule"
+        >
+          Badge
+        </p>
+      </hstack>
+      <hstack>
+        <label
+          ><input
+            type="checkbox"
+            checked={removed}
+            onchange={(event) => (removed = event.currentTarget.checked)}
+          />
+          Remove the badge
+        </label>
+        <p
+          {removed}
+          color="white"
+          background="blue"
+          padding={{ horizontal: 8, vertical: 2 }}
+          clipshape="capsule"
+        >
+          Badge
+        </p>
+      </hstack>
+    </vstack>
+  </div>
+</div>
+```
+
+## Transforms and shapes
+
+| Attribute          | Type                                                                                                                                                                                                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `offset`           | `Point`                                                                                                                                                                                                                              | Moves the element by `{ x, y }` points without changing the layout around it.                                                                                                                                                                                                                                                                                                                                                                                      |
+| `position`         | `Point`                                                                                                                                                                                                                              | Places the element's center at `{ x, y }` points in its parent's coordinate space.                                                                                                                                                                                                                                                                                                                                                                                 |
+| `rotation`         | `number`                                                                                                                                                                                                                             | Rotates the element by a number of degrees around `rotationanchor`.                                                                                                                                                                                                                                                                                                                                                                                                |
+| `rotationanchor`   | `UnitPointName`                                                                                                                                                                                                                      | The point the element rotates around, as a unit point such as `center` or `topLeading`. Defaults to `center`.                                                                                                                                                                                                                                                                                                                                                      |
+| `scale`            | `number \| Point`                                                                                                                                                                                                                    | Scales the element by a number, or by `{ x, y }` for each axis, around `scaleanchor`.                                                                                                                                                                                                                                                                                                                                                                              |
+| `scaleanchor`      | `UnitPointName`                                                                                                                                                                                                                      | The point the element scales around, as a unit point such as `center`. Defaults to `center`.                                                                                                                                                                                                                                                                                                                                                                       |
+| `scrolltransition` | `{ opacity?: ScrollRange; scale?: ScrollRange; blur?: ScrollRange; rotation?: ScrollRange; x?: ScrollRange; y?: ScrollRange; brightness?: ScrollRange; axis?: "horizontal" \| "vertical"; animated?: boolean; threshold?: number; }` | Changes the element as it scrolls into and out of view, like SwiftUI's `scrollTransition`. Swift computes each frame, so no JavaScript runs while the user scrolls. Each effect takes `[edge, identity]`: its value when the element sits at the edge of the scroll view, and its value when the element is in view, such as `opacity: [0, 1]`. Pass `[top, identity, bottom]` for different values at the top or leading edge and at the bottom or trailing edge. |
+| `parallax`         | `{ axis?: "horizontal" \| "vertical"; factor: number; }`                                                                                                                                                                             | Moves the element against the scroll by a fraction of the distance it has scrolled from the top or leading edge of its scroll view, like a `visualEffect` offset in SwiftUI. With `factor: 0.2`, the element lags 20% behind the scroll. A negative factor moves it ahead. Swift computes each frame, so no JavaScript runs while the user scrolls.                                                                                                                |
+| `clipshape`        | `ClipShape`                                                                                                                                                                                                                          | Clips the element to a shape: `rectangle`, `circle`, `capsule`, `ellipse`, a corner radius in points, an object with corner radii, or an SVG path as `{ d, viewBox }`.                                                                                                                                                                                                                                                                                             |
+| `clipped`          | `boolean`                                                                                                                                                                                                                            | Clips the element's content to its frame, so a child that's scaled, offset, or larger than the element is cut off at the frame's edges. To clip to another shape, use `clipshape`.                                                                                                                                                                                                                                                                                 |
+| `contentshape`     | `ClipShape`                                                                                                                                                                                                                          | The shape that responds to taps, using the same values as `clipshape`.                                                                                                                                                                                                                                                                                                                                                                                             |
+
+```svelte
+<script lang="ts">
+  const cards = ["orange", "pink", "purple", "teal"] as const;
+  let taps = $state(0);
+</script>
+
+<div class="overflow-y-auto">
+  <vstack spacing={32} padding>
+    <hstack spacing={32}>
+      <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
+      <roundedrectangle
+        fill="pink"
+        width={60}
+        height={60}
+        rotation={-15}
+        rotationanchor="bottomLeading"
+      />
+      <roundedrectangle
+        fill="purple"
+        width={60}
+        height={60}
+        scale={{ x: 1.2, y: 0.8 }}
+        scaleanchor="bottom"
+      />
+    </hstack>
+    <div
+      class="relative"
+      width={200}
+      height={80}
+      background="quaternarySystemFill"
+      radius={12}
+    >
+      <circleshape
+        class="absolute"
+        fill="teal"
+        width={24}
+        height={24}
+        position={{ x: 40, y: 40 }}
+      />
+      <circleshape
+        class="absolute inset-0 m-auto"
+        fill="teal"
+        width={24}
+        height={24}
+        offset={{ x: 40 }}
+      />
+    </div>
+    <img
+      src="asset:Logo"
+      fit="fill"
+      width={80}
+      height={80}
+      clipshape="circle"
+      alt="Svelte Native logo"
+    />
+    <hstack spacing={64} padding={{ vertical: 20 }}>
+      <vstack spacing={32}>
+        <vstack
+          width={60}
+          height={60}
+          background="quaternarySystemFill"
+          testid="unclipped-box"
+          aria-label="Circle that overflows its box"
+        >
+          <circleshape fill="orange" width={50} height={50} scale={2} />
+        </vstack>
+        <p font="caption">Not clipped</p>
+      </vstack>
+      <vstack spacing={32}>
+        <vstack
+          width={60}
+          height={60}
+          background="quaternarySystemFill"
+          clipped
+          testid="clipped-box"
+          aria-label="Circle clipped to its box"
+        >
+          <circleshape fill="orange" width={50} height={50} scale={2} />
+        </vstack>
+        <p font="caption">Clipped</p>
+      </vstack>
+    </hstack>
+    <div
+      class="overflow-x-auto"
+      snap="view"
+      indicators={false}
+      safeareapadding={{ horizontal: 16 }}
+    >
+      <hstack spacing={12}>
+        {#each cards as color (color)}
+          <vstack
+            width={160}
+            height={100}
+            background={color}
+            radius={16}
+            scrolltransition={{ opacity: [0.3, 1], scale: [0.85, 1] }}
+          >
+            <p
+              font="headline"
+              color="white"
+              parallax={{ axis: "horizontal", factor: 0.3 }}
+            >
+              {color}
+            </p>
+          </vstack>
+        {/each}
+      </hstack>
+    </div>
+    <hstack padding contentshape="rectangle" onclick={() => taps++}>
+      <p>Tap anywhere in this row</p>
+      <div class="flex-1"></div>
+      <p>{taps}</p>
+    </hstack>
+  </vstack>
+</div>
+```
+
+## Animation and transitions
+
+| Attribute                 | Type                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `animated`                | `boolean`                                                           | Animates the element's children as they're added, removed, or reordered, using the curve from `animation`.                                                                                                                                                                                                                                                                                                   |
+| `animation`               | `AnimationOptions`                                                  | The animation curve for `animated` and `transition`: a curve name, or an object with `type`, `duration`, `delay`, `bounce`, `speed`, `repeat`, and `autoreverses`. `true` uses the default curve, and `false` turns the animation off.                                                                                                                                                                       |
+| `disablesanimations`      | `boolean`                                                           | Turns off animations for the element and everything inside it, so its changes happen at once.                                                                                                                                                                                                                                                                                                                |
+| `contenttransition`       | `"identity" \| "opacity" \| "interpolate" \| "numeric" \| "symbol"` | How text and symbols inside the element change, like SwiftUI's `contentTransition`. `numeric` rolls the digits of a counter up or down, `symbol` replaces an `sn-icon` with its replace effect, `interpolate` blends the glyphs, `opacity` crossfades, and `identity` switches at once. The element animates its own content changes with its `animation` curve, so you don't need `withAnimation`.          |
+| `namespace`               | `boolean`                                                           | Starts a namespace for the `matchedid` elements inside this element. Elements with the same `matchedid` animate from one position to the other when one replaces the other.                                                                                                                                                                                                                                  |
+| `matchedid`               | `string`                                                            | Matches this element with the element that has the same `matchedid` in the same namespace, so the two animate between their positions when one replaces the other.                                                                                                                                                                                                                                           |
+| `matchedtransitionsource` | `string \| number`                                                  | This element becomes the source of a zoom transition, the way SwiftUI's `matchedTransitionSource` works. An `sn-screen`, or a sheet or full-screen `dialog` with `navigationtransition={{ zoom }}` set to the same ID, zooms out of this element when it appears and back into it when it goes away, and the zoom rounds its corners to match the element's `radius`. Give each source on screen its own ID. |
+| `geometrygroup`           | `boolean`                                                           | Animates the element's position and size as one unit, like SwiftUI's `geometryGroup`, so its children are laid out inside its current animated frame. A child that appears while the element grows then moves with it, instead of jumping to where it ends up.                                                                                                                                               |
+| `transition`              | `Transition`                                                        | The transition that plays when the element is added and removed: a part such as `scale`, or an array of parts that play together, such as `[{ move: "top" }, "opacity"]`.                                                                                                                                                                                                                                    |
+| `in`                      | `Transition`                                                        | The transition that plays only when the element is added.                                                                                                                                                                                                                                                                                                                                                    |
+| `out`                     | `Transition`                                                        | The transition that plays only when the element is removed.                                                                                                                                                                                                                                                                                                                                                  |
+| `onintroend`              | `(event: CustomEvent<null>) => void`                                | Runs when the element's `transition` or `in` finishes playing after it's added. It runs right away when the transition doesn't animate.                                                                                                                                                                                                                                                                      |
+| `onoutroend`              | `(event: CustomEvent<null>) => void`                                | Runs when the element's `transition` or `out` finishes playing after it's removed, so you can wait for it to leave the screen. It runs right away when the transition doesn't animate.                                                                                                                                                                                                                       |
+
+```svelte
+<script lang="ts">
+  import { withAnimation } from "@sveltenative/swiftui";
+
+  const items = $state([1, 2, 3]);
+  let saved = $state(false);
+  let shifted = $state(false);
+  let sprung = $state(false);
+  let zoomed = $state(false);
+  let count = $state(0);
+  let liked = $state(false);
+  let grown = $state(false);
+  let growth = $state<string | null>(null);
+  let noted = $state(false);
+  let note = $state("The note is hidden.");
+  let next = 4;
+</script>
+
+<vstack spacing={16} padding>
+  <hstack spacing={8} animated animation="snappy">
+    {#each items as item (item)}
+      <p
+        width={40}
+        height={40}
+        color="white"
+        background="blue"
+        radius={8}
+        transition={["scale", "opacity"]}
+      >
+        {item}
+      </p>
+    {/each}
+  </hstack>
+  <hstack>
+    <button variant="bordered" onclick={() => items.push(next++)}>Add</button>
+    <button variant="bordered" onclick={() => items.shift()}>Remove</button>
+  </hstack>
+  <button
+    variant="prominent"
+    onclick={() => withAnimation(() => (saved = !saved), "bouncy")}
+  >
+    Save
+  </button>
+  <button
+    variant="bordered"
+    onclick={() =>
+      withAnimation(() => (shifted = !shifted), {
+        type: "timingCurve",
+        curve: [0.4, 0, 0.2, 1],
+        duration: 400,
+      })}
+  >
+    Curved
+  </button>
+  <hstack spacing={16}>
+    <p
+      width={96}
+      height={40}
+      color="white"
+      background="teal"
+      radius={8}
+      offset={{ x: shifted ? 120 : 0 }}
+    >
+      Curved
+    </p>
+    <p
+      disablesanimations
+      width={96}
+      height={40}
+      color="white"
+      background="orange"
+      radius={8}
+      offset={{ x: shifted ? 120 : 0 }}
+    >
+      Instant
+    </p>
+  </hstack>
+  <button
+    variant="bordered"
+    onclick={() =>
+      withAnimation(() => (sprung = !sprung), { stiffness: 170, damping: 8 })}
+  >
+    Spring
+  </button>
+  <p
+    width={96}
+    height={40}
+    color="white"
+    background="pink"
+    radius={8}
+    offset={{ x: sprung ? 120 : 0 }}
+  >
+    Sprung
+  </p>
+  <vstack spacing={12} namespace>
+    {#if shifted}
+      <p
+        matchedid="badge"
+        font="title"
+        color="white"
+        background="purple"
+        radius={16}
+        padding={16}
+      >
+        Badge
+      </p>
+    {:else}
+      <p
+        matchedid="badge"
+        font="caption"
+        color="white"
+        background="purple"
+        radius={8}
+        padding={4}
+      >
+        Badge
+      </p>
+    {/if}
+  </vstack>
+  <hstack spacing={16}>
+    <button variant="bordered" onclick={() => count--}>−</button>
+    <p
+      testid="rolling-count"
+      font="title"
+      monospaceddigit
+      contenttransition="numeric"
+    >
+      {count}
+    </p>
+    <button variant="bordered" onclick={() => count++}>+</button>
+    <button onclick={() => (liked = !liked)}>
+      <sn-icon
+        name={liked ? "sf:heart.fill" : "sf:heart"}
+        label={liked ? "Unlike" : "Like"}
+        color="pink"
+        font="title2"
+        contenttransition="symbol"
+      ></sn-icon>
+    </button>
+  </hstack>
+  <button
+    variant="bordered"
+    onclick={() =>
+      withAnimation(
+        () => (grown = !grown),
+        { type: "easeInOut", duration: 1200 },
+        () =>
+          (growth = grown
+            ? "The cards finished growing."
+            : "The cards finished shrinking."),
+      )}>Grow the cards</button
+  >
+  {#if growth != null}
+    <p testid="growth" font="footnote" color="secondary">{growth}</p>
+  {/if}
+  <hstack spacing={12} alignment="top">
+    {#each [true, false] as grouped (grouped)}
+      <div
+        class="relative"
+        width={grown ? 170 : 110}
+        height={grown ? 110 : 60}
+        background="orange"
+        radius={12}
+        geometrygroup={grouped}
+      >
+        <p
+          color="white"
+          weight="semibold"
+          maxwidth="infinity"
+          maxheight="infinity"
+          framealignment="topLeading"
+          padding={10}
+        >
+          {grouped ? "Grouped" : "Not grouped"}
+        </p>
+        {#if grown}
+          <p
+            class="absolute right-2 bottom-2"
+            font="caption"
+            weight="bold"
+            color="orange"
+            background="white"
+            radius={6}
+            padding={{ horizontal: 8, vertical: 4 }}
+            transition="scale"
+          >
+            New
+          </p>
+        {/if}
+      </div>
+    {/each}
+  </hstack>
+  <button variant="bordered" onclick={() => (noted = !noted)}>
+    {noted ? "Hide the note" : "Show the note"}
+  </button>
+  <p testid="note-status" font="footnote" color="secondary">{note}</p>
+  {#if noted}
+    <p
+      padding={12}
+      background="yellow"
+      radius={8}
+      in={{ move: "leading" }}
+      out="opacity"
+      animation={{ type: "easeInOut", duration: 600 }}
+      onintroend={() => (note = "The note finished sliding in.")}
+      onoutroend={() => (note = "The note finished fading out.")}
+    >
+      This note slides in and fades out.
+    </p>
+  {/if}
+  <button testid="zoom-card" onclick={() => (zoomed = true)}>
+    <hstack
+      spacing={12}
+      padding={16}
+      background="indigo"
+      radius={16}
+      matchedtransitionsource="trip"
+    >
+      <sn-icon name="sf:airplane" font="title2" color="white"></sn-icon>
+      <p font="headline" color="white">Zoom into a sheet</p>
+    </hstack>
+  </button>
+  <dialog bind:open={zoomed} navigationtransition={{ zoom: "trip" }}>
+    <vstack spacing={12} padding>
+      <sn-icon name="sf:airplane" font="largeTitle" color="indigo"></sn-icon>
+      <p font="title">Zoomed in</p>
+      <button variant="bordered" onclick={() => (zoomed = false)}>Close</button>
+    </vstack>
+  </dialog>
+  {#if saved}
+    <p
+      in={{ move: "top" }}
+      out="opacity"
+      animation={{ type: "spring", bounce: 0.4 }}
+    >
+      Saved!
+    </p>
+  {/if}
+</vstack>
+```
+
+## Gestures
+
+| Attribute         | Type                                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onclick`         | `EventHandler<PointerEvent>`                      | Runs when the user taps the element, and gives you the tap's position in the element's coordinates in `offsetX` and `offsetY`. The click bubbles up to the elements around it, except an element with its own `onclick`, which runs only when its own tap wins under `gesture`. On a span inside a `p`, `event.currentTarget.getBoundingClientRect()` and `getClientRects()` give you the span's bounds in window coordinates, so you can place a popover or a highlight next to it.                                                                                                                                                                                                                |
+| `tapcount`        | `number`                                          | The number of taps that trigger `onclick`, which the event's `detail` reports, defaults to 1, with 2 meaning a double tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `onpointerdown`   | `EventHandler<PointerEvent>`                      | Runs as soon as a finger touches the element, before it moves, with the touch position in `offsetX` and `offsetY`. Scroll views around the element keep scrolling, and when one of them takes over the touch, `onpointercancel` runs in place of `onpointerup`.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `onpointerup`     | `EventHandler<PointerEvent>`                      | Runs when the finger lifts and gives the last position in `offsetX` and `offsetY`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `onpointercancel` | `EventHandler<PointerEvent>`                      | Runs in place of `onpointerup` when a scroll view around the element takes over the touch, the same way a browser cancels a pointer when it starts scrolling.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `dragdistance`    | `number`                                          | The distance in points the finger must move before a `drag` signal starts following it, which defaults to 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `ongesturestart`  | `EventHandler<GestureEvent>`                      | Runs when two fingers touch the element to pinch or rotate it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `ongesturechange` | `EventHandler<GestureEvent>`                      | Runs as the fingers move, with the gesture's `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `ongestureend`    | `EventHandler<GestureEvent>`                      | Runs when the fingers lift, with the final `scale` and `rotation`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `onpointerenter`  | `EventHandler<PointerEvent>`                      | Runs when the pointer moves onto the element from a trackpad or mouse on iPad or a Mac, with its position in the element's coordinates in `offsetX` and `offsetY` (it doesn't bubble, like the DOM's `pointerenter`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `onpointermove`   | `EventHandler<PointerEvent>`                      | Runs as the pointer moves over the element from a trackpad or mouse, including right after it arrives, and as a finger that touched the element moves, with the position in the element's coordinates in `offsetX` and `offsetY`. It bubbles up to the surrounding elements, except those that track the same pointer themselves, which get their own events.                                                                                                                                                                                                                                                                                                                                       |
+| `onpointerleave`  | `EventHandler<PointerEvent>`                      | Runs when the pointer leaves the element (it doesn't bubble, like the DOM's `pointerleave`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `hovereffect`     | `"automatic" \| "highlight" \| "lift" \| boolean` | The system effect that plays while the pointer is over the element on iPad, or while the user looks at it on Apple Vision Pro: `highlight`, `lift`, or `automatic`. `false` turns off the effect that buttons and other controls show by default. It does nothing on a Mac.                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `hittestable`     | `boolean`                                         | Whether the element responds to touches and the pointer. Set it to `false` to let touches pass through it to the views behind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `pressed`         | `ButtonFeedback`                                  | The look of this element while it's pressed, or while an enclosing element that tracks presses is pressed (a `button` tracks presses, as does any element with an `onclick` or `onpointerdown` handler). Any modifier here overrides the same attribute on this element while the press lasts, such as `background`, `radius`, `border`, `shadow`, `colormultiply`, `scale`, `opacity`, `brightness`, or `color`. Set a value to `false` to remove it, such as `shadow: false`. `animation` sets how the change is animated, both when the press starts and when it ends. On a `button`, the same overrides apply to the label's direct children, and a child's own `pressed` value wins over them. |
+| `hovered`         | `ButtonFeedback`                                  | The look of this element while the pointer is over it, or over an enclosing element that tracks presses. It takes the same values as `pressed`, and `pressed` wins while both apply.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+
+```svelte
+<script lang="ts">
+  import { longpress } from "@sveltenative/swiftui/gestures";
+  import { drag as dragSignal } from "@sveltenative/swiftui/signals";
+
+  const knob = dragSignal({ release: "bouncy" });
+  let touches = $state<Array<string>>([]);
+  let covered = $state(false);
+  let vanished = $state(false);
+  let last = $state("Try a gesture");
+  let drag = $state({ x: 0, y: 0 });
+  let dragStart: { x: number; y: number } | null = null;
+  let zoom = $state(1);
+  let angle = $state(0);
+  let hovered = $state("Move the pointer over the box");
+  let shown = $state(0);
+  let taps = $state(0);
+  let widest = $state(0);
+</script>
+
+<div class="overflow-y-auto">
+  <vstack spacing={20} padding>
+    <p font="headline">{last}</p>
+    <vstack
+      testid="press-card"
+      padding
+      width={200}
+      background="mint"
+      radius={8}
+      pressed={{ width: 280 }}
+      onresize={({ detail: size }) =>
+        (widest = Math.max(widest, Math.round(size.width)))}
+      onclick={() => (taps += 1)}
+    >
+      <p>Press the card</p>
+    </vstack>
+    <p testid="press-result" font="caption" color="secondary">
+      Taps: {taps}, widest: {widest}
+    </p>
+    <div class="grid place-items-center">
+      <p
+        class="col-start-1 row-start-1"
+        padding
+        background="yellow"
+        radius={8}
+        onclick={() => (last = "Under the cover")}
+      >
+        Tap under the cover
+      </p>
+      <rectangle
+        class="col-start-1 row-start-1"
+        fill="red"
+        width={180}
+        height={44}
+        radius={8}
+        opacity={0.3}
+        hittestable={false}
+        onclick={() => (last = "Cover")}
+      />
+    </div>
+    <p
+      padding
+      width={240}
+      background="quaternarySystemFill"
+      radius={8}
+      onpointerenter={() => (hovered = "Entered the box")}
+      onpointermove={(event) =>
+        (hovered = `At ${Math.round(event.offsetX)}, ${Math.round(event.offsetY)}`)}
+      onpointerleave={() => (hovered = "Left the box")}
+    >
+      {hovered}
+    </p>
+    <hstack spacing={12}>
+      <p
+        padding
+        background="yellow"
+        radius={8}
+        tapcount={2}
+        onclick={() => (last = "Double tap")}
+      >
+        Double-tap me
+      </p>
+      <p
+        padding
+        background="orange"
+        radius={8}
+        {@attach longpress(() => (last = "Long press"), { duration: 1000 })}
+      >
+        Hold me
+      </p>
+    </hstack>
+    <vstack
+      width={240}
+      height={120}
+      background="quaternarySystemFill"
+      radius={16}
+      onpointerdown={(event) =>
+        (dragStart = { x: event.offsetX, y: event.offsetY })}
+      onpointermove={(event) => {
+        if (dragStart != null)
+          drag = {
+            x: event.offsetX - dragStart.x,
+            y: event.offsetY - dragStart.y,
+          };
+      }}
+      onpointerup={() => {
+        dragStart = null;
+        drag = { x: 0, y: 0 };
+      }}
+    >
+      <circleshape fill="blue" width={48} height={48} offset={drag} />
+    </vstack>
+    <vstack
+      testid="touch-box"
+      width={240}
+      height={80}
+      background="quaternarySystemFill"
+      radius={16}
+      onpointerdown={() => (touches = ["down"])}
+      onpointerup={() => touches.push("up")}
+      onpointercancel={() => touches.push("canceled by scrolling")}
+    >
+      <p>Touch here</p>
+    </vstack>
+    <p testid="touch-state">Touch: {touches.join(", ") || "none yet"}</p>
+    <button onclick={() => (covered = true)}>Cover the touch box</button>
+    <dialog bind:open={covered}>
+      <vstack padding>
+        <button onclick={() => (covered = false)}>Close</button>
+      </vstack>
+    </dialog>
+    {#if !vanished}
+      <p
+        testid="vanishing-box"
+        class="touch-none"
+        padding
+        background="quaternarySystemFill"
+        radius={8}
+        onpointerdown={() => (vanished = true)}
+      >
+        Touch to remove this box
+      </p>
+    {/if}
+    <vstack width={240} height={80}>
+      <circleshape
+        {@attach knob}
+        dragdistance={0}
+        fill="orange"
+        width={40}
+        height={40}
+        offset={knob.translation}
+      />
+    </vstack>
+    <vstack
+      width={240}
+      height={160}
+      background="quaternarySystemFill"
+      radius={16}
+      ongesturestart={() => (last = "Pinch or rotate")}
+      ongesturechange={(event) => {
+        zoom = event.scale;
+        angle = event.rotation;
+      }}
+      ongestureend={(event) => {
+        last = `Scaled ${event.scale.toFixed(1)}×, turned ${Math.round(event.rotation)}°`;
+        zoom = 1;
+        angle = 0;
+      }}
+    >
+      <roundedrectangle
+        fill="green"
+        width={80}
+        height={80}
+        scale={zoom}
+        rotation={angle}
+      />
+    </vstack>
+    <div class="overflow-x-auto" height={56} indicators={false}>
+      <hstack spacing={8} padding>
+        {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
+          <p
+            padding
+            background="blue"
+            color="white"
+            radius={8}
+            {@attach (chip) => {
+              const observer = new IntersectionObserver(
+                ([entry]) => {
+                  if (entry?.isIntersecting === true) shown = item;
+                },
+                { threshold: 0.5 },
+              );
+              observer.observe(chip);
+              return () => observer.disconnect();
+            }}
+          >
+            {item}
+          </p>
+        {/each}
+      </hstack>
+    </div>
+    <p font="caption" color="secondary">Last chip seen: {shown}</p>
+    <button pressed={{ scale: 0.95 }} hovered={{ opacity: 0.8 }}>
+      <p
+        padding
+        background="blue"
+        color="white"
+        radius={8}
+        pressed={{ color: "yellow" }}
+      >
+        Press or hover
+      </p>
+    </button>
+    <hstack spacing={12}>
+      <button variant="bordered" hovereffect="lift">Lift</button>
+      <button variant="bordered" hovereffect="highlight">Highlight</button>
+      <button variant="bordered" hovereffect={false}>No effect</button>
+    </hstack>
+  </vstack>
+</div>
+```
+
+## Gesture composition
+
+| Attribute     | Type                                                   | Description                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gesture`     | `{ priority?: "normal" \| "high" \| "simultaneous"; }` | This sets how the gestures on this element share a touch with the gestures on the elements inside it: `priority` is `normal`, so an element inside wins; `high`, so this element wins; or `simultaneous`, so both get the touch. Without a `priority`, taps are `normal`, while drags, pinches, and rotations are `simultaneous`.                                                        |
+| `touchaction` | `"none" \| "pan-x" \| "pan-y"`                         | Sets which scrolling can still begin when a touch starts on the element, like CSS `touch-action`: `none` keeps the scroll views around the element from taking the touch, so its pointer events go to `onpointerup`, and `pan-x` or `pan-y` lets only the scroll views along that axis take it. You can set it with the Tailwind classes `touch-none`, `touch-pan-x`, and `touch-pan-y`. |
+
+```svelte
+<script lang="ts">
+  import { longpress } from "@sveltenative/swiftui/gestures";
+
+  let taps = $state(0);
+  let presses = $state(0);
+  let knob = $state(0);
+  let knobStart: number | null = null;
+  let scrolled = $state(0);
+  let lifted = $state(false);
+  let drags = $state(0);
+  let lift = $state({ x: 0, y: 0 });
+  let liftStart: { x: number; y: number } | null = null;
+  const priorities = ["normal", "high", "simultaneous"] as const;
+  let priority: (typeof priorities)[number] = $state("normal");
+  let outer = $state(0);
+  let inner = $state(0);
+</script>
+
+<div class="overflow-y-auto">
+  <vstack spacing={16} padding alignment="leading">
+    <p font="headline">Tap or hold</p>
+    <p
+      testid="conflict-card"
+      padding
+      background="mint"
+      radius={8}
+      onclick={() => (taps += 1)}
+      {@attach longpress(() => (presses += 1))}
+    >
+      Tap or hold the card
+    </p>
+    <p testid="conflict-result" font="caption" color="secondary">
+      Taps: {taps}, long presses: {presses}
+    </p>
+    <p font="headline">Drag inside a scroll view</p>
+    <div
+      class="overflow-x-auto"
+      height={72}
+      onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
+    >
+      <hstack spacing={8} padding>
+        <circleshape
+          testid="knob"
+          touchaction="none"
+          aria-label="Knob"
+          fill="blue"
+          width={56}
+          height={56}
+          onpointerdown={(event) => (knobStart = event.offsetX)}
+          onpointermove={(event) => {
+            if (knobStart != null) knob = Math.round(event.offsetX - knobStart);
+          }}
+          onpointerup={() => (knobStart = null)}
+        />
+        {#each Array.from({ length: 10 }, (_, index) => index + 1) as item (item)}
+          <p padding background="quaternarySystemFill" radius={8}>{item}</p>
+        {/each}
+      </hstack>
+    </div>
+    <p testid="knob-result" font="caption" color="secondary">
+      Knob distance: {knob}, scroll distance: {scrolled}
+    </p>
+    <p font="headline">A tap inside a tap</p>
+    <select
+      value={priority}
+      variant="segmented"
+      onchange={(event) =>
+        (priority =
+          priorities.find((name) => name === event.currentTarget.value) ??
+          priority)}
+    >
+      <option value="normal">Normal</option>
+      <option value="high">High</option>
+      <option value="simultaneous">Simultaneous</option>
+    </select>
+    <vstack
+      padding
+      background="mint"
+      radius={8}
+      gesture={{ priority }}
+      onclick={() => (outer += 1)}
+    >
+      <p
+        testid="inner-card"
+        padding
+        background="yellow"
+        radius={8}
+        onclick={() => (inner += 1)}
+      >
+        Tap the inner card
+      </p>
+    </vstack>
+    <p testid="nested-result" font="caption" color="secondary">
+      Outer taps: {outer}, inner taps: {inner}
+    </p>
+    <p font="headline">Hold, then drag</p>
+    <p
+      testid="lift-card"
+      padding
+      background={lifted ? "orange" : "yellow"}
+      radius={8}
+      offset={lift}
+      {@attach longpress(() => (lifted = true))}
+      onpointerdown={(event) =>
+        (liftStart = { x: event.offsetX, y: event.offsetY })}
+      onpointermove={(event) => {
+        if (liftStart == null || !lifted) return;
+        drags += 1;
+        lift = {
+          x: event.offsetX - liftStart.x,
+          y: event.offsetY - liftStart.y,
+        };
+      }}
+      onpointerup={() => {
+        if (lifted) drags += 1;
+        liftStart = null;
+        lifted = false;
+        lift = { x: 0, y: 0 };
+      }}
+      onpointercancel={() => {
+        liftStart = null;
+        lifted = false;
+        lift = { x: 0, y: 0 };
+      }}
+    >
+      Hold, then drag
+    </p>
+    <p testid="lift-result" font="caption" color="secondary">
+      Picked up: {lifted ? "yes" : "no"}, drag events: {drags}
+    </p>
+  </vstack>
+</div>
+```
+
+## Drag and drop
+
+| Attribute     | Type                           | Description                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `draggable`   | `boolean \| "true" \| "false"` | Set `true` to turn dragging on, which lets the user touch and hold the element and drag it onto another element, the way it works on the web. `ondragstart` puts the data to carry in `event.dataTransfer`, and other apps also accept data in `text/plain` as dropped text. If you want to show something other than the element under the finger, add an `sn-drag-image` child. |
+| `slot`        | `string`                       | Places the element in a named part of its parent, not among its children, such as `preview` inside an `sn-context-menu`.                                                                                                                                                                                                                                                          |
+| `ondragstart` | `EventHandler<DragEvent>`      | Runs when the user starts dragging the element, which needs `draggable`, so you can put the data to carry in `event.dataTransfer` with `setData(format, data)` (calling `preventDefault()` here sends the drag with no data).                                                                                                                                                     |
+| `ondragenter` | `EventHandler<DragEvent>`      | Runs when a drag moves onto the element, so the element can highlight itself, and the element takes drops while it has `ondrop`, `ondragenter`, `ondragover`, or `ondragleave`.                                                                                                                                                                                                   |
+| `ondragover`  | `EventHandler<DragEvent>`      | Runs when a drag moves over the element, right after `ondragenter`, and a drop is allowed without calling `preventDefault()` here, so web code that calls it still works.                                                                                                                                                                                                         |
+| `ondragleave` | `EventHandler<DragEvent>`      | Runs when a drag leaves the element or drops on it.                                                                                                                                                                                                                                                                                                                               |
+| `ondrop`      | `EventHandler<DragEvent>`      | Runs when the user drops on the element, with the dropped data in `event.dataTransfer`, where `getData(format)` returns the first item's data in that format and `items` lists every item's data, and with the drop position in `offsetX` and `offsetY`. Text and links from other apps arrive as `text/plain` (links also as `text/uri-list`).                                   |
+
+```svelte
+<script lang="ts">
+  const fruits = [
+    { name: "Apple", color: "red" },
+    { name: "Pear", color: "green" },
+    { name: "Plum", color: "purple" },
+  ] as const;
+  const basket: Array<string> = $state([]);
+  let isTargeted = $state(false);
+  let highlights = $state(0);
+
+  function drop(event: DragEvent): void {
+    const name = event.dataTransfer?.getData("text/plain") ?? "";
+    if (name !== "") basket.push(name);
+  }
+</script>
+
+<vstack spacing={16} padding alignment="leading">
+  <p font="headline">Drag a fruit into the basket</p>
+  <hstack spacing={8}>
+    {#each fruits as fruit (fruit.name)}
+      <p
+        testid={`fruit-${fruit.name}`}
+        padding
+        color="white"
+        background={fruit.color}
+        radius={8}
+        draggable="true"
+        ondragstart={(event) => {
+          event.dataTransfer?.setData(
+            "application/json",
+            JSON.stringify(fruit),
+          );
+          event.dataTransfer?.setData("text/plain", fruit.name);
+        }}
+      >
+        {fruit.name}
+      </p>
+    {/each}
+    <p
+      testid="fruit-word"
+      padding
+      background="secondarySystemBackground"
+      radius={8}
+      draggable="true"
+      ondragstart={(event) =>
+        event.dataTransfer?.setData("text/plain", "Banana")}
+    >
+      Banana
+    </p>
+  </hstack>
+  <vstack
+    spacing={8}
+    padding
+    maxwidth="infinity"
+    minheight={120}
+    background={isTargeted ? "mint" : "secondarySystemBackground"}
+    radius={12}
+    ondragenter={() => {
+      isTargeted = true;
+      highlights += 1;
+    }}
+    ondragover={(event) => event.preventDefault()}
+    ondragleave={() => (isTargeted = false)}
+    ondrop={drop}
+  >
+    <sn-icon name="sf:basket" font="largeTitle" color="secondary" />
+    <p testid="basket-contents">
+      {basket.length === 0 ? "The basket is empty" : basket.join(", ")}
+    </p>
+    <sn-context-menu>
+      <button role="destructive" onclick={() => basket.splice(0)}>
+        <sn-label title="Empty the basket" icon="sf:trash" />
+      </button>
+      <vstack slot="preview" spacing={8} padding={24}>
+        <sn-icon name="sf:basket.fill" font="largeTitle" color="accent" />
+        <p font="headline">{basket.length} in the basket</p>
+      </vstack>
+    </sn-context-menu>
+  </vstack>
+  <p testid="basket-highlights" font="caption" color="secondary">
+    Highlights: {highlights}
+  </p>
+</vstack>
+```
+
+## Hardware keyboards
+
+| Attribute      | Type                                 | Description                                                                                                                                                                                                                                                                                                                                                   |
+| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `focusable`    | `boolean`                            | Lets the element take focus from a hardware keyboard, so `onkeydown`, `focused`, `onfocus`, and `onblur` work on it. Fields can always take focus.                                                                                                                                                                                                            |
+| `focused`      | `boolean`                            | Whether the field, or an element with `focusable`, has keyboard focus.                                                                                                                                                                                                                                                                                        |
+| `bind:focused` | `boolean`                            | Keeps your state in sync with `focused`, in both directions.                                                                                                                                                                                                                                                                                                  |
+| `onfocus`      | `(event: CustomEvent<null>) => void` | Runs when the field, or an element with `focusable`, gains keyboard focus.                                                                                                                                                                                                                                                                                    |
+| `onblur`       | `(event: CustomEvent<null>) => void` | Runs when the field, or an element with `focusable`, loses keyboard focus.                                                                                                                                                                                                                                                                                    |
+| `onkeydown`    | `EventHandler<KeyboardEvent>`        | Runs when the user presses a key on a hardware keyboard while this element or an element inside it has focus, and again while the key repeats, with `key` as the DOM key name (such as `ArrowLeft` or `Enter`), and `repeat` is `true` while it repeats. Calling `preventDefault()` handles the key, which keeps the elements around this one from seeing it. |
+| `keys`         | `Array<KeyName>`                     | The keys that `onkeydown` handles, such as `["left", "right"]` or `["a"]`. These keys stop at this element, so nothing around it sees them. Without `keys`, `onkeydown` sees every key and still passes each one on.                                                                                                                                          |
+| `onsubmit`     | `(event: CustomEvent<null>) => void` | Runs when the user presses Return in a text field inside the element, like `onsubmit` on the field itself.                                                                                                                                                                                                                                                    |
+| `submitscope`  | `boolean`                            | Stops Return in the text fields inside this element from running `onsubmit` on elements around it. The fields' own `onsubmit`, and this element's, still run.                                                                                                                                                                                                 |
+
+```svelte
+<script lang="ts">
+  let saves = $state(0);
+  let closes = $state(0);
+  let position = $state(0);
+  let lastKey = $state("none");
+  let trackFocused = $state(false);
+  let name = $state("");
+  let naming = $state(false);
+  let saved = $state("nothing");
+  let query = $state("");
+  let searches = $state(0);
+</script>
+
+<div class="overflow-y-auto">
+  <vstack spacing={16} padding alignment="leading">
+    <p font="headline">Shortcuts</p>
+    <hstack spacing={12}>
+      <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
+        >Save</button
+      >
+      <button variant="bordered" shortcut="cancel" onclick={() => (closes += 1)}
+        >Close</button
+      >
+    </hstack>
+    <p testid="shortcut-result" font="caption" color="secondary">
+      Saves: {saves}, closes: {closes}
+    </p>
+    <p font="headline">Key presses</p>
+    <hstack
+      testid="track"
+      focusable
+      focused={trackFocused}
+      onfocus={() => (trackFocused = true)}
+      onblur={() => (trackFocused = false)}
+      keys={["left", "right"]}
+      onkeydown={(event) => {
+        position += event.key === "ArrowRight" ? 1 : -1;
+        lastKey = [
+          ...(event.metaKey ? ["cmd"] : []),
+          ...(event.shiftKey ? ["shift"] : []),
+          ...(event.altKey ? ["option"] : []),
+          ...(event.ctrlKey ? ["ctrl"] : []),
+          event.key,
+        ].join("+");
+      }}
+      padding
+      background={trackFocused ? "mint" : "quaternarySystemFill"}
+      radius={8}
+    >
+      <p>Press ← or → to move: {position}</p>
+    </hstack>
+    <button variant="bordered" onclick={() => (trackFocused = true)}
+      >Focus the track</button
+    >
+    <p testid="keypress-result" font="caption" color="secondary">
+      Position: {position}, last key: {lastKey}
+    </p>
+    <p font="headline">Submitting a form</p>
+    <vstack spacing={8} onsubmit={() => (saved = name)}>
+      <input
+        testid="name-field"
+        placeholder="Name"
+        bind:value={name}
+        bind:focused={naming}
+      />
+      {#if naming}
+        <p font="caption" color="secondary">Press Return to save the name.</p>
+      {/if}
+      <vstack submitscope>
+        <input
+          testid="search-field"
+          placeholder="Search"
+          bind:value={query}
+          onchange={() => (searches += 1)}
+        />
+      </vstack>
+    </vstack>
+    <p testid="submit-result" font="caption" color="secondary">
+      Saved: {saved}, searches: {searches}
+    </p>
+  </vstack>
+</div>
+```
+
+## Focus across fields
+
+| Attribute    | Type                       | Description                                                                                                                                                                 |
+| ------------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `focus`      | `string \| number \| null` | The `focusid` of the field inside this element that has keyboard focus, or `null` when none does. Set it to move focus to that field, or to `null` to dismiss the keyboard. |
+| `bind:focus` | `string \| number \| null` | Keeps your state in sync with `focus`, in both directions.                                                                                                                  |
+| `focusid`    | `string \| number`         | The value that the `focus` of the element around this one takes while this field, or an element with `focusable`, has keyboard focus.                                       |
+
+```svelte
+<script lang="ts">
+  let field: string | number | null = $state(null);
+  let email = $state("");
+  let password = $state("");
+  let filter = $state("");
+  let moves = $state(0);
+  let last = $state("none");
+</script>
+
+<div class="overflow-y-auto">
+  <vstack spacing={16} padding alignment="leading">
+    <p font="headline">Sign up</p>
+    <vstack spacing={8} bind:focus={field}>
+      <input
+        testid="email-field"
+        focusid="email"
+        placeholder="Email"
+        bind:value={email}
+        onchange={() => (field = "password")}
+      />
+      <input
+        type="password"
+        testid="password-field"
+        focusid="password"
+        placeholder="Password"
+        bind:value={password}
+      />
+    </vstack>
+    <hstack spacing={12}>
+      <button variant="bordered" onclick={() => (field = "email")}
+        >Edit email</button
+      >
+      <button variant="bordered" onclick={() => (field = null)}>Done</button>
+    </hstack>
+    <p testid="focus-result" font="caption" color="secondary">
+      Focused: {field ?? "none"}
+    </p>
+    <p font="headline">Following focus</p>
+    <div
+      focus={null}
+      onfocusin={(event) => {
+        moves += 1;
+        last = event.target.getAttribute("focusid") ?? "none";
+      }}
+      onfocusout={() => {
+        moves += 1;
+        last = "none";
+      }}
+    >
+      <input
+        testid="filter-field"
+        focusid={1}
+        placeholder="Filter"
+        bind:value={filter}
+      />
+    </div>
+    <p testid="follow-result" font="caption" color="secondary">
+      Focus changes: {moves}, last: {last}
+    </p>
+  </vstack>
+</div>
+```
+
+## Size and visibility
+
+| Attribute                 | Type                                                  | Description                                                                                                                                                                                                                                                                                                |
+| ------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onresize`                | `(event: CustomEvent<Size>) => void`                  | Runs with the element's `{ width, height }` in points when it first appears and whenever its size changes.                                                                                                                                                                                                 |
+| `onreservedregionschange` | `(event: CustomEvent<Array<ReservedRegion>>) => void` | Called with the reserved regions that overlap the element, such as an iPhone Duo's fold or the Dynamic Island, when the element first appears and whenever they change. Frames are in the element's coordinates, and inactive regions come with `active: false`. Before iOS 27.1 the list is always empty. |
+
+```svelte
+<script lang="ts">
+  import { SvelteSet } from "svelte/reactivity";
+  import type { ReservedRegion } from "@sveltenative/swiftui";
+  import { env } from "@sveltenative/swiftui/env";
+
+  const rows = Array.from({ length: 40 }, (_, index) => index + 1);
+  let width = $state(0);
+  let city = $state<string | number>("Paris");
+  let status = $state("");
+  const onScreen = new SvelteSet<Element>();
+  const visible = $derived(onScreen.size);
+  const rowObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) onScreen.add(entry.target);
+      else onScreen.delete(entry.target);
+    }
+  });
+  let regions = $state<Array<ReservedRegion>>();
+
+  function describe(found: ReadonlyArray<ReservedRegion>): string {
+    if (found.length === 0) return "none";
+    return found
+      .map(
+        (region) =>
+          `${region.kind}${region.active ? "" : " (inactive)"} at ${Math.round(region.x)}, ${Math.round(region.y)}, ${Math.round(region.width)}×${Math.round(region.height)}`,
+      )
+      .join("; ");
+  }
+
+  async function load(place: string | number, signal: AbortSignal) {
+    status = "Loading…";
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (!signal.aborted) status = `Loaded the weather for ${place}`;
+  }
+</script>
+
+<vstack
+  spacing={16}
+  padding
+  onresize={({ detail: size }) => (width = Math.round(size.width))}
+  onreservedregionschange={({ detail: found }) => (regions = found)}
+>
+  <p>This stack is {width} points wide.</p>
+  <select
+    value={city}
+    variant="segmented"
+    onchange={(event) => (city = event.currentTarget.value)}
+  >
+    <option value="Paris">Paris</option>
+    <option value="Tokyo">Tokyo</option>
+  </select>
+  <p
+    {@attach () => {
+      const controller = new AbortController();
+      void load(city, controller.signal);
+      return () => controller.abort();
+    }}
+  >
+    {status}
+  </p>
+  <div class="flex h-30 flex-col gap-2 overflow-y-auto">
+    {#each rows as row (row)}
+      <p
+        {@attach (row) => {
+          rowObserver.observe(row);
+          return () => rowObserver.unobserve(row);
+        }}
+      >
+        Row {row}
+      </p>
+    {/each}
+  </div>
+  <p testid="rows-on-screen" color="secondary">{visible} rows on screen</p>
+  <p testid="root-regions">
+    Screen, {Math.round(env.viewportWidth)}×{Math.round(env.viewportHeight)}: {describe(
+      env.reservedRegions,
+    )}
+  </p>
+  <p testid="stack-regions">
+    This stack: {regions == null ? "waiting" : describe(regions)}
+  </p>
+</vstack>
+```
+
+## Accessibility
+
+| Attribute             | Type                                              | Description                                                                                                                                                                                                                                                                                                       |
+| --------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aria-label`          | `string`                                          | The label that VoiceOver reads for the element, in place of its own label.                                                                                                                                                                                                                                        |
+| `aria-valuetext`      | `string`                                          | The value that VoiceOver reads for the element, such as a rating.                                                                                                                                                                                                                                                 |
+| `aria-valuenow`       | `number`                                          | The current value of a `role="slider"` element, which VoiceOver reads unless `aria-valuetext` is set.                                                                                                                                                                                                             |
+| `aria-valuemin`       | `number`                                          | The lowest value of a `role="slider"` element.                                                                                                                                                                                                                                                                    |
+| `aria-valuemax`       | `number`                                          | The highest value of a `role="slider"` element.                                                                                                                                                                                                                                                                   |
+| `aria-description`    | `string`                                          | A description that VoiceOver reads after the label, such as what happens when the user activates the element.                                                                                                                                                                                                     |
+| `a11yinputlabels`     | `Array<string>`                                   | The names that Voice Control accepts for the element, in addition to its label.                                                                                                                                                                                                                                   |
+| `role`                | `AriaRole`                                        | What the element is to VoiceOver: `button`, `link`, `img`, `heading`, `searchbox`, a toggle as `switch` or `checkbox`, or `slider`. A `slider` reads as one element whose value is its `aria-valuetext` or `aria-valuenow`, and VoiceOver's swipe up and down reach its `onkeydown` as `ArrowUp` and `ArrowDown`. |
+| `aria-level`          | `1 \| 2 \| 3 \| 4 \| 5 \| 6`                      | The level of a `role="heading"` element, from `1` to `6`. Without it, the heading has no level.                                                                                                                                                                                                                   |
+| `aria-selected`       | `AriaBoolean`                                     | Whether the element is selected, such as the current choice in a group of buttons.                                                                                                                                                                                                                                |
+| `aria-pressed`        | `AriaBoolean \| "mixed"`                          | Makes the element a toggle button, which VoiceOver reads as selected while it's pressed.                                                                                                                                                                                                                          |
+| `aria-checked`        | `AriaBoolean \| "mixed"`                          | Whether a `checkbox` or `switch` is checked, which VoiceOver reads as selected.                                                                                                                                                                                                                                   |
+| `aria-modal`          | `AriaBoolean`                                     | Marks the element as modal, so VoiceOver ignores the elements beside it.                                                                                                                                                                                                                                          |
+| `a11ytraits`          | `NativeTrait \| Array<NativeTrait>`               | Adds accessibility traits that no ARIA role or state covers, such as `startsMediaSession` or `keyboardKey`.                                                                                                                                                                                                       |
+| `a11yremovetraits`    | `AccessibilityTrait \| Array<AccessibilityTrait>` | Removes accessibility traits from the element: `button`, `header`, `link`, `image`, `selected`, `modal`, `toggle`, `searchField`, or a name that `a11ytraits` takes.                                                                                                                                              |
+| `a11ychildren`        | `"combine" \| "contain" \| "ignore"`              | How the children are grouped for VoiceOver: `combine` merges them into one element, `contain` groups them under the element, and `ignore` hides them behind the element's own label.                                                                                                                              |
+| `aria-hidden`         | `AriaBoolean`                                     | Hides the element from assistive technologies when `true`.                                                                                                                                                                                                                                                        |
+| `a11yactions`         | `Array<string>`                                   | The names of custom actions that VoiceOver lists in its Actions rotor. Each one calls `ona11yaction` with its name.                                                                                                                                                                                               |
+| `ona11yaction`        | `(event: CustomEvent<string>) => void`            | Runs when the user picks one of the `a11yactions` from the VoiceOver rotor, with that action's name.                                                                                                                                                                                                              |
+| `ona11yactivate`      | `(event: CustomEvent<null>) => void`              | Runs when VoiceOver activates the element by default, such as with a double tap.                                                                                                                                                                                                                                  |
+| `ona11yescape`        | `(event: CustomEvent<null>) => void`              | Runs when the VoiceOver escape gesture is used on the element.                                                                                                                                                                                                                                                    |
+| `ona11ymagictap`      | `(event: CustomEvent<null>) => void`              | Runs when the VoiceOver magic tap gesture is used on the element.                                                                                                                                                                                                                                                 |
+| `a11yfocused`         | `boolean`                                         | Whether VoiceOver focus is on the element. Set it to `true` to move VoiceOver focus to the element, for example to the first result after a search.                                                                                                                                                               |
+| `bind:a11yfocused`    | `boolean`                                         | Keeps your state in sync with `a11yfocused`, in both directions.                                                                                                                                                                                                                                                  |
+| `ona11yfocusedchange` | `(event: CustomEvent<boolean>) => void`           | Runs when VoiceOver focus moves onto the element or off it, with whether the element has VoiceOver focus now.                                                                                                                                                                                                     |
+| `a11yrotors`          | `string \| Array<string>`                         | The names of the custom VoiceOver rotors on this element. Each rotor lists the elements inside it whose `a11yrotor` has the same name.                                                                                                                                                                            |
+| `a11yrotor`           | `string \| Array<string>`                         | The custom rotor, or rotors, that this element appears in. The rotor is declared with `a11yrotors` on a containing element.                                                                                                                                                                                       |
+| `a11ylinkedgroup`     | `string`                                          | Links this element with the other elements that have the same value, so VoiceOver users can move between them even when they sit apart on screen.                                                                                                                                                                 |
+| `testid`              | `string`                                          | The accessibility identifier for UI tests. On a container, it applies to the children too, unless `a11ychildren` is `contain`.                                                                                                                                                                                    |
+
+```svelte
+<script lang="ts">
+  let rating = $state(3);
+  let favorite = $state(false);
+  let playing = $state(false);
+  let shared = $state(false);
+  let isTitleFocused = $state(true);
+  let isSummaryFocused = $state(false);
+  let remember = $state(false);
+  let size = $state("M");
+  let showsCard = $state(false);
+
+  function adjust(event: KeyboardEvent): void {
+    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key] ?? 0;
+    rating = Math.min(5, Math.max(1, rating + step));
+  }
+</script>
+
+<vstack
+  alignment="leading"
+  spacing={16}
+  padding
+  ona11ymagictap={() => (playing = !playing)}
+  ona11yescape={() => (favorite = false)}
+>
+  <vstack bind:a11yfocused={isTitleFocused}>
+    <p font="title2" weight="bold" role="heading" aria-level={1}>
+      Accessibility
+    </p>
+  </vstack>
+  <hstack
+    testid="rating"
+    font="title"
+    role="slider"
+    aria-label="Rating"
+    aria-valuenow={rating}
+    aria-valuemin={1}
+    aria-valuemax={5}
+    aria-valuetext="{rating} of 5 stars"
+    onkeydown={adjust}
+  >
+    {#each [1, 2, 3, 4, 5] as star (star)}
+      <button variant="plain" onclick={() => (rating = star)}>
+        <sn-icon
+          name={star <= rating ? "sf:star.fill" : "sf:star"}
+          color="yellow"
+        />
+      </button>
+    {/each}
+  </hstack>
+  <hstack
+    testid="favorite"
+    a11ychildren="combine"
+    aria-description="Adds the article to your favorites"
+    a11yinputlabels={["Favorite", "Heart"]}
+    role="button"
+    aria-pressed={favorite}
+    a11yremovetraits="image"
+    a11yactions={["Share"]}
+    ona11yaction={() => (shared = true)}
+    ona11yactivate={() => (favorite = !favorite)}
+    onclick={() => (favorite = !favorite)}
+  >
+    <sn-icon name={favorite ? "sf:heart.fill" : "sf:heart"} color="pink" />
+    <p>Favorite</p>
+  </hstack>
+  <hstack
+    testid="remember"
+    role="checkbox"
+    aria-checked={remember}
+    a11ychildren="combine"
+    onclick={() => (remember = !remember)}
+  >
+    <sn-icon name={remember ? "sf:checkmark.square.fill" : "sf:square"} />
+    <p>Remember me</p>
+  </hstack>
+  <hstack spacing={8}>
+    {#each ["S", "M", "L"] as choice (choice)}
+      <button
+        variant="bordered"
+        aria-selected={choice === size}
+        onclick={() => (size = choice)}
+      >
+        {choice}
+      </button>
+    {/each}
+  </hstack>
+  <button variant="bordered" onclick={() => (showsCard = true)}>
+    Show a modal card
+  </button>
+  {#if showsCard}
+    <vstack
+      testid="modal-card"
+      aria-modal="true"
+      padding
+      background="secondarySystemBackground"
+    >
+      <p>VoiceOver stays inside this card until you close it.</p>
+      <button onclick={() => (showsCard = false)}>Close</button>
+    </vstack>
+  {/if}
+  <p style="reading-order: -1">VoiceOver reads this line first.</p>
+  <sn-icon name="sf:sparkles" aria-hidden="true" />
+  <button variant="bordered" onclick={() => (isSummaryFocused = true)}>
+    Read the summary
+  </button>
+  <p
+    testid="summary"
+    a11yfocused={isSummaryFocused}
+    ona11yfocusedchange={({ detail: focused }) => (isSummaryFocused = focused)}
+  >
+    3 items, $12.50 in total
+  </p>
+  <button
+    variant="bordered"
+    a11ytraits="startsMediaSession"
+    onclick={() => (playing = !playing)}
+  >
+    {playing ? "Pause" : "Play"}
+  </button>
+  <p color="secondary">
+    {playing ? "Playing" : "Paused"}{shared ? ", shared" : ""}
+  </p>
+  <vstack spacing={4} a11yrotors={["Warnings"]}>
+    <p a11yrotor="Warnings" color="orange">Battery is low</p>
+    <p>Backup finished</p>
+    <p a11yrotor="Warnings" aria-label="Storage almost full" color="orange">
+      Storage: 95%
+    </p>
+  </vstack>
+  <hstack spacing={24}>
+    <p a11ylinkedgroup="total" weight="semibold">Total</p>
+    <div class="flex-1"></div>
+    <p a11ylinkedgroup="total">$12.50</p>
+  </hstack>
+</vstack>
+```
+
+## List rows
+
+| Attribute           | Type               | Description                                                                                                                  |
+| ------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `tag`               | `string \| number` | Identifies a list row for selection, as a string or a number. `onselectionchange` receives this tag.                         |
+| `rowinsets`         | `Insets`           | The insets of a list row: a number, or `{ top, leading, bottom, trailing }`, with `horizontal` and `vertical` as shorthands. |
+| `rowseparator`      | `BarVisibility`    | Shows or hides the separator below a list row: `visible`, `hidden`, or `automatic`, or a boolean.                            |
+| `rowseparatortint`  | `Color`            | The color of a list row's separator.                                                                                         |
+| `rowbackground`     | `ShapeStyle`       | The background style of a list row.                                                                                          |
+| `deletedisabled`    | `boolean`          | Keeps the user from deleting the row with a swipe or in edit mode.                                                           |
+| `movedisabled`      | `boolean`          | Keeps the user from moving the row in edit mode.                                                                             |
+| `selectiondisabled` | `boolean`          | Keeps the user from selecting the row in a list that has a `selection`. The row still shows and takes taps.                  |
+
+```svelte
+<script lang="ts">
+  import { move } from "@sveltenative/swiftui";
+
+  let rows = $state(["Pinned", "Second", "Third", "Fourth"]);
+  let selected = $state<string | number | null>(null);
+</script>
+
+<sn-list
+  selection={selected}
+  onselectionchange={({ detail: tag }) => (selected = tag)}
+  ondelete={({ detail: indices }) =>
+    (rows = rows.filter((_, index) => !indices.includes(index)))}
+  onmove={({ detail: { from, to } }) => move(rows, from, to)}
+>
+  {#each rows as row (row)}
+    <p
+      tag={row}
+      deletedisabled={row === "Pinned"}
+      selectiondisabled={row === "Pinned"}
+      movedisabled={row === "Pinned"}
+      rowbackground={row === "Pinned" ? "#FFCC0033" : undefined}
+      rowseparatortint="orange"
+    >
+      {row}
+    </p>
+  {/each}
+  <p
+    testid="selected"
+    color="secondary"
+    rowinsets={{ vertical: 16, horizontal: 32 }}
+    rowseparator="hidden"
+    deletedisabled
+    movedisabled
+  >
+    Selected: {selected ?? "nothing"}
+  </p>
+</sn-list>
+```
+
+## Environment and feedback
+
+| Attribute                 | Type                                                                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lang`                    | `string`                                                               | The locale of the element and everything inside it, such as `ar` or `en-US`. SwiftUI uses it to format dates and numbers, and text inside the element is shaped for that language, so that Turkish `f` and dotted `i` stay apart. Without `lang`, text is shaped for the app's preferred localization, as SwiftUI shapes a string literal. An empty `lang=""` shapes text without a language, as SwiftUI shapes `Text(verbatim:)` and text from a `String` variable, so the font can join `f` and `i` into a ligature. |
+| `dir`                     | `"ltr" \| "rtl"`                                                       | The layout direction of the element and everything inside it: `ltr` or `rtl`.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `dynamictypesize`         | `DynamicTypeSize \| { min?: DynamicTypeSize; max?: DynamicTypeSize; }` | Pins the Dynamic Type size, such as `xLarge`, or keeps it within `{ min, max }`. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `colorscheme`             | `"light" \| "dark"`                                                    | Forces `light` or `dark` mode on the element and everything inside it.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `preferredcolorscheme`    | `"light" \| "dark"`                                                    | Asks the window, sheet, or popover that contains the element to use `light` or `dark` mode.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `redacted`                | `boolean \| RedactionReason \| Array<RedactionReason>`                 | Draws the text and images inside the element as gray placeholder shapes, like SwiftUI's `redacted(reason:)`, for a loading skeleton. A bare attribute or `placeholder` hides everything except elements with `unredacted` or `privacysensitive`. `privacy` hides only `privacysensitive` elements. Pass a list to combine reasons, or `false` to turn it off.                                                                                                                                                          |
+| `unredacted`              | `boolean`                                                              | Shows the element normally inside a `redacted` element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `privacysensitive`        | `boolean`                                                              | Marks the element as private, like SwiftUI's `privacySensitive`. Only `redacted="privacy"` hides it, and a `placeholder` redaction leaves it visible.                                                                                                                                                                                                                                                                                                                                                                  |
+| `labelshidden`            | `boolean`                                                              | Hides the built-in labels of the toggles, pickers, sliders, steppers, and date pickers inside the element, like SwiftUI's `labelsHidden`, so you can put your own label next to the control. VoiceOver still reads the hidden label. Set it to `false` on an element inside to show the labels there again.                                                                                                                                                                                                            |
+| `disabled`                | `boolean`                                                              | Disables every control inside the element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `sensoryfeedback`         | `SensoryFeedback`                                                      | The haptic feedback to play each time `feedbacktrigger` changes: a name such as `success` or `impact`, or an object describing an impact. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                              |
+| `feedbacktrigger`         | `unknown`                                                              | The value to watch for `sensoryfeedback`. Feedback plays each time it changes. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `scrolldismisseskeyboard` | `"automatic" \| "immediately" \| "interactively" \| "never"`           | Whether scrolling hides the keyboard: `automatic`, `immediately`, `interactively`, or `never`. _iOS-specific._                                                                                                                                                                                                                                                                                                                                                                                                         |
+
+```svelte
+<script lang="ts">
+  let taps = $state(0);
+  let locked = $state(true);
+  let darkSheet = $state(false);
+  let note = $state("");
+  let loading = $state(true);
+  let hidden = $state(true);
+  let wifi = $state(true);
+  let guests = $state(2);
+</script>
+
+<div class="overflow-y-auto" scrolldismisseskeyboard="interactively">
+  <vstack spacing={16} padding>
+    <label>
+      <p>Japanese dates</p>
+      <input type="date" value="2026-03-14" lang="ja-JP" />
+    </label>
+    <hstack dir="rtl" spacing={8}>
+      <p>1</p>
+      <p>2</p>
+      <p>3</p>
+    </hstack>
+    <p dynamictypesize="xxxLarge">Extra large text</p>
+    <p dynamictypesize={{ max: "large" }}>Never larger than Large</p>
+    <vstack
+      colorscheme="dark"
+      padding
+      background="systemBackground"
+      radius={12}
+    >
+      <p>Always dark</p>
+    </vstack>
+    <label
+      ><input
+        type="checkbox"
+        checked={locked}
+        onchange={(event) => (locked = event.currentTarget.checked)}
+      />Lock</label
+    >
+    <vstack disabled={locked}>
+      <button
+        variant="bordered"
+        sensoryfeedback="success"
+        feedbacktrigger={taps}
+        onclick={() => taps++}
+      >
+        Tap for a haptic ({taps})
+      </button>
+    </vstack>
+    <input
+      placeholder="Scroll to hide the keyboard"
+      value={note}
+      oninput={(event) => (note = event.currentTarget.value)}
+    />
+    <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
+    <vstack spacing={10} labelshidden>
+      <hstack>
+        <p>Wi-Fi</p>
+        <div class="flex-1"></div>
+        <label
+          ><input
+            type="checkbox"
+            checked={wifi}
+            onchange={(event) => (wifi = event.currentTarget.checked)}
+          />Wi-Fi</label
+        >
+      </hstack>
+      <hstack>
+        <p>Guests</p>
+        <div class="flex-1"></div>
+        <p color="secondary" monospaceddigit>{guests}</p>
+        <input
+          type="number"
+          value={guests}
+          min={1}
+          max={10}
+          onchange={(event) =>
+            (guests = event.currentTarget.valueAsNumber || 1)}
+        />
+      </hstack>
+    </vstack>
+    <label
+      ><input
+        type="checkbox"
+        checked={loading}
+        onchange={(event) => (loading = event.currentTarget.checked)}
+      />Show placeholders</label
+    >
+    <vstack
+      alignment="leading"
+      spacing={6}
+      redacted={loading ? "placeholder" : false}
+      testid="order"
+    >
+      <p font="headline">Order #1042</p>
+      <p color="secondary">Three items, arriving Tuesday</p>
+      <p unredacted font="caption" color="secondary">Updated just now</p>
+    </vstack>
+    <label
+      ><input
+        type="checkbox"
+        checked={hidden}
+        onchange={(event) => (hidden = event.currentTarget.checked)}
+      />Hide private details</label
+    >
+    <vstack spacing={6} redacted={hidden ? "privacy" : false}>
+      <label>
+        Name on card
+        <output><p>Alex Morgan</p></output>
+      </label>
+      <label>
+        Card number
+        <output><p privacysensitive>•••• 4242</p></output>
+      </label>
+    </vstack>
+  </vstack>
+</div>
+<dialog bind:open={darkSheet} detents={["medium"]}>
+  <p preferredcolorscheme="dark">This sheet asks for dark mode.</p>
+</dialog>
+```
+
+## Liquid Glass
+
+| Attribute                   | Type                                                                                                                                                         | Description                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glasseffect`               | `boolean \| "regular" \| "clear" \| "identity" \| { variant?: "regular" \| "clear" \| "identity"; tint?: Color; interactive?: boolean; shape?: ClipShape; }` | Draws Liquid Glass behind the element on iOS 26 and later, in a capsule unless a `shape` is set. Earlier versions draw the element without glass. _iOS-specific._                                                                                                             |
+| `glassid`                   | `string \| number`                                                                                                                                           | Identifies a glass shape inside an `ios:glass-effect`, so one shape can morph into another as elements appear and disappear. _iOS-specific._                                                                                                                                  |
+| `glassunion`                | `string \| number`                                                                                                                                           | Groups elements inside an `ios:glass-effect` so that they share one glass shape. _iOS-specific._                                                                                                                                                                              |
+| `backgroundextensioneffect` | `boolean`                                                                                                                                                    | Extends the element into the safe area around it on iOS 26 and later, with a mirrored, blurred copy of the element, like SwiftUI's `backgroundExtensionEffect`. Use it on a hero image under a sidebar or a navigation bar. Earlier iOS versions draw the element without it. |
+
+```svelte
+<script lang="ts">
+  let expanded = $state(false);
+</script>
+
+<vstack spacing={24} maxheight="infinity" framealignment="top">
+  <img
+    src="asset:Logo"
+    fit="fill"
+    maxwidth="infinity"
+    height={160}
+    clipped
+    backgroundextensioneffect
+    alt="Svelte Native logo"
+  />
+  <vstack
+    padding={32}
+    background={{
+      linear: ["teal", "indigo"],
+      start: "topLeading",
+      end: "bottomTrailing",
+    }}
+    radius={24}
+  >
+    <ios:glass-effect spacing={20}>
+      <hstack spacing={20}>
+        <button onclick={() => (expanded = !expanded)}>
+          <sn-icon
+            name="sf:paintbrush.fill"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect={{ interactive: true }}
+            glassid="brush"
+          />
+        </button>
+        {#if expanded}
+          <sn-icon
+            name="sf:eraser.fill"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect
+            glassid="eraser"
+          />
+          <sn-icon
+            name="sf:scissors"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect="clear"
+            glassunion="tools"
+          />
+          <sn-icon
+            name="sf:ruler"
+            font="title"
+            width={56}
+            height={56}
+            glasseffect="clear"
+            glassunion="tools"
+          />
+        {/if}
+      </hstack>
+    </ios:glass-effect>
+  </vstack>
+</vstack>
+```
+
+## Phases and keyframes
+
+| Attribute   | Type                                                                                                    | Description                                                                                                                                                                                                                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phases`    | `Array<PhaseStep> \| { steps: Array<PhaseStep>; trigger?: string \| number \| boolean; }`               | Animates the element through a list of steps, like SwiftUI's `phaseAnimator`. An array loops while the element is on screen. `{ steps, trigger }` runs through the steps once each time `trigger` changes, and then rests on the first step. Swift runs the animation, so no JavaScript runs on each frame.     |
+| `keyframes` | `{ [Effect in keyof SequenceEffects]?: Array<Keyframe>; } & { trigger?: string \| number \| boolean; }` | Animates each effect along its own track of keyframes, like SwiftUI's `keyframeAnimator`. Each effect, such as `scale` or `x`, takes an array of keyframes. The tracks play once each time `trigger` changes, or loop when there's no `trigger`. Swift runs the animation, so no JavaScript runs on each frame. |
+
+```svelte
+<script lang="ts">
+  let bounces = $state(0);
+  let shakes = $state(0);
+</script>
+
+<vstack spacing={32} padding>
+  <button
+    testid="bounce-button"
+    variant="prominent"
+    onclick={() => bounces++}
+    phases={{
+      steps: [
+        {},
+        { scale: 1.4, animation: { type: "easeOut", duration: 400 } },
+        { scale: 1, animation: { type: "bouncy", duration: 500 } },
+      ],
+      trigger: bounces,
+    }}>Bounce</button
+  >
+  <vstack spacing={12}>
+    <p
+      testid="shake-label"
+      keyframes={{
+        x: [
+          { value: -40, duration: 150, curve: "linear" },
+          { value: 40, duration: 300, curve: "linear" },
+          { value: -20, duration: 200, curve: "linear" },
+          { value: 0, duration: 150 },
+        ],
+        trigger: shakes,
+      }}
+    >
+      Shaken {shakes} times
+    </p>
+    <button testid="shake-button" variant="bordered" onclick={() => shakes++}
+      >Shake</button
+    >
+  </vstack>
+  <hstack spacing={8}>
+    <sn-icon
+      name="sf:heart.fill"
+      color="pink"
+      font="title"
+      label="Heart"
+      phases={[
+        { opacity: 0.3, scale: 0.9 },
+        { opacity: 1, scale: 1.1, animation: { duration: 700 } },
+      ]}
+    />
+    <p color="secondary">Pulses on its own</p>
+  </hstack>
+</vstack>
+```
+
+## Metal shaders
+
+| Attribute | Type                                                                                                                                                      | Description                                                                                                                                                                                                                                                                               |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shader`  | `{ function: string; type?: "color" \| "distortion" \| "layer"; arguments?: Array<ShaderArgument>; maxSampleOffset?: number \| Size; library?: string; }` | Runs a Metal shader on the element, like SwiftUI's `colorEffect`, `distortionEffect`, and `layerEffect`. `function` names a `[[ stitchable ]]` function in the app's Metal library. The JavaScript side only names the function and passes its arguments, and the shader runs on the GPU. |
+
+```svelte
+<div class="overflow-y-auto">
+  <vstack spacing={24} padding>
+    <vstack spacing={8}>
+      <img
+        testid="duotone-logo"
+        src="asset:Logo"
+        fit="fit"
+        height={120}
+        shader={{
+          function: "duotone",
+          arguments: [{ color: "#1a0a3d" }, { color: "#00ff00" }],
+        }}
+        alt="Svelte Native logo in duotone"
+      />
+      <p font="caption" color="secondary">Color shader: duotone</p>
+    </vstack>
+    <vstack spacing={8}>
+      <p
+        font="largeTitle"
+        weight="bold"
+        padding={{ vertical: 12 }}
+        shader={{
+          function: "wave",
+          type: "distortion",
+          arguments: ["time", 6],
+          maxSampleOffset: { width: 0, height: 6 },
+        }}
+      >
+        Waving text
+      </p>
+      <p font="caption" color="secondary">
+        Distortion shader: a wave that moves over time
+      </p>
+    </vstack>
+    <vstack spacing={8}>
+      <img
+        src="asset:Logo"
+        fit="fit"
+        height={120}
+        shader={{ function: "pixelate", type: "layer", arguments: [8] }}
+        alt="Svelte Native logo, pixelated"
+      />
+      <p font="caption" color="secondary">Layer shader: pixelate</p>
+    </vstack>
+  </vstack>
+</div>
+```
+
+## Popover tips
+
+| Attribute     | Type                                   | Description                                                                              |
+| ------------- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `popovertip`  | `Tip \| null`                          | A TipKit tip shown in a popover that points at the element, like SwiftUI's `popoverTip`. |
+| `ontipaction` | `(event: CustomEvent<string>) => void` | Runs when the user taps one of the tip's `actions`, with that action's `id`.             |
+
+```svelte
+<script lang="ts">
+  let action = $state("none");
+</script>
+
+<vstack spacing={16} padding>
+  <button
+    variant="bordered"
+    popovertip={{
+      id: "catalog-share",
+      title: "Share a page",
+      message: "Send this page to a friend.",
+      icon: "sf:square.and.arrow.up",
+      actions: [{ id: "later", title: "Maybe later" }],
+    }}
+    ontipaction={({ detail: id }) => (action = id)}
+  >
+    <sn-label title="Share" icon="sf:square.and.arrow.up"></sn-label>
+  </button>
+  <p testid="popover-tip-action" font="footnote" color="secondary">
+    Action: {action}
+  </p>
+</vstack>
+```
+
+## Toolbar roles and customization
+
+| Attribute     | Type                                                        | Description                                                                                                                                                                                   |
+| ------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toolbarrole` | `"automatic" \| "navigationStack" \| "browser" \| "editor"` | The role of the toolbar in the screen that contains this element: `automatic`, `navigationStack`, `browser`, or `editor`. On iPad, `browser` and `editor` move the title to the leading edge. |
+| `id`          | `string \| number`                                          | Identifies the element as an item of an `sn-toolbar` with a `customizationid`, so the user's customization stays with it.                                                                     |
+
+```svelte
+<script lang="ts">
+  let count = $state(0);
+  let style = $state("Plain");
+</script>
+
+<vstack toolbarrole="editor" spacing={8}>
+  <p font="largeTitle" weight="bold">{count}</p>
+  <p testid="text-style">Style: {style}</p>
+  <sn-toolbar visibilitypriority="high">
+    <button onclick={() => count++}>
+      <sn-icon name="sf:plus" label="Add one"></sn-icon>
+    </button>
+  </sn-toolbar>
+  <sn-toolbar placement="secondaryAction" customizationid="catalog-formatting">
+    <button id="bold" onclick={() => (style = "Bold")}>
+      <sn-label title="Bold" icon="sf:bold"></sn-label>
+    </button>
+    <button id="italic" onclick={() => (style = "Italic")}>
+      <sn-label title="Italic" icon="sf:italic"></sn-label>
+    </button>
+    <button id="underline" onclick={() => (style = "Underline")}>
+      <sn-label title="Underline" icon="sf:underline"></sn-label>
+    </button>
+  </sn-toolbar>
+</vstack>
+```
+
+## Search suggestions
+
+| Attribute    | Type     | Description                                                                                    |
+| ------------ | -------- | ---------------------------------------------------------------------------------------------- |
+| `completion` | `string` | The text that fills the search field when the user taps this suggestion inside an `sn-search`. |
+
+```svelte
+<script lang="ts">
+  const cities = ["Amsterdam", "Berlin", "Chicago", "Lisbon", "Tokyo"];
+  let query = $state("");
+  const suggestions = $derived(
+    query === ""
+      ? []
+      : cities.filter((city) =>
+          city.toLowerCase().startsWith(query.toLowerCase()),
+        ),
+  );
+</script>
+
+<sn-list>
+  <p color="secondary">Type a letter to see suggestions.</p>
+</sn-list>
+<sn-search
+  value={query}
+  oninput={({ detail: value }) => (query = value)}
+  prompt="Cities"
+>
+  {#each suggestions as city (city)}
+    <sn-label title={city} icon="sf:building.2" completion={city} />
+  {/each}
+</sn-search>
+```
+
+## CSS
+
+| Attribute | Type     | Description                                                                                                                                                                                                                                                                                                                                                          |
+| --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `style`   | `string` | CSS declarations, such as `padding: 8px; background-color: #eee`, that set this element's attributes. A fixed string compiles at build time, and a value that changes, such as `style="width: {w}px"` or a `style:` directive, maps at run time. Explicit attributes on the element take precedence, and declarations without a native equivalent produce a warning. |
+
+```svelte
+<script lang="ts">
+  let width = $state(120);
+</script>
+
+<vstack class="card">
+  <p class="title">Styled by a style block</p>
+  <p>A descendant selector colors this text</p>
+  <button class="action" onclick={() => {}}>Hover or press</button>
+</vstack>
+<p style="padding: 8px; background-color: lavender; border-radius: 8px">
+  Styled by a style attribute
+</p>
+<input
+  type="range"
+  min={60}
+  max={240}
+  value={width}
+  oninput={(event) => (width = event.currentTarget.valueAsNumber)}
+/>
+<p>Bar width</p>
+<vstack
+  aria-hidden="true"
+  style="height: 8px; background-color: #0284c7; border-radius: 4px"
+  style:width="{width}px"
+></vstack>
+<p class="caption">The bar's width changes with the slider</p>
+
+<style>
+  .card {
+    padding: 12px 16px;
+    background: #f4f4f5;
+    border-radius: 12px;
+  }
+
+  .card p {
+    color: #3f3f46;
+  }
+
+  .title {
+    font-weight: bold;
+  }
+
+  .card > .action:active {
+    opacity: 0.6;
+  }
+
+  .caption {
+    font-size: 12px;
+    color: gray;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .card {
+      background: #27272a;
+    }
+
+    .card p {
+      color: #e4e4e7;
+    }
+  }
+</style>
+```
+
+## Tailwind CSS
+
+| Attribute   | Type                            | Description                                                                                                                                                                                                                                                                                                                                                              |
+| ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `class`     | `string`                        | Tailwind CSS utility classes, such as `p-4 bg-white dark:bg-neutral-800`, that set this element's attributes. They're resolved at build time, and explicit attributes on the element take precedence. Utilities without a native equivalent produce a build warning.                                                                                                     |
+| `margin`    | `Margin`                        | The space outside the element, in points. A number sets every edge, and an object such as `{ horizontal: 16, top: 4 }` sets each edge separately. An edge can also be `"auto"`, which shares the free space and centers the element along that axis, so `margin="auto"` centers it on both axes. Margin sits outside the background, border, and shadow, unlike padding. |
+| `boxsizing` | `"content-box" \| "border-box"` | How a width or height is measured. `border-box` counts the padding and border inside the size, as CSS does, and `content-box` adds them outside it. The sizing classes set `border-box`, and the default is `content-box`.                                                                                                                                               |
+
+```svelte
+<hstack class="items-center gap-2">
+  <button
+    class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
+    onclick={() => {}}
+  >
+    <sn-icon
+      name="sf:plus.diamond"
+      size={20}
+      weight="semibold"
+      label="Suggest a word"
+    />
+  </button>
+  <button
+    class="cursor-pointer p-2 text-neutral-800 opacity-80 transition-opacity hover:opacity-100 active:opacity-100 dark:text-neutral-50"
+    onclick={() => {}}
+  >
+    <sn-icon
+      name="sf:envelope"
+      size={20}
+      weight="semibold"
+      label="Contact us"
+    />
+  </button>
+</hstack>
+<div
+  class="@container mt-2 flex flex-col gap-2 rounded-lg border-t border-neutral-300 pt-2 dark:border-neutral-700"
+>
+  <p boxsizing="border-box" width={160} border={{ width: 2, color: "orange" }}>
+    Sized with its border inside
+  </p>
+  <p
+    margin={{ horizontal: "auto" }}
+    balanced
+    class="text-sm text-neutral-600 dark:text-neutral-300"
+  >
+    Centered with margin, and balanced across its lines
+  </p>
+  <p class="self-end text-sm text-neutral-600 dark:text-neutral-300">
+    Aligned to the end of the stack
+  </p>
+  <p class="text-sm text-neutral-600 dark:text-neutral-300">
+    Borders take space, like padding
+  </p>
+</div>
+<hstack class="mt-2 items-start gap-3">
+  <vstack class="items-center gap-1">
+    <vstack
+      class="h-12 w-12 rounded-lg bg-red-500"
+      testid="original-tile"
+      aria-label="Red tile"
+    />
+    <p class="text-xs">Original</p>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack
+      class="h-12 w-12 rounded-lg bg-red-500 grayscale"
+      testid="grayscale-tile"
+      aria-label="Red tile in grayscale"
+    />
+    <p class="text-xs">grayscale</p>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 saturate-50" />
+    <p class="text-xs">saturate-50</p>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 hue-rotate-90" />
+    <p class="text-xs">hue-rotate-90</p>
+  </vstack>
+  <vstack class="items-center gap-1">
+    <vstack class="h-12 w-12 rounded-lg bg-red-500 invert" />
+    <p class="text-xs">invert</p>
+  </vstack>
+</hstack>
+<div class="relative mt-2">
+  <hstack class="gap-4">
+    <circleshape fill="orange" width={64} height={64} />
+    <circleshape fill="teal" width={64} height={64} />
+    <circleshape fill="purple" width={64} height={64} />
+  </hstack>
+  <p
+    class="absolute inset-x-0 top-4 mx-auto w-fit rounded-xl bg-white/30 px-4 py-2 backdrop-blur-md"
+    testid="frosted-glass"
+  >
+    Frosted with backdrop-blur-md
+  </p>
+</div>
+<p class="mt-2 text-xs font-semibold tracking-wide text-neutral-500 uppercase">
+  Uppercase with Tailwind
+</p>
+```
+
+## Tailwind native utilities
+
+```svelte
+<script lang="ts">
+  import { theme } from "../../theme.ts";
+</script>
+
+<vstack
+  class="gap-3 rounded-xl corner-squircle bg-neutral-100 p-4 dark:bg-neutral-900"
+>
+  <p class="text-neutral-800 dark:text-neutral-50">Native variants</p>
+  <p class="ios:text-blue-600 android:text-green-600 web:text-red-600">
+    Blue on iOS, green on Android
+  </p>
+  <p
+    class="contrast-more:font-bold portrait:text-neutral-700 landscape:text-neutral-500 dark:portrait:text-neutral-300 dark:landscape:text-neutral-400"
+  >
+    Bold with Increase Contrast
+  </p>
+  <p class="label-color">Label color from platformColor</p>
+  <hstack class="items-center gap-2">
+    <button
+      class="cursor-pointer rounded-full bg-brand-500 p-2 text-white elevation-md ripple-brand-500"
+      onclick={() => {}}
+    >
+      <sn-icon name="sf:star.fill" size={16} label="favorite" />
+    </button>
+    <p color={theme.colorBrand600}>Brand color from the theme</p>
+  </hstack>
+  <vstack class="hairline rounded-lg p-3">
+    <p class="text-sm text-neutral-600 dark:text-neutral-300">
+      Hairline border
+    </p>
+  </vstack>
+</vstack>
+```

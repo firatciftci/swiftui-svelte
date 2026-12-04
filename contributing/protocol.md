@@ -848,7 +848,7 @@ In development builds, every element also has a `data-loc` attribute that holds 
 
 ### 9.1 Where the vocabulary is defined
 
-The element names, attribute names, and value types are defined in `src/elements.ts`. `docs/reference.md` is generated from that file, so this section does not list them. This section defines the contract that every host must meet, whichever element or attribute it renders.
+The element names, attribute names, and value types are defined in `src/elements.ts`. The reference pages in `documentation/docs/98-reference` are generated from that file, so this section does not list them. This section defines the contract that every host must meet, whichever element or attribute it renders.
 
 ### 9.2 Required and optional support
 

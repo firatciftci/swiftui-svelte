@@ -1,5 +1,3 @@
-# Svelte packages
-
 This page lists every package on svelte.dev's [packages page](https://svelte.dev/packages) and whether it runs in a Svelte Native app. A script in the Svelte Native repository writes it: the script downloads the latest version of each package, compiles its components the way an app build does, and renders the packages that have a test. Svelte Native compiles every component in Svelte 5 runes mode, including the components in your dependencies, so a package written in Svelte 4 syntax doesn't run. CI runs it every week and opens an issue when a row changes. To use a package that isn't listed, import it in a small screen and build the app. Svelte reports what the custom renderer can't compile.
 
 The **Status** column has one of these values:

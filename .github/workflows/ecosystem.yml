@@ -51,7 +51,7 @@ jobs:
           OUTCOME: ${{ steps.check.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ "$OUTCOME" = success ] && git diff --quiet docs/ecosystem.md; then
+          if [ "$OUTCOME" = success ] && git diff --quiet documentation/docs/98-reference/60-ecosystem.md; then
             echo "Every row is unchanged."
             exit 0
           fi
@@ -66,7 +66,7 @@ jobs:
               echo
             fi
             echo '```diff'
-            git diff docs/ecosystem.md
+            git diff documentation/docs/98-reference/60-ecosystem.md
             echo '```'
           } > "$body"
           gh label create ecosystem --color 0e8a16 --description "Changes found by the weekly ecosystem check" --force
