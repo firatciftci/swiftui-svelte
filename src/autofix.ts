@@ -143,6 +143,7 @@ async function loadProject(
   let config: SvelteConfig = {
     preprocess: [svelteNativePreprocess()],
     compilerOptions: {
+      runes: true,
       experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
     },
   };

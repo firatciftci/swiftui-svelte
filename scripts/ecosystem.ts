@@ -106,6 +106,7 @@ async function canCompile(file: string): Promise<boolean> {
     compile(code, {
       filename: file,
       generate: "client",
+      runes: true,
       experimental: {
         async: true,
         customRenderer: "@sveltenative/swiftui/renderer",

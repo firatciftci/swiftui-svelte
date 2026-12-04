@@ -52,6 +52,7 @@ import {
   routesWatchPaths,
   syncRoutes,
 } from "./routes.ts";
+import { requireRunes } from "./runes-mode.ts";
 import { formatSnapshot } from "./snapshot.ts";
 import { fixSvelte } from "./svelte-fixes.ts";
 import { styles } from "./tailwind/styles.ts";
@@ -311,6 +312,7 @@ export function svelteNative({
     },
     configResolved(config) {
       ({ root, logger } = config);
+      requireRunes(config.plugins);
     },
     buildStart() {
       syncTypes(logger);

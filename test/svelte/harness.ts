@@ -13,11 +13,6 @@ import { setImmediate } from "node:timers/promises";
 import { mount, unmount } from "svelte";
 import { compile, compileModule, preprocess } from "svelte/compiler";
 import { proxy } from "svelte/internal/client";
-import { createClassComponent } from "svelte/legacy";
-import {
-  pop_renderer,
-  push_renderer,
-} from "svelte/src/internal/client/custom-renderer/state.js";
 import { clear } from "svelte/src/internal/client/reactivity/batch.js";
 import { assert } from "vitest";
 import { annotate } from "../../src/locations.ts";
@@ -43,8 +38,6 @@ export type Sample = {
   after_test?: () => void;
   skip_initial_flushSync?: boolean;
   test?: (args: TestArguments) => unknown;
-  accessors?: boolean;
-  immutable?: boolean;
   intro?: boolean;
   error?: string;
   runtime_error?: string;
@@ -55,7 +48,6 @@ export type Sample = {
   recover?: boolean;
   transformError?: (error: unknown) => unknown;
 };
-type Instance = Record<string, unknown> & { $destroy?: () => void };
 
 const preprocessor = svelteNativePreprocess();
 const root = path.resolve(import.meta.dirname, "../..");
@@ -148,11 +140,7 @@ async function compileSample(
   }
 }
 
-function compileOptions(
-  source: string,
-  sample: Sample,
-  runes: boolean,
-): CompileOptions {
+function compileOptions(source: string, sample: Sample): CompileOptions {
   const given = sample.compileOptions ?? {};
   return {
     generate: "client",
@@ -160,13 +148,11 @@ function compileOptions(
     fragments: "html",
     ...given,
     experimental: {
-      async: runes,
+      async: true,
       ...given.experimental,
       customRenderer: "@sveltenative/swiftui/renderer",
     },
-    immutable: sample.immutable,
-    accessors: "accessors" in sample ? sample.accessors : true,
-    runes: "runes" in given ? given.runes : runes,
+    runes: true,
   };
 }
 
@@ -232,11 +218,10 @@ export async function run(
   suite: string,
   name: string,
   sample: Sample,
-  runes: boolean,
 ): Promise<void> {
   const source = path.join(tests, suite, "samples", name);
   const output = path.join(cache, "_output", suite, name);
-  const options = compileOptions(source, sample, runes);
+  const options = compileOptions(source, sample);
   const { warn: consoleWarn, log: consoleLog, error: consoleError } = console;
   console.warn = () => {};
   try {
@@ -286,40 +271,21 @@ export async function run(
     logs.length = 0;
     warnings.length = 0;
     sample.before_test?.();
-    const props: Record<string, unknown> = runes
-      ? proxy({ ...sample.props })
-      : (sample.props ?? {});
-    let instance: Instance;
-    if (runes) {
-      const state = (globalThis as { __svelte?: { uid?: number } }).__svelte;
-      if (state != null) state.uid = 1;
-      instance = mount(
-        module.default as never,
-        {
-          target: new EventTarget() as never,
-          anchor: anchor as never,
-          renderer,
-          props,
-          intro: sample.intro,
-          recover: sample.recover ?? false,
-          transformError: sample.transformError,
-        } as never,
-      );
-    } else {
-      const previous = push_renderer(renderer);
-      try {
-        instance = createClassComponent({
-          component: module.default as never,
-          props: sample.props,
-          target: new EventTarget() as never,
-          anchor: anchor as never,
-          intro: sample.intro,
-          recover: sample.recover ?? false,
-        }) as Instance;
-      } finally {
-        pop_renderer(previous);
-      }
-    }
+    const props: Record<string, unknown> = proxy({ ...sample.props });
+    const state = (globalThis as { __svelte?: { uid?: number } }).__svelte;
+    if (state != null) state.uid = 1;
+    const instance = mount(
+      module.default as never,
+      {
+        target: new EventTarget() as never,
+        anchor: anchor as never,
+        renderer,
+        props,
+        intro: sample.intro,
+        recover: sample.recover ?? false,
+        transformError: sample.transformError,
+      } as never,
+    );
     if (sample.error != null) {
       isUnintended = true;
       assert.fail("Expected a runtime error");
@@ -343,7 +309,7 @@ export async function run(
         await sample.test({
           assert: { ...assert, htmlEqual, htmlEqualWithOptions },
           variant: "dom",
-          component: runes ? props : instance,
+          component: props,
           instance,
           mod: module,
           ok,
@@ -369,8 +335,7 @@ export async function run(
       failure.error = error;
       failure.isFailed = true;
     }
-    if (runes) await unmount(instance);
-    else instance.$destroy?.();
+    await unmount(instance);
     drain();
     if (sample.warnings != null) assert.deepEqual(warnings, sample.warnings);
     else if (warnings.length > 0 && console.warn === consoleWarn) {

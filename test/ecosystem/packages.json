@@ -58,8 +58,8 @@
       "note": "Icons render as `svg` with `path` elements, which the host draws."
     },
     "@magidoc/plugin-svelte-marked": {
-      "status": "unchecked",
-      "note": "Every component except its HTML renderer compiles, since that one uses `{@html}`. It hasn't been rendered yet."
+      "status": "none",
+      "note": "Its HTML renderer uses `{@html}`, and about half of its components are written in Svelte 4 syntax, which Svelte Native doesn't compile."
     },
     "@neoconfetti/svelte": {
       "status": "none",
@@ -175,7 +175,7 @@
     },
     "@tsparticles/svelte": {
       "status": "none",
-      "note": "It draws particles on a `canvas`. Draw them with `canvasview` instead."
+      "note": "It's written in Svelte 4 syntax and draws particles on a `canvas`; draw them with `canvasview` instead."
     },
     "@unocss/preset-icons": {
       "status": "none",
@@ -187,7 +187,7 @@
     },
     "@uppy/svelte": {
       "status": "none",
-      "note": "Uppy's dashboard mounts its own DOM interface into `div` elements; use `input type=\"file\"` instead."
+      "note": "Its components are written in Svelte 4 syntax, and Uppy's dashboard mounts its own DOM interface into `div` elements; use `input type=\"file\"` instead."
     },
     "@urql/svelte": {
       "status": "works",
@@ -303,7 +303,7 @@
     },
     "scrolly-video": {
       "status": "none",
-      "note": "It draws video frames on a `canvas` as the page scrolls."
+      "note": "It's written in Svelte 4 syntax and draws video frames on a `canvas` as the page scrolls."
     },
     "shadcn-svelte": {
       "status": "none",
@@ -334,8 +334,8 @@
       "note": "It edits the DOM through `contenteditable`. Use `textarea` instead."
     },
     "svelte-awesome": {
-      "status": "unchecked",
-      "note": "Its icons are `svg`, but one component uses `{@html}`. It hasn't been rendered yet."
+      "status": "none",
+      "note": "Its components are written in Svelte 4 syntax, which Svelte Native doesn't compile."
     },
     "svelte-clerk": {
       "status": "none",
@@ -343,7 +343,7 @@
     },
     "svelte-easy-crop": {
       "status": "none",
-      "note": "It measures elements in the DOM and listens for `window` events."
+      "note": "It's written in Svelte 4 syntax, measures elements in the DOM, and listens for `window` events."
     },
     "svelte-exmarkdown": {
       "status": "works",
@@ -395,7 +395,7 @@
     },
     "svelte-pdf": {
       "status": "none",
-      "note": "It draws PDF.js pages on a `canvas` and uses `on:` directives. Show PDFs with PDFKit through a native component instead."
+      "note": "It's written in Svelte 4 syntax and draws PDF.js pages on a `canvas`; show PDFs with PDFKit through a native component instead."
     },
     "svelte-render-scan": {
       "status": "none",
@@ -431,7 +431,7 @@
     },
     "typewriter-editor": {
       "status": "none",
-      "note": "It edits the DOM through `contenteditable`. Use `textarea` instead."
+      "note": "It's written in Svelte 4 syntax and edits the DOM through `contenteditable`; use `textarea` instead."
     },
     "universal-router": {
       "status": "works",

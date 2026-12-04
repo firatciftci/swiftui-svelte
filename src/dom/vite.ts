@@ -10,6 +10,7 @@ import {
   routesWatchPaths,
   syncRoutes,
 } from "../routes.ts";
+import { requireRunes } from "../runes-mode.ts";
 import { svelteNativeWebPreprocess } from "./preprocess.ts";
 
 const extension = path.extname(import.meta.filename);
@@ -114,6 +115,7 @@ export async function svelteNativeWeb({
     }),
     configResolved(config) {
       root = config.root;
+      requireRunes(config.plugins);
       const names = config.plugins.map((candidate) => candidate.name);
       if (names.includes("sveltenative")) {
         throw new Error(

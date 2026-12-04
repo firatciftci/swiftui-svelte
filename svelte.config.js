@@ -6,6 +6,7 @@ export default process.env.SVELTENATIVE_TARGET === "web"
   : {
       preprocess: [svelteNativePreprocess()],
       compilerOptions: {
+        runes: true,
         experimental: { customRenderer: "@sveltenative/swiftui/renderer" },
       },
     };

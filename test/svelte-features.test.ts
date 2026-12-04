@@ -134,6 +134,75 @@ describe("transitions and animations", () => {
   });
 });
 
+describe("legacy Svelte 4 syntax", () => {
+  it("fails at compile time with the runes way to write it", () => {
+    const cases: Array<[string, string]> = [
+      [
+        "<script>export let a;</script>",
+        "1:9: `export let` is Svelte 4 syntax",
+      ],
+      [
+        "<script>export var a;</script>",
+        "1:9: `export let` is Svelte 4 syntax",
+      ],
+      ["<script>\n$: b = 2;</script>", "2:1: `$:` is Svelte 4 syntax"],
+      ["<p><slot /></p>", "1:4: <slot> is Svelte 4 syntax"],
+      ['<p><slot name="x" /></p>', "1:4: <slot> is Svelte 4 syntax"],
+      [
+        '<Card><p slot="header">Hi</p></Card>',
+        '1:10: slot="header" is Svelte 4 syntax',
+      ],
+      ["<List let:item>{item}</List>", "1:7: let:item is Svelte 4 syntax"],
+      [
+        '<Card><svelte:fragment slot="x">a</svelte:fragment></Card>',
+        "1:7: <svelte:fragment> is Svelte 4 syntax",
+      ],
+      ["<p>{$$props.a}</p>", "1:5: $$props is Svelte 4 syntax"],
+      ["<p {...$$restProps}></p>", "1:8: $$restProps is Svelte 4 syntax"],
+      ["{#if $$slots.default}x{/if}", "1:6: $$slots is Svelte 4 syntax"],
+      [
+        '<script>import { beforeUpdate } from "svelte";</script>',
+        "1:18: beforeUpdate is Svelte 4 syntax",
+      ],
+      [
+        '<script>import { afterUpdate } from "svelte";</script>',
+        "1:18: afterUpdate is Svelte 4 syntax",
+      ],
+      [
+        '<script>import { createEventDispatcher } from "svelte";</script>',
+        "1:18: createEventDispatcher is Svelte 4 syntax",
+      ],
+      [
+        "<svelte:component this={View} />",
+        "1:1: <svelte:component> is Svelte 4 syntax",
+      ],
+      ["{#if a}<svelte:self />{/if}", "1:8: <svelte:self> is Svelte 4 syntax"],
+      [
+        "<svelte:options runes={false} />",
+        "1:1: <svelte:options runes={false} /> turns off runes mode",
+      ],
+    ];
+    for (const [source, message] of cases)
+      expect(rejects(source)).toContain(`A.svelte:${message}`);
+    expect(rejects("<script>export let a;</script>")).toBe(
+      "A.svelte:1:9: `export let` is Svelte 4 syntax, and Svelte Native supports only Svelte 5 runes mode. Declare props with let { name } = $props().",
+    );
+  });
+
+  it("leaves runes code and Svelte Native's own slot attribute alone", () => {
+    const allowed = [
+      "<script>let { a, ...rest } = $props(); const b = $derived(a * 2);</script><p {...rest}>{b}</p>",
+      "<script>export const version = 1; export function reset() {}</script>",
+      '<script>import { onMount, tick } from "svelte";</script>',
+      '<sn-context-menu><vstack slot="preview"><p>Hi</p></vstack></sn-context-menu>',
+      "{#snippet row(item)}<p>{item}</p>{/snippet}<List {row} />",
+      "<p>Costs $: 4</p>",
+      "<svelte:options runes />",
+    ];
+    for (const source of allowed) expect(rejects(source)).toBe("");
+  });
+});
+
 describe("features that need the DOM", () => {
   it("fail at compile time with the native alternative", () => {
     expect(rejects("<svelte:window onscroll={() => {}} />")).toBe(

@@ -781,23 +781,159 @@ function htmlTag(expression: string, schemes: ReadonlyArray<string>): string {
 }
 
 const handlerPlaceholder = "{handler}";
+const legacyPattern =
+  /export\s+(?:let|var)\b|\$:|<slot\b|\$\$(?:props|restProps|slots)\b|\bslot=|\blet:|<svelte:(?:fragment|component|self|options)\b|\b(?:beforeUpdate|afterUpdate|createEventDispatcher)\b|\bon:\w/;
+const beforeUpdateFix =
+  "Use $effect.pre in place of beforeUpdate and $effect in place of afterUpdate.";
+const propsFix = "Read props with let { ...props } = $props().";
+const legacyTags: Readonly<Record<string, readonly [string, string]>> = {
+  SlotElement: [
+    "<slot>",
+    "Take a children prop, or another snippet prop, and render it with {@render children?.()}.",
+  ],
+  SvelteFragment: [
+    "<svelte:fragment>",
+    "Write {#snippet name()}...{/snippet} inside the component instead.",
+  ],
+  SvelteComponent: [
+    "<svelte:component>",
+    "Write <Component /> with the component in a variable; components are dynamic in runes mode.",
+  ],
+  SvelteSelf: [
+    "<svelte:self>",
+    "Import the component into its own file and render it by name.",
+  ],
+};
+const legacyIdentifiers: Readonly<Record<string, string>> = {
+  $$props: propsFix,
+  $$restProps: propsFix,
+  $$slots: "Check the snippet prop itself, such as {#if children}.",
+};
+const legacyImports: Readonly<Record<string, string>> = {
+  beforeUpdate: beforeUpdateFix,
+  afterUpdate: beforeUpdateFix,
+  createEventDispatcher:
+    "Take a callback prop such as onselect and call it instead of dispatching an event.",
+};
+const componentTypes = new Set(["Component", "SvelteComponent", "SvelteSelf"]);
 
-function rejectOnDirectives(
+type Reject = (offset: number, construct: string, fix: string) => never;
+
+function startOf(node: object): number {
+  return "start" in node && typeof node.start === "number" ? node.start : 0;
+}
+
+function rejectLegacyScript(root: AST.Root, reject: Reject): void {
+  const body = root.instance?.content.body ?? [];
+  for (const statement of body) {
+    if (
+      statement.type === "ExportNamedDeclaration" &&
+      statement.declaration?.type === "VariableDeclaration" &&
+      statement.declaration.kind !== "const"
+    )
+      reject(
+        startOf(statement),
+        "`export let`",
+        "Declare props with let { name } = $props().",
+      );
+    else if (
+      statement.type === "LabeledStatement" &&
+      statement.label.name === "$"
+    )
+      reject(
+        startOf(statement),
+        "`$:`",
+        "Use $derived for a value computed from other state, and $effect for code that runs when that state changes.",
+      );
+  }
+}
+
+function rejectLegacyImports(root: AST.Root, reject: Reject): void {
+  const statements = [root.instance, root.module].flatMap(
+    (script) => script?.content.body ?? [],
+  );
+  for (const statement of statements) {
+    if (
+      statement.type !== "ImportDeclaration" ||
+      statement.source.value !== "svelte"
+    )
+      continue;
+    for (const specifier of statement.specifiers) {
+      if (
+        specifier.type !== "ImportSpecifier" ||
+        specifier.imported.type !== "Identifier"
+      )
+        continue;
+      const fix = legacyImports[specifier.imported.name];
+      if (fix != null) reject(startOf(specifier), specifier.imported.name, fix);
+    }
+  }
+}
+
+function rejectLegacyAttributes(
   content: string,
-  filename: string | undefined,
   node: Node,
+  parent: Node | undefined,
+  reject: Reject,
 ): void {
   if (!("attributes" in node)) return;
   for (const attribute of node.attributes as Array<Directive>) {
-    if (attribute.type !== "OnDirective") continue;
-    const event = attribute.name;
+    if (attribute.type === "OnDirective")
+      reject(
+        attribute.start,
+        `on:${attribute.name}`,
+        `Write on${attribute.name}=${handlerPlaceholder} on an element or <svelte:window>, and pass a callback prop such as on${attribute.name} to a component instead of dispatching a component event.`,
+      );
+    else if (attribute.type === "LetDirective")
+      reject(
+        attribute.start,
+        `let:${attribute.name}`,
+        "Have the component pass the value as a snippet parameter, which you receive with {#snippet children(value)}...{/snippet}.",
+      );
+    else if (
+      attribute.type === "Attribute" &&
+      attribute.name === "slot" &&
+      componentTypes.has(parent?.type ?? "")
+    )
+      reject(
+        attribute.start,
+        content.slice(attribute.start, attribute.end),
+        "Pass the content as a snippet inside the component: {#snippet name()}...{/snippet}.",
+      );
+  }
+}
+
+function rejectLegacy(
+  content: string,
+  filename: string | undefined,
+  root: AST.Root,
+): void {
+  const reject: Reject = (offset, construct, fix) =>
     fail(
       content,
       filename,
-      attribute.start,
-      `on:${event} is Svelte 4 syntax, and Svelte Native supports only Svelte 5 runes mode. Write on${event}=${handlerPlaceholder} on an element or <svelte:window>, and pass a callback prop such as on${event} to a component instead of dispatching a component event.`,
+      offset,
+      `${construct} is Svelte 4 syntax, and Svelte Native supports only Svelte 5 runes mode. ${fix}`,
     );
-  }
+  if (root.options?.runes === false)
+    fail(
+      content,
+      filename,
+      root.options.start,
+      "<svelte:options runes={false} /> turns off runes mode, which Svelte Native requires. Remove it and write the component with runes.",
+    );
+  rejectLegacyScript(root, reject);
+  rejectLegacyImports(root, reject);
+  visit([root.instance, root.module, root.fragment], [], (node, ancestors) => {
+    const tag = legacyTags[node.type];
+    if (tag != null) reject(node.start, ...tag);
+    if (node.type === "Identifier" && "name" in node) {
+      const name = String(node.name);
+      const fix = legacyIdentifiers[name];
+      if (fix != null) reject(node.start, name, fix);
+    }
+    rejectLegacyAttributes(content, node, ancestors.at(-1), reject);
+  });
 }
 
 const helperExports: ReadonlyArray<
@@ -854,12 +990,11 @@ export function rewriteMarkup(
   filename?: string,
   { htmlSchemes = [] }: { htmlSchemes?: ReadonlyArray<string> } = {},
 ): { code: string; map: ReturnType<MagicString["generateMap"]> } | null {
-  if (
-    triggers.every((trigger) => !content.includes(trigger)) &&
-    !/\bon:\w/.test(content)
-  )
+  const isLegacy = legacyPattern.test(content);
+  if (!isLegacy && triggers.every((trigger) => !content.includes(trigger)))
     return null;
   const root = parse(content, { modern: true, filename });
+  if (isLegacy) rejectLegacy(content, filename, root);
   const code = new MagicString(content);
   const helpers = new Set<string>();
   const rewrite: Rewrite = {
@@ -887,7 +1022,6 @@ export function rewriteMarkup(
       removeHead(content, filename, code, node);
       return;
     }
-    rejectOnDirectives(content, filename, node);
     if (node.type === "SvelteWindow" && "attributes" in node) {
       helpers.add(windowHelper);
       rewriteWindow(content, filename, code, node as Element);

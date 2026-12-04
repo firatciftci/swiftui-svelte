@@ -2,6 +2,10 @@
 
 Svelte Native runs Svelte's own runtime tests on every change, and a test may fail only for one of the differences below, each of which follows from drawing native views instead of a DOM. Anything else that behaves differently from Svelte on the web is a bug.
 
+## Svelte 4 syntax
+
+Svelte Native compiles every component in Svelte 5 runes mode, including the components in an app's dependencies, and fails the build on Svelte 4 syntax, such as `export let`, `$:`, `<slot>`, `on:` directives, and `createEventDispatcher`, with an error that names the runes way to write it, which is why Svelte's runtime tests that mix in a legacy component fail.
+
 ## `<svelte:head>`
 
 `<svelte:head>` renders nothing, because an app has no document head, and packages that write meta tags still compile; to set a screen's title, use `<sn-screen title>` or `useScreen()` from `@sveltenative/swiftui/kit`.

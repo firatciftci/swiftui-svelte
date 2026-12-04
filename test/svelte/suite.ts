@@ -34,7 +34,7 @@ async function loadSafely(
   }
 }
 
-export async function suite(name: string, runes: boolean): Promise<void> {
+export async function suite(name: string): Promise<void> {
   const failures = expected.failures[name] ?? {};
   const names = samples(name);
   it("lists only samples that exist, each with a known reason", () => {
@@ -62,7 +62,7 @@ export async function suite(name: string, runes: boolean): Promise<void> {
     const reason = failures[sample];
     const body = async (): Promise<void> => {
       if (loaded.config == null) throw loaded.error;
-      await run(name, sample, loaded.config, runes);
+      await run(name, sample, loaded.config);
     };
     if (loaded.config?.skip === true) it.skip(sample, body);
     else if (reason == null) it(sample, body);
