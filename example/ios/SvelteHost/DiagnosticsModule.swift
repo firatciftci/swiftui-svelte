@@ -35,6 +35,12 @@ enum DiagnosticsModule {
             Function("frame") { () async -> Double in
                 Double(await FrameProbe.nextCommit())
             }
+            Function("settle") { (milliseconds: Double) async -> Array<Double> in
+                let deadline = ContinuousClock.now + .milliseconds(milliseconds)
+                let frame = await FrameProbe.nextCommit()
+                try? await Task.sleep(until: deadline)
+                return [Double(frame), Double(Counters.instructions)]
+            }
             Function("allocations") { () -> Double in
                 Double(Allocations.count.load(ordering: .relaxed))
             }

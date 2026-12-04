@@ -8,6 +8,11 @@
   const instructions = async () => Number(await diagnostics.instructions());
   const allocations = async () => Number(await diagnostics.allocations());
   const nextFrame = async () => Number(await diagnostics.frame());
+  const settle = async (milliseconds: number) => {
+    const counts: unknown = await diagnostics.settle(milliseconds);
+    const [framed, settled] = Array.isArray(counts) ? counts.map(Number) : [];
+    return { framed: framed ?? NaN, settled: settled ?? NaN };
+  };
   const millions = (value: number) => (value / 1_000_000).toFixed(1);
 
   let rows = $state<Array<{ id: number; label: string; done: boolean }>>([]);
@@ -49,9 +54,8 @@
     const start = __nativeNow();
     flushSync(change);
     const svelte = __nativeNow() - start;
-    const framed = await nextFrame();
-    await wait(600);
-    const minstr = ((await instructions()) - counted) / 1_000_000;
+    const { framed, settled } = await settle(600);
+    const minstr = (settled - counted) / 1_000_000;
     const allocs = (await allocations()) - allocated;
     await diagnostics.mark(`${name} end`);
     const native = __nativeStats();
