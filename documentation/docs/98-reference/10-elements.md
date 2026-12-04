@@ -1600,7 +1600,7 @@ This element doesn't take modifiers.
 
 ### `sn-edit-button`
 
-An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. iOS only.
+An `EditButton`: switches the lists on its screen in and out of edit mode, labeled Edit or Done in the user's language. Put it in an `sn-toolbar`. A list's `editing`, `oneditingchange`, and `bind:editing` follow it. It works on iOS and the web, where it's labeled in English.
 
 This element has no attributes of its own.
 

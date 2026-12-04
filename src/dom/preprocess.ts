@@ -25,7 +25,9 @@ type Spread = AST.SpreadAttribute;
 export const elements: Readonly<Record<string, string>> = {
   "sn-actions": "SnActions",
   "sn-context-menu": "SnContextMenu",
+  "sn-control-group": "SnControlGroup",
   "sn-drag-image": "SnDragImage",
+  "sn-edit-button": "SnEditButton",
   "sn-empty": "SnEmpty",
   "sn-icon": "SnIcon",
   "sn-label": "SnLabel",
@@ -35,8 +37,10 @@ export const elements: Readonly<Record<string, string>> = {
   "sn-screen": "SnScreen",
   "sn-search": "SnSearch",
   "sn-section": "SnSection",
+  "sn-section-actions": "SnSectionActions",
   "sn-split": "SnSplit",
   "sn-stack": "SnStack",
+  "sn-swipe-actions": "SnSwipeActions",
   "sn-tab": "SnTab",
   "sn-table": "SnTable",
   "sn-table-column": "SnTableColumn",
@@ -49,6 +53,7 @@ export const elements: Readonly<Record<string, string>> = {
 };
 
 const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
+  ["sn-control-group", new Map([["label", "sn_label"]])],
   ["sn-label", new Map([["sn-icon", "sn_icon"]])],
   ["sn-menu", new Map([["label", "sn_label"]])],
   [
@@ -56,6 +61,7 @@ const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
     new Map([
       ["header", "sn_header"],
       ["footer", "sn_footer"],
+      ["sn-section-actions", "sn_actions"],
     ]),
   ],
   ["sn-table", new Map([["sn-table-column", "sn_columns"]])],
@@ -63,10 +69,12 @@ const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
 
 const platformElement = /^(?:ios|android):/;
 const wrappers = new Set(["header", "footer", "label"]);
+const row = "SvelteNative_SnRow";
+const rowWrapper: readonly [string, string] = [`<${row}>`, `</${row}>`];
 const wrappedChildren: ReadonlyMap<string, readonly [string, string]> = new Map(
   [
-    ["sn-list", ['<li class="sn-row">', "</li>"]],
-    ["sn-section", ['<li class="sn-row">', "</li>"]],
+    ["sn-list", rowWrapper],
+    ["sn-section", rowWrapper],
     ["sn-table-row", ['<td class="sn-cell">', "</td>"]],
   ],
 );
@@ -231,15 +239,17 @@ function wrapChildren(
   edit: Edit,
   fragment: AST.Fragment,
   skip: Set<Node>,
-  [open, close]: readonly [string, string],
+  wrapper: readonly [string, string],
 ): void {
+  const [open, close] = wrapper;
   for (const node of fragment.nodes) {
     if (skip.has(node)) continue;
     const parts = fragmentsOf(node);
-    for (const part of parts) wrapChildren(edit, part, skip, [open, close]);
+    for (const part of parts) wrapChildren(edit, part, skip, wrapper);
     if (parts.length > 0 || !isRow(node)) continue;
     edit.s.appendRight(node.start, open);
     edit.s.appendLeft(node.end, close);
+    if (wrapper === rowWrapper) edit.used.set(row, `${folder}/SnRow.svelte`);
   }
 }
 
@@ -550,7 +560,7 @@ function lowerModifiers(edit: Edit, element: Element): void {
   edit.s.appendLeft(spread.end, ` ${text}`);
 }
 
-const elementless = new Set(["Passthrough", "SnActions"]);
+const elementless = new Set(["Passthrough", "SnActions", "SnSwipeActions"]);
 
 const patternParts: Readonly<Record<string, string>> = {
   ObjectPattern: "properties",

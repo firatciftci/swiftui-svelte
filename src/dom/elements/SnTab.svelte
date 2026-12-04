@@ -5,7 +5,7 @@
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { TabHandle } from "../context.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { getTabs } from "../context.svelte.ts";
+  import { EditMode, getTabs, setEditMode } from "../context.svelte.ts";
   import modifiers from "../modifiers.ts";
 
   const {
@@ -24,6 +24,7 @@
   } = $props();
 
   const id = $props.id();
+  setEditMode(new EditMode());
   const tabs = getTabs();
 
   const handle: TabHandle = {

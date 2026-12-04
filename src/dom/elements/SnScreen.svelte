@@ -7,9 +7,11 @@
   import { bindThis } from "../bind-this.svelte.ts";
   import {
     columnStyle,
+    EditMode,
     getStack,
     hasStack,
     pathOf,
+    setEditMode,
     setScreen,
     SplitModel,
   } from "../context.svelte.ts";
@@ -37,6 +39,7 @@
   } = $props();
 
   const id = $props.id();
+  setEditMode(new EditMode());
   const stack = hasStack() ? getStack() : null;
   const split = stack instanceof SplitModel ? stack : null;
   let heading: HTMLHeadingElement | undefined = $state();

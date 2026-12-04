@@ -102,7 +102,10 @@ body {
   border: 0;
 }
 
-li.sn-row > :is(a, button):only-child {
+li.sn-row:not(:has(> .sn-row-control))
+  > :is(a, button):nth-child(1 of :not(.sn-row-part)):nth-last-child(
+    1 of :not(.sn-row-part)
+  ) {
   display: block;
   margin: -0.6875rem -1rem;
   padding: 0.6875rem 1rem;
@@ -110,6 +113,9 @@ li.sn-row > :is(a, button):only-child {
   box-sizing: border-box;
 }
 
-li.sn-row > .sn-link:only-child {
+li.sn-row:not(:has(> .sn-row-control))
+  > .sn-link:nth-child(1 of :not(.sn-row-part)):nth-last-child(
+    1 of :not(.sn-row-part)
+  ) {
   display: flex;
 }

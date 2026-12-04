@@ -117,15 +117,47 @@ describe("the web preprocess", () => {
       '<script>let items = [];</script><sn-list><sn-section footer="Two"><header><b>Mail</b></header>{#each items as item (item)}<a href="/{item}">{item}</a>{/each}</sn-section><sn-search></sn-search>{#if items.length === 0}<sn-empty />{/if}</sn-list>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnSection footer="Two">{#snippet sn_header()}<b>Mail</b>{/snippet}{#each items as item (item)}<li class="sn-row"><a href="/{item}">{item}</a></li>{/each}</SvelteNative_SnSection>',
+      '<SvelteNative_SnSection footer="Two">{#snippet sn_header()}<b>Mail</b>{/snippet}{#each items as item (item)}<SvelteNative_SnRow><a href="/{item}">{item}</a></SvelteNative_SnRow>{/each}</SvelteNative_SnSection>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnList><li class="sn-row"><SvelteNative_SnSection',
+      "<SvelteNative_SnList><SvelteNative_SnRow><SvelteNative_SnSection",
     );
     expect(code).toContain(
-      '</SvelteNative_SnSection></li><SvelteNative_SnSearch></SvelteNative_SnSearch>{#if items.length === 0}<li class="sn-row"><SvelteNative_SnEmpty /></li>{/if}',
+      "</SvelteNative_SnSection></SvelteNative_SnRow><SvelteNative_SnSearch></SvelteNative_SnSearch>{#if items.length === 0}<SvelteNative_SnRow><SvelteNative_SnEmpty /></SvelteNative_SnRow>{/if}",
     );
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
+  });
+
+  it("imports the row component only where it wraps rows", async () => {
+    const code = await transform("<sn-list><p>One</p></sn-list>");
+    expect(code).toMatch(/import SvelteNative_SnRow from ".*\/SnRow\.svelte";/);
+    const empty = await transform("<sn-list></sn-list>");
+    expect(empty).not.toContain("SvelteNative_SnRow");
+  });
+
+  it("hoists section actions and a control group's label into snippets", async () => {
+    const code = await transform(
+      '<sn-list><sn-section header="Fruit"><p>Fig</p><sn-section-actions><button>Add</button></sn-section-actions></sn-section></sn-list><sn-control-group title="Zoom"><label>Size</label><button>In</button></sn-control-group>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnSection header="Fruit">{#snippet sn_actions()}<SvelteNative_SnSectionActions><button>Add</button></SvelteNative_SnSectionActions>{/snippet}<SvelteNative_SnRow><p>Fig</p></SvelteNative_SnRow></SvelteNative_SnSection>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnControlGroup title="Zoom">{#snippet sn_label()}Size{/snippet}<button>In</button></SvelteNative_SnControlGroup>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
+  });
+
+  it("keeps swipe actions out of the rows and warns on bind:this", async () => {
+    const code = await transform(
+      '<script>let actions;</script><sn-list><div><p>Row</p><sn-swipe-actions edge="leading" bind:this={actions}><button>Flag</button></sn-swipe-actions></div><sn-swipe-actions><button>Loose</button></sn-swipe-actions></sn-list>',
+    );
+    expect(code).toContain(
+      '<SvelteNative_SnRow><div><p>Row</p><SvelteNative_SnSwipeActions edge="leading" sn_tag="sn-swipe-actions"><button>Flag</button></SvelteNative_SnSwipeActions></div></SvelteNative_SnRow><SvelteNative_SnSwipeActions><button>Loose</button></SvelteNative_SnSwipeActions>',
+    );
+    for (const generate of ["server", "client"] as const)
+      expect(() => compile(code ?? "", { generate })).not.toThrow();
   });
 
   it("puts a table's columns in its header and each row's children in cells", async () => {
@@ -206,7 +238,7 @@ describe("the web preprocess", () => {
       "<SvelteNative_SnSearch sn_this={{ get: () => search, set: (sn_element) => (search = sn_element) }} bind:value={query} />",
     );
     expect(code).toContain(
-      '<SvelteNative_SnList sn_this={{ get: () => list, set: (sn_element) => (list = sn_element) }}>{#each ["a", "b"] as row, index (row)}<li class="sn-row"><SvelteNative_SnLabel title={row} sn_this={{ get: (index) => rows?.[index], set: (sn_element, index) => (rows[index] = sn_element), parts: () => [index] }} /></li>{/each}</SvelteNative_SnList>',
+      '<SvelteNative_SnList sn_this={{ get: () => list, set: (sn_element) => (list = sn_element) }}>{#each ["a", "b"] as row, index (row)}<SvelteNative_SnRow><SvelteNative_SnLabel title={row} sn_this={{ get: (index) => rows?.[index], set: (sn_element, index) => (rows[index] = sn_element), parts: () => [index] }} /></SvelteNative_SnRow>{/each}</SvelteNative_SnList>',
     );
     expect(code).toContain(
       "<SvelteNative_SnLink sn_this={{ get: (cell, group) => table?.[group]?.links?.[cell.name], set: (sn_element, cell, group) => (table[group].links[cell.name] = sn_element), parts: () => [cell, group] }} />",
@@ -241,7 +273,7 @@ describe("the web preprocess", () => {
       '<script>\n  import { platform } from "@sveltenative/core/platform";\n</script>\n<sn-list>{#if platform === "ios"}<ios:tip><p>Tip</p></ios:tip>{:else if platform === "android"}<android:ripple />{:else}<p>Row</p>{/if}</sn-list>',
     );
     expect(code).toContain(
-      '{#if platform === "ios"}{:else if platform === "android"}{:else}<li class="sn-row"><p>Row</p></li>{/if}',
+      '{#if platform === "ios"}{:else if platform === "android"}{:else}<SvelteNative_SnRow><p>Row</p></SvelteNative_SnRow>{/if}',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();

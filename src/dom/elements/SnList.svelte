@@ -1,12 +1,20 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import modifiers from "../modifiers.ts";
+  import { editModeOf, setEditMode } from "../context.svelte.ts";
+  import { emit } from "../events.ts";
+  import modifiers, { isSet } from "../modifiers.ts";
+  import { RowGroup, setRow, setRows } from "../rows.svelte.ts";
 
-  const {
+  let {
     variant = "automatic",
+    editing = $bindable(),
+    oneditingchange,
+    ondelete,
+    onmove,
     testid,
     class: className,
     style,
@@ -17,10 +25,46 @@
     children?: Snippet;
     sn_this?: ThisBinding;
   } = $props();
+
+  let element: HTMLUListElement | undefined = $state();
+
+  const mode = editModeOf();
+  setEditMode(mode);
+  const rows = new RowGroup({
+    mode,
+    deletes: () => ondelete != null,
+    moves: () => onmove != null,
+    delete: (indices) => emit(element, ondelete, "delete", indices),
+    move: (move) => emit(element, onmove, "move", move),
+  });
+  setRows(rows);
+  setRow(null);
+
+  const requested = untrack(() => editing);
+  if (requested != null) mode.active = isSet(requested);
+
+  $effect.pre(() => {
+    if (editing == null) return;
+    const next = isSet(editing);
+    untrack(() => {
+      if (mode.active !== next) mode.active = next;
+    });
+  });
+
+  $effect.pre(() => {
+    const isActive = mode.active;
+    untrack(() => {
+      if (isActive === isSet(editing)) return;
+      editing = isActive;
+      emit(element, oneditingchange, "editingchange", isActive);
+    });
+  });
 </script>
 
 <ul
+  bind:this={element}
   {@attach bindThis(sn_this)}
+  {@attach rows.contain}
   class={["sn-list", className]}
   {style}
   {...modifiers.disabled(disabled)}

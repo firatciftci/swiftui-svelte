@@ -9,4 +9,11 @@ export const strings = {
   noResultsFor: (query: string) =>
     `No results for “${query}”. Check the spelling or try a new search.`,
   checkSpelling: "Check the spelling or try a new search.",
+  edit: "Edit",
+  done: "Done",
+  delete: "Delete",
+  deleteRow: (row: string) => (row === "" ? "Delete" : `Delete ${row}`),
+  reorderRow: (row: string) => (row === "" ? "Reorder" : `Reorder ${row}`),
+  movedTo: (position: number, total: number) =>
+    `Moved to row ${String(position)} of ${String(total)}`,
 };

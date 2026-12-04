@@ -153,6 +153,18 @@ export class TabsModel {
   }
 }
 
+export class EditMode {
+  active = $state(false);
+}
+
+const [getEditMode, setEditMode, hasEditMode] = createContext<EditMode>();
+
+export { setEditMode };
+
+export function editModeOf(): EditMode {
+  return hasEditMode() ? getEditMode() : new EditMode();
+}
+
 export const [getStack, setStack, hasStack] = createContext<StackModel>();
 export const [getTabs, setTabs] = createContext<TabsModel>();
 export const [getScreen, setScreen, hasScreen] = createContext<{

@@ -3,9 +3,10 @@
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { hasMenu } from "../context.svelte.ts";
+  import { editModeOf, hasMenu } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
+  import { RowGroup, rowOf, setRow, setRows } from "../rows.svelte.ts";
   import Glyph from "./Glyph.svelte";
 
   let {
@@ -13,6 +14,8 @@
     footer,
     expanded = $bindable(),
     onexpandedchange,
+    ondelete,
+    onmove,
     testid,
     class: className,
     style,
@@ -20,11 +23,13 @@
     children,
     sn_header,
     sn_footer,
+    sn_actions,
     sn_this,
   }: NativeElements["sn-section"] & {
     children?: Snippet;
     sn_header?: Snippet;
     sn_footer?: Snippet;
+    sn_actions?: Snippet;
     sn_this?: ThisBinding;
   } = $props();
 
@@ -32,6 +37,19 @@
 
   const id = $props.id();
   const isMenu = hasMenu();
+  const outer = rowOf();
+  if (outer != null && !isMenu) outer.holdsSection = true;
+  const rows = isMenu
+    ? null
+    : new RowGroup({
+        mode: editModeOf(),
+        deletes: () => ondelete != null,
+        moves: () => onmove != null,
+        delete: (indices) => emit(element, ondelete, "delete", indices),
+        move: (move) => emit(element, onmove, "move", move),
+      });
+  setRows(rows);
+  setRow(null);
   const isCollapsible = $derived(expanded != null || onexpandedchange != null);
   const isOpen = $derived(expanded ?? true);
   const hasHeader = $derived(sn_header != null || header != null);
@@ -84,8 +102,17 @@
         {/if}
       </h2>
     {/if}
-    <ul class="sn-section-rows" id="{id}-rows" role="list" hidden={!isOpen}>
+    <ul
+      {@attach rows?.contain}
+      class="sn-section-rows"
+      id="{id}-rows"
+      role="list"
+      hidden={!isOpen}
+    >
       {@render children?.()}
+      {#if sn_actions != null}
+        <li class="sn-section-actions-row">{@render sn_actions()}</li>
+      {/if}
     </ul>
     {#if !isCollapsible}
       {#if sn_footer != null}
@@ -139,6 +166,10 @@
   }
 
   .sn-section-rows > :global(li.sn-row + li.sn-row) {
+    border-block-start: 0.5px solid var(--sn-separator);
+  }
+
+  .sn-section-actions-row:not(:first-child) {
     border-block-start: 0.5px solid var(--sn-separator);
   }
 
