@@ -5,7 +5,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildClassTable } from "../src/tailwind/build.ts";
 import { TAG_OF } from "../src/tailwind/layout-encoding.ts";
-import { globalSubjects, lowerMarkup } from "../src/tailwind/lower.ts";
+import {
+  explainMarkup,
+  globalSubjects,
+  lowerMarkup,
+} from "../src/tailwind/lower.ts";
 import { fixtures } from "./layout/fixtures.ts";
 import { OUTPUT, resolveFixtures } from "./layout/harness.ts";
 
@@ -23,26 +27,148 @@ describe("layout differential fixtures", () => {
 
 describe("lowering", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "sveltenative-lowering-"));
-  const markup = [
-    '<div class="flex flex-col gap-2 p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</div>',
-    '<div class="flex flex-col items-center gap-2"><div class="h-5"></div></div>',
-    '<div class="flex flex-col gap-2">text</div>',
-    '<div class="flex items-center gap-2"><div class="h-5 w-10"></div></div>',
-    '<div class="flex flex-col gap-2 md:flex-row"><div class="h-5"></div></div>',
-    '<div class={classes}><div class="h-5"></div></div>',
-    '<div class="flex flex-col gap-2"><Card /></div>',
-    '<div class="flex flex-col justify-between gap-2"><div class="h-5"></div></div>',
-    '<div class="@container flex flex-col gap-2"><div class="h-5"></div></div>',
-    '<div class="flex flex-col gap-2"><div class="absolute inset-0"></div><div class="h-5"></div></div>',
-    '<div class="relative flex flex-col gap-2 border-2"><div class="absolute inset-0"></div><div class="h-5"></div></div>',
-    '<div class="relative flex flex-col gap-2"><div class="absolute top-0 h-2 w-2"></div><div class="h-5"></div></div>',
-  ];
+  const column =
+    '<div class="flex flex-col gap-2 p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</div>';
   const layered =
     '<div class="relative flex flex-col gap-2 p-4"><div class="absolute inset-0 -z-10 bg-blue-500"></div><div class="h-5"></div><div class="absolute -top-1 -right-1 size-2"></div></div>';
+  const lowered: Array<[string, string]> = [
+    [
+      '<div class="flex flex-col items-start gap-1 w-fit"><p>a</p><button>b</button></div>',
+      '<vstack spacing={4} alignment="leading" boxitems="fit" class="w-fit"><p>a</p><button>b</button></vstack>',
+    ],
+    [
+      '<div class="flex flex-col items-center gap-2"><p>a</p>{#if shown}<p class="px-2">b</p>{/if}</div>',
+      '<vstack spacing={8} alignment="center" boxitems="fit"><p>a</p>{#if shown}<p class="px-2">b</p>{/if}</vstack>',
+    ],
+    [
+      '<div class="flex flex-col justify-center gap-2"><div class="h-5 w-1/2"></div></div>',
+      '<vstack spacing={8} alignment="leading" boxitems="stretch" boxjustify="center"><div class="h-5 w-1/2"></div></vstack>',
+    ],
+    [
+      '<div class="flex items-center gap-2"><sn-icon name="sf:book" /><p>a</p>{#each items as item}<p>{item}</p>{/each}</div>',
+      '<hstack spacing={8} alignment="center" boxitems="fit"><sn-icon name="sf:book" /><p>a</p>{#each items as item}<p>{item}</p>{/each}</hstack>',
+    ],
+    [
+      '<div class="flex items-end gap-2 w-full"><p>a</p><div class="flex-1"></div><div class="h-4 w-4 shrink-0"></div></div>',
+      '<hstack spacing={8} alignment="bottom" boxitems="fit" class="w-full"><p>a</p><div class="flex-1"></div><div class="h-4 w-4 shrink-0"></div></hstack>',
+    ],
+    [
+      '<div class="flex items-start justify-between gap-4 w-fit"><circleshape width={40} height={40} /><p class="grow basis-8">a</p></div>',
+      '<hstack spacing={16} alignment="top" boxitems="fit" boxjustify="between" class="w-fit"><circleshape width={40} height={40} /><p class="grow basis-8">a</p></hstack>',
+    ],
+  ];
+  const refused: Array<[string, string]> = [
+    ['<div class="flex flex-col gap-2">text</div>', "text among the children"],
+    [
+      '<div class="flex flex-col gap-2">{label}</div>',
+      "text among the children",
+    ],
+    [
+      '<div class="flex flex-col gap-2">{@html label}</div>',
+      "raw HTML among the children",
+    ],
+    [
+      '<div class="flex flex-col gap-2">{@render row()}</div>',
+      "a snippet among the children",
+    ],
+    [
+      '<div class="flex flex-col gap-2"><Card /></div>',
+      "a component among the children",
+    ],
+    [
+      '<div class={classes}><div class="h-5"></div></div>',
+      "a dynamic class, style, or directive",
+    ],
+    [
+      '<div class="flex flex-col gap-2 md:flex-row"><div class="h-5"></div></div>',
+      "classes that don't resolve statically",
+    ],
+    [
+      '<div class="grid gap-2"><div class="h-5"></div></div>',
+      "not a flex container",
+    ],
+    [
+      '<div class="flex flex-col-reverse gap-2"><div class="h-5"></div></div>',
+      "a reversed direction",
+    ],
+    [
+      '<div class="flex flex-wrap items-center gap-2"><div class="h-5"></div></div>',
+      "a wrapping row",
+    ],
+    [
+      '<div class="flex gap-2"><div class="h-5"></div></div>',
+      "a row that stretches children",
+    ],
+    [
+      '<div class="flex items-baseline gap-2"><p>a</p></div>',
+      "baseline alignment",
+    ],
+    [
+      '<div class="flex flex-col justify-between gap-2"><div class="h-5"></div></div>',
+      "justify-content between in a column",
+    ],
+    [
+      '<div class="flex flex-col gap-2 h-12"><div class="h-5"></div></div>',
+      "a container with height",
+    ],
+    [
+      '<div class="flex flex-col gap-2" padding><div class="h-5"></div></div>',
+      "a padding attribute on the container",
+    ],
+    [
+      '<div class="flex flex-col gap-2"><div class="absolute inset-0"></div><div class="h-5"></div></div>',
+      "absolute children without a relative container",
+    ],
+    [
+      '<div class="relative flex flex-col gap-2 border-2"><div class="absolute inset-0"></div><div class="h-5"></div></div>',
+      "a border around absolute children",
+    ],
+    [
+      '<div class="relative flex flex-col gap-2"><div class="absolute top-0 h-2 w-2"></div><div class="h-5"></div></div>',
+      "an absolute child that doesn't cover the container",
+    ],
+    [
+      '<div class="flex flex-col gap-2"><p>a</p><div class="flex-1"></div></div>',
+      "a flex-1 spacer in a column",
+    ],
+    [
+      '<div class="flex flex-col gap-2"><p class="grow">a</p></div>',
+      "a child with flex-grow in a column",
+    ],
+    [
+      '<div class="flex items-center gap-2"><div class="h-5 w-1/2"></div></div>',
+      "a child with this width",
+    ],
+    [
+      '<div class="flex items-center gap-2"><p class="min-w-0">a</p></div>',
+      "a child with min-width",
+    ],
+    [
+      '<div class="flex items-center gap-2"><p class="hidden">a</p></div>',
+      "a hidden child",
+    ],
+    [
+      '<div class="flex items-center gap-2"><circleshape width={size} /></div>',
+      "a width attribute on a child",
+    ],
+    [
+      '<div class="flex items-center gap-2"><p class:active={on}>a</p></div>',
+      "a child with a dynamic class or style",
+    ],
+    [
+      '<div class="flex flex-col gap-2"><sn-toolbar></sn-toolbar></div>',
+      "a sn-toolbar child",
+    ],
+  ];
   writeFileSync(path.join(dir, "app.css"), '@import "tailwindcss";\n');
   writeFileSync(
     path.join(dir, "Lowering.svelte"),
-    [...markup, layered].join("\n"),
+    [
+      column,
+      layered,
+      ...lowered.map(([source]) => source),
+      ...refused.map(([source]) => source),
+    ].join("\n"),
   );
   const { table } = await buildClassTable({
     root: path.resolve(import.meta.dirname, ".."),
@@ -52,12 +178,11 @@ describe("lowering", async () => {
   });
 
   it("lowers a static column to a stack with explicit spacing and a source map", () => {
-    const [source = ""] = markup;
-    const lowered = lowerMarkup(source, table, "Lowering.svelte");
-    expect(lowered?.code).toBe(
-      '<vstack spacing={8} alignment="leading" maxwidth="infinity" framealignment="leading" class="p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</vstack>',
+    const result = lowerMarkup(column, table, "Lowering.svelte");
+    expect(result?.code).toBe(
+      '<vstack spacing={8} alignment="leading" boxitems="stretch" class="p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</vstack>',
     );
-    const map = new TraceMap(JSON.stringify(lowered?.map));
+    const map = new TraceMap(JSON.stringify(result?.map));
     expect(originalPositionFor(map, { line: 2, column: 2 })).toMatchObject({
       source: "Lowering.svelte",
       line: 2,
@@ -67,8 +192,17 @@ describe("lowering", async () => {
 
   it("lowers a relative column and keeps its absolute children as layers", () => {
     expect(lowerMarkup(layered, table)?.code).toBe(
-      '<vstack spacing={8} alignment="leading" maxwidth="infinity" framealignment="leading" class="p-4"><div class="absolute inset-0 -z-10 bg-blue-500"></div><div class="h-5"></div><div class="absolute -top-1 -right-1 size-2"></div></vstack>',
+      '<vstack spacing={8} alignment="leading" boxitems="stretch" class="p-4"><div class="absolute inset-0 -z-10 bg-blue-500"></div><div class="h-5"></div><div class="absolute -top-1 -right-1 size-2"></div></vstack>',
     );
+  });
+
+  it.each(lowered)("lowers %s", (source, code) => {
+    expect(lowerMarkup(source, table)?.code).toBe(code);
+  });
+
+  it.each(refused)("refuses %s because of %s", (source, reason) => {
+    expect(explainMarkup(source, table)[0]?.reason).toBe(reason);
+    expect(lowerMarkup(source, table)).toBeNull();
   });
 
   it("lowers sectioning boxes but not a section's header or footer slot", () => {
@@ -78,7 +212,7 @@ describe("lowering", async () => {
         table,
       )?.code,
     ).toBe(
-      '<sn-section><header class="flex flex-col gap-2"><p>a</p></header></sn-section><vstack spacing={8} alignment="leading" maxwidth="infinity" framealignment="leading"><div class="h-5"></div></vstack><button class="flex flex-col gap-2"><div class="h-5"></div></button>',
+      '<sn-section><header class="flex flex-col gap-2"><p>a</p></header></sn-section><vstack spacing={8} alignment="leading" boxitems="stretch"><div class="h-5"></div></vstack><button class="flex flex-col gap-2"><div class="h-5"></div></button>',
     );
   });
 
@@ -89,6 +223,9 @@ describe("lowering", async () => {
     const global = globalSubjects(b);
     expect(lowerMarkup(a, table, "A.svelte")?.code).toContain("<vstack");
     expect(lowerMarkup(a, table, "A.svelte", global)).toBeNull();
+    expect(explainMarkup(a, table, "A.svelte", global)[0]?.reason).toBe(
+      "a stylesheet rule selects it",
+    );
     expect(
       lowerMarkup(
         a,
@@ -105,11 +242,6 @@ describe("lowering", async () => {
         globalSubjects("<style>:global { .flex.gap-2 { margin: 0 } }</style>"),
       ),
     ).toBeNull();
-  });
-
-  it("leaves boxes alone when a stack can't match them frame for frame", () => {
-    for (const source of markup.slice(1))
-      expect(lowerMarkup(source, table)).toBeNull();
   });
 });
 

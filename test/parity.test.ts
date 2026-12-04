@@ -60,6 +60,8 @@ const internal = new Set([
   "intersection",
   "boxstyle",
   "boxqueries",
+  "boxitems",
+  "boxjustify",
   "icons",
   "vector",
 ]);

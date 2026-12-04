@@ -180,6 +180,7 @@ export default antfu({
       "test/layout/harness.ts",
       "test/library-layering.test.ts",
       "scripts/layout-fixtures.ts",
+      "scripts/lowering.ts",
       "test/tokens.test.ts",
       "test/tooling.test.ts",
       "test/timings/js.spec.ts",

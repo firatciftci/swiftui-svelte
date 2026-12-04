@@ -54,7 +54,7 @@ const tagged = (
   children?: Array<LayoutNode>,
 ): LayoutNode => ({ tag, classes, children });
 
-export const fixtures: Array<LayoutFixture> = [
+const authored: Array<LayoutFixture> = [
   {
     name: "block children stack and stretch",
     category: "block",
@@ -493,6 +493,265 @@ export const fixtures: Array<LayoutFixture> = [
     ]),
   },
   {
+    name: "lowered column fits wrapping text to the column",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col items-start gap-2 p-3", [
+      text(`${words} ${words}`),
+      text("aa bbb"),
+      box("h-5 w-10"),
+    ]),
+  },
+  {
+    name: "lowered columns center and end text in a block",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("p-2", [
+      box("flex flex-col items-center gap-1 w-fit", [
+        text("aa bbb c"),
+        text("dddd"),
+      ]),
+      box("flex flex-col items-end gap-1 px-2", [text(words), text("ee")]),
+      box("flex flex-col items-center gap-1", [text(`${words} ${words}`)]),
+    ]),
+  },
+  {
+    name: "lowered column stretches text",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col gap-1 p-2", [
+      text(words),
+      text("aa"),
+      box("h-3 w-1/2"),
+    ]),
+  },
+  {
+    name: "lowered columns nest the way a page does",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("p-1", [
+      box("flex flex-col items-start gap-3 w-fit p-4", [
+        text("aa"),
+        box("flex flex-col items-start gap-1 w-fit", [
+          text("bbb"),
+          text(`${words} cc`),
+          box("flex items-center gap-1.5 w-fit", [
+            box("h-3 w-3 shrink-0"),
+            text("dddd ee"),
+          ]),
+        ]),
+        box("flex flex-col items-start gap-1 w-fit", [
+          text("c"),
+          text("dd ee"),
+        ]),
+      ]),
+    ]),
+  },
+  {
+    name: "lowered rows shrink one text beside fixed items",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("p-2", [
+      box("flex items-center gap-2", [box("h-6 w-6 shrink-0"), text(words)]),
+      box("flex items-end gap-2 w-fit", [
+        text("aa bbb"),
+        box("h-8 w-4 shrink-0"),
+      ]),
+      box("flex items-start gap-2 w-fit", [
+        box("h-4 w-8 shrink-0"),
+        text(`${words} ${words}`),
+      ]),
+    ]),
+  },
+  {
+    name: "lowered row pushes its end with a flex-1 spacer",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col gap-2", [
+      box("flex items-center gap-2 p-1", [
+        text("aa"),
+        box("flex-1"),
+        box("h-4 w-4 shrink-0"),
+      ]),
+      box("flex items-center gap-2 w-full", [
+        box("h-4 w-4 shrink-0"),
+        text(words),
+        box("flex-1"),
+      ]),
+    ]),
+  },
+  {
+    name: "lowered row centers its items when a parent row stretches it",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex gap-2", [
+      box("h-20 w-10 shrink-0"),
+      box("flex items-center gap-1", [box("h-4 w-4 shrink-0"), text("aa bbb")]),
+      box("flex items-end gap-1", [text("c")]),
+    ]),
+  },
+  {
+    name: "lowered columns shrink in a parent row by their longest word",
+    category: "lowered",
+    width: 200,
+    isLowered: true,
+    root: box("flex gap-2", [
+      box("flex flex-col items-start gap-1", [text(words), text("aa")]),
+      box("flex flex-col gap-1", [text("bbb ccc dd ee")]),
+    ]),
+  },
+  {
+    name: "lowered column keeps a word wider than itself",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("w-20", [
+      box("flex flex-col items-center gap-1", [
+        text("aaaaaaaaaaaa"),
+        text("bb"),
+      ]),
+      box("flex flex-col items-start gap-1", [text("aaaaaaaaaa b")]),
+    ]),
+  },
+  {
+    name: "lowered row lays out right to left",
+    category: "lowered",
+    width: 300,
+    isRightToLeft: true,
+    isLowered: true,
+    root: box("flex items-center gap-2 px-3", [
+      box("h-6 w-4 shrink-0"),
+      text("aa bbb"),
+    ]),
+  },
+  {
+    name: "lowered row shrinks several texts by their widths",
+    category: "lowered",
+    width: 200,
+    isLowered: true,
+    root: box("flex flex-col gap-2", [
+      box("flex items-center gap-2", [
+        text(words),
+        text("aa bbb c dddd"),
+        box("h-4 w-4 shrink-0"),
+      ]),
+      box("flex items-end gap-2 px-1", [
+        text("aa bbb"),
+        text(`${words} ${words}`),
+        text("c dd"),
+      ]),
+    ]),
+  },
+  {
+    name: "lowered w-fit rows fit and shrink their texts",
+    category: "lowered",
+    width: 200,
+    isLowered: true,
+    root: box("p-2", [
+      box("flex items-start gap-2 w-fit", [
+        text(words),
+        text(`${words} ${words}`),
+      ]),
+      box("flex items-center gap-2 w-fit", [text("aa"), text("bbb")]),
+      box("flex items-center gap-2 w-fit", [
+        text("aa"),
+        box("flex-1"),
+        box("h-4 w-4 shrink-0"),
+      ]),
+    ]),
+  },
+  {
+    name: "lowered rows justify their items",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col gap-1", [
+      ...["end", "center", "between", "around", "evenly", "stretch"].map(
+        (justify) =>
+          box(`flex items-center gap-2 justify-${justify}`, [
+            box("h-4 w-6 shrink-0"),
+            text("aa"),
+            box("h-6 w-4"),
+          ]),
+      ),
+      box("flex items-center justify-between", [text("aa")]),
+      box("flex items-center justify-around", [text("aa")]),
+      box("flex items-center justify-center", [text(`${words} ${words}`)]),
+    ]),
+  },
+  {
+    name: "lowered rows grow their items",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex flex-col gap-1", [
+      box("flex items-center gap-2", [
+        text("aa", "grow"),
+        box("h-4 w-10"),
+        text("bbb", "flex-1"),
+      ]),
+      box("flex items-start gap-2", [
+        box("h-4 basis-12 grow"),
+        box("h-4 w-6 grow-2"),
+        text(words, "flex-1"),
+      ]),
+      box("flex items-center gap-2 w-fit", [text("aa", "flex-1"), text("bbb")]),
+    ]),
+  },
+  {
+    name: "lowered rows overflow when nothing shrinks further",
+    category: "lowered",
+    width: 100,
+    isLowered: true,
+    root: box("flex flex-col gap-1", [
+      box("flex items-center gap-2", [
+        box("h-4 w-20 shrink-0"),
+        text("aaaa bbbb"),
+        text("cc"),
+      ]),
+      box("flex items-center gap-2 justify-center", [
+        box("h-4 w-20 shrink-0"),
+        text("aaaa"),
+      ]),
+    ]),
+  },
+  {
+    name: "lowered rows nest rows and columns",
+    category: "lowered",
+    width: 250,
+    isLowered: true,
+    root: box("flex items-start gap-3 border-2 px-2", [
+      box("flex flex-col gap-1", [text("aa bbb"), text(words)]),
+      box("flex items-center gap-1", [
+        box("h-3 w-3 shrink-0"),
+        text("cc dddd"),
+      ]),
+      text("ee", "w-20"),
+      text("ff gg", "px-3"),
+    ]),
+  },
+  {
+    name: "lowered columns justify inside a row that stretches them",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("flex gap-2", [
+      box("h-20 w-10 shrink-0"),
+      box("flex flex-col items-center justify-center gap-1", [
+        text("aa"),
+        text("bbb"),
+      ]),
+      box("flex flex-col justify-end gap-1", [text("c")]),
+    ]),
+  },
+  {
     name: "text and inline elements share lines in a block box",
     category: "inline",
     width: 300,
@@ -670,4 +929,15 @@ export const fixtures: Array<LayoutFixture> = [
       box("h-5 w-10"),
     ]),
   },
+];
+
+export const fixtures: Array<LayoutFixture> = [
+  ...authored,
+  ...authored
+    .filter((fixture) => fixture.isLowered === true)
+    .map((fixture) => ({
+      ...fixture,
+      name: `${fixture.name} on the flexbox engine`,
+      isLowered: false,
+    })),
 ];

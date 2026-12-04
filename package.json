@@ -217,7 +217,8 @@
     "docs": "node scripts/docs.ts && oxfmt documentation/docs/98-reference",
     "ecosystem": "node scripts/ecosystem.ts",
     "hero": "node scripts/hero.ts",
-    "accessibility-tree": "node scripts/accessibility-tree.ts"
+    "accessibility-tree": "node scripts/accessibility-tree.ts",
+    "lowering": "node scripts/lowering.ts"
   },
   "peerDependencies": {
     "@iconify-json/hugeicons": ">=1.2.36 <2",

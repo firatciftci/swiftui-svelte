@@ -94,7 +94,7 @@ function lowered(
   const root = parse(code, { modern: true }).fragment.nodes.find(
     (node) => node.type === "RegularElement",
   );
-  if (root?.type !== "RegularElement" || root.name === "div")
+  if (root?.type !== "RegularElement")
     throw new Error(`${fixture.name} doesn't lower`);
   return resolve(root);
 }

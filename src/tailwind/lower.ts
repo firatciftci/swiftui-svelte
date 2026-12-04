@@ -3,6 +3,7 @@ import type { AST } from "svelte/compiler";
 import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import type { Attributes, ClassTable, State } from "./runtime.ts";
+import { TAG_OF } from "./layout-encoding.ts";
 import { resolveClasses } from "./runtime.ts";
 import { BOXES } from "./utilities.ts";
 
@@ -24,64 +25,165 @@ export const LOWERING_STATE: State = {
 
 export type LoweredMarkup = { code: string; map: SourceMap };
 
+export type LoweringVerdict = {
+  start: number;
+  name: string;
+  classes: string | null;
+  reason: string | null;
+};
+
 type Layout = Map<number, Array<number>>;
+type Resolved = { attrs: Attributes; layout: Layout };
+type Items = "stretch" | "fit";
 type Stack = {
   tag: "vstack" | "hstack";
   spacing: number;
   alignment: string;
-  frame: string;
+  justify: string | null;
+  items: Items;
 };
 
 const DISPLAY = 1;
 const POSITION = 2;
+const BOX_SIZING = 3;
 const DIRECTION = 6;
+const WRAP = 7;
 const JUSTIFY = 8;
 const ITEMS = 10;
-const SELF = 11;
+const GROW = 14;
 const SHRINK = 15;
+const BASIS = 16;
 const WIDTH = 19;
 const HEIGHT = 20;
 const ROW_GAP = 41;
 const COLUMN_GAP = 42;
 const LENGTH = 1;
 const PERCENT = 2;
+const FIT_CONTENT = 5;
+const FLEX = 1;
+const NONE = 3;
 const RELATIVE = 1;
 const ABSOLUTE = 2;
 const BORDERS = new Set([33, 34, 35, 36]);
+const EDGES = new Set([29, 30, 31, 32, ...BORDERS]);
 const INSETS = { vertical: [37, 39], horizontal: [38, 40] };
 const CONTAINER_TAGS: ReadonlySet<number> = new Set([
   DISPLAY,
   DIRECTION,
+  WRAP,
   JUSTIFY,
   ITEMS,
   ROW_GAP,
   COLUMN_GAP,
 ]);
-const CHILD_BLOCKED_TAGS: ReadonlySet<number> = new Set([
-  POSITION,
-  SELF,
-  14,
-  16,
-  17,
-  25,
-  26,
-  27,
-  28,
-  37,
-  38,
-  39,
-  40,
+const INNER_TAGS: ReadonlySet<number> = new Set([
+  ...CONTAINER_TAGS,
+  BOX_SIZING,
+  9,
+  12,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
 ]);
+const SPACER_TAGS: ReadonlySet<number> = new Set([GROW, SHRINK, BASIS]);
 const EMITTED: ReadonlySet<string> = new Set([
   "spacing",
   "alignment",
-  "maxwidth",
-  "framealignment",
+  "boxitems",
+  "boxjustify",
   "boxstyle",
 ]);
-const START = new Set([0, 1, 3, 7]);
+const LITERAL_SIZES: ReadonlySet<string> = new Set(["width", "height"]);
+const JUSTIFY_NAMES: ReadonlyMap<number, string | null> = new Map([
+  [0, null],
+  [1, null],
+  [3, null],
+  [6, null],
+  [2, "end"],
+  [4, "end"],
+  [5, "center"],
+  [7, "between"],
+  [8, "evenly"],
+  [9, "around"],
+]);
+const CHILD_WIDTHS: ReadonlySet<number> = new Set([0, LENGTH, FIT_CONTENT]);
+const CHILD_HEIGHTS: ReadonlySet<number> = new Set([0, LENGTH]);
+const COLUMN_CHILDREN: ReadonlyMap<number, (unit: number) => boolean> = new Map(
+  [
+    [WIDTH, (unit: number) => CHILD_WIDTHS.has(unit) || unit === PERCENT],
+    [HEIGHT, (unit: number) => CHILD_HEIGHTS.has(unit)],
+    [SHRINK, () => true],
+  ],
+);
+const ROW_CHILDREN: ReadonlyMap<number, (unit: number) => boolean> = new Map([
+  [WIDTH, (unit: number) => CHILD_WIDTHS.has(unit)],
+  [HEIGHT, (unit: number) => CHILD_HEIGHTS.has(unit)],
+  [SHRINK, () => true],
+  [GROW, () => true],
+  [BASIS, (unit: number) => unit <= PERCENT],
+]);
+const COLUMN_JUSTIFY: ReadonlySet<string | null> = new Set([
+  null,
+  "end",
+  "center",
+]);
+const SIZING_ATTRIBUTES: ReadonlySet<string> = new Set([
+  "width",
+  "height",
+  "minwidth",
+  "minheight",
+  "maxwidth",
+  "maxheight",
+  "margin",
+  "boxsizing",
+  "layoutpriority",
+  "alignmentguide",
+  "ios:alignment-guide",
+]);
+const FRAMING_ATTRIBUTES: ReadonlySet<string> = new Set([
+  ...SIZING_ATTRIBUTES,
+  "padding",
+  "idealwidth",
+  "idealheight",
+  "framealignment",
+  "aspectratio",
+  "linebox",
+  "containerrelativeframe",
+  "grow",
+  "shrink",
+  "fixedsize",
+]);
+const GROUPED: ReadonlySet<string> = new Set([
+  "dialog",
+  "sn-inspector",
+  "sn-swipe-actions",
+  "sn-tab",
+  "sn-toolbar",
+  "sn-section",
+]);
+const START = new Set([1, 3]);
+const STRETCH = new Set([0, 7]);
 const CENTER = 5;
 const END = new Set([2, 4]);
+const PROPERTIES = new Map(
+  [...TAG_OF].map(([property, { tag }]) => [tag, property]),
+);
+const ARITY = new Map(
+  Array.from(TAG_OF.values(), ({ tag, kind }) => [
+    tag,
+    kind === "length" || kind === "placement"
+      ? 2
+      : kind === "template" || kind === "tracks"
+        ? 0
+        : 1,
+  ]),
+);
 
 function decode(layout: unknown): Layout | null {
   if (layout == null) return new Map();
@@ -95,7 +197,7 @@ function decode(layout: unknown): Layout | null {
   let index = 0;
   while (index < values.length) {
     const tag = values[index] ?? 0;
-    const arity = tag >= 1 && tag <= 18 ? 1 : tag >= 19 && tag <= 42 ? 2 : 0;
+    const arity = ARITY.get(tag) ?? 0;
     if (arity === 0 || index + arity >= values.length) return null;
     entries.set(tag, values.slice(index + 1, index + 1 + arity));
     index += 1 + arity;
@@ -204,9 +306,10 @@ const sectionSlots = new Set(["header", "footer"]);
 
 function resolved(
   table: ClassTable,
+  tag: string,
   classes: string,
-): { attrs: Attributes; layout: Layout } | null {
-  const resolution = resolveClasses(table, "div", classes, LOWERING_STATE);
+): Resolved | null {
+  const resolution = resolveClasses(table, tag, classes, LOWERING_STATE);
   if (
     resolution.reactive ||
     resolution.contextual ||
@@ -246,6 +349,54 @@ function staticClass(element: AST.RegularElement): string | null | undefined {
   return classes;
 }
 
+function childClass(element: AST.RegularElement): string | null | undefined {
+  let classes: string | null = null;
+  for (const attribute of element.attributes) {
+    if (
+      attribute.type === "SpreadAttribute" ||
+      attribute.type === "ClassDirective" ||
+      attribute.type === "StyleDirective" ||
+      (attribute.type === "Attribute" && attribute.name === "style")
+    )
+      return undefined;
+    if (attribute.type !== "Attribute" || attribute.name !== "class") continue;
+    const text = textOf(attribute.value);
+    if (text == null) return undefined;
+    classes = text;
+  }
+  return classes;
+}
+
+function attributeNames(element: AST.RegularElement): Array<string> {
+  const names: Array<string> = [];
+  for (const attribute of element.attributes)
+    if (attribute.type === "Attribute") names.push(attribute.name);
+  return names;
+}
+
+function isLiteralSize(attribute: AST.Attribute): boolean {
+  const { value } = attribute;
+  if (
+    value === true ||
+    Array.isArray(value) ||
+    !LITERAL_SIZES.has(attribute.name)
+  )
+    return false;
+  const { expression } = value;
+  return expression.type === "Literal" && typeof expression.value === "number";
+}
+
+function sizingAttribute(element: AST.RegularElement): string | undefined {
+  for (const attribute of element.attributes)
+    if (
+      attribute.type === "Attribute" &&
+      SIZING_ATTRIBUTES.has(attribute.name) &&
+      !isLiteralSize(attribute)
+    )
+      return attribute.name;
+  return undefined;
+}
+
 function length(layout: Layout, tag: number): number | null {
   const value = layout.get(tag);
   if (value == null) return 0;
@@ -262,13 +413,12 @@ function hasOnlyTags(layout: Layout, tags: ReadonlySet<number>): boolean {
   return true;
 }
 
-function isSized(
-  layout: Layout,
-  tag: number,
-  units: ReadonlyArray<number>,
-): boolean {
-  const unit = layout.get(tag)?.[0];
-  return unit != null && units.includes(unit);
+function unitOf(layout: Layout, tag: number): number | undefined {
+  return layout.get(tag)?.[0];
+}
+
+function named(tag: number): string {
+  return PROPERTIES.get(tag) ?? `tag ${String(tag)}`;
 }
 
 function present(
@@ -299,17 +449,30 @@ function nestedFragments(node: TemplateNode): Array<AST.Fragment> {
   }
 }
 
-function isElementList(
+const CONTENT_REASONS: Partial<Record<TemplateNode["type"], string>> = {
+  Component: "a component among the children",
+  SvelteComponent: "a component among the children",
+  SvelteElement: "a dynamic element among the children",
+  RenderTag: "a snippet among the children",
+  HtmlTag: "raw HTML among the children",
+  ExpressionTag: "text among the children",
+  AwaitBlock: "an await block among the children",
+  SnippetBlock: "a snippet among the children",
+  SlotElement: "a slot among the children",
+};
+
+function listElements(
   fragment: AST.Fragment,
   elements: Array<AST.RegularElement>,
-): boolean {
+): string | null {
   for (const node of fragment.nodes) {
     switch (node.type) {
-      case "Comment": {
+      case "Comment":
+      case "ConstTag": {
         break;
       }
       case "Text": {
-        if (node.data.trim() !== "") return false;
+        if (node.data.trim() !== "") return "text among the children";
         break;
       }
       case "RegularElement": {
@@ -319,33 +482,42 @@ function isElementList(
       case "IfBlock":
       case "EachBlock":
       case "KeyBlock": {
-        const inner = nestedFragments(node);
-        if (inner.some((child) => !isElementList(child, elements)))
-          return false;
+        for (const inner of nestedFragments(node)) {
+          const reason = listElements(inner, elements);
+          if (reason != null) return reason;
+        }
         break;
       }
       default: {
-        return false;
+        return (
+          CONTENT_REASONS[node.type] ?? `a ${node.type} among the children`
+        );
       }
     }
   }
-  return true;
+  return null;
+}
+
+function layoutOf(
+  table: ClassTable,
+  element: AST.RegularElement,
+): Layout | null {
+  const classes = staticClass(element);
+  if (classes == null) return null;
+  return resolved(table, element.name, classes)?.layout ?? null;
 }
 
 function isPositioned(table: ClassTable, element: AST.RegularElement): boolean {
-  const classes = staticClass(element);
-  if (classes == null) return false;
-  const layout = resolved(table, classes)?.layout;
-  return layout?.get(POSITION)?.[0] === ABSOLUTE;
+  const layout = layoutOf(table, element);
+  return layout != null && unitOf(layout, POSITION) === ABSOLUTE;
 }
 
 function isLayer(table: ClassTable, element: AST.RegularElement): boolean {
   if (!boxes.has(element.name)) return false;
-  const classes = staticClass(element);
-  const layout = classes == null ? null : resolved(table, classes)?.layout;
-  if (layout == null || layout.get(DISPLAY)?.[0] === 3) return false;
+  const layout = layoutOf(table, element);
+  if (layout == null || unitOf(layout, DISPLAY) === NONE) return false;
   const isSet = (tag: number): boolean => {
-    const unit = layout.get(tag)?.[0];
+    const unit = unitOf(layout, tag);
     return unit === LENGTH || unit === PERCENT;
   };
   return (
@@ -354,28 +526,63 @@ function isLayer(table: ClassTable, element: AST.RegularElement): boolean {
   );
 }
 
-function isLowerableChild(
+function isEmpty(element: AST.RegularElement): boolean {
+  return element.fragment.nodes.length === 0;
+}
+
+function isSpacer(element: AST.RegularElement, layout: Layout): boolean {
+  return (
+    element.name === "div" &&
+    isEmpty(element) &&
+    attributeNames(element).every((name) => name === "class") &&
+    hasOnlyTags(layout, SPACER_TAGS) &&
+    (layout.get(GROW)?.[0] ?? 0) > 0
+  );
+}
+
+function childLayout(
+  table: ClassTable,
+  element: AST.RegularElement,
+): Layout | string {
+  const { name } = element;
+  if (GROUPED.has(name)) return `a ${name} child`;
+  const classes = childClass(element);
+  if (classes === undefined) return "a child with a dynamic class or style";
+  const child = resolved(table, name, classes ?? "");
+  if (child == null) return "a child whose classes don't resolve statically";
+  const sizing = sizingAttribute(element);
+  return sizing == null ? child.layout : `a ${sizing} attribute on a child`;
+}
+
+function childTagReason(
+  tag: number,
+  unit: number,
+  isColumn: boolean,
+): string | null {
+  if (INNER_TAGS.has(tag))
+    return tag === DISPLAY && unit === NONE ? "a hidden child" : null;
+  if (EDGES.has(tag))
+    return unit === LENGTH ? null : `a child with a percentage ${named(tag)}`;
+  if ((isColumn ? COLUMN_CHILDREN : ROW_CHILDREN).get(tag)?.(unit) === true)
+    return null;
+  if (tag === WIDTH || tag === HEIGHT) return `a child with this ${named(tag)}`;
+  return `a child with ${named(tag)}${isColumn ? " in a column" : ""}`;
+}
+
+function childOf(
   table: ClassTable,
   element: AST.RegularElement,
   isColumn: boolean,
-  isAligned: boolean,
-): boolean {
-  if (!boxes.has(element.name)) return false;
-  const classes = staticClass(element);
-  const child = classes === undefined ? null : resolved(table, classes ?? "");
-  if (child == null) return false;
-  const { layout } = child;
-  const isPlain =
-    layout.get(DISPLAY)?.[0] !== 3 &&
-    !hasAnyTag(layout, CHILD_BLOCKED_TAGS) &&
-    [HEIGHT, 22, 24].every((tag) => !isSized(layout, tag, [PERCENT]));
-  if (!isPlain) return false;
-  if (isColumn) return !isAligned || isSized(layout, WIDTH, [LENGTH, PERCENT]);
-  return (
-    isSized(layout, WIDTH, [LENGTH]) &&
-    layout.get(SHRINK)?.[0] === 0 &&
-    (isAligned || isSized(layout, HEIGHT, [LENGTH]))
-  );
+): string | null {
+  const layout = childLayout(table, element);
+  if (typeof layout === "string") return layout;
+  if (isColumn && isSpacer(element, layout))
+    return "a flex-1 spacer in a column";
+  for (const [tag, [unit = 0]] of layout) {
+    const reason = childTagReason(tag, unit, isColumn);
+    if (reason != null) return reason;
+  }
+  return null;
 }
 
 function alignmentOf(
@@ -384,71 +591,105 @@ function alignmentOf(
 ): string | null {
   if (items === CENTER) return center;
   if (END.has(items)) return end;
-  return START.has(items) ? start : null;
+  return START.has(items) || STRETCH.has(items) ? start : null;
 }
 
-function isContainer(layout: Layout, isLayered: boolean): boolean {
-  if (layout.get(DISPLAY)?.[0] !== 1) return false;
-  if (isLayered && layout.get(POSITION)?.[0] !== RELATIVE) return false;
-  for (const [tag, value] of layout)
-    if (
-      !CONTAINER_TAGS.has(tag) &&
-      !(tag === POSITION && value[0] === RELATIVE) &&
-      !(tag >= 29 && tag <= 36 && value[0] === LENGTH)
-    )
-      return false;
-  if (isLayered && [...BORDERS].some((tag) => (layout.get(tag)?.[1] ?? 0) > 0))
-    return false;
-  return (
-    (layout.get(DIRECTION)?.[0] ?? 0) <= 1 &&
-    [0, 1, 3].includes(layout.get(JUSTIFY)?.[0] ?? 0)
+function isContainerTag(
+  layout: Layout,
+  tag: number,
+  [unit = 0, value = 0]: Array<number>,
+): boolean {
+  if (CONTAINER_TAGS.has(tag)) return true;
+  if (tag === POSITION) return unit === RELATIVE;
+  if (EDGES.has(tag)) return unit === LENGTH;
+  if (tag === WIDTH)
+    return unit === FIT_CONTENT || (unit === PERCENT && value === 1);
+  return tag === BOX_SIZING && !layout.has(WIDTH);
+}
+
+function containerReason(
+  layout: Layout,
+  isLayered: boolean,
+  attributes: Array<string>,
+): string | null {
+  if (unitOf(layout, DISPLAY) !== FLEX) return "not a flex container";
+  if (isLayered && unitOf(layout, POSITION) !== RELATIVE)
+    return "absolute children without a relative container";
+  if ((unitOf(layout, DIRECTION) ?? 0) > 1) return "a reversed direction";
+  if ((unitOf(layout, WRAP) ?? 0) !== 0) return "a wrapping row";
+  for (const [tag, values] of layout)
+    if (!isContainerTag(layout, tag, values))
+      return `a container with ${named(tag)}`;
+  const hasBorder = [...BORDERS].some((tag) => (layout.get(tag)?.[1] ?? 0) > 0);
+  if (isLayered && hasBorder) return "a border around absolute children";
+  const framing = attributes.find((name) => FRAMING_ATTRIBUTES.has(name));
+  return framing == null ? null : `a ${framing} attribute on the container`;
+}
+
+function axisOf(layout: Layout): Stack | string {
+  const isColumn = unitOf(layout, DIRECTION) === 1;
+  const align = unitOf(layout, ITEMS) ?? 0;
+  if (!isColumn && STRETCH.has(align)) return "a row that stretches children";
+  const spacing = length(layout, isColumn ? ROW_GAP : COLUMN_GAP);
+  if (spacing == null) return "a gap that isn't a fixed length";
+  const alignment = alignmentOf(
+    align,
+    isColumn ? ["leading", "center", "trailing"] : ["top", "center", "bottom"],
   );
+  if (alignment == null) return "baseline alignment";
+  const justify = JUSTIFY_NAMES.get(unitOf(layout, JUSTIFY) ?? 0);
+  if (justify === undefined) return "this justify-content";
+  if (isColumn && !COLUMN_JUSTIFY.has(justify))
+    return `justify-content ${justify} in a column`;
+  return {
+    tag: isColumn ? "vstack" : "hstack",
+    spacing,
+    alignment,
+    justify,
+    items: STRETCH.has(align) ? "stretch" : "fit",
+  };
 }
 
 function stackOf(
   table: ClassTable,
+  element: AST.RegularElement,
   classes: string,
-  children: Array<AST.RegularElement>,
-): Stack | null {
-  const layers = children.filter((child) => isPositioned(table, child));
-  const flow = children.filter((child) => !layers.includes(child));
-  const layout = resolved(table, classes)?.layout;
-  if (
-    layout == null ||
-    !isContainer(layout, layers.length > 0) ||
-    layers.some((layer) => !isLayer(table, layer))
-  )
-    return null;
-  const isColumn = layout.get(DIRECTION)?.[0] === 1;
-  const items = layout.get(ITEMS)?.[0] ?? 0;
-  const isAligned = items !== 0 && items !== 7;
-  const spacing = length(layout, isColumn ? ROW_GAP : COLUMN_GAP);
-  const alignment = alignmentOf(
-    items,
-    isColumn ? ["leading", "center", "trailing"] : ["top", "center", "bottom"],
+): Stack | string {
+  const flow: Array<AST.RegularElement> = [];
+  const content = listElements(element.fragment, flow);
+  if (content != null) return content;
+  const container = resolved(table, element.name, classes);
+  if (container == null) return "classes that don't resolve statically";
+  const layers = flow.filter((child) => isPositioned(table, child));
+  const reason = containerReason(
+    container.layout,
+    layers.length > 0,
+    attributeNames(element),
   );
-  if (
-    spacing == null ||
-    alignment == null ||
-    flow.some((child) => !isLowerableChild(table, child, isColumn, isAligned))
-  )
-    return null;
-  return isColumn
-    ? { tag: "vstack", spacing, alignment, frame: alignment }
-    : { tag: "hstack", spacing, alignment, frame: "leading" };
+  if (reason != null) return reason;
+  if (layers.some((layer) => !isLayer(table, layer)))
+    return "an absolute child that doesn't cover the container";
+  const stack = axisOf(container.layout);
+  if (typeof stack === "string") return stack;
+  for (const child of flow) {
+    if (layers.includes(child)) continue;
+    const refusal = childOf(table, child, stack.tag === "vstack");
+    if (refusal != null) return refusal;
+  }
+  return stack;
 }
 
 function keptClasses(table: ClassTable, classes: string): string | null {
   const kept: Array<string> = [];
   for (const token of classes.split(/\s+/)) {
     if (token === "") continue;
-    const single = resolved(table, token);
+    const single = resolved(table, "div", token);
     if (single == null) return null;
     const isContainerOnly =
       Object.keys(single.attrs).every((key) => key === "boxstyle") &&
       (hasOnlyTags(single.layout, CONTAINER_TAGS) ||
         (single.layout.size === 1 &&
-          single.layout.get(POSITION)?.[0] === RELATIVE));
+          unitOf(single.layout, POSITION) === RELATIVE));
     if (isContainerOnly) continue;
     if (hasAnyTag(single.layout, CONTAINER_TAGS)) return null;
     kept.push(token);
@@ -461,23 +702,19 @@ function isSelected(subjects: Subjects, classes: string): boolean {
   return subjects.some((subject) => subject.every((name) => tokens.has(name)));
 }
 
-function lowerElement(
-  table: ClassTable,
+type Visit = {
+  source: string;
+  subjects: Subjects;
+  output: MagicString;
+  verdicts: Array<LoweringVerdict>;
+};
+
+function rewrite(
+  { source, output }: Visit,
   element: AST.RegularElement,
-  output: MagicString,
-  { source, subjects }: { source: string; subjects: Subjects },
+  stack: Stack,
+  kept: string,
 ): void {
-  const classes = staticClass(element);
-  const children: Array<AST.RegularElement> = [];
-  if (
-    classes == null ||
-    !isElementList(element.fragment, children) ||
-    isSelected(subjects, classes)
-  )
-    return;
-  const stack = stackOf(table, classes, children);
-  const kept = stack == null ? null : keptClasses(table, classes);
-  if (stack == null || kept == null) return;
   const nameStart = element.start + 1;
   output.overwrite(nameStart, nameStart + element.name.length, stack.tag);
   const closing = `</${element.name}>`;
@@ -496,21 +733,52 @@ function lowerElement(
       );
     else output.overwrite(attribute.start, attribute.end, `class="${kept}"`);
   }
+  const justify = stack.justify == null ? "" : ` boxjustify="${stack.justify}"`;
   output.appendLeft(
     nameStart + element.name.length,
-    ` spacing={${String(stack.spacing)}} alignment="${stack.alignment}" maxwidth="infinity" framealignment="${stack.frame}"`,
+    ` spacing={${String(stack.spacing)}} alignment="${stack.alignment}" boxitems="${stack.items}"${justify}`,
   );
+}
+
+function loweringOf(
+  table: ClassTable,
+  element: AST.RegularElement,
+  subjects: Subjects,
+  classes: string | null | undefined,
+): string | { stack: Stack; kept: string } {
+  if (classes === undefined) return "a dynamic class, style, or directive";
+  if (classes == null) return "no classes";
+  if (isSelected(subjects, classes)) return "a stylesheet rule selects it";
+  const stack = stackOf(table, element, classes);
+  if (typeof stack === "string") return stack;
+  const kept = keptClasses(table, classes);
+  return kept == null
+    ? "classes that mix container and box styles"
+    : { stack, kept };
+}
+
+function lowerElement(
+  table: ClassTable,
+  element: AST.RegularElement,
+  context: Visit,
+): void {
+  const classes = staticClass(element);
+  const lowering = loweringOf(table, element, context.subjects, classes);
+  const isLowered = typeof lowering !== "string";
+  context.verdicts.push({
+    start: element.start,
+    name: element.name,
+    classes: classes ?? null,
+    reason: isLowered ? null : lowering,
+  });
+  if (isLowered) rewrite(context, element, lowering.stack, lowering.kept);
 }
 
 function visit(
   table: ClassTable,
   fragment: AST.Fragment,
-  output: MagicString,
-  {
-    source,
-    subjects,
-    parent,
-  }: { source: string; subjects: Subjects; parent?: string },
+  context: Visit,
+  parent?: string,
 ): void {
   for (const node of fragment.nodes) {
     const isElement = node.type === "RegularElement";
@@ -519,14 +787,40 @@ function visit(
       boxes.has(node.name) &&
       !(parent === "sn-section" && sectionSlots.has(node.name))
     )
-      lowerElement(table, node, output, { source, subjects });
+      lowerElement(table, node, context);
     for (const inner of nestedFragments(node))
-      visit(table, inner, output, {
-        source,
-        subjects,
-        parent: isElement ? node.name : parent,
-      });
+      visit(table, inner, context, isElement ? node.name : parent);
   }
+}
+
+function lowered(
+  source: string,
+  table: ClassTable,
+  filename: string | undefined,
+  globals: Subjects,
+): { output: MagicString; verdicts: Array<LoweringVerdict> } {
+  const root = parseMarkup(source, filename);
+  const context: Visit = {
+    source,
+    subjects: [...globals],
+    output: new MagicString(source),
+    verdicts: [],
+  };
+  if (root != null) {
+    const own = subjectsOf(root);
+    context.subjects.push(...own.global, ...own.scoped);
+    visit(table, root.fragment, context);
+  }
+  return context;
+}
+
+export function explainMarkup(
+  source: string,
+  table: ClassTable,
+  filename?: string,
+  globals: Subjects = [],
+): Array<LoweringVerdict> {
+  return lowered(source, table, filename, globals).verdicts;
 }
 
 export function lowerMarkup(
@@ -535,15 +829,7 @@ export function lowerMarkup(
   filename?: string,
   globals: Subjects = [],
 ): LoweredMarkup | null {
-  const root = parseMarkup(source, filename);
-  const output = new MagicString(source);
-  if (root != null) {
-    const own = subjectsOf(root);
-    visit(table, root.fragment, output, {
-      source,
-      subjects: [...globals, ...own.global, ...own.scoped],
-    });
-  }
+  const { output } = lowered(source, table, filename, globals);
   if (!output.hasChanged()) return null;
   return {
     code: output.toString(),

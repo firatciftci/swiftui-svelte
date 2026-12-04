@@ -3,6 +3,7 @@ import SwiftUI
 struct NodeView: View {
     let node: Node
     var isBoxItem = false
+    var isLean = false
     var flow: Axis?
     var stretches = false
 
@@ -11,7 +12,7 @@ struct NodeView: View {
     ]
 
     var body: AnyView {
-        AnyView(NodeShape.view(of: node, isBoxItem: isBoxItem, flow: flow, stretches: stretches))
+        AnyView(NodeShape.view(of: node, isBoxItem: isBoxItem, isLean: isLean, flow: flow, stretches: stretches))
     }
 }
 
@@ -66,7 +67,9 @@ enum NodeShape {
             || !(element(of: Node(id: 0, kind: .element, name: name, text: ""), isBoxItem: false) is CustomElement)
     }
 
-    static func view(of node: Node, isBoxItem: Bool = false, flow: Axis? = nil, stretches: Bool = false) -> any View {
+    static func view(
+        of node: Node, isBoxItem: Bool = false, isLean: Bool = false, flow: Axis? = nil, stretches: Bool = false
+    ) -> any View {
         switch node.kind {
         case .text:
             Text(Whitespace.normal.collapsed(node.text))
@@ -75,26 +78,27 @@ enum NodeShape {
                 .gated(node.hostsInspector) { $0.modifier(InspectorColumn(node: node)) }
         case .element:
             view(
-                of: node, rendering: element(of: node, isBoxItem: isBoxItem), isBoxItem: isBoxItem, flow: flow,
+                of: node, rendering: element(of: node, isBoxItem: isBoxItem), isBoxItem: isBoxItem, isLean: isLean, flow: flow,
                 stretches: stretches)
         }
     }
 
     static func view(
-        of node: Node, rendering element: any View, isBoxItem: Bool = false, flow: Axis? = nil, stretches: Bool = false
+        of node: Node, rendering element: any View, isBoxItem: Bool = false, isLean: Bool = false, flow: Axis? = nil,
+        stretches: Bool = false
     ) -> any View {
-        traits(of: node, modified(element, node, isBoxItem, flow, stretches))
+        traits(of: node, modified(element, node, isBoxItem, flow, stretches, isLean: isLean))
     }
 
     private static func modified(
-        _ element: any View, _ node: Node, _ isBoxItem: Bool, _ flow: Axis?, _ stretches: Bool
+        _ element: any View, _ node: Node, _ isBoxItem: Bool, _ flow: Axis?, _ stretches: Bool, isLean: Bool = false
     ) -> any View {
         var modifiers = node.modifiers.subtracting(.traits)
         if isBoxItem { modifiers.remove(.margins) }
         let shapedElement =
             ButtonElement.shapesLabel(node)
             ? boxed(ButtonElement(node: node, labelFlow: flow), node, isBoxItem)
-            : shaped(element, node, modifiers, isBoxItem, flow, stretches)
+            : shaped(element, node, modifiers, isBoxItem, flow, stretches, isLean: isLean)
         return hosted(behaved(shapedElement, node, modifiers), node, modifiers)
     }
 
@@ -104,12 +108,14 @@ enum NodeShape {
 
     static func shaped(
         _ element: any View, _ node: Node, _ modifiers: ModifierSet, _ isBoxItem: Bool, _ flow: Axis?,
-        _ stretches: Bool = false
+        _ stretches: Bool = false, isLean: Bool = false
     ) -> any View {
         let attributes = node.attributes
         var view = element
         if modifiers.contains(.safeArea) { view = view.applying(SafeAreaInsets(node: node)) }
-        if isBoxItem {
+        if isLean {
+            view = view.applying(MinContentWords(node: node))
+        } else if isBoxItem {
             view = view.applying(MinContentWords(node: node))
             if !BoxElement.isBox(node) { view = view.applying(Framing(attributes: Framing.unsized(attributes), isBounded: false)) }
             view = view.applying(BoxItem(node: node))
@@ -225,6 +231,7 @@ enum NodeShape {
         if BoxElement.isBox(node) { return BoxElement(node: node, isNested: isBoxItem) }
         let alignment = attributes["alignment"]?.string
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
+        if LoweredStack.isLowered(node) { return LoweredStack(node: node, isBoxItem: isBoxItem) }
         switch node.name {
         case "sn-stack": return NavStack(node: node)
         case "sn-link": return NavLink(node: node)

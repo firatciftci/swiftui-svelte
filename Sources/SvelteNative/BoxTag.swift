@@ -1,6 +1,7 @@
 nonisolated enum BoxTag {
     static let display: Double = 1
     static let position: Double = 2
+    static let boxSizing: Double = 3
     static let overflowX: Double = 4
     static let overflowY: Double = 5
     static let flexDirection: Double = 6
@@ -10,6 +11,7 @@ nonisolated enum BoxTag {
     static let alignItems: Double = 10
     static let justifyItems: Double = 12
     static let flexGrow: Double = 14
+    static let flexShrink: Double = 15
     static let flexBasis: Double = 16
     static let width: Double = 19
     static let height: Double = 20

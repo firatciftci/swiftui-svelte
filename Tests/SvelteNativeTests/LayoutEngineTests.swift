@@ -264,6 +264,65 @@ import UniformTypeIdentifiers
             #expect(try await column.settle(stacked([7: 5, 9: 10, 5: 10])) == [5, 7, 9])
         }
 
+        @Test func measuresLoweredStacksAgainWhenTheirTextChanges() async throws {
+            func tree(_ first: String, _ second: String) -> FixtureNode {
+                let column: [String: JSONValue] = ["spacing": 4, "alignment": "leading", "boxitems": "fit"]
+                let row: [String: JSONValue] = ["spacing": 6, "alignment": "top", "boxitems": "fit"]
+                let text = { (id: Int, value: String) in FixtureNode(id: id, tag: "p", text: value, attributes: [:], children: []) }
+                return FixtureNode(
+                    id: 1, tag: "div", text: nil, attributes: [:],
+                    children: [
+                        FixtureNode(
+                            id: 2, tag: "vstack", text: nil, attributes: column,
+                            children: [
+                                text(3, first),
+                                FixtureNode(id: 4, tag: "hstack", text: nil, attributes: row, children: [text(5, second), text(6, "cc")]),
+                            ]),
+                        text(7, "dd"),
+                    ])
+            }
+            let fresh = try hosted(tree("aaaa aaaa aaaa", "bbbb bbbb"))
+            defer { fresh.window.close() }
+            try await eventually { fresh.nodes.values.allSatisfy { $0.frame != nil } }
+            let expected = frames(of: fresh.root, fresh.nodes)
+            let changing = try hosted(tree("aa", "bb"))
+            defer { changing.window.close() }
+            try await eventually { changing.nodes.values.allSatisfy { $0.frame != nil } }
+            #expect(frames(of: changing.root, changing.nodes) != expected)
+            changing.nodes[3]?.children.first?.text = "aaaa aaaa aaaa"
+            changing.nodes[5]?.children.first?.text = "bbbb bbbb"
+            try await eventually { frames(of: changing.root, changing.nodes) == expected }
+        }
+
+        private struct Hosted {
+            let root: Node
+            let nodes: [Int: Node]
+            let window: NSWindow
+        }
+
+        private func hosted(_ tree: FixtureNode) throws -> Hosted {
+            _ = Self.font
+            var nodes: [Int: Node] = [:]
+            let root = node(tree, into: &nodes)
+            let script = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
+            try "".write(to: script, atomically: true, encoding: .utf8)
+            let content = NodeView(node: root)
+                .environment(SvelteRuntime(source: .bundle(script)))
+                .font(.custom("Ahem", size: 10))
+                .frame(width: 100, height: 400, alignment: .topLeading)
+            let host = NSHostingView(rootView: content)
+            host.sizingOptions = []
+            host.frame = CGRect(x: 0, y: 0, width: 100, height: 400)
+            let window = NSWindow.offscreen(showing: host, size: host.frame.size)
+            host.layoutSubtreeIfNeeded()
+            return Hosted(root: root, nodes: nodes, window: window)
+        }
+
+        private func frames(of root: Node, _ nodes: [Int: Node]) -> [Int: CGRect] {
+            let origin = root.frame?.origin ?? .zero
+            return nodes.mapValues { ($0.frame ?? .zero).offsetBy(dx: -origin.x, dy: -origin.y) }
+        }
+
         @Test func measuresAChildAgainWhenItsOwnContentResizesIt() async throws {
             let space = try #require(CGColorSpace(name: CGColorSpace.sRGB))
             let context = try #require(

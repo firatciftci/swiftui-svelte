@@ -506,6 +506,7 @@ extension Float {
 struct BoxFill: Layout {
     let node: Node
     let alignment: HorizontalAlignment
+    var verticalFactor: CGFloat = 0
 
     func updateCache(_: inout Void, subviews _: Subviews) {
         _ = onMain { node.contentRevision += 1 }
@@ -524,10 +525,13 @@ struct BoxFill: Layout {
         let natural = content.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
         let isNatural = Float(roundingUp: natural) == Float(roundingUp: bounds.height)
         let proposal = ProposedViewSize(width: bounds.width, height: isNatural ? nil : bounds.height)
-        let width = alignment == .leading ? bounds.width : content.sizeThatFits(proposal).width
+        let size = alignment == .leading && (isNatural || verticalFactor == 0) ? bounds.size : content.sizeThatFits(proposal)
+        let width = alignment == .leading ? bounds.width : size.width
+        let height = isNatural ? bounds.height : size.height
         let factor: CGFloat = alignment == .center ? 0.5 : alignment == .trailing ? 1 : 0
         content.place(
-            at: CGPoint(x: bounds.minX + (bounds.width - width) * factor, y: bounds.minY), anchor: .topLeading, proposal: proposal)
+            at: CGPoint(x: bounds.minX + (bounds.width - width) * factor, y: bounds.minY + (bounds.height - height) * verticalFactor),
+            anchor: .topLeading, proposal: proposal)
     }
 }
 
@@ -550,7 +554,12 @@ struct BoxItem: ViewModifier {
     let node: Node
 
     func body(content: Content) -> some View {
-        let fill = BoxFill(node: node, alignment: Self.alignment(node.attributes["alignment"]?.string))
+        let alignment = node.attributes["alignment"]?.string
+        let isLowered = LoweredStack.isLowered(node)
+        let isRow = isLowered && node.name == "hstack"
+        let fill = BoxFill(
+            node: node, alignment: isRow ? .leading : Self.alignment(alignment),
+            verticalFactor: isLowered ? BoxFrame.factor(of: isRow ? alignment : node.attributes["boxjustify"]?.string) : 0)
         fill { content }
     }
 
