@@ -44,7 +44,11 @@
   class="sn-toolbar"
   data-placement={side}
   data-inline={screen == null ? "" : undefined}
-  data-after-back={screen?.hasBack === true ? "" : undefined}
+  data-after-back={screen?.hasBack === true
+    ? screen.isColumnBack
+      ? "column"
+      : ""
+    : undefined}
 >
   {@render children?.()}
 </div>
@@ -62,7 +66,7 @@
   }
 
   .sn-toolbar[data-placement="leading"] {
-    inset-inline-start: 1rem;
+    inset-inline-start: calc(1rem + var(--sn-bar-inset, 0rem));
   }
 
   .sn-toolbar[data-placement="leading"][data-after-back] {

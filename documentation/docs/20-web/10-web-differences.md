@@ -6,9 +6,11 @@ The web build renders the same components to HTML and CSS, but a few parts of th
 
 ## Elements without a web version
 
-These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-context-menu`, `sn-drag-image`, `vstack`, and `hstack`. Every other `sn-` element renders only its children, and `sn-actions` renders nothing, because its actions are for VoiceOver.
+These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-split`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-context-menu`, `sn-drag-image`, `vstack`, and `hstack`. Every other `sn-` element renders only its children, and `sn-actions` renders nothing, because its actions are for VoiceOver.
 
 An `sn-table` renders as an HTML `<table>`, with its column titles in a `<thead>` and its rows in a `<tbody>`. When the table has `selection`, `onselectionchange`, or `multiple`, it becomes an ARIA grid: the arrow keys, Home, and End move between rows, and in a table that selects one row, the selection follows the focused row. In a table with `multiple`, a click or Space adds or removes a row, Shift with a click or an arrow key selects the range from the last row you picked, and Control-A or Command-A selects every row. When the window is narrower than 48rem, the table hides its headers and shows only its first column, as it does on iPhone.
+
+An `sn-split` whose columns are `sn-screen` or `sn-stack` elements works as it does on iPad when the window is at least 768 pixels wide, with its columns side by side, `visibility` picking the columns that show, and a sidebar button in the leading column's bar changing `visibility`. In a narrower window, it shows only the `compactcolumn`, with a back control to the column before it, and the browser's Back button also returns to that column. An `sn-link` with a `value` in a column shows the next column, which is how a link in the sidebar opens the detail. The sidebar column is a `navigation` landmark and the detail column is the `main` landmark, even in the HTML that the server renders.
 
 The elements with web versions ignore the attributes that exist only on iOS, such as the tokens and scopes of an `sn-search` or the `effect` of an `sn-icon`.
 

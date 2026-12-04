@@ -182,6 +182,17 @@ describe("the web preprocess", () => {
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
   });
 
+  it("counts a split view's columns when the markup fixes them", async () => {
+    const code = await transform(
+      '<script>let page = "a";</script><sn-split bind:visibility={page}>\n  <sn-screen title="Side" />\n  <!-- detail -->\n  {#if page === "a"}<sn-screen title="A" />{:else}<sn-screen title="B" />{/if}\n</sn-split><sn-split>{#each [1, 2] as n (n)}<sn-screen title="{n}" />{/each}</sn-split>',
+    );
+    expect(code).toContain(
+      "<SvelteNative_SnSplit sn_columns={2} bind:visibility={page}>",
+    );
+    expect(code).toContain("<SvelteNative_SnSplit>{#each");
+    expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
+  });
+
   it("passes native elements without a web version through", async () => {
     const code = await transform("<sn-gauge value={1}><p>One</p></sn-gauge>");
     expect(code).toContain("<SvelteNative_Passthrough value={1}><p>One</p>");

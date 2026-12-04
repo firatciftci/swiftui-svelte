@@ -1,11 +1,21 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { onDestroy, tick } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
+  import type { Below, ScreenHandle } from "../context.svelte.ts";
   import { getRouteStack, hasRouteStack } from "../../kit/route-stack.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { hasStack, setStack, StackModel } from "../context.svelte.ts";
+  import {
+    columnStyle,
+    getScreen,
+    getStack,
+    hasScreen,
+    hasStack,
+    setStack,
+    SplitModel,
+    StackModel,
+  } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import { reconcile, register } from "../history.ts";
   import modifiers from "../modifiers.ts";
@@ -14,6 +24,7 @@
     path = $bindable(),
     onpop,
     onpathchange,
+    columnwidth,
     testid,
     class: className,
     style,
@@ -29,6 +40,11 @@
 
   const id = $props.id();
   const route = !hasStack() && hasRouteStack() ? getRouteStack() : null;
+  const outer = hasStack() ? getStack() : null;
+  const split =
+    outer instanceof SplitModel && !(hasScreen() && getScreen().isColumn)
+      ? outer
+      : null;
 
   function change(next: Array<string | number>): void {
     path = next;
@@ -43,8 +59,26 @@
     push: (value) => change([...(path ?? []), value]),
     urlAt: (depth) => route?.urlAt(depth),
     top: () => route?.depth ?? path?.length,
+    below,
   });
   setStack(stack);
+
+  const handle: ScreenHandle = {
+    get title() {
+      return stack.screens[stack.top]?.title ?? "";
+    },
+    focus: () => stack.screens[stack.top]?.focus(),
+  };
+  if (split != null) onDestroy(split.add(handle));
+
+  function below(): Below | null {
+    const column = split?.depthOf(handle) ?? 0;
+    if (split == null || column < 1) return null;
+    return {
+      title: split.screens[column - 1]?.title ?? "",
+      back: () => split.back(column - 1),
+    };
+  }
 
   if (route == null && typeof window !== "undefined") {
     const owner = `stack:${id}`;
@@ -90,9 +124,11 @@
   bind:this={element}
   {@attach bindThis(sn_this)}
   class={["sn-stack", className]}
-  {style}
+  style={split == null ? style : columnStyle(columnwidth, style)}
   {...modifiers.disabled(disabled)}
   data-testid={testid}
+  role={split?.landmark(split.depthOf(handle))}
+  {@attach (node) => untrack(() => split?.place(handle, node))}
 >
   {@render children?.()}
 </div>

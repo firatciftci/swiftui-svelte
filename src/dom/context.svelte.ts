@@ -1,10 +1,21 @@
 import { createContext } from "svelte";
+import type { NativeElements } from "../elements.ts";
 
 export function pathOf(url: URL): string {
   return `/${url.pathname.replace(/^\/+/, "")}${url.search}${url.hash}`;
 }
 
 export type ScreenHandle = { readonly title: string; focus: () => void };
+
+export type Below = { readonly title: string; back: () => void };
+
+type StackOptions = {
+  back: (depth: number) => void;
+  push: (value: string | number, from: number) => void;
+  urlAt: (depth: number) => URL | undefined;
+  top: () => number | undefined;
+  below?: () => Below | null;
+};
 
 function compare(
   left: Element | undefined,
@@ -21,19 +32,16 @@ export class StackModel {
   readonly #nodes = new WeakMap<ScreenHandle, Element>();
   screens: Array<ScreenHandle> = $state.raw([]);
   readonly back: (depth: number) => void;
-  readonly push: (value: string | number) => void;
+  readonly push: (value: string | number, from: number) => void;
   readonly urlAt: (depth: number) => URL | undefined;
+  readonly below: () => Below | null;
 
-  constructor(options: {
-    back: (depth: number) => void;
-    push: (value: string | number) => void;
-    urlAt: (depth: number) => URL | undefined;
-    top: () => number | undefined;
-  }) {
+  constructor(options: StackOptions) {
     this.back = options.back;
     this.push = options.push;
     this.urlAt = options.urlAt;
     this.#top = options.top;
+    this.below = options.below ?? (() => null);
   }
 
   get depth(): number {
@@ -63,6 +71,50 @@ export class StackModel {
   depthOf(screen: ScreenHandle): number {
     return this.screens.indexOf(screen);
   }
+}
+
+export type Landmark = "navigation" | "main" | undefined;
+
+export class SplitModel extends StackModel {
+  readonly landmark: (depth: number) => Landmark;
+
+  constructor(
+    options: StackOptions & { landmark: (depth: number) => Landmark },
+  ) {
+    super(options);
+    this.landmark = options.landmark;
+  }
+}
+
+function points(value: unknown): string | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? `${String(value)}px`
+    : null;
+}
+
+export function columnStyle(
+  width: NativeElements["sn-screen"]["columnwidth"],
+  style: string | null | undefined,
+): string | null | undefined {
+  const fixed = points(width);
+  const sizes =
+    fixed != null
+      ? { width: fixed, min: fixed, max: fixed }
+      : width != null && typeof width === "object"
+        ? {
+            width: points(width.ideal ?? 320),
+            min: points(width.min),
+            max: points(width.max),
+          }
+        : {};
+  const declarations = Object.entries(sizes)
+    .filter(([, size]) => size != null)
+    .map(([name, size]) => `--sn-column-${name}: ${String(size)}`);
+  if (declarations.length === 0) return style;
+  return [
+    ...declarations,
+    ...(style == null || style === "" ? [] : [style]),
+  ].join("; ");
 }
 
 export type TabHandle = {
@@ -105,5 +157,8 @@ export const [getStack, setStack, hasStack] = createContext<StackModel>();
 export const [getTabs, setTabs] = createContext<TabsModel>();
 export const [getScreen, setScreen, hasScreen] = createContext<{
   readonly hasBack: boolean;
+  readonly isColumnBack: boolean;
+  readonly isColumn: boolean;
+  readonly depth: number;
 }>();
 export const [, setMenu, hasMenu] = createContext<true>();

@@ -5,7 +5,14 @@
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { ScreenHandle } from "../context.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { getStack, hasStack, pathOf, setScreen } from "../context.svelte.ts";
+  import {
+    columnStyle,
+    getStack,
+    hasStack,
+    pathOf,
+    setScreen,
+    SplitModel,
+  } from "../context.svelte.ts";
   import modifiers from "../modifiers.ts";
   import { slide } from "../motion.ts";
   import { strings } from "../strings.ts";
@@ -17,6 +24,7 @@
     titledisplaymode = "automatic",
     backbuttonhidden = false,
     navbarvisibility,
+    columnwidth,
     testid,
     class: className,
     style,
@@ -30,6 +38,7 @@
 
   const id = $props.id();
   const stack = hasStack() ? getStack() : null;
+  const split = stack instanceof SplitModel ? stack : null;
   let heading: HTMLHeadingElement | undefined = $state();
 
   const handle: ScreenHandle = {
@@ -41,12 +50,14 @@
   if (stack != null) onDestroy(stack.add(handle));
 
   const depth = $derived(stack?.depthOf(handle) ?? 0);
-  const isTop = $derived(stack == null || depth === stack.top);
+  const isTop = $derived(stack == null || split != null || depth === stack.top);
+  const below = $derived(depth === 0 ? (stack?.below() ?? null) : null);
   const previous = $derived(
-    depth > 0 ? (stack?.screens[depth - 1]?.title ?? "") : "",
+    depth > 0 ? (stack?.screens[depth - 1]?.title ?? "") : (below?.title ?? ""),
   );
   const backURL = $derived(depth > 0 ? stack?.urlAt(depth - 1) : undefined);
-  const hasBack = $derived(depth > 0 && !backbuttonhidden);
+  const hasBack = $derived((depth > 0 || below != null) && !backbuttonhidden);
+  const isColumnBack = $derived(split != null || below != null);
   const isInline = $derived(titledisplaymode === "inline");
   const isBarHidden = $derived(
     navbarvisibility === "hidden" || navbarvisibility === false,
@@ -56,7 +67,19 @@
     get hasBack() {
       return hasBack;
     },
+    get isColumnBack() {
+      return isColumnBack;
+    },
+    isColumn: split != null,
+    get depth() {
+      return depth;
+    },
   });
+
+  function goBack(): void {
+    if (depth > 0) stack?.back(depth - 1);
+    else below?.back();
+  }
 
   function back(event: MouseEvent): void {
     if (
@@ -68,7 +91,7 @@
     )
       return;
     event.preventDefault();
-    stack?.back(depth - 1);
+    goBack();
   }
 </script>
 
@@ -89,27 +112,32 @@
 <section
   {@attach bindThis(sn_this)}
   class={["sn-screen", className]}
-  {style}
+  style={split == null ? style : columnStyle(columnwidth, style)}
   {...modifiers.disabled(disabled)}
   aria-labelledby="{id}-title"
   data-testid={testid}
+  role={split?.landmark(depth)}
   inert={!isTop}
   data-covered={isTop ? undefined : ""}
   {@attach (node) => untrack(() => stack?.place(handle, node))}
-  in:slide
-  out:slide
+  in:slide={split == null}
+  out:slide={split == null}
 >
   <header class="sn-bar" hidden={isBarHidden}>
     {#if hasBack}
       {#if backURL != null}
-        <a class="sn-back" href={pathOf(backURL)} onclick={back}
-          >{@render backLabel()}</a
+        <a
+          class="sn-back"
+          href={pathOf(backURL)}
+          data-column-back={isColumnBack ? "" : undefined}
+          onclick={back}>{@render backLabel()}</a
         >
       {:else}
         <button
           type="button"
           class="sn-back"
-          onclick={() => stack?.back(depth - 1)}>{@render backLabel()}</button
+          data-column-back={isColumnBack ? "" : undefined}
+          onclick={goBack}>{@render backLabel()}</button
         >
       {/if}
     {/if}
@@ -149,6 +177,7 @@
     gap: 0.75rem;
     block-size: var(--sn-bar-height);
     padding: 0 1rem;
+    padding-inline-start: calc(1rem + var(--sn-bar-inset, 0rem));
     box-sizing: border-box;
     background: var(--sn-bar);
   }

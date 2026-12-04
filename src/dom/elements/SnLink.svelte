@@ -3,7 +3,12 @@
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { getStack, hasStack } from "../context.svelte.ts";
+  import {
+    getScreen,
+    getStack,
+    hasScreen,
+    hasStack,
+  } from "../context.svelte.ts";
   import { emit } from "../events.ts";
   import modifiers from "../modifiers.ts";
   import Glyph from "./Glyph.svelte";
@@ -25,6 +30,7 @@
   let element: HTMLButtonElement | undefined = $state();
 
   const stack = hasStack() ? getStack() : null;
+  const screen = hasScreen() ? getScreen() : null;
   const isLink = $derived(stack != null && value != null);
 </script>
 
@@ -38,7 +44,7 @@
   data-testid={testid}
   onclick={() => {
     emit(element, onclick, "click", null);
-    if (stack != null && value != null) stack.push(value);
+    if (stack != null && value != null) stack.push(value, screen?.depth ?? 0);
   }}
 >
   <span class="sn-link-content">{@render children?.()}</span>

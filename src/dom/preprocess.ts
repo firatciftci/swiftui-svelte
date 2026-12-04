@@ -35,6 +35,7 @@ export const elements: Readonly<Record<string, string>> = {
   "sn-screen": "SnScreen",
   "sn-search": "SnSearch",
   "sn-section": "SnSection",
+  "sn-split": "SnSplit",
   "sn-stack": "SnStack",
   "sn-tab": "SnTab",
   "sn-table": "SnTable",
@@ -240,6 +241,45 @@ function wrapChildren(
     edit.s.appendRight(node.start, open);
     edit.s.appendLeft(node.end, close);
   }
+}
+
+function columnsOf(fragment: AST.Fragment): number | null {
+  let count = 0;
+  for (const node of fragment.nodes) {
+    switch (node.type) {
+      case "Text":
+      case "Comment":
+      case "SnippetBlock": {
+        break;
+      }
+      case "RegularElement": {
+        if (!platformElement.test(node.name)) count += 1;
+        break;
+      }
+      case "Component":
+      case "SvelteComponent":
+      case "SvelteElement":
+      case "IfBlock":
+      case "KeyBlock":
+      case "AwaitBlock": {
+        count += 1;
+        break;
+      }
+      default: {
+        return null;
+      }
+    }
+  }
+  return count;
+}
+
+function countColumns(edit: Edit, element: Element): void {
+  const count = columnsOf(element.fragment);
+  if (count == null) return;
+  edit.s.appendRight(
+    element.start + 1 + element.name.length,
+    ` sn_columns={${String(count)}}`,
+  );
 }
 
 function renameTestID(edit: Edit, element: Element): void {
@@ -652,6 +692,7 @@ function transform(edit: Edit, element: Element): void {
     accepted == null ? new Set<Node>() : hoist(edit, element, accepted);
   const wrapper = wrappedChildren.get(element.name);
   if (wrapper != null) wrapChildren(edit, element.fragment, moved, wrapper);
+  if (element.name === "sn-split") countColumns(edit, element);
   bindElement(edit, element, component);
   rename(edit, element, component);
 }

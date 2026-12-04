@@ -4,6 +4,8 @@
     forward: "m9 18 6-6-6-6",
     expand: "m6 9 6 6 6-6",
     search: "m21 21-4.34-4.34M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16",
+    sidebar:
+      "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 3v18",
   } as const;
 
   const { name }: { name: keyof typeof paths } = $props();

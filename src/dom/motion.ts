@@ -5,9 +5,9 @@ function duration(): number {
   return matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 350;
 }
 
-export function slide(_node: Element): TransitionConfig {
+export function slide(_node: Element, isMoving = true): TransitionConfig {
   return {
-    duration: duration(),
+    duration: isMoving ? duration() : 0,
     easing: cubicOut,
     css: (t) => `transform: translateX(${String((1 - t) * 100)}%);`,
   };
