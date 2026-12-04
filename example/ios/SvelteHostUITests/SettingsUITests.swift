@@ -16,12 +16,13 @@ final class SettingsUITests: UITestCase {
         waitFor(app.staticTexts["4 to-dos a day"])
         waitFor(app.staticTexts["1 of 4 done"])
 
-        app.swipeUp()
         let slider = app.sliders.firstMatch
+        scrollToMiddle(slider)
         slider.adjust(toNormalizedSliderPosition: 0.2)
         XCTAssertNotEqual(slider.value as? String, "60%")
 
         let reminder = app.switches["Remind me"]
+        scrollToMiddle(reminder)
         flip(reminder)
         XCTAssertTrue(app.staticTexts["Repeat"].disappears(timeout: 5))
         flip(reminder)
@@ -33,7 +34,7 @@ final class SettingsUITests: UITestCase {
         app.buttons["Weekdays"].tap()
         waitFor(app.buttons["Repeat, Weekdays"])
 
-        app.swipeUp()
+        scrollToMiddle(app.buttons["Tone"])
         app.buttons["Tone"].tap()
         app.buttons["Glass"].tap()
         waitFor(app.buttons["Tone"])

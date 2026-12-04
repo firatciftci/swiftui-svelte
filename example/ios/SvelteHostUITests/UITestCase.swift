@@ -56,6 +56,20 @@ class UITestCase: XCTestCase {
         settle(element)
     }
 
+    func scrollToMiddle(_ element: XCUIElement, attempts: Int = 8) {
+        let screen = app.frame
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.5))
+        for _ in 0..<attempts {
+            let offset = element.exists ? screen.midY - element.frame.midY : -screen.height
+            guard abs(offset) > screen.height / 8 else { break }
+            let distance = min(max(offset, -screen.height / 3), screen.height / 3)
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)),
+                withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
+        settle(element)
+    }
+
     func flip(_ toggle: XCUIElement) {
         settle(toggle)
         toggle.switches.firstMatch.tap()
