@@ -17,7 +17,6 @@
 
   const roots: Record<string, HTMLElement | undefined> = $state({});
   const log: Array<Entry> = [];
-  let ancestor: HTMLElement | undefined = $state();
   let isSearching = $state(true);
   let sort = $state<TableSort | null>(null);
   let column = $state<"sidebar" | "content" | "detail">("sidebar");
@@ -36,25 +35,40 @@
     });
   }
 
+  const types = [
+    "submit",
+    "selectionchange",
+    "primaryaction",
+    "visibilitychange",
+    "sortchange",
+    "delete",
+    "click",
+    "input",
+    "change",
+  ];
+
+  function observe(where: string): (event: Event) => void {
+    return (event) => {
+      for (const [name, root] of Object.entries(roots))
+        if (event.target instanceof Node && root?.contains(event.target))
+          record(name, event, where);
+    };
+  }
+
   function listen(element: HTMLElement): () => void {
     const controller = new AbortController();
-    for (const type of [
-      "submit",
-      "selectionchange",
-      "primaryaction",
-      "visibilitychange",
-      "sortchange",
-      "delete",
-      "click",
-    ])
-      element.addEventListener(
-        type,
-        (event) => {
-          for (const [name, root] of Object.entries(roots))
-            if (event.target === root) record(name, event, "ancestor");
-        },
-        { signal: controller.signal },
-      );
+    const { signal } = controller;
+    for (const type of types) {
+      element.addEventListener(type, observe("capture"), {
+        capture: true,
+        signal,
+      });
+      element.addEventListener(type, observe("ancestor"), { signal });
+    }
+    for (const type of ["selectionchange", "visibilitychange"]) {
+      document.addEventListener(type, observe("document"), { signal });
+      addEventListener(type, observe("window"), { signal });
+    }
     return () => controller.abort();
   }
 
@@ -63,10 +77,11 @@
   });
 </script>
 
-<div testid="ancestor" bind:this={ancestor} {@attach listen}>
+<div testid="ancestor" {@attach listen}>
   {#if isSearching}
     <sn-search
       bind:this={roots.search}
+      oninput={(event) => record("search", event)}
       onsubmit={(event) => {
         record("search", event);
         isSearching = false;
@@ -117,6 +132,13 @@
     bind:this={roots.link}
     onclick={(event) => record("link", event)}>Open</sn-link
   >
+  <sn-date-picker
+    testid="picker"
+    bind:this={roots.picker}
+    onchange={(event) => record("picker", event)}
+  >
+    <p>Pick a day</p>
+  </sn-date-picker>
   <sn-list
     testid="notes"
     bind:this={roots.list}

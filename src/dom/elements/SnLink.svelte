@@ -42,8 +42,7 @@
   {style}
   {...modifiers.disabled(disabled)}
   data-testid={testid}
-  onclick={(event) => {
-    if (!(event instanceof MouseEvent)) return;
+  onclick={() => {
     emit(element, onclick, "click", null);
     if (stack != null && value != null) stack.push(value, screen?.depth ?? 0);
   }}

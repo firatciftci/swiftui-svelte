@@ -42,6 +42,7 @@ import FileInputs from "./components/FileInputs.svelte";
 import FormEntries from "./components/FormEntries.svelte";
 import NativeEvents from "./components/NativeEvents.svelte";
 import NativeHover from "./components/NativeHover.svelte";
+import SnEventPaths from "./components/SnEventPaths.svelte";
 import ValidityCases from "./components/ValidityCases.svelte";
 import cases from "./fixtures/validity.json";
 
@@ -625,6 +626,27 @@ describe("events of native elements", () => {
       })),
     );
     expect(seen.every((event) => event instanceof CustomEventShim)).toBe(true);
+  });
+
+  it("reach the elements around a sn- element only while capturing", async () => {
+    unmount?.();
+    reset();
+    unmount = mountComponent(SnEventPaths);
+    flushSync();
+    await settle();
+    const sent: Array<[string, string, unknown]> = [
+      ["sn-link", "click", null],
+      ["sn-search", "input", "ab"],
+      ["sn-search", "submit", null],
+      ["sn-date-picker", "change", "2026-03-15"],
+      ["sn-tabs", "selectionchange", "second"],
+      ["sn-split", "visibilitychange", "all"],
+    ];
+    for (const [name, type, payload] of sent)
+      await act(() => dispatch(find(name), type, payload));
+    expect(events).toEqual(
+      sent.flatMap(([, type]) => [`capture ${type} false`, `handler ${type}`]),
+    );
   });
 
   it("asks the host for focus from controls inside an element with onfocusin", async () => {

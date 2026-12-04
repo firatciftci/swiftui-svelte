@@ -36,7 +36,6 @@ export class TableModel {
   };
 
   click = (event: MouseEvent): void => {
-    if (!(event instanceof MouseEvent)) return;
     const row = this.#rowOf(event.target);
     if (row == null || !this.selectable) return;
     const control =

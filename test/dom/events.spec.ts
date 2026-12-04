@@ -32,9 +32,23 @@ async function entries(page: Page, name: string): Promise<Array<Entry>> {
   );
 }
 
-async function count(page: Page, name: string): Promise<number> {
+async function custom(
+  page: Page,
+  name: string,
+  type: string,
+): Promise<Array<Entry>> {
   const found = await entries(page, name);
-  return found.length;
+  return found.filter((entry) => entry.isCustom && entry.type === type);
+}
+
+async function seenAt(
+  page: Page,
+  name: string,
+  where: string,
+  type: string,
+): Promise<Array<Entry>> {
+  const found = await entries(page, name);
+  return found.filter((entry) => entry.where === where && entry.type === type);
 }
 
 async function expectDelivered(
@@ -43,24 +57,13 @@ async function expectDelivered(
   type: string,
   detail: string,
 ): Promise<void> {
-  await expect.poll(async () => count(page, name)).toBe(2);
-  const [handled, seen] = await entries(page, name);
-  expect(handled).toEqual({
-    where: "handler",
-    name,
-    type,
-    isCustom: true,
-    detail,
-    isRoot: true,
-    isCurrent: true,
-  });
-  expect(seen).toMatchObject({
-    where: "ancestor",
-    type,
-    isCustom: true,
-    detail,
-    isRoot: true,
-  });
+  const delivered = { name, type, isCustom: true, detail, isRoot: true };
+  await expect
+    .poll(async () => custom(page, name, type))
+    .toEqual([
+      { ...delivered, where: "capture", isCurrent: false },
+      { ...delivered, where: "handler", isCurrent: true },
+    ]);
 }
 
 async function swipe(
@@ -79,7 +82,7 @@ async function swipe(
   await page.mouse.up();
 }
 
-test.describe("sn- events are bubbling CustomEvents on the root", () => {
+test.describe("sn- events are CustomEvents on the root that don't bubble", () => {
   test("sn-search submit", async ({ page }) => {
     const errors = await open(page);
     await page.getByRole("searchbox").fill("ada");
@@ -89,12 +92,16 @@ test.describe("sn- events are bubbling CustomEvents on the root", () => {
     expect(errors).toEqual([]);
   });
 
-  test("sn-tabs selection change, and a throwing handler leaves other listeners", async ({
+  test("sn-tabs selection change stays off the document, and a throwing handler leaves other listeners", async ({
     page,
   }) => {
     const errors = await open(page);
     await page.getByRole("tab", { name: "Second" }).click();
     await expectDelivered(page, "tabs", "selectionchange", '"second"');
+    expect(await seenAt(page, "tabs", "document", "selectionchange")).toEqual(
+      [],
+    );
+    expect(await seenAt(page, "tabs", "window", "selectionchange")).toEqual([]);
     expect(errors.map((error) => error.message)).toEqual(["handler failed"]);
   });
 
@@ -105,10 +112,18 @@ test.describe("sn- events are bubbling CustomEvents on the root", () => {
     expect(errors).toEqual([]);
   });
 
-  test("sn-split visibility change", async ({ page }) => {
+  test("sn-split visibility change stays off the document", async ({
+    page,
+  }) => {
     const errors = await open(page);
     await page.getByRole("button", { name: "Hide Sidebar" }).click();
     await expectDelivered(page, "split", "visibilitychange", '"doubleColumn"');
+    expect(await seenAt(page, "split", "document", "visibilitychange")).toEqual(
+      [],
+    );
+    expect(await seenAt(page, "split", "window", "visibilitychange")).toEqual(
+      [],
+    );
     expect(errors).toEqual([]);
   });
 
@@ -128,19 +143,42 @@ test.describe("sn- events are bubbling CustomEvents on the root", () => {
     expect(errors).toEqual([]);
   });
 
-  test("sn-link click runs its handler once", async ({ page }) => {
+  test("sn-link click runs its handler once and reaches an ancestor once", async ({
+    page,
+  }) => {
     const errors = await open(page);
     await page.getByTestId("link").click();
-    await expect.poll(async () => count(page, "link")).toBe(2);
-    const [handled, seen] = await entries(page, "link");
-    expect(handled).toMatchObject({
-      where: "handler",
-      isCustom: true,
-      detail: "null",
-      isRoot: true,
-      isCurrent: true,
-    });
-    expect(seen).toMatchObject({ where: "ancestor", isCustom: true });
+    await expectDelivered(page, "link", "click", "null");
+    expect(await seenAt(page, "link", "ancestor", "click")).toMatchObject([
+      { isCustom: false },
+    ]);
+    expect(errors).toEqual([]);
+  });
+
+  test("sn-search input reaches an ancestor once per change", async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await page.getByRole("searchbox").pressSequentially("ab");
+    await expect
+      .poll(async () => seenAt(page, "search", "handler", "input"))
+      .toMatchObject([{ detail: '"a"' }, { detail: '"ab"' }]);
+    expect(await seenAt(page, "search", "ancestor", "input")).toMatchObject([
+      { isCustom: false },
+      { isCustom: false },
+    ]);
+    expect(errors).toEqual([]);
+  });
+
+  test("sn-date-picker change reaches an ancestor only while capturing", async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await page.getByTestId("picker").getByRole("gridcell").nth(10).click();
+    await expect
+      .poll(async () => custom(page, "picker", "change"))
+      .toMatchObject([{ where: "capture" }, { where: "handler" }]);
+    expect(await seenAt(page, "picker", "ancestor", "change")).toEqual([]);
     expect(errors).toEqual([]);
   });
 

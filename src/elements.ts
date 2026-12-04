@@ -1638,7 +1638,7 @@ export type LinkElement = EventElement & {
 export type EventHandler<E extends Event = Event, Target = EventElement> = (
   event: E & { readonly currentTarget: Target; readonly target: EventElement },
 ) => void;
-/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, whose `target` is the element the event came from, and whose `currentTarget` is the element the handler is on (an event from an `sn-` element bubbles up to the elements around it, and events such as `onresize` don't). */
+/** A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, whose `target` is the element the event came from, and whose `currentTarget` is the element the handler is on. The event doesn't bubble on iOS or on the web, so an element around it sees the event only with a capture listener. On the web, the DOM events that fire inside an `sn-` element, such as the click on a `sn-link` or the input in a `sn-search` field, still bubble like any DOM event, with no `detail`. */
 export type DetailHandler<Detail = null, Result = void> = (
   event: CustomEvent<Detail> & {
     readonly currentTarget: EventElement;
