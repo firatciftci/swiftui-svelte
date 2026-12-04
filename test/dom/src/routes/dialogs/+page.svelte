@@ -18,6 +18,10 @@
   let hostile = $state(false);
   let behind = $state(false);
   let clicks = $state(0);
+  let nested = $state(false);
+  let doomed = $state(false);
+  let isDoomedShown = $state(true);
+  let pinned = $state(false);
   const log: Array<string> = $state([]);
   const hostileDetents = [
     { points: "300px; background: red" },
@@ -78,6 +82,26 @@
     <button role="cancel" testid="actions-cancel">Cancel</button>
   </dialog>
 </button>
+<form
+  onsubmit={(event) => {
+    event.preventDefault();
+    log.push("submit");
+  }}
+>
+  <button testid="open-nested" onclick={() => (nested = !nested)}>
+    Details
+    <dialog testid="nested" presentation="popover" bind:open={nested}>
+      <p testid="nested-text" padding width={240}>Nested in its button.</p>
+      <button
+        testid="nested-count"
+        type="button"
+        onclick={() => log.push("count")}>Count</button
+      >
+    </dialog>
+  </button>
+</form>
+<button testid="open-doomed" onclick={() => (doomed = true)}>Doomed</button>
+<button testid="open-pinned" onclick={() => (pinned = true)}>Pinned</button>
 <button testid="open-hostile" onclick={() => (hostile = true)}>Hostile</button>
 <button testid="open-behind" onclick={() => (behind = true)}>Behind</button>
 <button testid="tally" onclick={() => (clicks += 1)}>Count</button>
@@ -90,6 +114,12 @@
   onclose={() => log.push("sheet:close")}
 >
   <h2>A sheet</h2>
+  <div testid="sheet-hold">
+    <p>Hold for options</p>
+    <sn-context-menu>
+      <button testid="sheet-copy">Copy</button>
+    </sn-context-menu>
+  </div>
   <button testid="sheet-first">First</button>
   <button testid="open-inner" onclick={() => (inner = true)}>Inner</button>
   <button testid="open-alert" onclick={() => (alert = true)}>Alert</button>
@@ -194,4 +224,16 @@
   detents={[{ fraction: 0.25 }]}
 >
   <button testid="behind-close" onclick={() => (behind = false)}>Close</button>
+</dialog>
+
+{#if isDoomedShown}
+  <dialog testid="doomed" bind:open={doomed}>
+    <button testid="doomed-remove" onclick={() => (isDoomedShown = false)}
+      >Remove</button
+    >
+  </dialog>
+{/if}
+
+<dialog testid="pinned" closedby="none" bind:open={pinned}>
+  <button testid="pinned-close" onclick={() => (pinned = false)}>Close</button>
 </dialog>

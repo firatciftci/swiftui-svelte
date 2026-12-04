@@ -3,17 +3,25 @@
   const sizings = new Set(["automatic", "page", "form", "fitted"]);
   const edges = new Set(["top", "bottom", "leading", "trailing"]);
   const ignored = new Set(["navigationtransition", "contentinteraction"]);
+  const activatable =
+    "a[href], area[href], button, input, label, select, summary, textarea";
 </script>
 
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { onMount, untrack } from "svelte";
+  import { on } from "svelte/events";
   import { MediaQuery } from "svelte/reactivity";
   import type { NativeElements } from "../../elements.ts";
   import type { ThisBinding } from "../bind-this.svelte.ts";
   import type { Detent } from "../modifiers.ts";
   import { bindThis } from "../bind-this.svelte.ts";
-  import { presenterOf, setPresenter } from "../context.svelte.ts";
+  import {
+    getScreen,
+    hasScreen,
+    presenterOf,
+    setPresenter,
+  } from "../context.svelte.ts";
   import modifiers, { isSet } from "../modifiers.ts";
   import { strings } from "../strings.ts";
 
@@ -47,6 +55,7 @@
   const anchorName = `--sn-anchor-${id}`;
   const narrow = new MediaQuery("width < 48rem", false);
   const parent = presenterOf();
+  const screen = hasScreen() ? getScreen() : null;
 
   let element: HTMLDialogElement | undefined = $state();
   let isMounted = $state(false);
@@ -56,6 +65,7 @@
   let fallback: string | null = $state(null);
   let wasDragged = false;
   let isPressedOutside = false;
+  let opener: HTMLElement | null = null;
 
   setPresenter({
     get isOpen() {
@@ -191,7 +201,8 @@
   }
 
   $effect(() => {
-    const isWanted = open && isMounted && (parent?.isOpen ?? true);
+    const isWanted =
+      open && isMounted && (parent?.isOpen ?? true) && (screen?.isTop ?? true);
     const isModalWanted = isModal;
     untrack(() => {
       sync(isWanted, isModalWanted);
@@ -238,6 +249,7 @@
     const owner =
       event.target instanceof Element ? event.target.closest("dialog") : null;
     if (owner == null ? shown.at(-1) !== dialog : owner !== dialog) return;
+    if (dialog.querySelector(":popover-open") != null) return;
     event.preventDefault();
     dismiss();
   }
@@ -266,6 +278,34 @@
     isPressedOutside = false;
     if (wasPressedOutside && isLightDismissed && dialog.matches(":modal"))
       dismiss();
+  }
+
+  function onInside(event: MouseEvent): void {
+    const dialog = element;
+    const target = event.target;
+    if (dialog == null || target === dialog || !(target instanceof Element))
+      return;
+    const control = target.closest(activatable);
+    const isOwn = control != null && dialog.contains(control);
+    if (isOwn && control.matches("[href]")) return;
+    if (
+      !isOwn ||
+      (control instanceof HTMLButtonElement &&
+        control.type === "button" &&
+        !control.matches("[popovertarget], [commandfor]"))
+    )
+      event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function onFocusin(event: FocusEvent): void {
+    const previous = event.relatedTarget;
+    if (
+      opener == null &&
+      previous instanceof HTMLElement &&
+      element?.contains(previous) === false
+    )
+      opener = previous;
   }
 
   function onAction(event: MouseEvent): void {
@@ -301,6 +341,7 @@
       if (!dialog.open) {
         closeNested(dialog);
         dragged = null;
+        opener = null;
       }
       if (open !== dialog.open) open = dialog.open;
     });
@@ -309,14 +350,25 @@
     dialog.addEventListener("pointerdown", onPointerdown);
     dialog.addEventListener("click", onClick);
     dialog.addEventListener("click", onAction, true);
+    dialog.addEventListener("focusin", onFocusin);
+    const offInside = on(dialog, "click", onInside);
     return () => {
       observer.disconnect();
+      offInside();
+      const active = document.activeElement;
+      if (
+        dialog.open &&
+        opener?.isConnected === true &&
+        (active == null || active === document.body)
+      )
+        opener.focus();
       const index = shown.indexOf(dialog);
       if (index !== -1) shown.splice(index, 1);
       document.removeEventListener("keydown", onKeydown);
       dialog.removeEventListener("pointerdown", onPointerdown);
       dialog.removeEventListener("click", onClick);
       dialog.removeEventListener("click", onAction, true);
+      dialog.removeEventListener("focusin", onFocusin);
     };
   });
 
@@ -395,6 +447,7 @@
   {...attributes}
   {...typeof window === "undefined" && open ? { open: true } : {}}
   role={role === "alertdialog" ? "alertdialog" : undefined}
+  closedby={closedby === "none" ? "none" : undefined}
   class={["sn-dialog", className]}
   style={presentationStyle}
   {...modifiers.disabled(disabled)}

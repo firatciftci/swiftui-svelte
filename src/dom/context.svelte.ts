@@ -242,6 +242,7 @@ export const [getScreen, setScreen, hasScreen] = createContext<{
   readonly isColumnBack: boolean;
   readonly isColumn: boolean;
   readonly depth: number;
+  readonly isTop: boolean;
 }>();
 export const [, setMenu, hasMenu] = createContext<true>();
 export const [getTimeline, setTimeline, hasTimeline] = createContext<{

@@ -333,6 +333,76 @@ test.describe("dialog", () => {
     await expect(log(page)).toHaveText("take");
     await expect(page.getByTestId("open-actions")).toBeFocused();
   });
+
+  test("Escape closes a context menu inside a sheet before the sheet", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    const sheet = page.getByTestId("sheet");
+    await press(page, "open-sheet");
+    await expect(sheet).toBeVisible();
+    const copy = page.getByTestId("sheet-copy");
+    await page.getByTestId("sheet-hold").dispatchEvent("contextmenu");
+    await expect(copy).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(copy).toBeHidden();
+    await expect(sheet).toBeVisible();
+    await expect(page.getByTestId("state")).toContainText("sheet");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(log(page)).toHaveText("sheet:cancel,sheet:close");
+  });
+
+  test("a click inside a popover in its button reaches neither the button nor its form", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    const popover = page.getByTestId("nested");
+    await press(page, "open-nested");
+    await expect(popover).toBeVisible();
+    await expect(log(page)).toHaveText("submit");
+    await page.getByTestId("nested-text").click();
+    await expect(popover).toBeVisible();
+    await expect(log(page)).toHaveText("submit");
+    await page.getByTestId("nested-count").click();
+    await expect(log(page)).toHaveText("submit,count");
+    await expect(popover).toBeVisible();
+    await expectModal(popover);
+  });
+
+  test("returns focus to the opener when an open dialog is destroyed", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    await press(page, "open-doomed");
+    await expect(page.getByTestId("doomed")).toBeVisible();
+    await page.getByTestId("doomed-remove").click();
+    await expect(page.getByTestId("doomed")).toHaveCount(0);
+    await expect(page.getByTestId("open-doomed")).toBeFocused();
+    await expect
+      .poll(async () => page.evaluate(() => document.querySelector(":modal")))
+      .toBeNull();
+  });
+
+  test("closedby none reaches the dialog and holds against Escape and the backdrop", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page);
+    const pinned = page.getByTestId("pinned");
+    await expect(pinned).toHaveAttribute("closedby", "none");
+    await press(page, "open-pinned");
+    await expect(pinned).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.mouse.click(5, 5);
+    await expect(pinned).toBeVisible();
+    await expectModal(pinned);
+    await page.getByTestId("pinned-close").click();
+    await expect(pinned).toBeHidden();
+  });
 });
 
 test.describe("dialog on a phone", () => {
@@ -474,6 +544,34 @@ test.describe("dialog navigation", () => {
       .toBeNull();
     await page.getByRole("tab", { name: "Settings" }).click();
     await expect(page).toHaveURL(/\/settings$/);
+    expect(errors).toEqual([]);
+  });
+
+  test("Back closes an open sheet as its screen starts to leave", async ({
+    page,
+  }) => {
+    await open(page, "/");
+    await page.evaluate(async () => globalThis.appGoto("/dialogs"));
+    await press(page, "open-sheet");
+    await expect(page.getByTestId("sheet")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("dialog[open]")).toHaveCount(0, { timeout: 200 });
+  });
+
+  test("a screen pushed over an open sheet is usable", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const errors = await open(page, "/");
+    await page.evaluate(async () => globalThis.appGoto("/dialogs"));
+    await press(page, "open-sheet");
+    await expect(page.getByTestId("sheet")).toBeVisible();
+    await page.evaluate(async () => globalThis.appGoto("/stack"));
+    await page.getByTestId("push").click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Level 1" }),
+    ).toBeVisible();
+    await expect
+      .poll(async () => page.evaluate(() => document.querySelector(":modal")))
+      .toBeNull();
     expect(errors).toEqual([]);
   });
 

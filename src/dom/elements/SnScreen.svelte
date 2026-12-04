@@ -85,7 +85,20 @@
     get depth() {
       return depth;
     },
+    get isTop() {
+      return isTop;
+    },
   });
+
+  function dismissAll(event: CustomEvent): void {
+    if (!(event.currentTarget instanceof Element)) return;
+    for (const dialog of [
+      ...event.currentTarget.querySelectorAll<HTMLDialogElement>(
+        "dialog[open]",
+      ),
+    ].toReversed())
+      dialog.close();
+  }
 
   function goBack(): void {
     if (depth > 0) stack?.back(depth - 1);
@@ -133,6 +146,7 @@
   {@attach (node) => untrack(() => stack?.place(handle, node))}
   in:slide={split == null}
   out:slide={split == null}
+  onoutrostart={dismissAll}
 >
   <div class="sn-screen-main">
     <header class="sn-bar" hidden={isBarHidden}>
