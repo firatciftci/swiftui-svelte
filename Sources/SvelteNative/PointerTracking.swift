@@ -18,6 +18,9 @@ struct PointerTracking: ViewModifier {
         content
             #if canImport(UIKit)
                 .background(TouchTracker(node: node, action: action, isOn: isOn, report: report))
+                    #if os(iOS)
+                        .gesture(TouchProbe(owner: ObjectIdentifier(node), isOn: isOn))
+                    #endif
             #else
                 .simultaneousGesture(Self.tracker(isOn, report))
             #endif
@@ -53,12 +56,42 @@ struct PointerTracking: ViewModifier {
         }
 
         private func configure(_ anchor: TouchAnchor) {
+            anchor.recognizer.owner = ObjectIdentifier(node)
             anchor.recognizer.report = report
             anchor.recognizer.touchAction = action
             anchor.recognizer.isEnabled = isOn
             node.capturePointer = { [weak recognizer = anchor.recognizer] in recognizer?.capture() }
         }
     }
+
+    #if os(iOS)
+        struct TouchProbe: UIGestureRecognizerRepresentable {
+            let owner: ObjectIdentifier
+            let isOn: Bool
+
+            func makeUIGestureRecognizer(context _: Context) -> ProbeRecognizer {
+                ProbeRecognizer()
+            }
+
+            func updateUIGestureRecognizer(_ probe: ProbeRecognizer, context _: Context) {
+                probe.owner = owner
+                probe.isEnabled = isOn
+            }
+        }
+
+        final class ProbeRecognizer: UIGestureRecognizer {
+            var owner: ObjectIdentifier?
+
+            override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent) {
+                for touch in touches {
+                    for case let tracker as TouchRecognizer in touch.gestureRecognizers ?? [] where tracker.owner == owner {
+                        tracker.confirm(touch)
+                    }
+                }
+                state = .failed
+            }
+        }
+    #endif
 
     final class TouchAnchor: UIView {
         let recognizer = TouchRecognizer()
@@ -74,8 +107,11 @@ struct PointerTracking: ViewModifier {
     final class TouchRecognizer: UIGestureRecognizer, UIGestureRecognizerDelegate {
         var report: ((String, CGPoint) -> Void)?
         var touchAction: String?
+        var owner: ObjectIdentifier?
         weak var anchor: UIView?
         private var touch: UITouch?
+        private weak var confirmed: UITouch?
+        private var isTracking = false
         private var isCaptured = false
         private var pans: Array<UIPanGestureRecognizer> = []
         private var held: Array<UIGestureRecognizer> = []
@@ -91,12 +127,26 @@ struct PointerTracking: ViewModifier {
         override func touchesBegan(_ touches: Set<UITouch>, with _: UIEvent) {
             guard touch == nil, let first = touches.first else { return }
             touch = first
-            watchScrolling(from: first.view)
-            report?("down", first.location(in: nil))
+            #if os(iOS)
+                if confirmed === first { begin(first) }
+            #else
+                begin(first)
+            #endif
+        }
+
+        func confirm(_ touch: UITouch) {
+            confirmed = touch
+            if self.touch === touch, !isTracking { begin(touch) }
+        }
+
+        private func begin(_ touch: UITouch) {
+            isTracking = true
+            watchScrolling(from: touch.view)
+            report?("down", touch.location(in: nil))
         }
 
         override func touchesMoved(_ touches: Set<UITouch>, with _: UIEvent) {
-            guard let touch, touches.contains(touch) else { return }
+            guard isTracking, let touch, touches.contains(touch) else { return }
             if isCaptured { state = .changed }
             report?("move", touch.location(in: nil))
         }
@@ -122,7 +172,7 @@ struct PointerTracking: ViewModifier {
         }
 
         func capture() {
-            guard touch != nil, !isCaptured else { return }
+            guard isTracking, !isCaptured else { return }
             for pan in pans {
                 pan.removeTarget(self, action: #selector(panChanged))
                 pan.isEnabled = false
@@ -199,7 +249,8 @@ struct PointerTracking: ViewModifier {
             for pan in held { pan.isEnabled = true }
             pans = []
             held = []
-            report?(phase, location)
+            if isTracking { report?(phase, location) }
+            isTracking = false
             if isCaptured {
                 isCaptured = false
                 state = phase == "up" ? .ended : .cancelled

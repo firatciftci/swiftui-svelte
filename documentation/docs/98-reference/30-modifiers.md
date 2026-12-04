@@ -964,6 +964,7 @@ Every element takes these attributes, except the few whose entries say they don'
   let shown = $state(0);
   let taps = $state(0);
   let widest = $state(0);
+  let layeredTouches = $state(0);
 </script>
 
 <div class="overflow-y-auto">
@@ -1091,6 +1092,30 @@ Every element takes these attributes, except the few whose entries say they don'
         Touch to remove this box
       </p>
     {/if}
+    <div class="relative" width={240} height={80}>
+      <vstack
+        testid="layered-box"
+        alignment="leading"
+        maxwidth="infinity"
+        maxheight="infinity"
+        padding
+        background="quaternarySystemFill"
+        radius={16}
+        onpointerdown={() => (layeredTouches += 1)}
+      >
+        <p>Touch here</p>
+      </vstack>
+      <vstack
+        testid="layered-cover"
+        class="absolute inset-y-0 right-0"
+        width={120}
+        background="orange"
+        radius={16}
+      >
+        <p>Cover</p>
+      </vstack>
+    </div>
+    <p testid="layered-state">Touches under the layer: {layeredTouches}</p>
     <vstack width={240} height={80}>
       <circleshape
         {@attach knob}

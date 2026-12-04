@@ -67,6 +67,25 @@ final class GestureUITests: UITestCase {
         XCTAssertGreaterThan(state.frame.minY, top + 50, "The scroll view didn't scroll after the box went away.")
     }
 
+    func testKeepsPointerEventsFromAnElementUnderAPositionedLayer() {
+        app.terminate()
+        app.launchArguments = ["-catalog", "gestures"]
+        app.launch()
+        let box = app.descendants(matching: .any)["layered-box"].firstMatch
+        let cover = app.descendants(matching: .any)["layered-cover"].firstMatch
+        let state = app.staticTexts["layered-state"]
+        scrollToMiddle(state)
+        waitFor(cover)
+        box.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).press(forDuration: 0.2)
+        XCTAssertTrue(state.waitForLabel("Touches under the layer: 1"), "A touch on the uncovered part didn't reach the element.")
+        cover.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.2)
+        box.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).press(forDuration: 0.2)
+        XCTAssertFalse(
+            state.waitForLabel(timeout: 1) { $0 != "Touches under the layer: 1" }, "A touch on the layer reached the element under it.")
+        box.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).press(forDuration: 0.2)
+        XCTAssertTrue(state.waitForLabel("Touches under the layer: 2"), "A touch on the uncovered part didn't reach the element.")
+    }
+
     func testKeepsPointerEventsFromAnElementUnderASheet() {
         app.terminate()
         app.launchArguments = ["-catalog", "gestures"]
