@@ -25,7 +25,17 @@
     "page-create warm": { "budget": 2746.7, "tolerance": 0.1 },
     "page-update warm": { "budget": 320.1, "tolerance": 0.15 },
     "page-clear warm": { "budget": 542.5, "tolerance": 0.1 },
-    "page-collections warm": { "budget": 166.5, "tolerance": 0.15 }
+    "page-collections warm": { "budget": 166.5, "tolerance": 0.15 },
+    "rotor-create cold": { "budget": 2830.6, "tolerance": 0.1 },
+    "rotor-reverse cold": { "budget": 769.3, "tolerance": 0.1 },
+    "rotor-append-one cold": { "budget": 396.7, "tolerance": 0.1 },
+    "rotor-clear cold": { "budget": 460.3, "tolerance": 0.1 },
+    "rotor-collections cold": { "budget": 520.1, "tolerance": 0.1 },
+    "rotor-create warm": { "budget": 2726.7, "tolerance": 0.1 },
+    "rotor-reverse warm": { "budget": 767.9, "tolerance": 0.1 },
+    "rotor-append-one warm": { "budget": 398.1, "tolerance": 0.1 },
+    "rotor-clear warm": { "budget": 460.5, "tolerance": 0.1 },
+    "rotor-collections warm": { "budget": 519.3, "tolerance": 0.1 }
   },
   "ops": {
     "create cold": 1007,
@@ -48,6 +58,14 @@
     "page-clear cold": 300,
     "page-create warm": 300,
     "page-update warm": 300,
-    "page-clear warm": 300
+    "page-clear warm": 300,
+    "rotor-create cold": 1001,
+    "rotor-reverse cold": 999,
+    "rotor-append-one cold": 1,
+    "rotor-clear cold": 1001,
+    "rotor-create warm": 1000,
+    "rotor-reverse warm": 999,
+    "rotor-append-one warm": 1,
+    "rotor-clear warm": 1001
   }
 }

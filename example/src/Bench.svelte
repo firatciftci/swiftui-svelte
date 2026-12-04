@@ -8,6 +8,7 @@
   const instructions = async () => Number(await diagnostics.instructions());
 
   let rows = $state<Array<{ id: number; label: string; done: boolean }>>([]);
+  let rotorRows = $state<typeof rows>([]);
   let page = $state(false);
   let entries = $state<Array<{ id: number; title: string; body: string }>>([]);
   let text = $state("");
@@ -166,6 +167,15 @@
         await measure("page-clear", () => (entries = []));
         collections("page-collections");
       }
+      flushSync(() => (page = false));
+      await wait(500);
+      for (pass of ["cold", "warm"]) {
+        await measure("rotor-create", () => (rotorRows = makeRows(ROWS)));
+        await measure("rotor-reverse", () => rotorRows.reverse());
+        await measure("rotor-append-one", () => rotorRows.push(...makeRows(1)));
+        await measure("rotor-clear", () => (rotorRows = []));
+        collections("rotor-collections");
+      }
       status = "Done";
       console.log("BENCH done");
     })();
@@ -202,6 +212,19 @@
         />
         {#each rows as row (row.id)}
           <hstack>
+            <p>{row.label}</p>
+            <div class="flex-1"></div>
+            <label
+              ><input
+                type="checkbox"
+                checked={row.done}
+                onchange={(event) => (row.done = event.currentTarget.checked)}
+              /></label
+            >
+          </hstack>
+        {/each}
+        {#each rotorRows as row (row.id)}
+          <hstack ios:rotor="Rows">
             <p>{row.label}</p>
             <div class="flex-1"></div>
             <label
