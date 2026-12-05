@@ -399,25 +399,26 @@ class AccessibilityAuditUITests: CatalogUITestCase {
     }
 
     static func isExcused(
-        _ issue: XCUIAccessibilityAuditIssue, on page: String, at size: Excuse.Size, among frames: Dictionary<String, Array<CGRect>>
+        _ type: XCUIAccessibilityAuditType, on element: XCUIElementSnapshot?, page: String, size: Excuse.Size,
+        among frames: Dictionary<String, Array<CGRect>>
     ) -> Bool {
         excuses.contains { excuse in
-            guard issue.auditType.contains(excuse.type), excuse.page == nil || excuse.page == page,
+            guard type.contains(excuse.type), excuse.page == nil || excuse.page == page,
                 excuse.size == nil || excuse.size == size
             else { return false }
             switch excuse.scope {
             case .label(let label):
-                return issue.element?.label == label
+                return element?.label == label
             case .unlocated(let identifier):
-                return issue.element == nil && frames[identifier] != nil
+                return element == nil && frames[identifier] != nil
             case .element(let identifier):
-                guard let element = issue.element else { return false }
+                guard let element else { return false }
                 let center = CGPoint(x: element.frame.midX, y: element.frame.midY)
                 return element.identifier == identifier || frames[identifier, default: []].contains { $0.contains(center) }
             case .family(let prefix):
-                return issue.element?.identifier.hasPrefix(prefix) == true
+                return element?.identifier.hasPrefix(prefix) == true
             case .below(let identifier):
-                guard let element = issue.element, element.elementType == .staticText, element.identifier.isEmpty else { return false }
+                guard let element, element.elementType == .staticText, element.identifier.isEmpty else { return false }
                 return frames[identifier, default: []].contains { element.frame.maxY > $0.minY }
             }
         }
@@ -431,9 +432,10 @@ extension UITestCase {
         var findings: Array<String> = []
         do {
             try app.performAccessibilityAudit { issue in
-                if !AccessibilityAuditUITests.isExcused(issue, on: page, at: size, among: frames) {
-                    let element = issue.element.map { "#\($0.identifier) '\($0.label)' \($0.elementType.rawValue) \($0.frame)" }
-                    findings.append("\(page): \(issue.compactDescription) on \(element ?? "no element")")
+                let element = try issue.element?.snapshot()
+                if !AccessibilityAuditUITests.isExcused(issue.auditType, on: element, page: page, size: size, among: frames) {
+                    let described = element.map { "#\($0.identifier) '\($0.label)' \($0.elementType.rawValue) \($0.frame)" }
+                    findings.append("\(page): \(issue.compactDescription) on \(described ?? "no element")")
                 }
                 return true
             }
