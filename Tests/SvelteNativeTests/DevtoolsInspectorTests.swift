@@ -107,5 +107,31 @@
             #expect(reply["error"]?["code"] == "failed")
             #expect(runtime.devtools.replies.isEmpty)
         }
+
+        @Test func answersAnAppAskWithTheBundlesReply() async throws {
+            let runtime = try runtime(
+                """
+                globalThis.__svelteDevtoolsAsk = (id, json) =>
+                  __nativeDevtoolsReply(id, JSON.stringify({ ok: true, result: { asked: JSON.parse(json).op } }));
+                """)
+            let reply = try JSONValue(parsing: await Inspector.reply(to: #"{"op":"clock"}"#, in: runtime))
+            #expect(reply == ["ok": true, "result": ["asked": "clock"]])
+            #expect(runtime.devtools.replies.isEmpty)
+        }
+
+        @Test func repliesToAnInspectCallFromTheBundle() async throws {
+            let runtime = try runtime(
+                """
+                let replied = null;
+                globalThis.__svelteInspectReply = (id, json) => { replied = JSON.stringify({ id, reply: JSON.parse(json) }); };
+                globalThis.lastReply = () => replied;
+                __nativeInspect(7, JSON.stringify({ op: "nothing" }));
+                """)
+            try await eventually { runtime.engine.sync { $0.string("lastReply", []) } != nil }
+            let reply = try JSONValue(parsing: try #require(runtime.engine.sync { $0.string("lastReply", []) }))
+            #expect(reply["id"] == 7)
+            #expect(reply["reply"]?["ok"] == false)
+            #expect(reply["reply"]?["error"]?["code"] == "invalid")
+        }
     }
 #endif
