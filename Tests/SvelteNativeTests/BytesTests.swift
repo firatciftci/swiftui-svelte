@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import SvelteNative
@@ -16,5 +17,20 @@ struct BytesTests {
         let context = try #require(makeTestContext())
         #expect(context.evaluateScript("[1, 2]")?.toString() == "1,2")
         #expect(context.evaluateScript("({ toString() { throw new Error('no') } })")?.toString() == nil)
+    }
+
+    @Test(arguments: [
+        #"Object.defineProperty(view, "byteLength", { value: 1 << 30 });"#,
+        #"Object.defineProperty(view, "byteOffset", { value: -8 });"#,
+        #"Object.defineProperty(view, "byteOffset", { get() { throw new Error("no"); } });"#,
+        #"Object.defineProperty(view, "buffer", { value: {} });"#,
+        #"ArrayBuffer.isView = () => { throw new Error("no"); };"#,
+    ])
+    func readsOnlyTheBytesOfAViewWhoseScriptRedefinesItsBounds(redefinition: String) throws {
+        let context = try #require(makeTestContext())
+        let view = try #require(
+            context.evaluateScript("const view = new Uint8Array([1, 2, 3, 4]).subarray(1, 3); \(redefinition) view"))
+        let bytes = view.bytes
+        #expect(bytes == nil || bytes == Data([2, 3]))
     }
 }

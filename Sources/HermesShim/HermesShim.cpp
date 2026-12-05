@@ -119,9 +119,14 @@ struct Settle {
 };
 
 bool isView(jsi::Runtime &rt, const jsi::Value &value) {
-    jsi::Object arrayBuffer = rt.global().getPropertyAsObject(rt, "ArrayBuffer");
-    jsi::Function isView = arrayBuffer.getPropertyAsFunction(rt, "isView");
-    return isView.call(rt, value).getBool();
+    try {
+        jsi::Object arrayBuffer = rt.global().getPropertyAsObject(rt, "ArrayBuffer");
+        jsi::Function isView = arrayBuffer.getPropertyAsFunction(rt, "isView");
+        jsi::Value result = isView.call(rt, value);
+        return result.isBool() && result.getBool();
+    } catch (const jsi::JSIException &) {
+        return false;
+    }
 }
 
 double toNumber(jsi::Runtime &rt, const jsi::Value &value) {
@@ -392,11 +397,24 @@ bool snh_value_bytes(SNHRuntime *runtime, SNHValue *value, uint8_t **data, size_
         return true;
     }
     if (!isView(rt, v)) return false;
-    jsi::ArrayBuffer buffer = object.getProperty(rt, "buffer").getObject(rt).getArrayBuffer(rt);
-    size_t offset = static_cast<size_t>(object.getProperty(rt, "byteOffset").getNumber());
-    *data = buffer.data(rt) + offset;
-    *length = static_cast<size_t>(object.getProperty(rt, "byteLength").getNumber());
-    return true;
+    try {
+        jsi::Value bufferValue = object.getProperty(rt, "buffer");
+        jsi::Value offsetValue = object.getProperty(rt, "byteOffset");
+        jsi::Value lengthValue = object.getProperty(rt, "byteLength");
+        if (!bufferValue.isObject() || !offsetValue.isNumber() || !lengthValue.isNumber()) return false;
+        jsi::Object bufferObject = bufferValue.getObject(rt);
+        if (!bufferObject.isArrayBuffer(rt)) return false;
+        jsi::ArrayBuffer buffer = bufferObject.getArrayBuffer(rt);
+        double size = static_cast<double>(buffer.size(rt));
+        double offset = offsetValue.getNumber();
+        double count = lengthValue.getNumber();
+        if (!(offset >= 0 && count >= 0 && offset <= size && count <= size - offset)) return false;
+        *data = buffer.data(rt) + static_cast<size_t>(offset);
+        *length = static_cast<size_t>(count);
+        return true;
+    } catch (const jsi::JSIException &) {
+        return false;
+    }
 }
 
 SNHValue *snh_get(SNHRuntime *runtime, SNHValue *object, const char *name, size_t length, SNHValue **exception) {
