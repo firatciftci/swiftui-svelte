@@ -20,6 +20,7 @@ import {
   bytecodeFile,
   compileBytecode,
   compileModule,
+  vFlagCheck,
 } from "./hermes.ts";
 import {
   iconContext,
@@ -487,7 +488,7 @@ export function svelteNative({
   };
   return [
     plugin,
-    ...(hermes ? [asyncGeneratorLowering()] : []),
+    ...(hermes ? [asyncGeneratorLowering(), vFlagCheck()] : []),
     platformPlugin(platform),
     ...styles(),
     sharedModulesPlugin(),

@@ -225,6 +225,7 @@ export default antfu({
   ...svelteNative.map((config) => ({ ...config, files: ["example/src/**"] })),
   {
     files: [
+      "src/hermes.ts",
       "src/native-environment.ts",
       "src/tailwind/styles.ts",
       "src/tailwind/vite.ts",

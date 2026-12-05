@@ -1,4 +1,5 @@
 import type { Plugin } from "vite";
+import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import { execFile, execFileSync } from "node:child_process";
 import { renameSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -94,6 +95,95 @@ export async function lowerAsyncGenerators(
     target: "es2017",
     sourcemap: true,
   });
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === "object";
+}
+
+function hasVFlag(node: Record<string, unknown>): boolean {
+  if (node.type === "Literal")
+    return (
+      isObject(node.regex) &&
+      typeof node.regex.flags === "string" &&
+      node.regex.flags.includes("v")
+    );
+  if (node.type !== "NewExpression" && node.type !== "CallExpression")
+    return false;
+  const { callee } = node;
+  const flagsArgument = Array.isArray(node.arguments)
+    ? (node.arguments as Array<unknown>)[1]
+    : undefined;
+  return (
+    isObject(callee) &&
+    callee.type === "Identifier" &&
+    callee.name === "RegExp" &&
+    isObject(flagsArgument) &&
+    flagsArgument.type === "Literal" &&
+    typeof flagsArgument.value === "string" &&
+    flagsArgument.value.includes("v")
+  );
+}
+
+function vFlagOffsets(
+  value: unknown,
+  offsets: Array<number> = [],
+): Array<number> {
+  if (!isObject(value)) return offsets;
+  if (hasVFlag(value) && typeof value.start === "number")
+    offsets.push(value.start);
+  for (const child of Object.values(value)) vFlagOffsets(child, offsets);
+  return offsets;
+}
+
+const vFlagCandidate = /\/[dgimsuy]*v[dgimsuy]*(?![\w$])|\bRegExp\s*\(/;
+
+export function vFlagCheck(): Plugin {
+  return {
+    name: "sveltenative:hermes-v-flag",
+    transform: {
+      order: "post",
+      filter: { code: vFlagCandidate },
+      handler(code, id) {
+        let offsets: Array<number>;
+        try {
+          offsets = vFlagOffsets(this.parse(code)).toSorted((a, b) => a - b);
+        } catch {
+          return;
+        }
+        if (offsets.length === 0) return;
+        const file = id.split("?", 1)[0] ?? id;
+        const { names, sources, mappings } = this.getCombinedSourcemap();
+        const map = new TraceMap(
+          { version: 3, file, names, sources, mappings },
+          file,
+        );
+        const locations = offsets.map((offset) => {
+          const before = code.slice(0, offset).split("\n");
+          const original = originalPositionFor(map, {
+            line: before.length,
+            column: before.at(-1)?.length ?? 0,
+          });
+          return original.source == null
+            ? { file, line: before.length, column: before.at(-1)?.length ?? 0 }
+            : {
+                file: original.source,
+                line: original.line,
+                column: original.column,
+              };
+        });
+        this.error({
+          message: `svelteNative(): Hermes doesn't support the RegExp v flag. Rewrite these regular expressions without it:\n${locations
+            .map(
+              (location) =>
+                `  ${location.file}:${String(location.line)}:${String(location.column + 1)}`,
+            )
+            .join("\n")}`,
+          loc: locations[0],
+        });
+      },
+    },
+  };
 }
 
 export function asyncGeneratorLowering(): Plugin {

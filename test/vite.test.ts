@@ -788,6 +788,35 @@ Object.assign(globalThis, { collect });
     ).toBe(hermesMagic);
   }, 60_000);
 
+  it("flags each use of the RegExp v flag with the line it's on", async () => {
+    const root = appRoot({
+      "src/main.ts": `import { mountApp } from "@sveltenative/core";
+import App from "./App.svelte";
+
+mountApp(App);
+`,
+      "src/App.svelte": [
+        '<script lang="ts">',
+        "  const letters = /[[a-z]--[aeiou]]/v;",
+        '  const marks = new RegExp("[[a-z]&&[c]]", "gv");',
+        "</script>",
+        "",
+        '<p>{letters.test("b")} {marks.flags}</p>',
+        "",
+      ].join("\n"),
+    });
+    const failure = hermesBuild(root, { entry: "src/main.ts" });
+    await expect(failure).rejects.toThrow(
+      "Hermes doesn't support the RegExp v flag",
+    );
+    await expect(failure).rejects.toThrow(
+      `${path.join(root, "src", "App.svelte")}:2:19`,
+    );
+    await expect(failure).rejects.toThrow(
+      `${path.join(root, "src", "App.svelte")}:3:17`,
+    );
+  }, 60_000);
+
   it("serves the bytecode and its source map from the dev server", async () => {
     const outDir = tempRoot();
     const server = await createServer({
