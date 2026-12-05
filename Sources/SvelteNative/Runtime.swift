@@ -574,7 +574,7 @@ extension SvelteRuntime {
         guard !changed.isEmpty else { return }
         store.signals.updateEnvironment(.object(environment))
         guard isStarted else { return }
-        call("__svelteEnvironment", [.string(Self.json(changed))], waits: false)
+        call("__svelteEnvironment", [.string(Self.json(changed))], waits: changed["fontScale"] != nil)
     }
 
     static func json(_ value: some Encodable) -> String {

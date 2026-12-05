@@ -299,6 +299,18 @@ struct WebAPITests {
                 == #"["{\"insets\":{\"top\":1},\"probe\":1}","{\"probe\":true}","{\"insets\":{\"top\":2}}"]"#)
     }
 
+    @Test func sendsAFontScaleChangeBeforeReturning() throws {
+        let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
+        let runtime = SvelteRuntime(source: .bundle(url))
+        runtime.start()
+        _ = evaluate(runtime, "globalThis.sent = []; globalThis.__svelteEnvironment = (json) => sent.push(json); ''")
+        runtime.updateEnvironment(["keyboardHeight": 300])
+        runtime.updateEnvironment(["fontScale": 1.5])
+        #expect(
+            runtime.engine.sync { $0.context?.evaluateScript("JSON.stringify(sent)")?.toString() }
+                == #"["{\"keyboardHeight\":300}","{\"fontScale\":1.5}"]"#)
+    }
+
     @Test func forwardsHostEnvironmentChangesToJavaScript() throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
         let runtime = SvelteRuntime(source: .bundle(url))

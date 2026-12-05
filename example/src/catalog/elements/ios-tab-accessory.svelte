@@ -17,13 +17,20 @@
   <ios:tab-accessory
     onplacementchange={({ detail: value }) => (placement = value)}
   >
-    <div class="flex items-center gap-2 w-fit">
+    <div class="flex items-center gap-2 px-4">
       <sn-icon name="sf:play.fill" />
-      <p testid="now-playing-track">Track 1</p>
+      <p testid="now-playing-track" class="truncate">Track 1</p>
       {#if placement === "expanded"}
-        <p testid="now-playing-artist" color="secondary">The Catalog Band</p>
+        <p testid="now-playing-artist" class="truncate" color="secondary">
+          The Catalog Band
+        </p>
       {/if}
-      <p testid="accessory-placement" font="caption" color="secondary">
+      <p
+        testid="accessory-placement"
+        class="truncate"
+        font="caption"
+        color="secondary"
+      >
         {placement ?? "unknown"}
       </p>
     </div>

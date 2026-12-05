@@ -121,8 +121,8 @@ class AccessibilityAuditUITests: CatalogUITestCase {
     static let largestSize = "UICTContentSizeCategoryAccessibilityXXXL"
     private static let appleDrawn = 205
     private static let catalog = 103
-    private static let fontScaled =
-        "The page sizes this text with fontScale(), which scales every size by the body text's factor, and the audit counts that as only partly following the curve of the nearest text style. Workaround: a text style such as font=\"caption\"."
+    private static let accessoryRepro =
+        "Plain SwiftUI reproduces this: in VStack { TabView { … }.tabViewBottomAccessory { HStack(spacing: 8) { Image(systemName: \"play.fill\"); Text(\"Track 1\").lineLimit(1).frame(width: 32); Text(\"The Catalog Band\").foregroundStyle(.secondary).lineLimit(1).frame(width: 119); Text(\"expanded\").font(.caption).foregroundStyle(.secondary).lineLimit(1).frame(width: 48) }.padding(.horizontal, 16) }; Button(\"Close\") {} }, the widths this row resolves to, the audit reports both secondary texts as failing contrast on Liquid Glass at the largest size (FB25843505)."
 
     private static let excuses: Array<Excuse> = [
         Excuse(
@@ -153,11 +153,14 @@ class AccessibilityAuditUITests: CatalogUITestCase {
             reason: "FB25843468: TipKit's popover tip reports text with no element."),
         Excuse(
             type: .contrast, scope: .label("Send this page to a friend."), page: "tips", issue: appleDrawn,
-            reason: "FB25843468: TipKit draws the popover tip's message in a secondary color that the audit measures under 4.5:1."),
-        Excuse(
-            type: .contrast, scope: .label("Maybe later"), page: "tips", issue: appleDrawn,
             reason:
-                "FB25843468: TipKit draws the popover tip's action in white on the system blue, which the audit measures just under 4.5:1."),
+                "Plain SwiftUI reproduces this: the audit reports the message of Button(\"Share\") {}.popoverTip(tip), where tip is a Tip with a title, message, and image, as failing contrast at both sizes, with or without an action. This needs a Feedback Assistant report."
+        ),
+        Excuse(
+            type: .contrast, scope: .label("Maybe later"), page: "tips", size: .standard, issue: appleDrawn,
+            reason:
+                "Plain SwiftUI reproduces this: the audit reports the action button of Button(\"Share\") {}.popoverTip(tip), where tip is a Tip with one action, as nearly passing contrast at the default size, with or without a message. This needs a Feedback Assistant report."
+        ),
         Excuse(
             type: .dynamicType, scope: .element("sales-chart"), issue: appleDrawn,
             reason: "FB25843471: Swift Charts only partly scales the legend labels."),
@@ -199,6 +202,12 @@ class AccessibilityAuditUITests: CatalogUITestCase {
         Excuse(
             type: .textClipped, scope: .element("accessory-placement"), issue: appleDrawn,
             reason: "FB25843505: the tab view accessory has a fixed height that clips its text."),
+        Excuse(
+            type: .contrast, scope: .element("accessory-placement"), page: "ios:tab-accessory", size: .largest, issue: appleDrawn,
+            reason: accessoryRepro),
+        Excuse(
+            type: .contrast, scope: .element("now-playing-artist"), page: "ios:tab-accessory", size: .largest, issue: appleDrawn,
+            reason: accessoryRepro),
         Excuse(
             type: .contrast, scope: .unlocated("accessory-placement"), issue: appleDrawn,
             reason: "FB25843505: the audit reports the tab view accessory's Liquid Glass with no element."),
@@ -331,9 +340,9 @@ class AccessibilityAuditUITests: CatalogUITestCase {
             type: .contrast, scope: .element("logo-label"), issue: catalog,
             reason: "The audit measures the logo in this label's frame as if it were text."),
         Excuse(
-            type: .contrast, scope: .element("phosphor-duotone"), page: "icons", issue: catalog,
+            type: .contrast, scope: .element("phosphor-duotone"), page: "icons", size: .standard, issue: catalog,
             reason:
-                "The row is one accessibility element as wide as the form row, and the audit sometimes measures the duotone icons' light fill inside its frame as if it were text."
+                "Plain SwiftUI reproduces this: in a Form, the audit reports HStack { four 28-point Canvas icons filled with Color.primary.opacity(0.2) and stroked; Spacer(); Text(\"duotone\").foregroundStyle(.secondary) } as failing contrast at the default size, as one element as wide as the row, and doesn't report the same row with icons that have no fill."
         ),
         Excuse(
             type: .dynamicType, scope: .element("lifecycle-rows"), issue: catalog,
@@ -344,15 +353,6 @@ class AccessibilityAuditUITests: CatalogUITestCase {
         Excuse(
             type: .dynamicType, scope: .label("Check price"), issue: catalog,
             reason: "The audit reports a button that a larger size pushes off the screen, though it scales."),
-        Excuse(
-            type: .dynamicType, scope: .element("tailwind-text"), issue: catalog,
-            reason: fontScaled),
-        Excuse(
-            type: .dynamicType, scope: .element("container-note"), issue: catalog,
-            reason: fontScaled),
-        Excuse(
-            type: .dynamicType, scope: .label("The bar's width changes with the slider"), page: "css", issue: catalog,
-            reason: fontScaled),
         Excuse(
             type: .textClipped, scope: .element("uppercase-caption"), size: .standard, issue: catalog,
             reason:
