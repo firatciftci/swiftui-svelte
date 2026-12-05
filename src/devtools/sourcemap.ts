@@ -1,6 +1,6 @@
+import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { SourceMapConsumer } from "source-map-js";
 import { z } from "zod";
 import type { LogEntry, ReplyEnvelope, SourceLocation } from "./protocol.ts";
 
@@ -36,9 +36,9 @@ function bundleName(file: string): string {
   }
 }
 
-function readMap(outFile: string): SourceMapConsumer | null {
+function readMap(outFile: string): TraceMap | null {
   try {
-    return new SourceMapConsumer(readFileSync(`${outFile}.map`, "utf8"));
+    return new TraceMap(readFileSync(`${outFile}.map`, "utf8"));
   } catch {
     return null;
   }
@@ -46,18 +46,17 @@ function readMap(outFile: string): SourceMapConsumer | null {
 
 function mapFrame(
   frame: Frame,
-  consumer: SourceMapConsumer | null,
+  map: TraceMap | null,
   outFile: string,
   root: string,
 ): Frame {
-  if (consumer == null || bundleName(frame.file) !== path.basename(outFile))
+  if (map == null || bundleName(frame.file) !== path.basename(outFile))
     return frame;
-  const original = consumer.originalPositionFor({
+  const original = originalPositionFor(map, {
     line: frame.line,
     column: Math.max(frame.column - 1, 0),
   });
-  if (typeof original.source !== "string" || typeof original.line !== "number")
-    return frame;
+  if (original.source == null) return frame;
   const source = path
     .relative(root, path.resolve(path.dirname(outFile), original.source))
     .split(path.sep)
@@ -65,7 +64,7 @@ function mapFrame(
   const mapped: SourceLocation & { function?: string } = {
     file: source,
     line: original.line,
-    column: (typeof original.column === "number" ? original.column : 0) + 1,
+    column: original.column + 1,
     ...(frame.function != null && { function: frame.function }),
   };
   return mapped;
@@ -78,14 +77,12 @@ export function mapLogsReply(
   if (!reply.ok) return reply;
   const parsed = logsReply.safeParse(reply.result);
   if (!parsed.success) return reply;
-  const consumer = readMap(outFile);
+  const map = readMap(outFile);
   const entries = parsed.data.entries.map((entry) => {
     if (entry.stack == null) return entry;
     return {
       ...entry,
-      stack: entry.stack.map((frame) =>
-        mapFrame(frame, consumer, outFile, root),
-      ),
+      stack: entry.stack.map((frame) => mapFrame(frame, map, outFile, root)),
     };
   });
   return { ...reply, result: { next: parsed.data.next, entries } };

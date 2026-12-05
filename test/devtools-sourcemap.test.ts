@@ -1,20 +1,22 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { SourceMapGenerator } from "source-map-js";
 import { describe, expect, it } from "vitest";
 import { mapLogsReply } from "@sveltenative/core/devtools/sourcemap";
 
 const root = mkdtempSync(path.join(tmpdir(), "devtools-map-"));
 const outFile = path.join(root, "build", "app.js");
 mkdirSync(path.dirname(outFile), { recursive: true });
-const generator = new SourceMapGenerator({ file: "app.js" });
-generator.addMapping({
-  generated: { line: 10, column: 0 },
-  original: { line: 3, column: 4 },
-  source: "../src/Greeting.svelte",
-});
-writeFileSync(`${outFile}.map`, generator.toString());
+writeFileSync(
+  `${outFile}.map`,
+  JSON.stringify({
+    version: 3,
+    file: "app.js",
+    sources: ["../src/Greeting.svelte"],
+    names: [],
+    mappings: ";;;;;;;;;AAEI",
+  }),
+);
 
 function logs(stack: Array<{ file: string; line: number; column: number }>) {
   return {
