@@ -30,6 +30,19 @@ ui_test_workers() {
   echo "This machine has $cores cores and $gigabytes GB of memory, so the UI tests run on $workers simulators."
 }
 
+run_separately() {
+  udid=$(SIMULATOR_PREFIX="${SIMULATOR_PREFIX:-}booted-" GITHUB_ENV=/dev/null scripts/ci-simulator.sh pick iPhone | sed -n 's/^Using simulator //p')
+  xcrun simctl boot "$udid" 2> /dev/null || true
+  xcrun simctl bootstatus "$udid" -b > /dev/null
+  status=0
+  SIMULATOR_UDID=$udid run_tests \
+    -resultBundlePath build/BootedUITests.xcresult \
+    -parallel-testing-enabled NO \
+    "$@" || status=$?
+  xcrun simctl shutdown "$udid" 2> /dev/null || true
+  return "$status"
+}
+
 run_ui_tests() {
   booted=$1
   selection=$2
@@ -38,55 +51,41 @@ run_ui_tests() {
 
   set --
   only=
+  separate=
   if [ -s "$selection" ]; then
     while IFS= read -r identifier; do
       case "$identifier" in
-        "$booted" | "$booted"/*) ;;
+        "$booted" | "$booted"/*) separate="$separate -only-testing:$identifier" ;;
         *) set -- "$@" "-only-testing:$identifier" ;;
       esac
     done < "$selection"
     only=1
+  elif [ -n "$booted" ]; then
+    separate="-only-testing:$booted"
   fi
 
-  if [ -z "$booted" ]; then
-    run_tests \
-      -resultBundlePath build/UITests.xcresult \
-      -parallel-testing-enabled YES \
-      -parallel-testing-worker-count "$workers" \
-      "$@"
-    return
+  pid=
+  if [ -n "$separate" ]; then
+    echo "xcodebuild's parallel clones boot when the tests start, and on a just-booted simulator the notification center refuses to schedule, so $booted runs at the same time on its own simulator that finished booting first. The notification center can take minutes to answer under load, so the parallel run starts once it has answered."
+    run_separately $separate > build/booted-ui-tests.log 2>&1 &
+    pid=$!
+    for _ in $(seq 300); do
+      if ! kill -0 "$pid" 2> /dev/null || grep -q 'Tap "Allow notifications" Button' build/booted-ui-tests.log; then break; fi
+      sleep 1
+    done
   fi
-
   status=0
   if [ -z "$only" ] || [ "$#" -gt 0 ]; then
-    xcrun simctl bootstatus "$SIMULATOR_UDID" -b > /dev/null
-    xcrun simctl install "$SIMULATOR_UDID" build/derived/Build/Products/Debug-iphonesimulator/SvelteHost.app
-    xcrun simctl launch "$SIMULATOR_UDID" com.example.SvelteHost -catalog notifications > /dev/null
     run_tests \
       -resultBundlePath build/UITests.xcresult \
       -parallel-testing-enabled YES \
       -parallel-testing-worker-count "$workers" \
-      "-skip-testing:$booted" \
+      ${booted:+"-skip-testing:$booted"} \
       "$@" || status=$?
-    xcrun simctl terminate "$SIMULATOR_UDID" com.example.SvelteHost 2> /dev/null || true
   fi
-  echo "The simulator's notification server starts on the first request and can take two minutes under load, so the app asked it for settings before the parallel run, and $booted runs last on that simulator."
-  set --
-  if [ -s "$selection" ]; then
-    while IFS= read -r identifier; do
-      case "$identifier" in
-        "$booted" | "$booted"/*) set -- "$@" "-only-testing:$identifier" ;;
-      esac
-    done < "$selection"
-    if [ "$#" -eq 0 ]; then
-      return "$status"
-    fi
-  else
-    set -- "-only-testing:$booted"
+  if [ -n "$pid" ]; then
+    wait "$pid" || status=$?
+    cat build/booted-ui-tests.log
   fi
-  run_tests \
-    -resultBundlePath build/BootedUITests.xcresult \
-    -parallel-testing-enabled NO \
-    "$@" || status=$?
   return "$status"
 }
