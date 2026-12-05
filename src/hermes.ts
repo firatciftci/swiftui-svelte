@@ -1,7 +1,9 @@
+import type { Plugin } from "vite";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 import process from "node:process";
+import { transformWithOxc } from "vite";
 
 const folders: Readonly<Partial<Record<NodeJS.Platform, string>>> = {
   darwin: "osx-bin",
@@ -48,4 +50,28 @@ export function compileBytecode(root: string, bundle: string): void {
     ],
     { stdio: "inherit" },
   );
+}
+
+const asyncGenerator = /\basync\s*(?:function\s*)?\*|\bfor\s+await\b/;
+
+export async function lowerAsyncGenerators(
+  code: string,
+  id: string,
+): ReturnType<typeof transformWithOxc> {
+  const file = id.split("?", 1)[0] ?? id;
+  return transformWithOxc(code, file, {
+    lang: file.endsWith(".svelte") ? "js" : undefined,
+    target: "es2017",
+    sourcemap: true,
+  });
+}
+
+export function asyncGeneratorLowering(): Plugin {
+  return {
+    name: "sveltenative:hermes-async-generators",
+    transform: {
+      filter: { code: asyncGenerator },
+      handler: lowerAsyncGenerators,
+    },
+  };
 }

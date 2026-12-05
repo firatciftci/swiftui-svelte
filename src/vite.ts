@@ -15,7 +15,11 @@ import { build } from "vite";
 import type { IconsOptions } from "./icons/types.ts";
 import type { Platform } from "./platform.ts";
 import type { PrerenderOptions } from "./prerender.ts";
-import { bytecodeFile, compileBytecode } from "./hermes.ts";
+import {
+  asyncGeneratorLowering,
+  bytecodeFile,
+  compileBytecode,
+} from "./hermes.ts";
 import {
   iconContext,
   iconProblems,
@@ -470,6 +474,7 @@ export function svelteNative({
   };
   return [
     plugin,
+    ...(hermes ? [asyncGeneratorLowering()] : []),
     platformPlugin(platform),
     ...styles(),
     sharedModulesPlugin(),
