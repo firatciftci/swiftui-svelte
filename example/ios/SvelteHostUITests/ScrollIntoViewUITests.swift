@@ -18,7 +18,13 @@ final class ScrollIntoViewUITests: UITestCase {
     }
 
     private func addRows(in kind: String, with title: String) {
-        launch(["-resetStorage", "-catalog", "scroll-into-view"])
+        tab("Playground")
+        let section = app.buttons["Navigation"]
+        scroll(to: section)
+        section.tap()
+        let open = app.buttons["Open a list that scrolls to new rows"]
+        scroll(to: open)
+        open.tap()
         waitFor(app.staticTexts["Row 1"])
         app.buttons[kind].tap()
         waitFor(app.staticTexts["Row 1"])

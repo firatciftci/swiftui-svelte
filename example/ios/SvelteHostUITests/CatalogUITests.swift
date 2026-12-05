@@ -31,7 +31,7 @@ struct CatalogScreen {
 }
 
 class CatalogUITestCase: UITestCase {
-    static let rowCount = 108
+    static let rowCount = 107
 
     func openCatalog(from start: Int = 0, to end: Int? = nil, visit: (String) -> Void = { _ in }) {
         tab("Catalog")

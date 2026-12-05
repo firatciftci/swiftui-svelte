@@ -107,27 +107,3 @@ test("a drag signal animates back to rest with its release animation", async ({
   expect(Math.min(...offsets)).toBeLessThan(-1);
   expect(offsets.at(-1)).toBeCloseTo(0, 0);
 });
-
-for (const kind of ["List", "Scrolling div"]) {
-  for (const button of [
-    "Add 20 rows and scroll",
-    "Add 20 rows and scroll a frame later",
-  ]) {
-    test(`the scroll into view page reaches a new row: ${kind}, ${button}`, async ({
-      page,
-    }) => {
-      await openPage(page, "scroll-into-view");
-      await page.getByRole("radio", { name: kind }).click();
-      for (let round = 1; round <= 5; round += 1) {
-        const last = 30 + 20 * round;
-        await page.getByRole("button", { name: button, exact: true }).click();
-        await expect(page.getByTestId("scroll-target")).toHaveText(
-          `Scrolled to row ${String(last)}`,
-        );
-        await expect(
-          page.getByText(`Row ${String(last)}`, { exact: true }),
-        ).toBeInViewport();
-      }
-    });
-  }
-}

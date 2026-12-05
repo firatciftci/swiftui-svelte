@@ -302,7 +302,6 @@ export const modifierGroups: Array<{
     title: "Size and visibility",
     modifiers: ["onresize", "onreservedregionschange"],
   },
-  { name: "scroll-into-view", title: "Scroll into view", modifiers: [] },
   {
     name: "accessibility",
     title: "Accessibility",

@@ -58,7 +58,6 @@
     "present",
     "primary",
     "sn-bar",
-    "scroll-into-view",
     "search-suggestions",
     "secondary",
     "sn-search",

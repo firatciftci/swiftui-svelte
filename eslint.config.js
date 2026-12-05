@@ -216,6 +216,7 @@ export default antfu({
       "test/dom/catalog.spec.ts",
       "test/dom/catalog-behaviors.spec.ts",
       "test/dom/maps.spec.ts",
+      "test/dom/playground.spec.ts",
       "test/dom/playwright.config.ts",
     ],
     rules: { "node/no-process-env": "off" },

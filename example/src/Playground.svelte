@@ -12,6 +12,7 @@
   import LongList from "./LongList.svelte";
   import Mail from "./Mail.svelte";
   import Produce from "./Produce.svelte";
+  import ScrollIntoView from "./ScrollIntoView.svelte";
   import { theme } from "./theme.ts";
 
   let count = $state(0);
@@ -126,6 +127,7 @@
   let showsToolbars = $state(false);
   let showsMail = $state(false);
   let showsSearch = $state(false);
+  let showsScrollIntoView = $state(false);
   let page = $state(1);
   let barAction = $state<string | null>(null);
   let hidesNavBar = $state(false);
@@ -252,6 +254,7 @@
   onpop={() => {
     showsToolbars = false;
     showsSearch = false;
+    showsScrollIntoView = false;
     longList = null;
   }}
 >
@@ -937,6 +940,9 @@
         <button onclick={() => (longList = "div")}>
           Open 10,000 rows in a scrolling div
         </button>
+        <button onclick={() => (showsScrollIntoView = true)}>
+          Open a list that scrolls to new rows
+        </button>
         <dialog bind:open={showsMail} presentation="full-screen">
           <Mail onclose={() => (showsMail = false)} />
         </dialog>
@@ -1326,5 +1332,9 @@
 
   {#if longList != null}
     <LongList kind={longList} />
+  {/if}
+
+  {#if showsScrollIntoView}
+    <ScrollIntoView />
   {/if}
 </sn-stack>
