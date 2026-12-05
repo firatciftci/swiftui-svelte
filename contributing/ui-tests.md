@@ -10,6 +10,24 @@ When the arguments start with `-resetStorage` and the running app was launched w
 
 `WarmLaunchUITests` fails if a reset in place leaves stored state, the selected tab, a presented sheet, the keyboard, or an appearance override behind.
 
+## Probing a test or a page
+
+`nr probe` runs the UI tests in a test runner that stays up between calls. A probe then answers in seconds, instead of paying for xcodebuild, a simulator boot, and an app launch each time:
+
+```sh
+nr probe FormControlsUITests/testOpensAndClosesDetails
+nr probe CatalogFourthQuarterUITests TodoUITests
+nr probe page sn-toolbar-spacer
+nr probe page sn-toolbar-spacer --largest
+nr probe stop
+```
+
+Each argument names a test class or one test in it. `page` opens a catalog page with `-catalog`, fails on an unknown element, and audits the page at the default text size or, with `--largest`, at the largest. `stop` stops the runner and shuts down its simulator.
+
+The first probe in a worktree creates and boots a simulator named `sn-probe-<hash>-iPhone`, bundles the example app, builds the app and its UI tests, and starts `ProbeServer/testServe` with xcodebuild, which listens on a local port. Later probes skip whatever hasn't changed: a change under `src` or `example/src` rebundles the app, which the running Debug app loads without a relaunch. A change to the Swift sources rebuilds and restarts the runner. The runner exits after an hour without a probe and keeps its log in `build/probe/server.log`.
+
+Probes run the same test code as the suite, with the same warm launches, so a test that passes in a probe can still fail in the suite only because of the order it runs in. `ProbeServer` adds no tests to a normal run.
+
 ## The catalog walk
 
 `openCatalog(from:to:visit:)` walks the catalog list once, from the top. It reads the rows on screen from one accessibility snapshot and opens each row in its range with a real tap. To move the list, it asks the app over the same loopback link to scroll by an exact distance, with no drag, fling, or animation. The walk scrolls a row that is only partly on screen fully into view before the tap. If a scroll leaves a gap between the rows it has already seen and the rows now on screen, the walk scrolls back instead of skipping rows. A walk to the end still checks the number of rows.

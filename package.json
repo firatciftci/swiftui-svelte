@@ -189,6 +189,7 @@
     "package": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json && publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./kit ./sonner ./mode-watcher ./present ./window ./html ./tailwind/theme.css",
     "prepack": "svelte-package -i src -o dist --tsconfig tsconfig.lib.json",
     "ios:project": "xcodegen generate --spec example/ios/project.yml",
+    "probe": "node scripts/probe.ts",
     "check": "pnpm run compile-paraglide && wuchale --config test/ecosystem/wuchale/wuchale.config.ts --log-level error && node scripts/sync.ts && svelte-check --tsconfig ./tsconfig.json && SVELTENATIVE_TARGET=web svelte-check --tsconfig ./tsconfig.dom.json && node scripts/check-docs.ts",
     "compile-paraglide": "paraglide-js compile --project ./example/project.inlang --outdir ./example/src/paraglide --strategy preferredLanguage baseLocale --silent",
     "test": "vitest run",

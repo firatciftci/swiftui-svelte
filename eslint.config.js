@@ -201,6 +201,7 @@ export default antfu({
       "scripts/bench-first-frame.ts",
       "scripts/bench-native.ts",
       "scripts/timings.ts",
+      "scripts/probe.ts",
       "scripts/renderer-bench.ts",
       "scripts/layout-build.ts",
       "example/vite.web.config.ts",
