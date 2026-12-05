@@ -96,5 +96,16 @@
             let reply = InspectorReply.encode(.failure(.ambiguous("Two nodes match.")))
             #expect(try JSONValue(parsing: reply) == ["ok": false, "error": ["code": "ambiguous", "message": "Two nodes match."]])
         }
+
+        @Test func failsAnAppAskThatAStoppedRuntimeLeavesUnanswered() async throws {
+            let runtime = try runtime("globalThis.__svelteDevtoolsAsk = () => {};")
+            let ask = Task { await Inspector.reply(to: #"{"op":"logs"}"#, in: runtime) }
+            try await eventually { !runtime.devtools.replies.isEmpty }
+            runtime.stop()
+            let reply = try JSONValue(parsing: await ask.value)
+            #expect(reply["ok"] == false)
+            #expect(reply["error"]?["code"] == "failed")
+            #expect(runtime.devtools.replies.isEmpty)
+        }
     }
 #endif

@@ -18,6 +18,12 @@
         var locale: Locale?
         var replies: [Int: CheckedContinuation<String, Never>] = [:]
         var nextRequest = 1
+
+        func abandonReplies() {
+            let reply = InspectorReply.encode(.failure(.failed("The app stopped or reloaded before it answered.")))
+            for continuation in replies.values { continuation.resume(returning: reply) }
+            replies.removeAll()
+        }
     }
 
     struct DevtoolsOverrides: ViewModifier {

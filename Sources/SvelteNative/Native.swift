@@ -259,6 +259,9 @@ extension SvelteRuntime {
         calls.removeAll()
         credits.removeAll()
         handles.removeAll()
+        #if DEBUG
+            devtools.abandonReplies()
+        #endif
     }
 
     private func reply(_ id: Int, _ failure: NativeFailure) {
