@@ -446,15 +446,6 @@ function rewriteBinding(
   element: Element,
   directive: Directive,
 ): void {
-  if (directive.name === "this") {
-    const { get, set } = accessors(content, filename, directive);
-    code.overwrite(
-      directive.start,
-      directive.end,
-      `{@attach ${bindHelper}("this", ${set}, () => ${get})}`,
-    );
-    return;
-  }
   const isNativeElement = isNative(element.name);
   const table = isNativeElement
     ? {
@@ -795,6 +786,7 @@ function rewriteDirectives(
   for (const directive of node.attributes)
     switch (directive.type) {
       case "BindDirective": {
+        if (directive.name === "this") break;
         rewriteBind(
           rewrite,
           { node, directive, ancestors },

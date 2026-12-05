@@ -115,7 +115,7 @@ function implementedMembers(): Set<string> {
     const visit = (node: ts.Node): void => {
       if (
         ts.isClassDeclaration(node) &&
-        ["ElementFacade", "EventTargetShim"].includes(node.name?.text ?? "")
+        ["ElementNode", "EventTargetShim"].includes(node.name?.text ?? "")
       )
         for (const member of node.members)
           if (member.name != null && !ts.isPrivateIdentifier(member.name))

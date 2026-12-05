@@ -39,7 +39,7 @@ const tool = {
       desired_svelte_version: {
         type: ["string", "number"],
         description:
-          "The Svelte version the app uses, such as 5.59.0. Defaults to the installed version.",
+          "The Svelte version the app uses, such as 5.60.0. Defaults to the installed version.",
       },
       async: {
         type: "boolean",

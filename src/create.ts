@@ -300,7 +300,7 @@ export function create(
   const dependencies: Record<string, string> = {
     "@sveltenative/cli": `^${version}`,
     "@sveltenative/core": `^${version}`,
-    svelte: peerDependencies.svelte ?? "~5.59.0",
+    svelte: peerDependencies.svelte ?? "~5.60.0",
   };
   const toolNames = hasTests ? [...tools, "vitest"] : tools;
   for (const tool of toolNames) {

@@ -139,7 +139,7 @@ Svelte Native follows [semantic versioning](https://semver.org). The public API 
 - **Minor releases** add elements, attributes, components, and Swift API. They can widen the supported Svelte range.
 - **Major releases** remove or rename API, change how an element renders on purpose, narrow the supported Svelte range, or raise the minimum iOS version.
 
-The package supports a pinned Svelte range, `~5.59.0` today. The Svelte canary workflow runs `check` and the tests every day against Svelte's main branch, `svelte@latest`, and `svelte@next` when that tag is newer than `latest`. When one fails, it opens an issue labeled `svelte-main`, `svelte-latest`, or `svelte-next`. A minor release widens the range to a new Svelte version only once the canary passes against that version.
+Today the package supports a pinned Svelte range, `~5.60.0`, and the Svelte canary workflow runs `check` and the tests every day against Svelte's main branch, `svelte@latest`, and `svelte@next` when that tag is newer than `latest`. When one fails, the workflow opens an issue labeled `svelte-main`, `svelte-latest`, or `svelte-next`, and a minor release only widens the range to a new Svelte version once the canary passes against that version.
 
 The npm package and the Swift package always ship together with the same version number, and `SvelteView` rejects a bundle built for a different bridge protocol.
 

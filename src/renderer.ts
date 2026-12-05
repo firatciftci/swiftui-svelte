@@ -1,6 +1,6 @@
 import "./host.ts";
 import type { Component } from "svelte";
-import { flushSync, mount, unmount, untrack } from "svelte";
+import { flushSync, mount, unmount } from "svelte";
 import { SvelteMap } from "svelte/reactivity";
 import { createRenderer } from "svelte/renderer";
 import type { AnimationOptions } from "./elements.ts";
@@ -83,7 +83,7 @@ type Linked = {
 };
 type FragmentNode = Container & {
   kind: "fragment";
-  id: number;
+  nodeId: number;
   state: NodeState;
 };
 type Classes = {
@@ -96,76 +96,16 @@ type Classes = {
   contextual: boolean;
   signature: string;
 };
-type TextNode = Linked & { kind: "text" | "comment"; id: number; data: string };
+type TextNode = Linked & {
+  kind: "text" | "comment";
+  nodeId: number;
+  data: string;
+};
 type ParentNode = FragmentNode | ElementNode;
 type ChildNode = ElementNode | TextNode;
 
 const State = { Local: 0, Pending: 1, Native: 2 } as const;
 type NodeState = (typeof State)[keyof typeof State];
-
-class ElementNode implements Container, Linked {
-  readonly kind = "element";
-  parent: ParentNode | null = null;
-  prev: ChildNode | null = null;
-  next: ChildNode | null = null;
-  state: NodeState = State.Local;
-  first: ChildNode | null = null;
-  last: ChildNode | null = null;
-  attributes: Attributes | null = null;
-  declared: Set<string> | null = null;
-  listeners: Array<Listener> | null = null;
-  classes: Classes | null = null;
-  readonly id: number;
-  readonly name: string;
-
-  constructor(id: number, name: string) {
-    this.id = id;
-    this.name = name;
-  }
-
-  addEventListener(
-    type: string,
-    listener: unknown,
-    options: boolean | AddEventListenerOptions = {},
-  ): void {
-    const handler = handlerOf(listener);
-    const settings =
-      typeof options === "boolean" ? { capture: options } : options;
-    if (handler == null || settings.signal?.aborted === true) return;
-    listen(this, type, handler, settings);
-    settings.signal?.addEventListener("abort", () => {
-      unlisten(this, type, handler, settings.capture === true);
-    });
-  }
-
-  removeEventListener(
-    type: string,
-    listener: unknown,
-    options: boolean | EventListenerOptions = {},
-  ): void {
-    const handler = handlerOf(listener);
-    const isCapture =
-      typeof options === "boolean" ? options : options.capture === true;
-    if (handler != null) unlisten(this, type, handler, isCapture);
-  }
-
-  dispatchEvent(event: unknown): boolean {
-    if (!(event instanceof EventShim))
-      throw new TypeError('The "event" argument must be an instance of Event');
-    if (event.eventPhase !== EventShim.NONE)
-      throw new DOMExceptionShim(
-        "The event is already being dispatched.",
-        "InvalidStateError",
-      );
-    propagate(this, event, undefined, []);
-    if (event.type === "click" && !event.defaultPrevented) followLink(this);
-    return !event.defaultPrevented;
-  }
-
-  setPointerCapture(): void {
-    invoke(this, "setPointerCapture");
-  }
-}
 
 const objectHandlers = new WeakMap<object, Handler>();
 
@@ -293,10 +233,10 @@ function sendable(element: ElementNode, name: string, given: unknown): unknown {
   } catch {
     if (isDevelopment)
       warnOnce(
-        `<${element.name}> ${name} unsendable`,
-        `<${element.name}> ${name} isn't sent to the app, so the element renders without it. The value refers to itself, nests arrays or objects more than ${maximumDepth} levels deep, or can't be converted to JSON. Pass a plain value instead.`,
+        `<${element.localName}> ${name} unsendable`,
+        `<${element.localName}> ${name} isn't sent to the app, so the element renders without it. The value refers to itself, nests arrays or objects more than ${maximumDepth} levels deep, or can't be converted to JSON. Pass a plain value instead.`,
         {
-          element: element.name,
+          element: element.localName,
           attribute: name,
           location: locationOf(element),
         },
@@ -336,13 +276,13 @@ function isMaterial(node: ChildNode): boolean {
   if (node.kind !== "text" || node.data === "") return false;
   if (node.data.trim() !== "") return true;
   const parent = node.parent;
-  return parent?.kind === "element" && textContainers.has(parent.name);
+  return parent?.kind === "element" && textContainers.has(parent.localName);
 }
 
 function anchorId(node: ChildNode): number {
   let next = node.next;
   while (next != null && next.state !== State.Native) next = next.next;
-  return next?.id ?? 0;
+  return next?.nodeId ?? 0;
 }
 
 const noAttributes: Attributes = {};
@@ -373,7 +313,7 @@ type IconValues = { name: string | undefined; vector: string | undefined };
 function iconValues(element: ElementNode): IconValues {
   const platform = globalThis.__sveltenativeIconPlatform ?? "ios";
   const key =
-    element.name === "sn-icon"
+    element.localName === "sn-icon"
       ? (effective(element, platform) ?? effective(element, "name"))
       : effective(element, "icon");
   return iconEntry(element, key);
@@ -382,7 +322,7 @@ function iconValues(element: ElementNode): IconValues {
 function iconTable(
   element: ElementNode,
 ): Record<string, IconValues> | undefined {
-  const attributes = element.attributes;
+  const attributes = element.attrs;
   if (attributes == null) return undefined;
   const entries: Array<[string, IconValues]> = [];
   for (const field of iconFields) {
@@ -408,7 +348,7 @@ function iconEntry(element: ElementNode, key: unknown): IconValues {
   if (entry == null) {
     if (isDevelopment)
       console.warn(
-        `${element.name}: "${key}" isn't in the icon table. Add it to \`icons.include\` in the Vite plugin when it's computed at run time.`,
+        `${element.localName}: "${key}" isn't in the icon table. Add it to \`icons.include\` in the Vite plugin when it's computed at run time.`,
       );
     return { name: undefined, vector: undefined };
   }
@@ -433,8 +373,8 @@ function encodeIconValues(
 function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
   const count = record.length;
   record.push(0);
-  const attributes = node.attributes ?? noAttributes;
-  const keys = iconKeys[node.name] ?? noIconKeys;
+  const attributes = node.attrs ?? noAttributes;
+  const keys = iconKeys[node.localName] ?? noIconKeys;
   for (const [name, value] of Object.entries(attributes)) {
     if (typeof value === "function" || keys.has(name)) continue;
     record.push(attributeRef(name), sendable(node, name, value) ?? null);
@@ -460,12 +400,12 @@ function encodeAttributes(node: ElementNode, record: Array<unknown>): void {
     (record[count] as number)++;
   }
   if (!isDevelopment) return;
-  checkElement(node.name, locationOf(node));
+  checkElement(node.localName, locationOf(node));
   checkFonts(node);
 }
 
 function locationOf(element: ElementNode): string | undefined {
-  const location = element.attributes?.["data-loc"];
+  const location = element.attrs?.["data-loc"];
   return typeof location === "string" ? location : undefined;
 }
 
@@ -476,7 +416,7 @@ function isNamedDrawing(element: ElementNode): boolean {
   )
     return true;
   for (let child = element.first; child != null; child = child.next) {
-    if (child.kind === "element" && child.name === "title") return true;
+    if (child.kind === "element" && child.localName === "title") return true;
   }
   return false;
 }
@@ -502,25 +442,26 @@ function isInteractiveDrawing(element: ElementNode): boolean {
   for (const listener of listeners)
     if (interactiveEvents.has(listener.type)) return true;
   for (let child = element.first; child != null; child = child.next)
-    if (child.kind === "element" && child.name === "sn-actions") return true;
+    if (child.kind === "element" && child.localName === "sn-actions")
+      return true;
   const role = effective(element, "role");
   return typeof role === "string" && interactiveRoles.has(role);
 }
 
 function checkDrawing(element: ElementNode): void {
-  if (element.name !== "svg" && element.name !== "canvasview") return;
+  if (element.localName !== "svg" && element.localName !== "canvasview") return;
   if (isNamedDrawing(element)) return;
   const isInteractive = isInteractiveDrawing(element);
   if (!isInteractive && effective(element, "role") !== "img") return;
   const location = locationOf(element);
   if (location == null || location.includes("node_modules")) return;
   warnOnce(
-    `<${element.name}> ${isInteractive ? "interactive" : "role img"} without a name at ${location}`,
+    `<${element.localName}> ${isInteractive ? "interactive" : "role img"} without a name at ${location}`,
     isInteractive
-      ? `<${element.name}> handles user input but has no name, so VoiceOver announces it without saying what it does. Add an aria-label, an aria-labelledby, or a <title> child.`
-      : `<${element.name}> has role="img" but no name, so VoiceOver skips it. Add an aria-label, an aria-labelledby, or a <title> child so it reads as an image, or remove role="img" if the drawing is decorative.`,
+      ? `<${element.localName}> handles user input but has no name, so VoiceOver announces it without saying what it does. Add an aria-label, an aria-labelledby, or a <title> child.`
+      : `<${element.localName}> has role="img" but no name, so VoiceOver skips it. Add an aria-label, an aria-labelledby, or a <title> child so it reads as an image, or remove role="img" if the drawing is decorative.`,
     {
-      element: element.name,
+      element: element.localName,
       attribute: isInteractive ? "aria-label" : "role",
       location,
     },
@@ -529,7 +470,7 @@ function checkDrawing(element: ElementNode): void {
 
 function checkFonts(element: ElementNode): void {
   checkFont(
-    element.name,
+    element.localName,
     effective(element, "font"),
     effective(element, "size"),
     effective(element, "fontname"),
@@ -544,11 +485,11 @@ function encode(
 ): void {
   encoded.push(node);
   if (node.kind !== "element") {
-    record.push(-node.id, node.data);
+    record.push(-node.nodeId, node.data);
     return;
   }
   if (isDevelopment) checkDrawing(node);
-  record.push(node.id, nameRef(node.name));
+  record.push(node.nodeId, nameRef(node.localName));
   encodeAttributes(node, record);
   const childCount = record.length;
   record.push(0);
@@ -560,7 +501,7 @@ function encode(
 }
 
 function hasOwnAttribute(element: ElementNode, name: string): boolean {
-  return element.attributes != null && Object.hasOwn(element.attributes, name);
+  return element.attrs != null && Object.hasOwn(element.attrs, name);
 }
 
 function derivedAttribute(element: ElementNode, name: string): unknown {
@@ -572,7 +513,7 @@ function derivedAttribute(element: ElementNode, name: string): unknown {
 
 function effective(element: ElementNode, name: string): unknown {
   return hasOwnAttribute(element, name)
-    ? element.attributes?.[name]
+    ? element.attrs?.[name]
     : derivedAttribute(element, name);
 }
 
@@ -584,9 +525,9 @@ function sendAttribute(
   const sent = sendable(element, name, value);
   const ref = attributeRef(name);
   if (!isSent(sent)) {
-    send(opcodes.unattr, element.id, ref);
+    send(opcodes.unattr, element.nodeId, ref);
   } else {
-    send(opcodes.attr, element.id, ref, sent);
+    send(opcodes.attr, element.nodeId, ref, sent);
   }
 }
 
@@ -598,7 +539,7 @@ function hasIconKey(keys: ReadonlySet<string>, changed: Set<string>): boolean {
 function flushAttributes(): void {
   for (const [element, changed] of changedAttributes) {
     if (element.state !== State.Native) continue;
-    const keys = iconKeys[element.name] ?? noIconKeys;
+    const keys = iconKeys[element.localName] ?? noIconKeys;
     if (hasIconKey(keys, changed)) {
       const icon = iconValues(element);
       sendAttribute(element, "name", icon.name);
@@ -619,7 +560,7 @@ function flushAttributes(): void {
 
 function flushTexts(): void {
   for (const node of changedTexts) {
-    if (node.state === State.Native) send(opcodes.text, node.id, node.data);
+    if (node.state === State.Native) send(opcodes.text, node.nodeId, node.data);
   }
   changedTexts.clear();
 }
@@ -649,7 +590,7 @@ function flushInserts(inserted: Array<ChildNode>): void {
     encode(node, record, encoded);
     for (const child of encoded) child.state = State.Native;
     for (const child of encoded) inserted.push(child);
-    send(opcodes.insert, node.parent.id, anchor);
+    send(opcodes.insert, node.parent.nodeId, anchor);
     for (const token of record) batch.push(token);
   }
 }
@@ -657,7 +598,7 @@ function flushInserts(inserted: Array<ChildNode>): void {
 function flushInvocations(): void {
   for (const [element, method, options] of invocations) {
     if (method === "settled" || element.state === State.Native)
-      __nativeInvoke(element.id, method, JSON.stringify(options));
+      __nativeInvoke(element.nodeId, method, JSON.stringify(options));
     else if (method === "track") tracked.delete(element);
   }
   invocations.length = 0;
@@ -677,7 +618,7 @@ function flushAdoptions(
     const { target } = entry;
     target.state = State.Native;
     adopted.push(hydration);
-    send(opcodes.root, target.id, protocol, mountId);
+    send(opcodes.root, target.nodeId, protocol, mountId);
     for (let child = target.first; child != null; child = child.next) {
       if (!isMaterial(child)) continue;
       const record: Array<unknown> = [];
@@ -687,7 +628,7 @@ function flushAdoptions(
         node.state = State.Native;
         inserted.push(node);
       }
-      send(opcodes.adopt, target.id, 0);
+      send(opcodes.adopt, target.nodeId, 0);
       for (const token of record) batch.push(token);
     }
   }
@@ -762,8 +703,8 @@ function isElement(node: unknown): node is ElementNode {
 }
 
 function index(element: ElementNode): void {
-  if (elements.get(element.id)?.deref() !== element)
-    elements.set(element.id, new WeakRef(element));
+  if (elements.get(element.nodeId)?.deref() !== element)
+    elements.set(element.nodeId, new WeakRef(element));
 }
 
 const animating = { isApplying: false, later: [] as Array<() => void> };
@@ -811,7 +752,7 @@ function changeAttribute(element: ElementNode, name: string): void {
 }
 
 function materialize(node: ChildNode): void {
-  outros.delete(node.id);
+  outros.delete(node.nodeId);
   node.state = State.Pending;
   pending.push(node);
   schedule();
@@ -828,10 +769,11 @@ function unmark(node: ChildNode): void {
 
 function discard(node: ChildNode): void {
   if (node.state === State.Native) {
-    send(opcodes.remove, node.id);
+    send(opcodes.remove, node.nodeId);
     if (node.kind === "element" && isTransitioned(node)) {
       const handlers = handlersOf(node, "outroend");
-      if (handlers.length > 0) outros.set(node.id, { element: node, handlers });
+      if (handlers.length > 0)
+        outros.set(node.nodeId, { element: node, handlers });
     }
   }
   unmark(node);
@@ -844,7 +786,7 @@ function isTransitioned(element: ElementNode): boolean {
 }
 
 function track<T extends FragmentNode | ChildNode>(node: T): T {
-  finalizer.register(node, node.id);
+  finalizer.register(node, node.nodeId);
   stats.live++;
   return node;
 }
@@ -867,7 +809,7 @@ function place(parent: ParentNode, node: ChildNode): void {
   if (node.state === State.Pending) return;
   if (node.state === State.Native) {
     if (parent.state === State.Native) {
-      send(opcodes.move, parent.id, anchorId(node), node.id);
+      send(opcodes.move, parent.nodeId, anchorId(node), node.nodeId);
       return;
     }
     discard(node);
@@ -1009,7 +951,7 @@ export function attachSignal(
 ): () => void {
   if (!isElement(node)) return () => {};
   const without = (): Array<{ id: number }> => {
-    const current = node.attributes?.signals;
+    const current = node.attrs?.signals;
     return Array.isArray(current)
       ? (current as Array<{ id: number }>).filter(
           (entry) => entry.id !== descriptor.id,
@@ -1027,12 +969,6 @@ export function attachSignal(
   };
 }
 
-function isConnected(node: ChildNode): boolean {
-  let parent = node.parent;
-  while (parent?.kind === "element") parent = parent.parent;
-  return parent != null;
-}
-
 export function bind(
   attribute: string,
   set: (value: unknown) => void,
@@ -1040,23 +976,11 @@ export function bind(
 ): (node: unknown) => () => void {
   return (element) => {
     if (!isElement(element)) return () => {};
-    if (attribute === "this") {
-      const handle = facadeOf(element);
-      untrack(() => {
-        if (get?.() !== handle) set(handle);
-      });
-      return () => {
-        if (isConnected(element)) return;
-        untrack(() => {
-          if (get?.() === handle) set(null);
-        });
-      };
-    }
     const events =
-      bindings[element.name]?.[attribute] ??
+      bindings[element.localName]?.[attribute] ??
       sharedBindings[attribute] ??
-      (isNative(element.name) ? { [`${attribute}change`]: null } : {});
-    if (get != null && attribute === "value" && element.name === "select")
+      (isNative(element.localName) ? { [`${attribute}change`]: null } : {});
+    if (get != null && attribute === "value" && element.localName === "select")
       settleSelect(element, get, set);
     const handlers: Array<[string, Handler]> = [];
     for (const [type, constant] of Object.entries(events)) {
@@ -1166,13 +1090,12 @@ function setOwnAttribute(
   name: string,
   value: unknown,
 ): void {
-  element.attributes ??= Object.create(null) as Attributes;
-  element.attributes[name] = value;
+  element.attrs ??= Object.create(null) as Attributes;
+  element.attrs[name] = value;
 }
 
 function deleteOwnAttribute(element: ElementNode, name: string): void {
-  if (element.attributes != null)
-    Reflect.deleteProperty(element.attributes, name);
+  if (element.attrs != null) Reflect.deleteProperty(element.attrs, name);
 }
 
 const hostClicks: ReadonlySet<string> = new Set([
@@ -1206,8 +1129,9 @@ const hostNames: Readonly<Record<string, string>> = {
 };
 
 function hostTypes(element: ElementNode, type: string): ReadonlyArray<string> {
-  if (isNative(element.name)) return [type];
-  if (type === "click") return [hostClicks.has(element.name) ? type : "tap"];
+  if (isNative(element.localName)) return [type];
+  if (type === "click")
+    return [hostClicks.has(element.localName) ? type : "tap"];
   return (hostNames[type] ?? type).split(" ");
 }
 
@@ -1222,7 +1146,7 @@ function hasOwnGesture(element: ElementNode, gesture: string): boolean {
 function isObserved(element: ElementNode, type: string): boolean {
   return (
     observedEvents.has(type) ||
-    isNative(element.name) ||
+    isNative(element.localName) ||
     hostTypes(element, type).some((host) => host !== type)
   );
 }
@@ -1276,7 +1200,7 @@ function containersOf(element: ElementNode): Record<string, number> {
 }
 
 function classState(element: ElementNode): ClassState {
-  const disabled = element.attributes?.disabled;
+  const disabled = element.attrs?.disabled;
   const isRtl = environment.layoutDirection === "rightToLeft";
   const { top, bottom, leading, trailing } = environment.safeAreaInsets;
   let containers: Record<string, number> | null = null;
@@ -1320,7 +1244,7 @@ function ancestorsOf(
     node = node.parent
   )
     ancestors.push({
-      tag: node.name,
+      tag: node.localName,
       classes: new Set(node.classes?.value?.split(/\s+/)),
     });
   return ancestors;
@@ -1341,7 +1265,7 @@ function classInputs(value: HostEnvironment): string {
 }
 
 function reportClass(element: ElementNode, resolution: Resolution): void {
-  const tag = element.name;
+  const tag = element.localName;
   const location = locationOf(element);
   for (const token of resolution.unmatched) {
     warnOnce(
@@ -1363,7 +1287,7 @@ function reportResolution(element: ElementNode, resolution: Resolution): void {
   reportClass(element, resolution);
   for (const key of Object.keys(resolution.attrs))
     if (key !== "boxstyle" && key !== "boxqueries")
-      checkAttribute(element.name, key, locationOf(element));
+      checkAttribute(element.localName, key, locationOf(element));
 }
 
 function declare(element: ElementNode, names: Iterable<string>): void {
@@ -1376,8 +1300,8 @@ function follow(
   element: ElementNode,
   isOn: boolean,
 ): void {
-  if (isOn) registry.set(element.id, new WeakRef(element));
-  else registry.delete(element.id);
+  if (isOn) registry.set(element.nodeId, new WeakRef(element));
+  else registry.delete(element.nodeId);
 }
 
 function applyClass(element: ElementNode, value: string | null): void {
@@ -1399,7 +1323,7 @@ function applyStyle(element: ElementNode, text: string | null): void {
     if (isDevelopment)
       for (const problem of result.problems)
         warnOnce(`style ${problem}`, `style ${problem}`, {
-          element: element.name,
+          element: element.localName,
           attribute: "style",
           value: text,
           location: locationOf(element),
@@ -1421,7 +1345,7 @@ function didApplyStyling(
 ): boolean {
   const text = value == null ? null : String(value);
   if (name === "class") applyClass(element, text);
-  else if (name === "style" && !hasNativeStyle(element.name))
+  else if (name === "style" && !hasNativeStyle(element.localName))
     applyStyle(element, text);
   else return false;
   return true;
@@ -1435,13 +1359,13 @@ function resolveStyles(
 ): void {
   const tokens = token == null ? (value ?? "") : `${value ?? ""} ${token}`;
   if (tokens !== "" && element.state !== State.Native)
-    declare(element, attributesOf(element.name, tokens));
+    declare(element, attributesOf(element.localName, tokens));
   if (tokens !== "") stats.classResolves++;
   const resolution =
     tokens.trim() === ""
       ? noClasses
-      : resolveWith(element.name, tokens, () => classState(element));
-  if (isDevelopment && value != null && !isMarkup(element.name))
+      : resolveWith(element.localName, tokens, () => classState(element));
+  if (isDevelopment && value != null && !isMarkup(element.localName))
     reportResolution(element, resolution);
   follow(reactiveElements, element, resolution.reactive);
   follow(contextualElements.live, element, resolution.contextual);
@@ -1506,7 +1430,7 @@ function reapplyReactive(container?: ElementNode): void {
 
 function refresh(element: ElementNode, classes: Classes): void {
   if (
-    classSignature(element.name, classes.tokens, classState(element)) !==
+    classSignature(element.localName, classes.tokens, classState(element)) !==
     classes.signature
   )
     restyle(element);
@@ -1577,8 +1501,8 @@ function isInvalidSelection(
     name !== "value" ||
     value === "" ||
     Array.isArray(value) ||
-    element.name !== "select" ||
-    !isOn(element.attributes?.multiple)
+    element.localName !== "select" ||
+    !isOn(element.attrs?.multiple)
   )
     return false;
   if (isDevelopment)
@@ -1599,7 +1523,7 @@ const renderer = createRenderer<{
   createFragment() {
     return track({
       kind: "fragment",
-      id: scheduler.nextId++,
+      nodeId: scheduler.nextId++,
       first: null,
       last: null,
       state: State.Local,
@@ -1617,7 +1541,7 @@ const renderer = createRenderer<{
       next: null,
       state: State.Local,
       kind: "text",
-      id: scheduler.nextId++,
+      nodeId: scheduler.nextId++,
       data,
     });
   },
@@ -1628,7 +1552,7 @@ const renderer = createRenderer<{
       next: null,
       state: State.Local,
       kind: "comment",
-      id: scheduler.nextId++,
+      nodeId: scheduler.nextId++,
       data,
     });
   },
@@ -1651,9 +1575,9 @@ const renderer = createRenderer<{
 
   getAttribute(element, name) {
     if (name === "class") return element.classes?.value ?? null;
-    if (name === "style" && !hasNativeStyle(element.name))
+    if (name === "style" && !hasNativeStyle(element.localName))
       return element.classes?.style ?? null;
-    const value = element.attributes?.[name];
+    const value = element.attrs?.[name];
     return value == null ? null : String(value);
   },
   setAttribute(element, name, value: unknown) {
@@ -1663,7 +1587,7 @@ const renderer = createRenderer<{
           element,
           name === "data-declare"
             ? String(value).split(" ")
-            : attributesOf(element.name, String(value)),
+            : attributesOf(element.localName, String(value)),
         );
       return;
     }
@@ -1673,15 +1597,15 @@ const renderer = createRenderer<{
     )
       return;
     if (isDevelopment && name !== "data-loc") {
-      checkAttribute(element.name, name, locationOf(element));
-      checkValue(element.name, name, value, locationOf(element));
+      checkAttribute(element.localName, name, locationOf(element));
+      checkValue(element.localName, name, value, locationOf(element));
     }
     if (controlledNames.has(name)) {
       index(element);
       forgetLive(element, name);
     } else if (
       name === "container" ||
-      (name === "href" && element.name === "a")
+      (name === "href" && element.localName === "a")
     )
       index(element);
     setOwnAttribute(element, name, value);
@@ -1699,7 +1623,7 @@ const renderer = createRenderer<{
   },
   hasAttribute(element, name) {
     if (name === "class") return element.classes?.value != null;
-    if (name === "style" && !hasNativeStyle(element.name))
+    if (name === "style" && !hasNativeStyle(element.localName))
       return element.classes?.style != null;
     return hasOwnAttribute(element, name);
   },
@@ -1846,9 +1770,8 @@ function didDispatchWithoutElement(
   outros.delete(id);
   if (outro == null) return true;
   const event = trust(new CustomEventShim(type, { detail: payload }));
-  const target = facadeOf(outro.element);
-  event.target = target;
-  event.currentTarget = target;
+  event.target = outro.element;
+  event.currentTarget = outro.element;
   event.eventPhase = EventShim.AT_TARGET;
   run(outro.handlers, event);
   return true;
@@ -1877,7 +1800,7 @@ async function openLink(href: string): Promise<void> {
 
 function followLink(clicked: ElementNode): void {
   let element: ParentNode | null = clicked;
-  while (element != null && isElement(element) && element.name !== "a")
+  while (element != null && isElement(element) && element.localName !== "a")
     element = element.parent;
   if (element == null || !isElement(element)) return;
   const href = effective(element, "href");
@@ -1940,7 +1863,8 @@ function isFocusDelegate(element: ElementNode): boolean {
 }
 
 function isFocusDelegated(element: ElementNode): boolean {
-  if (focusDelegation.count === 0 || !controls.has(element.name)) return false;
+  if (focusDelegation.count === 0 || !controls.has(element.localName))
+    return false;
   for (
     let node: ParentNode | null = element;
     node != null && isElement(node);
@@ -1952,9 +1876,9 @@ function isFocusDelegated(element: ElementNode): boolean {
 
 function refreshFocusTargets(root: ElementNode): void {
   const targets = descendants(root, controls);
-  if (controls.has(root.name)) targets.push(root);
+  if (controls.has(root.localName)) targets.push(root);
   for (const target of targets) {
-    const listens = target.attributes?.listens;
+    const listens = target.attrs?.listens;
     const isReporting = Array.isArray(listens) && listens.includes("focus");
     if (isReporting !== isFocusDelegated(target)) updateListens(target);
   }
@@ -2054,14 +1978,13 @@ const spanRects = new WeakMap<
 >();
 const lives = new WeakMap<ElementNode, Live>();
 const returnValues = new WeakMap<ElementNode, string>();
-const facades = new WeakMap<ElementNode, ElementFacade>();
 
 function isHTML(name: string): boolean {
   return htmlElements.has(name) || isMarkup(name);
 }
 
 function isDOMEvent(element: ElementNode, type: string): boolean {
-  return isHTML(element.name) && !payloadEvents.has(type);
+  return isHTML(element.localName) && !payloadEvents.has(type);
 }
 
 function isOn(value: unknown): boolean {
@@ -2075,10 +1998,10 @@ function textOf(element: ElementNode, name: string): string {
 
 function typeOf(element: ElementNode): string {
   const type = textOf(element, "type");
-  if (element.name === "input") return type === "" ? "text" : type;
-  if (element.name === "button") return type === "" ? "submit" : type;
-  if (element.name === "textarea") return "textarea";
-  if (element.name === "select")
+  if (element.localName === "input") return type === "" ? "text" : type;
+  if (element.localName === "button") return type === "" ? "submit" : type;
+  if (element.localName === "textarea") return "textarea";
+  if (element.localName === "select")
     return isOn(effective(element, "multiple"))
       ? "select-multiple"
       : "select-one";
@@ -2087,11 +2010,13 @@ function typeOf(element: ElementNode): string {
 
 function isCheckable(element: ElementNode): boolean {
   const type = typeOf(element);
-  return element.name === "input" && (type === "checkbox" || type === "radio");
+  return (
+    element.localName === "input" && (type === "checkbox" || type === "radio")
+  );
 }
 
 function isFileInput(element: ElementNode): boolean {
-  return element.name === "input" && typeOf(element) === "file";
+  return element.localName === "input" && typeOf(element) === "file";
 }
 
 function filesOf(element: ElementNode): FileListShim {
@@ -2106,13 +2031,15 @@ function filesOf(element: ElementNode): FileListShim {
 
 function isTextControl(element: ElementNode): boolean {
   return (
-    element.name === "textarea" ||
-    (element.name === "input" && textTypes.has(typeOf(element)))
+    element.localName === "textarea" ||
+    (element.localName === "input" && textTypes.has(typeOf(element)))
   );
 }
 
 function isDisabledControl(element: ElementNode): boolean {
-  return controls.has(element.name) && isOn(effective(element, "disabled"));
+  return (
+    controls.has(element.localName) && isOn(effective(element, "disabled"))
+  );
 }
 
 function liveOf(element: ElementNode, name: keyof Live): unknown {
@@ -2133,7 +2060,7 @@ function updateLive(
     case "change": {
       if (isCheckable(element)) live.checked = payload;
       else if (isFileInput(element)) live.files = payload;
-      else if (controls.has(element.name)) live.value = payload;
+      else if (controls.has(element.localName)) live.value = payload;
       break;
     }
     case "selectionchange": {
@@ -2212,7 +2139,7 @@ function radioGroup(radio: ElementNode): Array<ElementNode> {
     node = node.parent
   ) {
     owner = node;
-    if (node.name === "form") break;
+    if (node.localName === "form") break;
   }
   return descendants(owner, inputs).filter(
     (node) => typeOf(node) === "radio" && textOf(node, "name") === name,
@@ -2280,7 +2207,7 @@ function descendants(
 ): Array<ElementNode> {
   for (let child = element.first; child != null; child = child.next) {
     if (child.kind !== "element") continue;
-    if (names.has(child.name)) found.push(child);
+    if (names.has(child.localName)) found.push(child);
     descendants(child, names, found);
   }
   return found;
@@ -2289,22 +2216,22 @@ function descendants(
 function isSubmitButton(element: ElementNode): boolean {
   const type = typeOf(element);
   return (
-    (element.name === "button" && type === "submit") ||
-    (element.name === "input" && (type === "submit" || type === "image"))
+    (element.localName === "button" && type === "submit") ||
+    (element.localName === "input" && (type === "submit" || type === "image"))
   );
 }
 
 function isButton(element: ElementNode): boolean {
   return (
-    element.name === "button" ||
-    (element.name === "input" &&
+    element.localName === "button" ||
+    (element.localName === "input" &&
       ["submit", "image", "reset", "button"].includes(typeOf(element)))
   );
 }
 
 function firstLegend(fieldset: ElementNode): ElementNode | null {
   for (let child = fieldset.first; child != null; child = child.next)
-    if (child.kind === "element" && child.name === "legend") return child;
+    if (child.kind === "element" && child.localName === "legend") return child;
   return null;
 }
 
@@ -2313,7 +2240,7 @@ function isReadOnly(element: ElementNode): boolean {
   const type = typeOf(element);
   return (
     isTextControl(element) ||
-    (element.name === "input" && type !== "range" && rangedTypes.has(type))
+    (element.localName === "input" && type !== "range" && rangedTypes.has(type))
   );
 }
 
@@ -2325,9 +2252,9 @@ function isBarred(element: ElementNode, form: ElementNode): boolean {
     node !== form && node != null && isElement(node);
     node = node.parent
   ) {
-    if (node.name === "datalist") return true;
+    if (node.localName === "datalist") return true;
     if (
-      node.name === "fieldset" &&
+      node.localName === "fieldset" &&
       isOn(effective(node, "disabled")) &&
       firstLegend(node) !== inside
     )
@@ -2337,47 +2264,51 @@ function isBarred(element: ElementNode, form: ElementNode): boolean {
   return false;
 }
 
-class ElementFacade extends EventTargetShim {
-  static nodeOf(facade: ElementFacade): ElementNode {
-    return facade.#node;
-  }
+class ElementNode extends EventTargetShim implements Container, Linked {
+  readonly kind = "element";
+  parent: ParentNode | null = null;
+  prev: ChildNode | null = null;
+  next: ChildNode | null = null;
+  state: NodeState = State.Local;
+  first: ChildNode | null = null;
+  last: ChildNode | null = null;
+  attrs: Attributes | null = null;
+  declared: Set<string> | null = null;
+  listeners: Array<Listener> | null = null;
+  classes: Classes | null = null;
+  readonly nodeId: number;
+  readonly localName: string;
 
-  readonly #node: ElementNode;
-
-  constructor(node: ElementNode) {
+  constructor(nodeId: number, localName: string) {
     super();
-    this.#node = node;
+    this.nodeId = nodeId;
+    this.localName = localName;
   }
 
-  #invalidControls(): Array<ElementFacade> {
-    const node = this.#node;
+  #invalidControls(): Array<ElementNode> {
     const controls =
-      node.name === "form"
-        ? descendants(node, listedControls).filter(
-            (control) => !isBarred(control, node),
+      this.localName === "form"
+        ? descendants(this, listedControls).filter(
+            (control) => !isBarred(control, this),
           )
-        : [node];
-    return controls
-      .map((control) => facadeOf(control))
-      .filter((control) => !control.validity.valid);
+        : [this];
+    return controls.filter((control) => !control.validity.valid);
   }
 
   #toggle(isRadio: boolean): Array<[ElementNode, boolean]> {
-    const node = this.#node;
     if (!isRadio) {
       const wasChecked = this.checked;
       this.checked = !wasChecked;
-      return [[node, wasChecked]];
+      return [[this, wasChecked]];
     }
     if (this.checked) return [];
     const changed: Array<[ElementNode, boolean]> = [];
-    for (const radio of radioGroup(node)) {
-      const facade = facadeOf(radio);
-      if (radio === node || !facade.checked) continue;
+    for (const radio of radioGroup(this)) {
+      if (radio === this || !radio.checked) continue;
       changed.push([radio, true]);
-      facade.checked = false;
+      radio.checked = false;
     }
-    changed.push([node, false]);
+    changed.push([this, false]);
     this.checked = true;
     return changed;
   }
@@ -2387,25 +2318,63 @@ class ElementFacade extends EventTargetShim {
     isActivated: boolean,
   ): void {
     if (!isActivated) {
-      for (const [radio, wasChecked] of changed)
-        facadeOf(radio).checked = wasChecked;
+      for (const [radio, wasChecked] of changed) radio.checked = wasChecked;
       return;
     }
     if (changed.length === 0) return;
     for (const event of ["input", "change"])
-      dispatchEvent(this.#node, event, this.checked, undefined);
+      dispatchEvent(this, event, this.checked, undefined);
   }
 
   #selectable(): boolean {
-    return isTextControl(this.#node) && typeOf(this.#node) !== "password";
+    return isTextControl(this) && typeOf(this) !== "password";
+  }
+
+  override addEventListener(
+    type: string,
+    listener: unknown,
+    options: boolean | AddEventListenerOptions = {},
+  ): void {
+    const handler = handlerOf(listener);
+    const settings =
+      typeof options === "boolean" ? { capture: options } : options;
+    if (handler == null || settings.signal?.aborted === true) return;
+    listen(this, type, handler, settings);
+    settings.signal?.addEventListener("abort", () => {
+      unlisten(this, type, handler, settings.capture === true);
+    });
+  }
+
+  override removeEventListener(
+    type: string,
+    listener: unknown,
+    options: boolean | EventListenerOptions = {},
+  ): void {
+    const handler = handlerOf(listener);
+    const isCapture =
+      typeof options === "boolean" ? options : options.capture === true;
+    if (handler != null) unlisten(this, type, handler, isCapture);
+  }
+
+  override dispatchEvent(event: unknown): boolean {
+    if (!(event instanceof EventShim))
+      throw new TypeError('The "event" argument must be an instance of Event');
+    if (event.eventPhase !== EventShim.NONE)
+      throw new DOMExceptionShim(
+        "The event is already being dispatched.",
+        "InvalidStateError",
+      );
+    propagate(this, event, undefined, []);
+    if (event.type === "click" && !event.defaultPrevented) followLink(this);
+    return !event.defaultPrevented;
+  }
+
+  setPointerCapture(): void {
+    invoke(this, "setPointerCapture");
   }
 
   get tagName(): string {
-    return this.#node.name.toUpperCase();
-  }
-
-  get localName(): string {
-    return this.#node.name;
+    return this.localName.toUpperCase();
   }
 
   get nodeName(): string {
@@ -2413,106 +2382,113 @@ class ElementFacade extends EventTargetShim {
   }
 
   get id(): string {
-    return textOf(this.#node, "id");
+    return textOf(this, "id");
   }
 
   get name(): string {
-    return textOf(this.#node, "name");
+    return textOf(this, "name");
   }
 
   get type(): string {
-    return typeOf(this.#node);
+    return typeOf(this);
+  }
+
+  get dir(): string {
+    return textOf(this, "dir");
+  }
+
+  set dir(value: string) {
+    if (value !== this.dir) renderer.setAttribute(this, "dir", value);
   }
 
   get href(): string {
-    return textOf(this.#node, "href");
+    return textOf(this, "href");
   }
 
   get src(): string {
-    return textOf(this.#node, "src");
+    return textOf(this, "src");
   }
 
   get alt(): string {
-    return textOf(this.#node, "alt");
+    return textOf(this, "alt");
   }
 
   get disabled(): boolean {
-    return isOn(effective(this.#node, "disabled"));
+    return isOn(effective(this, "disabled"));
   }
 
   get required(): boolean {
-    return isOn(effective(this.#node, "required"));
+    return isOn(effective(this, "required"));
   }
 
   get multiple(): boolean {
-    return isOn(effective(this.#node, "multiple"));
+    return isOn(effective(this, "multiple"));
   }
 
   get open(): boolean {
-    return isOn(liveOf(this.#node, "open"));
+    return isOn(liveOf(this, "open"));
   }
 
   get returnValue(): string {
-    return returnValues.get(this.#node) ?? "";
+    return returnValues.get(this) ?? "";
   }
 
   set returnValue(value: string) {
-    returnValues.set(this.#node, value);
+    returnValues.set(this, value);
   }
 
   show(): void {
-    openDialog(this.#node);
+    openDialog(this);
   }
 
   showModal(): void {
-    openDialog(this.#node);
+    openDialog(this);
   }
 
   close(returnValue?: string): void {
-    closeDialog(this.#node, returnValue);
+    closeDialog(this, returnValue);
   }
 
   requestClose(returnValue?: string): void {
     const wasCanceled = dispatchState.isCanceled;
     dispatchState.isCanceled = false;
-    requestDialogClose(this.#node, returnValue);
+    requestDialogClose(this, returnValue);
     dispatchState.isCanceled = wasCanceled;
   }
 
   set value(value: unknown) {
-    renderer.setAttribute(this.#node, "value", value);
+    renderer.setAttribute(this, "value", value);
   }
 
   set checked(value: boolean) {
-    renderer.setAttribute(this.#node, "checked", value);
+    renderer.setAttribute(this, "checked", value);
   }
 
   get value(): unknown {
-    const node = this.#node;
-    if (isBad(node)) return "";
-    if (isFileInput(node)) {
-      const first = filesOf(node).item(0);
+    if (isBad(this)) return "";
+    if (isFileInput(this)) {
+      const first = filesOf(this).item(0);
       return first == null ? "" : `C:\\fakepath\\${first.name}`;
     }
-    if (isCheckable(node))
-      return effective(node, "value") == null ? "on" : textOf(node, "value");
-    const raw = liveOf(node, "value");
-    if (node.name === "select")
+    if (isCheckable(this))
+      return effective(this, "value") == null ? "on" : textOf(this, "value");
+    const raw = liveOf(this, "value");
+    if (this.localName === "select")
       return (Array.isArray(raw) ? (raw[0] as unknown) : raw) ?? "";
     return raw == null ? "" : String(raw);
   }
 
   get valueAsNumber(): number {
-    if (isBad(this.#node)) return NaN;
-    return numberOf(liveOf(this.#node, "value")) ?? NaN;
+    if (isBad(this)) return NaN;
+    return numberOf(liveOf(this, "value")) ?? NaN;
   }
 
   get checked(): boolean {
-    return isOn(liveOf(this.#node, "checked"));
+    return isOn(liveOf(this, "checked"));
   }
 
   get selectedOptions(): Array<{ value: unknown }> {
-    const raw = liveOf(this.#node, "value");
+    const raw = liveOf(this, "value");
     const values: Array<unknown> = Array.isArray(raw)
       ? raw
       : raw == null
@@ -2522,63 +2498,61 @@ class ElementFacade extends EventTargetShim {
   }
 
   get selectionStart(): number | null {
-    return this.#selectable() ? (rangeOf(this.#node)?.start ?? null) : null;
+    return this.#selectable() ? (rangeOf(this)?.start ?? null) : null;
   }
 
   get selectionEnd(): number | null {
-    return this.#selectable() ? (rangeOf(this.#node)?.end ?? null) : null;
+    return this.#selectable() ? (rangeOf(this)?.end ?? null) : null;
   }
 
   get files(): FileListShim | null {
-    return isFileInput(this.#node) ? filesOf(this.#node) : null;
+    return isFileInput(this) ? filesOf(this) : null;
   }
 
   showPicker(): void {
-    if (!isFileInput(this.#node))
+    if (!isFileInput(this))
       throw new DOMExceptionShim(
-        `showPicker() opens a picker only for file inputs, not <${this.#node.name}>`,
+        `showPicker() opens a picker only for file inputs, not <${this.localName}>`,
         "NotSupportedError",
       );
-    if (!isDisabledControl(this.#node)) invoke(this.#node, "showPicker");
+    if (!isDisabledControl(this)) invoke(this, "showPicker");
   }
 
-  get form(): ElementFacade | null {
+  get form(): ElementNode | null {
     for (
-      let node: ParentNode | null = this.#node.parent;
+      let node: ParentNode | null = this.parent;
       node != null && isElement(node);
       node = node.parent
     )
-      if (node.name === "form") return facadeOf(node);
+      if (node.localName === "form") return node;
     return null;
   }
 
   get validity(): ValidityState {
     const value = this.value;
     return validityOf(
-      this.#node,
+      this,
       typeof value === "string" ? value : String(value),
       this.checked,
     );
   }
 
   get validationMessage(): string {
-    const message = lives.get(this.#node)?.message;
+    const message = lives.get(this)?.message;
     return typeof message === "string" ? message : "";
   }
 
   get contentDocument(): { title: string; URL: string } | null {
-    const page = lives.get(this.#node)?.document;
+    const page = lives.get(this)?.document;
     if (typeof page !== "object" || page == null) return null;
     const { title, url } = page as Record<string, unknown>;
     return { title: String(title ?? ""), URL: String(url ?? "") };
   }
 
-  get elements(): Array<ElementFacade> & {
-    namedItem: (name: string) => ElementFacade | RadioNodeListFacade | null;
+  get elements(): Array<ElementNode> & {
+    namedItem: (name: string) => ElementNode | RadioNodeListFacade | null;
   } {
-    const found = descendants(this.#node, listedControls).map((node) =>
-      facadeOf(node),
-    );
+    const found = descendants(this, listedControls);
     return Object.assign(found, {
       namedItem: (name: string) => {
         const matches = found.filter(
@@ -2592,28 +2566,25 @@ class ElementFacade extends EventTargetShim {
   }
 
   [formEntries](submitter: unknown): Array<[string, string | FileShim]> {
-    const form = this.#node;
-    if (form.name !== "form")
+    if (this.localName !== "form")
       throw new TypeError("FormData needs a form element");
-    const sender = submitterNode(form, submitter);
+    const sender = submitterNode(this, submitter);
     const entries: Array<[string, string | FileShim]> = [];
-    for (const node of descendants(form, controls))
-      if (!isBarred(node, form) && (node === sender || !isButton(node)))
+    for (const node of descendants(this, controls))
+      if (!isBarred(node, this) && (node === sender || !isButton(node)))
         entries.push(...controlEntries(node));
     return entries;
   }
 
-  get parentElement(): ElementFacade | null {
-    const { parent } = this.#node;
-    return parent != null && isElement(parent) ? facadeOf(parent) : null;
+  get parentElement(): ElementNode | null {
+    const { parent } = this;
+    return parent != null && isElement(parent) ? parent : null;
   }
 
   getAttribute(name: string): string | null {
     if (name === "listens") return null;
     const value: unknown =
-      name === "class"
-        ? this.#node.classes?.value
-        : this.#node.attributes?.[name];
+      name === "class" ? this.classes?.value : this.attrs?.[name];
     if (value == null || value === false) return null;
     return value === true ? "" : String(value);
   }
@@ -2623,9 +2594,8 @@ class ElementFacade extends EventTargetShim {
   }
 
   contains(other: unknown): boolean {
-    if (!(other instanceof ElementFacade)) return false;
-    const node = other.#node;
-    return node === this.#node || isDescendant(node, this.#node);
+    if (!(other instanceof ElementNode)) return false;
+    return other === this || isDescendant(other, this);
   }
 
   checkValidity(): boolean {
@@ -2635,46 +2605,22 @@ class ElementFacade extends EventTargetShim {
     return invalid.length === 0;
   }
 
-  override addEventListener(
-    ...[type, listener, options]: Parameters<
-      EventTargetShim["addEventListener"]
-    >
-  ): void {
-    this.#node.addEventListener(type, listener, options);
-  }
-
-  override removeEventListener(
-    ...[type, listener, options]: Parameters<
-      EventTargetShim["removeEventListener"]
-    >
-  ): void {
-    this.#node.removeEventListener(type, listener, options);
-  }
-
-  override dispatchEvent(event: EventShim | Event): boolean {
-    return this.#node.dispatchEvent(event);
-  }
-
   focus(): void {
-    invoke(this.#node, "focus");
+    invoke(this, "focus");
   }
 
   blur(): void {
-    invoke(this.#node, "blur");
-  }
-
-  setPointerCapture(): void {
-    this.#node.setPointerCapture();
+    invoke(this, "blur");
   }
 
   scrollIntoView(options?: boolean | ScrollIntoViewOptions): void {
-    invoke(this.#node, "scrollIntoView", scrollIntoViewOptions(options));
+    invoke(this, "scrollIntoView", scrollIntoViewOptions(options));
   }
 
   scrollTo(options?: ScrollToOptions | number, y?: number): void {
     const offset =
       typeof options === "number" ? { left: options, top: y } : options;
-    invoke(this.#node, "scrollTo", {
+    invoke(this, "scrollTo", {
       x: offset?.left,
       y: offset?.top,
       animated: offset?.behavior === "smooth",
@@ -2686,27 +2632,26 @@ class ElementFacade extends EventTargetShim {
   }
 
   getClientRects(): Array<DOMRectShim> {
-    return spanRects.get(this.#node)?.lines ?? [this.getBoundingClientRect()];
+    return spanRects.get(this)?.lines ?? [this.getBoundingClientRect()];
   }
 
   getBoundingClientRect(): DOMRectShim {
-    const node = this.#node;
-    const span = spanRects.get(node);
+    const span = spanRects.get(this);
     if (span != null) return span.bounds;
-    if (!tracked.has(node)) {
-      tracked.add(node);
-      invoke(node, "track");
+    if (!tracked.has(this)) {
+      tracked.add(this);
+      invoke(this, "track");
     }
     const frame =
-      typeof __nativeFrame === "function" ? __nativeFrame(node.id) : [];
+      typeof __nativeFrame === "function" ? __nativeFrame(this.nodeId) : [];
     const [x = 0, y = 0, width = 0, height = 0] = frame;
     return new DOMRectShim(x, y, width, height);
   }
 
-  get children(): Array<ElementFacade> {
-    const found: Array<ElementFacade> = [];
-    for (let child = this.#node.first; child != null; child = child.next)
-      if (child.kind === "element") found.push(facadeOf(child));
+  get children(): Array<ElementNode> {
+    const found: Array<ElementNode> = [];
+    for (let child = this.first; child != null; child = child.next)
+      if (child.kind === "element") found.push(child);
     return found;
   }
 
@@ -2714,22 +2659,22 @@ class ElementFacade extends EventTargetShim {
     return this.children.length;
   }
 
-  get firstElementChild(): ElementFacade | null {
-    for (let child = this.#node.first; child != null; child = child.next)
-      if (child.kind === "element") return facadeOf(child);
+  get firstElementChild(): ElementNode | null {
+    for (let child = this.first; child != null; child = child.next)
+      if (child.kind === "element") return child;
     return null;
   }
 
-  get lastElementChild(): ElementFacade | null {
+  get lastElementChild(): ElementNode | null {
     return this.children.at(-1) ?? null;
   }
 
   setAttribute(name: string, value: string): void {
-    renderer.setAttribute(this.#node, name, value);
+    renderer.setAttribute(this, name, value);
   }
 
   removeAttribute(name: string): void {
-    renderer.removeAttribute(this.#node, name);
+    renderer.removeAttribute(this, name);
   }
 
   toggleAttribute(name: string, isForced?: boolean): boolean {
@@ -2744,22 +2689,20 @@ class ElementFacade extends EventTargetShim {
   }
 
   get action(): string {
-    return textOf(this.#node, "action");
+    return textOf(this, "action");
   }
 
   get method(): string {
-    return textOf(this.#node, "method").toLowerCase() === "post"
-      ? "post"
-      : "get";
+    return textOf(this, "method").toLowerCase() === "post" ? "post" : "get";
   }
 
   get noValidate(): boolean {
-    return isOn(effective(this.#node, "novalidate"));
+    return isOn(effective(this, "novalidate"));
   }
 
   reportValidity(): boolean {
     const invalid = this.#invalidControls();
-    const shown: Array<ElementFacade> = [];
+    const shown: Array<ElementNode> = [];
     for (const control of invalid)
       if (control.dispatchEvent(new EventShim("invalid", { cancelable: true })))
         shown.push(control);
@@ -2768,7 +2711,7 @@ class ElementFacade extends EventTargetShim {
   }
 
   requestSubmit(submitter?: unknown): void {
-    const sender = submitterNode(this.#node, submitter);
+    const sender = submitterNode(this, submitter);
     const isUnchecked =
       this.noValidate ||
       (sender != null && isOn(effective(sender, "formnovalidate")));
@@ -2777,7 +2720,7 @@ class ElementFacade extends EventTargetShim {
       new SubmitEventShim("submit", {
         bubbles: true,
         cancelable: true,
-        submitter: sender == null ? null : facadeOf(sender),
+        submitter: sender,
       }),
     );
   }
@@ -2789,12 +2732,11 @@ class ElementFacade extends EventTargetShim {
   }
 
   click(): void {
-    const node = this.#node;
-    if (isDisabledControl(node)) return;
-    const type = typeOf(node);
-    const isToggled = isCheckable(node);
+    if (isDisabledControl(this)) return;
+    const type = typeOf(this);
+    const isToggled = isCheckable(this);
     const changed = isToggled ? this.#toggle(type === "radio") : [];
-    const isActivated = node.dispatchEvent(
+    const isActivated = this.dispatchEvent(
       new PointerEventShim("click", {
         bubbles: true,
         cancelable: true,
@@ -2805,20 +2747,20 @@ class ElementFacade extends EventTargetShim {
       this.#settleToggle(changed, isActivated);
       return;
     }
-    if (isActivated && isFileInput(node)) {
-      invoke(node, "showPicker");
+    if (isActivated && isFileInput(this)) {
+      invoke(this, "showPicker");
       return;
     }
     const form = isActivated ? this.form : null;
     if (form == null) return;
-    if (isSubmitButton(node)) form.requestSubmit(this);
-    else if (type === "reset" && isButton(node)) form.reset();
+    if (isSubmitButton(this)) form.requestSubmit(this);
+    else if (type === "reset" && isButton(this)) form.reset();
   }
 }
 
-type RadioNodeListFacade = Array<ElementFacade> & { readonly value: string };
+type RadioNodeListFacade = Array<ElementNode> & { readonly value: string };
 
-function radioNodeList(controls: Array<ElementFacade>): RadioNodeListFacade {
+function radioNodeList(controls: Array<ElementNode>): RadioNodeListFacade {
   return Object.defineProperty([...controls], "value", {
     get: () => {
       const checked = controls.find(
@@ -2834,8 +2776,7 @@ function submitterNode(
   submitter: unknown,
 ): ElementNode | null {
   if (submitter == null) return null;
-  const node =
-    submitter instanceof ElementFacade ? ElementFacade.nodeOf(submitter) : null;
+  const node = submitter instanceof ElementNode ? submitter : null;
   if (node == null || !isSubmitButton(node))
     throw new TypeError("The FormData submitter isn't a submit button");
   if (!isDescendant(node, form))
@@ -2847,8 +2788,7 @@ function submitterNode(
 }
 
 function controlEntries(node: ElementNode): Array<[string, string | FileShim]> {
-  const control = facadeOf(node);
-  const { name, type } = control;
+  const { name, type } = node;
   if (type === "image") {
     const prefix = name === "" ? "" : `${name}.`;
     return [
@@ -2856,25 +2796,22 @@ function controlEntries(node: ElementNode): Array<[string, string | FileShim]> {
       [`${prefix}y`, "0"],
     ];
   }
-  if (name === "" || (isCheckable(node) && !control.checked)) return [];
-  if (node.name === "select")
-    return control.selectedOptions.map((option) => [
-      name,
-      String(option.value),
-    ]);
+  if (name === "" || (isCheckable(node) && !node.checked)) return [];
+  if (node.localName === "select")
+    return node.selectedOptions.map((option) => [name, String(option.value)]);
   if (type === "file") {
     const files = [...filesOf(node)];
     return files.length === 0
       ? [[name, new FileShim([], "", { type: "application/octet-stream" })]]
       : files.map((file) => [name, file]);
   }
-  return [[name, String(control.value)]];
+  return [[name, String(node.value)]];
 }
 
 function warnOnGaps(): void {
-  const base = Reflect.getPrototypeOf(ElementFacade.prototype);
+  const base = Reflect.getPrototypeOf(ElementNode.prototype);
   const warn = (handle: unknown, name: string): void => {
-    if (!Object.hasOwn(handleGaps, name) || !(handle instanceof ElementFacade))
+    if (!Object.hasOwn(handleGaps, name) || !(handle instanceof ElementNode))
       return;
     const member =
       Reflect.get(handleGaps, name) === "method" ? `${name}()` : name;
@@ -2886,7 +2823,7 @@ function warnOnGaps(): void {
     );
   };
   Object.setPrototypeOf(
-    ElementFacade.prototype,
+    ElementNode.prototype,
     new Proxy(Object.create(base) as object, {
       get(target, key, receiver) {
         if (typeof key === "string" && !Reflect.has(target, key))
@@ -2971,15 +2908,6 @@ function scrollIntoViewOptions(
   return { anchor, animated: behavior === "smooth" };
 }
 
-function facadeOf(node: ElementNode): ElementFacade {
-  let facade = facades.get(node);
-  if (facade == null) {
-    facade = new ElementFacade(node);
-    facades.set(node, facade);
-  }
-  return facade;
-}
-
 export function motionTarget(
   node: unknown,
 ): {
@@ -2990,11 +2918,11 @@ export function motionTarget(
 } | null {
   if (!isElement(node)) return null;
   return {
-    handle: facadeOf(node),
+    handle: node,
     dispatch: (type) => {
       node.dispatchEvent(new CustomEventShim(type));
     },
-    get: (name) => node.attributes?.[name],
+    get: (name) => node.attrs?.[name],
     set: (name, value) => {
       if (value == null) renderer.removeAttribute(node, name);
       else renderer.setAttribute(node, name, value);
@@ -3007,7 +2935,7 @@ export function handleOf(id: number): object | undefined {
   for (const { target } of mounted.values()) pending.push(target);
   let node = pending.pop();
   while (node != null) {
-    if (node.kind === "element" && node.id === id) return facadeOf(node);
+    if (node.kind === "element" && node.nodeId === id) return node;
     if (node.kind === "element" || node.kind === "fragment")
       for (let child = node.first; child != null; child = child.next)
         pending.push(child);
@@ -3137,7 +3065,7 @@ function createEvent(
     case "submit": {
       return new SubmitEventShim(type, {
         ...init,
-        bubbles: element.name === "form",
+        bubbles: element.localName === "form",
       });
     }
     case "toggle": {
@@ -3172,14 +3100,13 @@ function invokeListeners(
       listener.type === event.type &&
       listener.capture === isCapture,
   );
-  const currentTarget = facadeOf(node);
-  event.currentTarget = currentTarget;
+  event.currentTarget = node;
   event.eventPhase = phase;
   for (const listener of matching) {
     if (node.listeners?.includes(listener) !== true) continue;
     if (listener.once)
       unlisten(node, listener.type, listener.handler, listener.capture);
-    call(listener.handler, event, request, results, currentTarget);
+    call(listener.handler, event, request, results, node);
     if (isImmediatelyStopped(event)) return;
   }
 }
@@ -3198,13 +3125,13 @@ function propagate(
     node != null && isElement(node);
     node = node.parent
   )
-    if (isHTML(node.name) && (gesture == null || !hasOwnGesture(node, gesture)))
+    if (
+      isHTML(node.localName) &&
+      (gesture == null || !hasOwnGesture(node, gesture))
+    )
       path.push(node);
-  event.target = facadeOf(target);
-  setEventPath(
-    event,
-    path.map((node) => facadeOf(node)),
-  );
+  event.target = target;
+  setEventPath(event, path);
   for (let index = path.length - 1; index > 0; index--)
     invokeListeners(
       path[index] ?? target,
@@ -3432,7 +3359,6 @@ const intersectionObservers = new WeakMap<
 
 function observedNode(target: unknown): ElementNode {
   if (isElement(target)) return target;
-  if (target instanceof ElementFacade) return ElementFacade.nodeOf(target);
   throw new TypeError("IntersectionObserver can only observe an element.");
 }
 
@@ -3590,7 +3516,7 @@ function deliverIntersection(
   element: ElementNode,
   payload: unknown,
 ): Array<unknown> {
-  const sent = element.attributes?.intersection;
+  const sent = element.attrs?.intersection;
   const configs = fieldOf(payload, "configs");
   if (!Array.isArray(sent) || !Array.isArray(configs)) return [];
   const rect = rectOf(fieldOf(payload, "rect"));
@@ -3703,15 +3629,15 @@ function deliver(
   payload: unknown,
   request: number | undefined,
 ): Array<unknown> {
-  const host = isNative(element.name) ? undefined : hostDeliveries[type];
+  const host = isNative(element.localName) ? undefined : hostDeliveries[type];
   if (host != null) return host(element, payload, request);
-  if (type === "cancel" && element.name === "dialog")
+  if (type === "cancel" && element.localName === "dialog")
     return requestDialogClose(
       element,
       undefined,
       isOn(effective(element, "confirmdismiss")),
     );
-  if (type === "close" && element.name === "dialog")
+  if (type === "close" && element.localName === "dialog")
     return closeDialog(element);
   return isDOMEvent(element, type)
     ? dispatchEvent(element, type, payload, request)
@@ -3774,7 +3700,7 @@ function resendControlled(element: ElementNode, type: string): void {
     isFileInput(element) && (type === "input" || type === "change");
   const name = isFiles
     ? "files"
-    : (controlledAttributes.get(element.name)?.[type] ??
+    : (controlledAttributes.get(element.localName)?.[type] ??
       sharedControlledAttributes[type] ??
       (type === "input" || type === "change" ? "value" : undefined));
   if (
@@ -3857,7 +3783,7 @@ globalThis.__svelteMount = (mountId, name, json) => {
     typeof __nativeProtocol === "undefined" ? protocol : __nativeProtocol;
   if (root == null || hosted !== protocol) {
     entry.target.state = State.Native;
-    send(opcodes.root, entry.target.id, protocol, mountId);
+    send(opcodes.root, entry.target.nodeId, protocol, mountId);
   }
   if (hosted !== protocol) {
     console.warn(
@@ -3910,7 +3836,7 @@ globalThis.__svelteUnmount = (mountId) => {
   if (entry == null) return;
   mounted.delete(mountId);
   void unmount(entry.instance);
-  send(opcodes.remove, entry.target.id);
+  send(opcodes.remove, entry.target.nodeId);
 };
 
 export function mountApp(
@@ -3941,10 +3867,10 @@ function choicesOf(
   const found: Array<{ option: ElementNode; isDisabled: boolean }> = [];
   for (let child = node.first; child != null; child = child.next) {
     if (child.kind !== "element") continue;
-    const isChildDisabled = isDisabled || isOn(child.attributes?.disabled);
-    if (child.name === "option")
+    const isChildDisabled = isDisabled || isOn(child.attrs?.disabled);
+    if (child.localName === "option")
       found.push({ option: child, isDisabled: isChildDisabled });
-    else if (child.name === "optgroup")
+    else if (child.localName === "optgroup")
       found.push(...choicesOf(child, isChildDisabled));
   }
   return found;
@@ -3953,12 +3879,12 @@ function choicesOf(
 function defaultChoice(select: ElementNode): unknown {
   const choices = choicesOf(select);
   const chosen =
-    choices.findLast(({ option }) => isOn(option.attributes?.selected)) ??
+    choices.findLast(({ option }) => isOn(option.attrs?.selected)) ??
     choices.find(({ isDisabled }) => !isDisabled);
   if (chosen == null) return null;
   const { option } = chosen;
   return hasOwnAttribute(option, "value")
-    ? option.attributes?.value
+    ? option.attrs?.value
     : textContentOf(option).trim().replaceAll(/\s+/g, " ");
 }
 
@@ -3972,7 +3898,7 @@ function settleSelect(
   if (settled.has(element)) return;
   settled.add(element);
   afterMount(() => {
-    if (hasOwnAttribute(element, "value") || isOn(element.attributes?.multiple))
+    if (hasOwnAttribute(element, "value") || isOn(element.attrs?.multiple))
       return;
     const value = get();
     if (value === undefined) set(defaultChoice(element));

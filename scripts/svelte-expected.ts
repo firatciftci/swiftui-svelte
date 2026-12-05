@@ -55,9 +55,11 @@ const rules: Array<Rule> = [
   {
     reason: "dom-globals",
     message:
-      /(?:document|customElements|HTMLElement|HTMLInputElement|SVGElement|getComputedStyle) is not defined/,
+      /(?:document|customElements|HTMLElement|HTMLInputElement|SVGElement|MutationObserver|getComputedStyle) is not defined/,
   },
   { reason: "head", source: /<svelte:head/ },
+  { reason: "unknown-attributes", message: /doesn't have an attribute named/ },
+  { reason: "harness-output", message: /\/_output\/client\// },
   { reason: "events", source: /on\w+capture=|\|capture/ },
   { reason: "class", message: /differs from the DOM only in class\./ },
   {
