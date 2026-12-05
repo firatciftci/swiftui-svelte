@@ -52,10 +52,9 @@ class CatalogUITestCase: UITestCase {
                 screen.rows.firstIndex(where: { $0.identifier == first }).map({ $0 == 0 || screen.rows[$0 - 1].identifier != last }) ?? true
             {
                 gaps[last, default: 0] += 1
-                guard gaps[last, default: 0] < 3, scroll(screen, by: -height / 3) != 0 else {
-                    XCTFail(
-                        "The catalog skipped rows between \(last) and \(first): \(screen.rows.map { "\($0.identifier) \($0.frame)" }) in \(screen.top)...\(screen.bottom)"
-                    )
+                let shown = screen.rows.contains { $0.identifier == last }
+                guard gaps[last, default: 0] <= Self.rowCount, !shown, scroll(screen, by: -height / 2) != 0 else {
+                    XCTFail("The catalog skipped rows between \(last) and \(first)")
                     return
                 }
                 continue

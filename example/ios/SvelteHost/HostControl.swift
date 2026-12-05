@@ -97,7 +97,7 @@ final class HostControl {
         scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: target), animated: false)
         _ = await FrameProbe.nextCommit()
         _ = await FrameProbe.nextCommit()
-        return target - start
+        return scrollView.contentOffset.y - start
     }
 
     private func send(_ reply: Reply) {

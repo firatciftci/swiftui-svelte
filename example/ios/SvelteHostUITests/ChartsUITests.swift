@@ -17,6 +17,7 @@ final class ChartsUITests: UITestCase {
     }
 
     func testReportsWhatTheFingerSelectsOnAnAxisAndOnAPie() {
+        app.terminate()
         launch(["-resetStorage", "-catalog", "charts"])
         let steps = app.otherElements["steps-chart"]
         waitFor(steps)
