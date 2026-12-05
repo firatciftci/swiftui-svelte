@@ -1805,7 +1805,7 @@ Every element takes these attributes, except the few whose entries say they don'
 {/snippet}
 
 <vstack spacing={8}>
-  <vstack spacing={8} padding>
+  <vstack spacing={8} padding ios:fixed-size="vertical">
     <select bind:value={kind} variant="segmented">
       <option value="list">List</option>
       <option value="div">Scrolling div</option>
