@@ -4,6 +4,18 @@ minimumReleaseAgeExclude:
   - svelte-check
   - eslint-plugin-svelte
   - "@sveltejs/*"
+  - prettier-plugin-svelte
+  - svelte-eslint-parser
+  - svelte-language-server
+  - svelte2tsx
+  - typescript-svelte-plugin
+  - svelte-preprocess
+  - sv
+  - devalue
+  - esrap
+  - zimmerframe
+  - oxfmt
+  - "@oxfmt/*"
 
 engineStrict: true
 
