@@ -4,6 +4,7 @@
   import { nativeModule } from "@sveltenative/core/native";
 
   const ROWS = 1000;
+  const QUIET = 4_000_000;
   const diagnostics = nativeModule("diagnostics");
   const instructions = async () => Number(await diagnostics.instructions());
   const allocations = async () => Number(await diagnostics.allocations());
@@ -39,12 +40,21 @@
     return created;
   }
 
+  async function quiet() {
+    await wait(400);
+    for (let attempt = 0; attempt < 150; attempt++) {
+      const before = await instructions();
+      await wait(200);
+      if ((await instructions()) - before < QUIET) return;
+    }
+  }
+
   async function measure(name: string, change: () => void) {
     status = name;
     const uncollected = await instructions();
     __nativeGC();
     collected += ((await instructions()) - uncollected) / 1_000_000;
-    await wait(400);
+    await quiet();
     __nativeStats();
     __nativeWatchFrames(2000);
     const before = { ...stats };
