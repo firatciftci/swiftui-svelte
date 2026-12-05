@@ -11,10 +11,9 @@ if [ "$compiler" != "$version" ]; then
 fi
 
 output="$root/Hermes"
-framework="$output/hermesvm.xcframework"
 stamp="$output/version"
-if [ -d "$framework" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$version" ]; then
-  echo "Hermes $version is already at $framework"
+if [ -d "$output/hermesvm.xcframework" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$version" ]; then
+  echo "Hermes $version is already at $output/hermesvm.xcframework"
   exit 0
 fi
 
@@ -32,7 +31,8 @@ tar -xzf "$work/$name" -C "$work"
 destroot="$work/destroot"
 universal="$destroot/Library/Frameworks/universal/hermesvm.xcframework"
 
-rm -rf "$output"
+staging="$work/Hermes"
+framework="$staging/hermesvm.xcframework"
 mkdir -p "$framework"
 plist="$framework/Info.plist"
 cp "$universal/Info.plist" "$plist"
@@ -77,6 +77,8 @@ for slice in "$framework"/*/hermesvm.framework; do
   fi
 done
 
-echo "$version" > "$stamp"
+echo "$version" > "$staging/version"
+rm -rf "$output"
+mv "$staging" "$output"
 rm -rf "$work"
-echo "Assembled Hermes $version from Maven Central at $framework"
+echo "Assembled Hermes $version from Maven Central at $output/hermesvm.xcframework"
