@@ -24,50 +24,83 @@ final class CatalogFourthQuarterUITests: CatalogUITestCase {
     }
 }
 
+struct CatalogScreen {
+    let rows: Array<(identifier: String, frame: CGRect)>
+    let top: CGFloat
+    let bottom: CGFloat
+}
+
 class CatalogUITestCase: UITestCase {
+    static let rowCount = 108
+
     func openCatalog(from start: Int = 0, to end: Int? = nil, visit: (String) -> Void = { _ in }) {
         tab("Catalog")
         waitFor(app.navigationBars["Catalog"])
-        let rows = catalogRows()
-        if end == nil { XCTAssertEqual(rows.count, 108, "Found \(rows)") }
-        for identifier in rows[start..<min(end ?? rows.count, rows.count)] {
-            reach(identifier, in: rows)
-            app.buttons[identifier].tap()
-            open(identifier, visit: visit)
-        }
-    }
-
-    private func catalogRows() -> Array<String> {
         var rows: Array<String> = []
-        var stalled = 0
-        while stalled < 2 {
-            let visible = visibleCatalogRows(partly: true)
-            rows.append(contentsOf: visible.filter { !rows.contains($0) })
-            drag(by: 0.3)
-            stalled = visibleCatalogRows(partly: true) == visible ? stalled + 1 : 0
+        var opened: Set<String> = []
+        var reveals: Dictionary<String, Int> = [:]
+        var gaps: Dictionary<String, Int> = [:]
+        for step in 0... {
+            guard step < Self.rowCount * 8 else {
+                XCTFail("The catalog walk stopped after \(step) steps, having opened \(opened.count) pages.")
+                return
+            }
+            let screen = catalogScreen()
+            let fresh = screen.rows.map(\.identifier).filter { !rows.contains($0) }
+            let height = screen.bottom - screen.top
+            if let first = fresh.first, let last = rows.last,
+                screen.rows.firstIndex(where: { $0.identifier == first }).map({ $0 == 0 || screen.rows[$0 - 1].identifier != last }) ?? true
+            {
+                gaps[last, default: 0] += 1
+                guard gaps[last, default: 0] < 3, scroll(screen, by: -height / 3) != 0 else {
+                    XCTFail(
+                        "The catalog skipped rows between \(last) and \(first): \(screen.rows.map { "\($0.identifier) \($0.frame)" }) in \(screen.top)...\(screen.bottom)"
+                    )
+                    return
+                }
+                continue
+            }
+            rows.append(contentsOf: fresh)
+            let pending = rows.indices.filter { $0 >= start && $0 < end ?? .max && !opened.contains(rows[$0]) }.map { rows[$0] }
+            if let next = pending.first, let row = screen.rows.first(where: { $0.identifier == next }) {
+                let offset = min(row.frame.minY - screen.top - 8, 0) + max(row.frame.maxY - screen.bottom + 8, 0)
+                reveals[next, default: 0] += 1
+                if offset == 0 || reveals[next, default: 0] > 2 || scroll(screen, by: offset) == 0 {
+                    app.buttons[next].tap()
+                    open(next, visit: visit)
+                    opened.insert(next)
+                }
+                continue
+            }
+            if let next = pending.first, let index = rows.firstIndex(of: next),
+                let shown = screen.rows.first.flatMap({ rows.firstIndex(of: $0.identifier) }), index < shown
+            {
+                guard scroll(screen, by: -height * 0.8) != 0 else {
+                    XCTFail("The catalog couldn't scroll back to \(next)")
+                    return
+                }
+                continue
+            }
+            if let end, rows.count >= end, pending.isEmpty { break }
+            let distance = screen.rows.last.map { $0.frame.minY - screen.top - height / 2 } ?? 0
+            guard scroll(screen, by: max(distance, height / 3)) != 0 else { break }
         }
-        return rows
+        if end == nil { XCTAssertEqual(rows.count, Self.rowCount, "Found \(rows)") }
     }
 
-    private func reach(_ identifier: String, in rows: Array<String>) {
-        guard let target = rows.firstIndex(of: identifier) else { return }
-        for _ in 0..<150 {
-            let visible = visibleCatalogRows()
-            if visible.contains(identifier) { return }
-            let last = visible.last.flatMap(rows.firstIndex(of:)) ?? 0
-            drag(by: target > last ? 0.3 : -0.3)
+    private func scroll(_ screen: CatalogScreen, by distance: CGFloat) -> CGFloat {
+        let middle = (screen.top + screen.bottom) / 2
+        let row = screen.rows.min { abs($0.frame.midY - middle) < abs($1.frame.midY - middle) }
+        let point = row.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) } ?? CGPoint(x: app.frame.midX, y: middle)
+        guard let scrolled = HostLink.shared.scroll(at: point, by: distance) else {
+            XCTFail("The app didn't scroll the catalog.")
+            return 0
         }
-        XCTFail("Couldn't scroll to \(identifier)")
+        return scrolled
     }
 
-    private func drag(by fraction: CGFloat) {
-        let window = app.windows.firstMatch
-        window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55 + fraction / 2))
-            .press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55 - fraction / 2)))
-    }
-
-    private func visibleCatalogRows(partly: Bool = false) -> Array<String> {
-        guard let root = try? app.snapshot() else { return [] }
+    private func catalogScreen() -> CatalogScreen {
+        guard let root = try? app.snapshot() else { return CatalogScreen(rows: [], top: 0, bottom: 0) }
         var rows: Array<(identifier: String, frame: CGRect)> = []
         var top = root.frame.minY
         var bottom = root.frame.maxY
@@ -87,11 +120,9 @@ class CatalogUITestCase: UITestCase {
             }
             pending.append(contentsOf: node.children)
         }
-        return
-            rows
-            .filter { partly ? $0.frame.maxY > top && $0.frame.minY < bottom : $0.frame.minY >= top && $0.frame.maxY <= bottom }
-            .sorted { $0.frame.minY < $1.frame.minY }
-            .map(\.identifier)
+        return CatalogScreen(
+            rows: rows.filter { $0.frame.maxY > top && $0.frame.minY < bottom }.sorted { $0.frame.minY < $1.frame.minY }, top: top,
+            bottom: bottom)
     }
 
     private func open(_ identifier: String, visit: (String) -> Void) {

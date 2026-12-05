@@ -21,7 +21,103 @@ struct Excuse {
     let reason: String
 }
 
-final class AccessibilityAuditUITests: CatalogUITestCase {
+final class DefaultSizeAuditFirstEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheFirstEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 1)
+    }
+}
+
+final class DefaultSizeAuditSecondEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheSecondEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 2)
+    }
+}
+
+final class DefaultSizeAuditThirdEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheThirdEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 3)
+    }
+}
+
+final class DefaultSizeAuditFourthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheFourthEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 4)
+    }
+}
+
+final class DefaultSizeAuditFifthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheFifthEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 5)
+    }
+}
+
+final class DefaultSizeAuditSixthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheSixthEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 6)
+    }
+}
+
+final class DefaultSizeAuditSeventhEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheSeventhEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 7)
+    }
+}
+
+final class DefaultSizeAuditEighthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheEighthEighthOfTheCatalogAtTheDefaultTextSize() throws {
+        try auditCatalog(part: 8)
+    }
+}
+
+final class LargestSizeAuditFirstEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheFirstEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 1, size: Self.largestSize)
+    }
+}
+
+final class LargestSizeAuditSecondEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheSecondEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 2, size: Self.largestSize)
+    }
+}
+
+final class LargestSizeAuditThirdEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheThirdEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 3, size: Self.largestSize)
+    }
+}
+
+final class LargestSizeAuditFourthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheFourthEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 4, size: Self.largestSize)
+    }
+}
+
+final class LargestSizeAuditFifthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheFifthEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 5, size: Self.largestSize)
+    }
+}
+
+final class LargestSizeAuditSixthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheSixthEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 6, size: Self.largestSize)
+    }
+}
+
+final class LargestSizeAuditSeventhEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheSeventhEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 7, size: Self.largestSize)
+    }
+}
+
+final class LargestSizeAuditEighthEighthUITests: AccessibilityAuditUITests {
+    func testAuditsTheEighthEighthOfTheCatalogAtTheLargestTextSize() throws {
+        try auditCatalog(part: 8, size: Self.largestSize)
+    }
+}
+
+class AccessibilityAuditUITests: CatalogUITestCase {
     static let largestSize = "UICTContentSizeCategoryAccessibilityXXXL"
     private static let appleDrawn = 205
     private static let catalog = 103
@@ -274,23 +370,21 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
         ),
     ]
 
-    func testAuditsEveryCatalogPageAtTheDefaultTextSize() throws {
-        try auditCatalog()
-    }
+    static let parts = 8
 
-    func testAuditsEveryCatalogPageAtTheLargestTextSize() throws {
-        try auditCatalog(size: Self.largestSize)
-    }
-
-    private func auditCatalog(size: String? = nil) throws {
+    func auditCatalog(part: Int, size: String? = nil) throws {
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
         try XCTSkipUnless(
             UIDevice.current.userInterfaceIdiom == .phone && !device.contains("Duo"), "The excuses describe an iPhone's layout.")
         if let size { launch(["-resetStorage", "-UIPreferredContentSizeCategoryName", size]) }
         var findings: Array<String> = []
-        openCatalog { page in
+        let rows = Self.rowCount
+        openCatalog(from: rows * (part - 1) / Self.parts, to: part == Self.parts ? nil : rows * part / Self.parts) { page in
             let found = self.audit(page)
-            findings.append(contentsOf: found.isEmpty ? found : self.audit(page))
+            if !found.isEmpty {
+                RunLoop.current.run(until: Date().addingTimeInterval(1))
+                findings.append(contentsOf: self.audit(page))
+            }
             self.dismissDiagnostics()
         }
         XCTAssertTrue(findings.isEmpty, findings.joined(separator: "\n"))
@@ -346,7 +440,6 @@ extension UITestCase {
         } catch {
             findings.append("\(page): \(error)")
         }
-        RunLoop.current.run(until: Date().addingTimeInterval(1))
         return findings
     }
 

@@ -4,15 +4,23 @@ import XCTest
 final class HostLink: @unchecked Sendable {
     struct Command: Encodable {
         var reset: Reset?
+        var scroll: Scroll?
     }
 
     struct Reset: Encodable {
         let catalog: String?
     }
 
+    struct Scroll: Encodable {
+        let x: Double
+        let y: Double
+        let by: Double
+    }
+
     private struct Message: Decodable {
         let arguments: Array<String>?
         let refused: String?
+        let scrolled: Double?
     }
 
     static let shared = HostLink()
@@ -64,6 +72,11 @@ final class HostLink: @unchecked Sendable {
             return "The app didn't answer a reset within 15 seconds."
         }
         return reply.refused
+    }
+
+    func scroll(at point: CGPoint, by distance: CGFloat) -> CGFloat? {
+        if queue.sync(execute: { arguments }) == nil { _ = greeted.wait(timeout: .now() + 2) }
+        return send(Command(scroll: Scroll(x: point.x, y: point.y, by: distance)), timeout: 5)?.scrolled.map { CGFloat($0) }
     }
 
     private func send(_ command: Command, timeout: TimeInterval) -> Message? {

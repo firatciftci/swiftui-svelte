@@ -10,12 +10,20 @@ final class HostControl {
             let catalog: String?
         }
 
+        struct Scroll: Decodable {
+            let x: Double
+            let y: Double
+            let by: Double
+        }
+
         let reset: Reset?
+        let scroll: Scroll?
     }
 
     private struct Reply: Encodable {
         var arguments: Array<String>?
         var refused: String?
+        var scrolled: Double?
     }
 
     private let connection: NWConnection
@@ -63,9 +71,33 @@ final class HostControl {
     }
 
     private func handle(_ command: Command) async {
-        if let reset = command.reset {
+        if let scroll = command.scroll {
+            send(Reply(scrolled: await Self.scroll(at: CGPoint(x: scroll.x, y: scroll.y), by: scroll.by)))
+        } else if let reset = command.reset {
             send(Reply(refused: await session.reset(catalog: reset.catalog)))
         }
+    }
+
+    private static func scroll(at point: CGPoint, by distance: Double) async -> Double {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        let scrollView = windows.reversed().lazy.compactMap { window -> UIScrollView? in
+            var view = window.hitTest(window.convert(point, from: nil), with: nil)
+            while let current = view {
+                if let scrollView = current as? UIScrollView, scrollView.contentSize.height > scrollView.bounds.height { return scrollView }
+                view = current.superview
+            }
+            return nil
+        }.first
+        guard let scrollView else { return 0 }
+        let inset = scrollView.adjustedContentInset
+        let top = -inset.top
+        let bottom = max(top, scrollView.contentSize.height - scrollView.bounds.height + inset.bottom)
+        let start = scrollView.contentOffset.y
+        let target = distance > 0 ? max(start, min(start + distance, bottom)) : min(start, max(start + distance, top))
+        scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: target), animated: false)
+        _ = await FrameProbe.nextCommit()
+        _ = await FrameProbe.nextCommit()
+        return target - start
     }
 
     private func send(_ reply: Reply) {
