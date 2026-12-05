@@ -225,58 +225,50 @@ struct WebAPITests {
         try await eventually { report.withLock { $0 } != nil }
         #expect(report.withLock { $0 } == String(total))
     }
-
-    @Test(
-        .enabled(
-            if: ProcessInfo.processInfo.environment["JSC_useJIT"] == "0",
-            "JavaScriptCore has no JIT on iPhone and iPad, so compare against JavaScript run the same way, with JSC_useJIT=0"
-        ))
-    func encodesAndDecodesLargeTextAtNativeSpeed() throws {
-        struct Timings: Decodable {
-            let textScan, binaryScan, encode, decode, btoa, atob: Double
+    @Test func handsEachLargeTextToTheNativeCodecInOneCall() throws {
+        struct Outcome: Decodable {
+            struct Calls: Decodable, Equatable {
+                let encode, decode, btoa, atob: Int
+            }
+            let calls: Calls
             let isSame: Bool
         }
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: .bundle(url))
-        runtime.start()
-        let json = evaluate(
-            runtime,
+        let context = try #require(JSContext())
+        TextCodec.install(into: context)
+        context.evaluateScript(
+            """
+            globalThis.__calls = { encode: 0, decode: 0, btoa: 0, atob: 0 };
+            const count = (name, native) => (...args) => {
+              __calls[name]++;
+              return native(...args);
+            };
+            const open = __nativeTextDecoder;
+            globalThis.__nativeTextDecoder = (label, fatal) => {
+              const decoder = open(label, fatal);
+              decoder.decode = count("decode", decoder.decode);
+              return decoder;
+            };
+            globalThis.__nativeUTF8Encode = count("encode", __nativeUTF8Encode);
+            globalThis.__nativeBtoa = count("btoa", __nativeBtoa);
+            globalThis.__nativeAtob = count("atob", __nativeAtob);
+            """)
+        context.evaluateScript(try String(contentsOf: url, encoding: .utf8))
+        let json = context.evaluateScript(
             """
             (() => {
               const text = "Satır İğdır 日本 😀 {\\"id\\": 1}, ".repeat(150000);
               const binary = "\\u{FF}\\u{0}abc\\u{80}".repeat(350000);
-              const time = (run) => {
-                let fastest = Infinity;
-                let value;
-                for (let round = 0; round < 3; round++) {
-                  const start = performance.now();
-                  value = run();
-                  fastest = Math.min(fastest, performance.now() - start);
-                }
-                return [fastest, value];
-              };
-              const scan = (value) => {
-                let sum = 0;
-                for (let index = 0; index < value.length; index++) sum += value.charCodeAt(index);
-                return sum;
-              };
-              const [textScan] = time(() => scan(text));
-              const [binaryScan] = time(() => scan(binary));
-              const [encode, bytes] = time(() => new TextEncoder().encode(text));
-              const [decode, back] = time(() => new TextDecoder().decode(bytes));
-              const [btoaTime, encoded] = time(() => btoa(binary));
-              const [atobTime, decoded] = time(() => atob(encoded));
-              return JSON.stringify({ textScan, binaryScan, encode, decode, btoa: btoaTime, atob: atobTime, isSame: back === text && decoded === binary });
+              const bytes = new TextEncoder().encode(text);
+              const back = new TextDecoder().decode(bytes);
+              const encoded = btoa(binary);
+              const decoded = atob(encoded);
+              return JSON.stringify({ calls: __calls, isSame: back === text && decoded === binary });
             })()
             """)
-        let timings = try JSONDecoder().decode(Timings.self, from: Data(try #require(json).utf8))
-        #expect(timings.isSame)
-        let javaScriptFloor =
-            "A JavaScript codec scans every character and writes every byte, so it takes at least twice a plain scan: \(timings)"
-        #expect(timings.encode < timings.textScan * 2, "\(javaScriptFloor)")
-        #expect(timings.decode < timings.textScan * 2, "\(javaScriptFloor)")
-        #expect(timings.btoa < timings.binaryScan * 2, "\(javaScriptFloor)")
-        #expect(timings.atob < timings.binaryScan * 2, "\(javaScriptFloor)")
+        let outcome = try JSONDecoder().decode(Outcome.self, from: Data(try #require(json?.toString()).utf8))
+        #expect(outcome.isSame)
+        #expect(outcome.calls == Outcome.Calls(encode: 1, decode: 1, btoa: 1, atob: 1))
     }
 
     @Test func exposesTheNativeCryptoAndProtocolGlobalsWithTheirErrors() throws {
