@@ -73,12 +73,21 @@ const presentable = "dialog.sn-dialog, [popover]";
 test.use({ baseURL: process.env.SN_CATALOG_URL });
 
 async function settle(page: Page): Promise<void> {
-  await page.evaluate(
-    async () =>
-      new Promise((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
-      }),
-  );
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    });
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().iterations !== Infinity,
+        )
+        .map(async (animation) => animation.finished),
+    );
+  });
 }
 
 async function setTextSize(page: Page, percent: number): Promise<void> {

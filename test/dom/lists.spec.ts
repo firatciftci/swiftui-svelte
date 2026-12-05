@@ -21,6 +21,7 @@ async function swipe(
   distance: number,
   steps = 8,
 ): Promise<void> {
+  await target.scrollIntoViewIfNeeded();
   const box = await target.boundingBox();
   if (box == null) throw new Error("The row isn't laid out.");
   const y = box.y + box.height / 2;
@@ -36,6 +37,18 @@ async function trayWidth(row: Locator, edge: string): Promise<number> {
   return row
     .locator(`.sn-swipe[data-edge="${edge}"]`)
     .evaluate((tray) => tray.getBoundingClientRect().width);
+}
+
+async function settledTrayWidth(row: Locator, edge: string): Promise<void> {
+  let last = -1;
+  await expect
+    .poll(async () => {
+      const width = await trayWidth(row, edge);
+      const isSettled = width === last;
+      last = width;
+      return isSettled ? width : -1;
+    })
+    .toBeGreaterThan(100);
 }
 
 function events(page: Page): Locator {
@@ -172,10 +185,8 @@ test.describe("sn-swipe-actions", () => {
     await open(page, "/swipes");
     const row = rowOf(page, "row-Lunch");
     await swipe(page, row, -120);
-    await expect
-      .poll(async () => trayWidth(row, "trailing"))
-      .toBeGreaterThan(100);
-    await page.getByTestId("open-Lunch").click({ force: true });
+    await settledTrayWidth(row, "trailing");
+    await row.click({ position: { x: 20, y: 10 } });
     await expect.poll(async () => trayWidth(row, "trailing")).toBe(0);
     await expect(events(page)).toHaveText("");
   });

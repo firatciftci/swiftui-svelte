@@ -92,6 +92,7 @@ test.describe("mapview", () => {
     const map = await open(page);
     await expect(page.getByTestId("changes")).not.toHaveText("0");
     const [, before] = await centerOf(page);
+    await map.scrollIntoViewIfNeeded();
     const [startX, startY] = await pointOf(map, "Istanbul");
     const box = await map.boundingBox();
     if (box == null) throw new Error("the map has no box");
@@ -99,6 +100,19 @@ test.describe("mapview", () => {
     await page.mouse.down();
     await page.mouse.move(box.x + 400, box.y + 300, { steps: 5 });
     await page.mouse.move(box.x + 450, box.y + 300, { steps: 5 });
+    let last = NaN;
+    await expect
+      .poll(
+        async () => {
+          const [x] = await pointOf(map, "Istanbul");
+          const shift = x - startX;
+          const isStill = shift === last;
+          last = shift;
+          return isStill ? shift : NaN;
+        },
+        { intervals: [250] },
+      )
+      .toBeCloseTo(100, -1);
     await page.mouse.up();
     await expect.poll(async () => longitudeOf(page)).toBeLessThan(before - 0.1);
     const [movedX, movedY] = await pointOf(map, "Istanbul");
