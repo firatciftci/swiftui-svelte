@@ -1,9 +1,8 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { build } from "vite";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { SnapshotNode } from "@sveltenative/core/snapshot";
 import { prerender } from "@sveltenative/core/prerender";
 import { protocol } from "@sveltenative/core/protocol";
@@ -13,6 +12,7 @@ import {
   parseSnapshotCommit,
 } from "@sveltenative/core/snapshot";
 import { svelteNative } from "@sveltenative/core/vite";
+import { removeTempRoots, svelteConfig, tempRoot } from "./temp-root.ts";
 
 const entry = "test/prerender/main.ts";
 const alias = {
@@ -21,9 +21,13 @@ const alias = {
 
 async function bundle(): Promise<string> {
   const result = await build({
+    root: tempRoot("test/prerender"),
     configFile: false,
     logLevel: "silent",
-    plugins: [svelte(), svelteNative({ entry, outFile: "prerender/app.js" })],
+    plugins: [
+      svelte({ configFile: svelteConfig }),
+      svelteNative({ entry, outFile: "prerender/app.js" }),
+    ],
     build: { write: false },
     resolve: { alias },
   });
@@ -49,6 +53,8 @@ let code = "";
 beforeAll(async () => {
   code = await bundle();
 }, 60_000);
+
+afterAll(removeTempRoots);
 
 describe("prerender", () => {
   it("records the first screen as one root batch that adopts its children", async () => {
@@ -138,14 +144,16 @@ describe("prerender", () => {
 
 describe("the snapshot option", () => {
   it("writes app.snapshot beside the bundle and removes it when the option is off", async () => {
-    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-snapshot-"));
+    const root = tempRoot("test/prerender");
+    const outDir = tempRoot();
     const outFile = path.join(outDir, "app.js");
     const run = async (isSnapshotted: boolean): Promise<void> => {
       await build({
+        root,
         configFile: false,
         logLevel: "silent",
         plugins: [
-          svelte(),
+          svelte({ configFile: svelteConfig }),
           svelteNative({ entry, outFile, snapshot: isSnapshotted }),
         ],
         resolve: { alias },

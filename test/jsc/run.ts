@@ -8,13 +8,14 @@ import { build } from "vite";
 import type { Sample } from "./driver.ts";
 import { tailwind } from "../../src/tailwind/vite.ts";
 import { svelteNative } from "../../src/vite.ts";
+import { removeTempRoots, svelteConfig, tempRoot } from "../temp-root.ts";
 
 export type { Sample } from "./driver.ts";
 
 export const jsc =
   "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc";
 
-const root = path.resolve(import.meta.dirname, "../..");
+const source = path.resolve(import.meta.dirname, "../..");
 
 async function bundle(): Promise<string> {
   const environment = process.env.NODE_ENV;
@@ -22,19 +23,20 @@ async function bundle(): Promise<string> {
   let result: Awaited<ReturnType<typeof build>>;
   try {
     result = await build({
-      root,
+      root: tempRoot("test/jsc", "test/components", "src/tailwind/theme.css"),
       configFile: false,
       logLevel: "silent",
       mode: "production",
       plugins: [
-        svelte(),
+        svelte({ configFile: svelteConfig }),
         tailwind({ css: "test/jsc/app.css", sources: ["test/jsc"] }),
         svelteNative({ entry: "test/jsc/main.ts", outFile: "jsc/app.js" }),
       ],
       build: { write: false, sourcemap: false },
-      resolve: { alias: { "@sveltenative/core": path.join(root, "src") } },
+      resolve: { alias: { "@sveltenative/core": path.join(source, "src") } },
     });
   } finally {
+    removeTempRoots();
     if (environment == null) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = environment;
   }

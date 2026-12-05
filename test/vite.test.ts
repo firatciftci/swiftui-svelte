@@ -17,7 +17,7 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { compile, VERSION } from "svelte/compiler";
 import { build, createServer } from "vite";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Platform } from "@sveltenative/core/platform";
 import { annotate } from "@sveltenative/core/locations";
 import { networkHost } from "@sveltenative/core/native-environment";
@@ -33,6 +33,7 @@ import {
 } from "../src/tailwind/runtime.ts";
 import { parseColor, toHex, Unsupported } from "../src/tailwind/values.ts";
 import { tailwind } from "../src/tailwind/vite.ts";
+import { removeTempRoots, svelteConfig, tempRoot } from "./temp-root.ts";
 
 function native(
   attrs: Record<string, unknown> | undefined,
@@ -61,6 +62,15 @@ const base: State = {
   containers: {},
 };
 
+const fixtures = [
+  "test/size",
+  "test/mapped",
+  "test/native.ts",
+  "test/components",
+];
+
+afterEach(removeTempRoots);
+
 const budget = { minified: 298_500, gzipped: 91_300 };
 
 async function bundle(
@@ -68,14 +78,16 @@ async function bundle(
 ): Promise<{ code: string; map: string; files: Array<string> }> {
   const mode = options.mode ?? "production";
   vi.stubEnv("NODE_ENV", mode);
+  const entry = options.entry ?? "test/size/main.ts";
   const result = await build({
+    root: path.isAbsolute(entry) ? path.dirname(entry) : tempRoot(...fixtures),
     configFile: false,
     logLevel: "silent",
     mode,
     plugins: [
-      svelte(),
+      svelte({ configFile: svelteConfig }),
       svelteNative({
-        entry: options.entry ?? "test/size/main.ts",
+        entry,
         outFile: "size/app.js",
         platform: options.platform,
       }),
@@ -222,10 +234,7 @@ describe("the Vite plugin", () => {
   }, 60_000);
 
   it("replaces process.env.NODE_ENV, which JavaScriptCore doesn't define", async () => {
-    const entry = path.join(
-      mkdtempSync(path.join(tmpdir(), "node-env-")),
-      "main.ts",
-    );
+    const entry = path.join(tempRoot(), "main.ts");
     writeFileSync(entry, "export const mode = process.env.NODE_ENV;\n");
     const production = await bundle({ entry });
     expect(production.code).not.toContain("process.env");
@@ -254,10 +263,7 @@ describe("the Vite plugin", () => {
   });
 
   it("installs the web APIs before any module of the app runs", async () => {
-    const entry = path.join(
-      mkdtempSync(path.join(tmpdir(), "entry-order-")),
-      "main.ts",
-    );
+    const entry = path.join(tempRoot(), "main.ts");
     writeFileSync(
       entry,
       'import { SvelteURLSearchParams } from "svelte/reactivity";\nexport const Params = SvelteURLSearchParams;\n',
@@ -269,7 +275,7 @@ describe("the Vite plugin", () => {
   });
 
   it("resolves a .svelte import to the file named for the platform when there is one", async () => {
-    const folder = mkdtempSync(path.join(tmpdir(), "platform-files-"));
+    const folder = tempRoot();
     const entry = path.join(folder, "main.ts");
     const files: Record<string, string> = {
       "main.ts":
@@ -358,12 +364,13 @@ describe("the Vite plugin", () => {
   }, 60_000);
 
   it("builds in watch mode and serves the bundle when hot replacement is off", async () => {
-    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
+    const outDir = tempRoot();
     const server = await createServer({
+      root: tempRoot(...fixtures),
       configFile: false,
       logLevel: "silent",
       plugins: [
-        svelte(),
+        svelte({ configFile: svelteConfig }),
         svelteNative({
           entry: "test/size/main.ts",
           outFile: `${outDir}/app.js`,
@@ -470,7 +477,7 @@ describe("the Vite plugin", () => {
       configFile: false,
       logLevel: "silent",
       plugins: [
-        svelte(),
+        svelte({ configFile: svelteConfig }),
         svelteNative({
           entry: path.join(folder, "src", "main.ts"),
           outFile: "out/app.js",
@@ -526,10 +533,11 @@ describe("tailwind strict mode", () => {
 
 async function serveOn(outDir: string, host: string, isHot = false) {
   const server = await createServer({
+    root: tempRoot(...fixtures),
     configFile: false,
     logLevel: "silent",
     plugins: [
-      svelte(),
+      svelte({ configFile: svelteConfig }),
       svelteNative({ entry: "test/size/main.ts", outFile: `${outDir}/app.js` }),
     ],
     resolve: {
@@ -548,7 +556,7 @@ describe("the dev server listing", () => {
     const lan = Object.values(networkInterfaces())
       .flat()
       .find((address) => address?.family === "IPv4" && !address.internal);
-    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
+    const outDir = tempRoot();
     const listing = path.join(outDir, "dev-server.json");
     writeFileSync(listing, '{"url":"http://10.0.0.9:5173/app.js"}\n');
     const local = await serveOn(outDir, "127.0.0.1");
@@ -606,14 +614,15 @@ describe("the source map", () => {
 
 describe("a production build", () => {
   it("removes a dev server listing beside the bundle, and the dev server's own build keeps it", async () => {
-    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
+    const outDir = tempRoot();
     const listing = path.join(outDir, "dev-server.json");
     writeFileSync(listing, '{"url":"http://10.0.0.9:5173/app.js"}\n');
     await build({
+      root: tempRoot(...fixtures),
       configFile: false,
       logLevel: "silent",
       plugins: [
-        svelte(),
+        svelte({ configFile: svelteConfig }),
         svelteNative({
           entry: "test/size/main.ts",
           outFile: `${outDir}/app.js`,
@@ -645,12 +654,13 @@ describe("a production build", () => {
   }, 60_000);
 
   it("compiles to Hermes bytecode with a source map into the bundle", async () => {
-    const outDir = mkdtempSync(path.join(tmpdir(), "sveltenative-"));
+    const outDir = tempRoot();
     await build({
+      root: tempRoot(...fixtures),
       configFile: false,
       logLevel: "silent",
       plugins: [
-        svelte(),
+        svelte({ configFile: svelteConfig }),
         svelteNative({
           entry: "test/size/main.ts",
           outFile: `${outDir}/app.js`,

@@ -1,17 +1,19 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { globSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { globSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { build } from "vite";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { Platform } from "@sveltenative/core/platform";
 import { svelteNative } from "@sveltenative/core/vite";
+import { removeTempRoots, svelteConfig, tempRoot } from "./temp-root.ts";
+
+afterEach(removeTempRoots);
 
 const imported =
   '<script>\n  import { platform } from "@sveltenative/core/platform";\n</script>\n';
 
 function app(files: Record<string, string>): string {
-  const folder = mkdtempSync(path.join(tmpdir(), "platform-"));
+  const folder = tempRoot();
   writeFileSync(
     path.join(folder, "main.ts"),
     'import App from "./App.svelte";\nexport { App };\n',
@@ -23,11 +25,12 @@ function app(files: Record<string, string>): string {
 
 async function bundle(entry: string, platform: Platform): Promise<string> {
   const result = await build({
+    root: path.dirname(entry),
     configFile: false,
     logLevel: "silent",
     mode: "production",
     plugins: [
-      svelte({ compilerOptions: { dev: false } }),
+      svelte({ configFile: svelteConfig, compilerOptions: { dev: false } }),
       svelteNative({ entry, outFile: "out/app.js", platform }),
     ],
     build: { write: false, sourcemap: false },
