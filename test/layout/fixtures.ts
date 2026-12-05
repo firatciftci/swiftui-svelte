@@ -15,6 +15,7 @@ export type LayoutNode = {
     | "a";
   classes?: string;
   text?: string;
+  isMarkdown?: boolean;
   children?: Array<LayoutNode>;
 };
 
@@ -846,6 +847,54 @@ const authored: Array<LayoutFixture> = [
         text("aa"),
       ]),
       box("flex flex-col items-start gap-1 w-fit", [text("bbb c")]),
+    ]),
+  },
+  {
+    name: "native columns keep a long word in a strong span",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("w-20", [
+      box("flex flex-col items-start gap-1 w-fit", [
+        tagged("p", "", [raw("aa "), inline("strong", "bbbbbbbbbbbb")]),
+        text("cc"),
+      ]),
+    ]),
+  },
+  {
+    name: "lowered columns keep a long word in a strong span",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("w-20", [
+      box("flex flex-col items-start gap-1", [
+        tagged("p", "", [raw("aa "), inline("strong", "bbbbbbbbbbbb")]),
+        text("cc"),
+      ]),
+    ]),
+  },
+  {
+    name: "native columns keep a long word in markdown",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("w-20", [
+      box("flex flex-col items-start gap-1 w-fit", [
+        { ...text("aa bbbbbbbbbbbb"), isMarkdown: true },
+        text("cc"),
+      ]),
+    ]),
+  },
+  {
+    name: "native columns keep a long tracked word",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("w-20", [
+      box("flex flex-col items-start gap-1 w-fit", [
+        text("aa bbbbbbbbbb", "tracking-[0.25px]"),
+        text("cc"),
+      ]),
     ]),
   },
   {

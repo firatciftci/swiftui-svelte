@@ -13,14 +13,9 @@ struct TextBox: ViewModifier {
         if #available(iOS 26, macOS 26, visionOS 26, *), let minContentWidth {
             FitTextLayout(minContentWidth: minContentWidth) { content }
         } else {
-            let words = MinContentWords.words(of: node)
-            if words.isEmpty {
+            HiddenWordsLayout {
                 content
-            } else {
-                HiddenWordsLayout {
-                    content
-                    Text(verbatim: words).fixedSize().hidden()
-                }
+                MinContentText(node: node)
             }
         }
     }
@@ -30,7 +25,7 @@ struct TextBox: ViewModifier {
         let base = environment.textBase
         guard environment.textCase == nil, base.weight == nil, base.design == nil, !base.isItalic, !base.isCapitalized,
             base.fontFallbacks.isEmpty, environment.font != nil || !environment.hasContainerFont,
-            node.attributes["whitespace"] == nil
+            node.attributes["whitespace"] == nil, Styles.isPlain(node)
         else { return nil }
         let environment = environment
         let node = node
@@ -43,6 +38,26 @@ struct TextBox: ViewModifier {
             if CGFloat(longest) * CTFontGetSize(font) * 1.5 <= width { return 0 }
             return WordWidth.longest(of: words, font: font, scale: environment.displayScale)
         }
+    }
+}
+
+struct MinContentText: View {
+    let node: Node
+    @Environment(\.textBase) private var base
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    static func isStyled(_ node: Node) -> Bool {
+        MinContentWords.blocks.contains(node.name) && !Styles.isPlain(node)
+    }
+
+    var body: some View {
+        let string = Styles.attributedString(node, base: base.merged(Markup.implied(node.name)), dynamicTypeSize: dynamicTypeSize)
+        var words = AttributedString()
+        for run in string.runs {
+            let characters = string[run.range].characters.map { $0.isWhitespace ? "\n" : $0 }
+            words.append(AttributedString(String(characters), attributes: run.attributes))
+        }
+        return Text(words).fixedSize().hidden()
     }
 }
 

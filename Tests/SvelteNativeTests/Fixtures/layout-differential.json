@@ -9632,6 +9632,341 @@
    }
   },
   {
+   "name": "native columns keep a long word in a strong span",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "attributes": {},
+        "children": [
+         {
+          "id": 4,
+          "tag": "#text",
+          "text": "aa ",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 5,
+          "tag": "strong",
+          "text": "bbbbbbbbbbbb",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     120,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     20
+    ],
+    "6": [
+     0,
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "lowered columns keep a long word in a strong span",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "spacing": 4,
+       "alignment": "leading",
+       "boxitems": "fit"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "attributes": {},
+        "children": [
+         {
+          "id": 4,
+          "tag": "#text",
+          "text": "aa ",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 5,
+          "tag": "strong",
+          "text": "bbbbbbbbbbbb",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     20
+    ],
+    "6": [
+     0,
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns keep a long word in markdown",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbbbbbbbbbbb",
+        "attributes": {
+         "markdown": true
+        },
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     120,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     20
+    ],
+    "4": [
+     0,
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns keep a long tracked word",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbbbbbbbbb",
+        "attributes": {
+         "tracking": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     102.5,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     102.5,
+     20
+    ],
+    "4": [
+     0,
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  {
    "name": "text and inline elements share lines in a block box",
    "category": "inline",
    "width": 300,
@@ -17688,6 +18023,379 @@
      142,
      42,
      50,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns keep a long word in a strong span on the flexbox engine",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "attributes": {},
+        "children": [
+         {
+          "id": 4,
+          "tag": "#text",
+          "text": "aa ",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 5,
+          "tag": "strong",
+          "text": "bbbbbbbbbbbb",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     120,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     20
+    ],
+    "6": [
+     0,
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "lowered columns keep a long word in a strong span on the flexbox engine",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "attributes": {},
+        "children": [
+         {
+          "id": 4,
+          "tag": "#text",
+          "text": "aa ",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 5,
+          "tag": "strong",
+          "text": "bbbbbbbbbbbb",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       },
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     20
+    ],
+    "6": [
+     0,
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns keep a long word in markdown on the flexbox engine",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbbbbbbbbbbb",
+        "attributes": {
+         "markdown": true
+        },
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     120,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     20
+    ],
+    "4": [
+     0,
+     24,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns keep a long tracked word on the flexbox engine",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbbbbbbbbb",
+        "attributes": {
+         "tracking": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "cc",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     34
+    ],
+    "2": [
+     0,
+     0,
+     102.5,
+     34
+    ],
+    "3": [
+     0,
+     0,
+     102.5,
+     20
+    ],
+    "4": [
+     0,
+     24,
+     20,
      10
     ]
    }

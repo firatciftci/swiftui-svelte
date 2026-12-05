@@ -35,6 +35,8 @@ export const OUTPUT = path.join(
   "Tests/SvelteNativeTests/Fixtures/layout-differential.json",
 );
 
+const inlineTags = new Set(["span", "strong", "a"]);
+
 function walk(node: LayoutNode, visit: (node: LayoutNode) => void): void {
   visit(node);
   const children = node.children ?? [];
@@ -42,10 +44,12 @@ function walk(node: LayoutNode, visit: (node: LayoutNode) => void): void {
 }
 
 function source(node: LayoutNode): string {
+  if (node.tag === "#text") return node.text ?? "";
   const tag = node.tag ?? "div";
   const children =
     node.text ?? (node.children ?? []).map((child) => source(child)).join("");
-  return `<${tag} class="${node.classes ?? ""}">${children}</${tag}>`;
+  const markdown = node.isMarkdown === true ? " markdown" : "";
+  return `<${tag} class="${node.classes ?? ""}"${markdown}>${children}</${tag}>`;
 }
 
 function literal(value: AST.Attribute["value"]): unknown {
@@ -76,19 +80,34 @@ function lowered(
           classes = String(literal(attribute.value));
         else attributes[attribute.name] = literal(attribute.value);
       }
-    const text = element.fragment.nodes.find((node) => node.type === "Text");
+    const { nodes } = element.fragment;
+    const isText = element.name === "p" || inlineTags.has(element.name);
+    const isMixed =
+      isText && nodes.some((node) => node.type === "RegularElement");
+    const text = nodes.find((node) => node.type === "Text");
     return {
       id: ++next,
       tag: element.name,
-      text: element.name === "p" ? text?.data : undefined,
+      text: isText && !isMixed ? text?.data : undefined,
       attributes: {
         ...(classes !== "" &&
           resolveClasses(table, element.name, classes, state).attrs),
         ...attributes,
       },
-      children: element.fragment.nodes
-        .filter((node) => node.type === "RegularElement")
-        .map((node) => resolve(node)),
+      children: nodes.flatMap((node): Array<ResolvedNode> => {
+        if (node.type === "RegularElement") return [resolve(node)];
+        if (isMixed && node.type === "Text")
+          return [
+            {
+              id: ++next,
+              tag: "#text",
+              text: node.data,
+              attributes: {},
+              children: [],
+            },
+          ];
+        return [];
+      }),
     };
   };
   const root = parse(code, { modern: true }).fragment.nodes.find(
@@ -143,18 +162,17 @@ export async function resolveFixtures(
         id: ++next,
         tag,
         text: node.text,
-        attributes:
-          classes === ""
-            ? {}
-            : resolveClasses(table, tag, classes, state).attrs,
+        attributes: {
+          ...(classes !== "" &&
+            resolveClasses(table, tag, classes, state).attrs),
+          ...(node.isMarkdown === true && { markdown: true }),
+        },
         children: (node.children ?? []).map((child) => resolve(child)),
       };
     };
     return { ...fixture, root: resolve(fixture.root) };
   });
 }
-
-const inlineTags = new Set(["span", "strong", "a"]);
 
 function markup(node: LayoutNode, ids: { next: number }): string {
   if (node.tag === "#text") {

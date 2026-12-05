@@ -326,18 +326,25 @@ extension Styles {
         return result
     }
 
-    static func plainText(_ node: Node) -> String? {
+    static func isPlain(_ node: Node) -> Bool {
         let attributes = node.attributes
-        guard markdown(node) == nil, !spanAttributes.contains(where: { (attributes[$0] ?? .null) != .null }) else { return nil }
-        let whitespace = Whitespace(attributes["whitespace"]?.string)
+        let isMarkdown =
+            switch attributes["markdown"] {
+            case let .string(source) where !source.isEmpty && source != "false": true
+            case let value?: value.isTrue
+            case nil: false
+            }
+        return !isMarkdown && !spanAttributes.contains { (attributes[$0] ?? .null) != .null }
+            && !node.children.contains { $0.kind == .element && Markup.inline.contains($0.name) }
+    }
+
+    static func plainText(_ node: Node) -> String? {
+        guard isPlain(node) else { return nil }
+        let whitespace = Whitespace(node.attributes["whitespace"]?.string)
         var isAfterSpace = true
         var result = ""
-        for child in node.children {
-            switch child.kind {
-            case .text: result += whitespace.collapse(child.text, isAfterSpace: &isAfterSpace)
-            case .element where Markup.inline.contains(child.name): return nil
-            case .element, .fragment: continue
-            }
+        for child in node.children where child.kind == .text {
+            result += whitespace.collapse(child.text, isAfterSpace: &isAfterSpace)
         }
         if whitespace != .pre, result.last == " " { result.removeLast() }
         return result

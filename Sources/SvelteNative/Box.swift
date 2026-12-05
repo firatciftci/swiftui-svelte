@@ -591,18 +591,26 @@ struct MinContentWords: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let words = nodes.map(Self.words(of:)).filter { !$0.isEmpty }.joined(separator: "\n")
-        if words.isEmpty {
-            content
-        } else {
+        if nodes.count == 1, let node = nodes.first, MinContentText.isStyled(node) {
             MinContent {
                 content
-                Text(verbatim: words).fixedSize().hidden()
+                MinContentText(node: node)
+            }
+        } else {
+            let words = nodes.map(Self.words(of:)).filter { !$0.isEmpty }.joined(separator: "\n")
+            if words.isEmpty {
+                content
+            } else {
+                MinContent {
+                    content
+                    Text(verbatim: words).fixedSize().hidden()
+                }
             }
         }
     }
 
-    static let textual = Markup.inline.union(["p", "h1", "h2", "h3", "h4", "h5", "h6"])
+    static let blocks: Set<String> = ["p", "h1", "h2", "h3", "h4", "h5", "h6"]
+    static let textual = Markup.inline.union(blocks)
 
     static func words(of node: Node) -> String {
         guard node.kind == .text || textual.contains(node.name) else { return "" }
