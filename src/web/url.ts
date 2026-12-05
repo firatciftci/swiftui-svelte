@@ -145,6 +145,7 @@ const forbiddenDomain = /[\0-\x1F #%/:<>?@[\\\]^|\x7F]/;
 function domainToASCII(domain: string): string | null {
   const mapped = domain
     .normalize("NFKC")
+    .replaceAll("Σ", "σ")
     .toLowerCase()
     .normalize("NFKC")
     .replaceAll(/[\u3002\uFF0E\uFF61]/g, ".")
