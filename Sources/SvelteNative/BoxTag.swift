@@ -16,6 +16,8 @@ nonisolated enum BoxTag {
     static let width: Double = 19
     static let height: Double = 20
     static let maxHeight: Double = 24
+    static let marginStart: Double = 26
+    static let marginEnd: Double = 28
     static let paddingTop: Double = 29
     static let paddingStart: Double = 30
     static let paddingBottom: Double = 31

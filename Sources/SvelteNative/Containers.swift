@@ -20,13 +20,13 @@ struct Container: View {
             Section {
                 children
             } header: {
-                Title(node: node, slot: "legend")
+                Title(node: node, slot: "legend").environment(\.hasContainerFont, true)
             }
         case "fieldset":
             GroupBox {
                 children
             } label: {
-                Title(node: node, slot: "legend")
+                Title(node: node, slot: "legend").environment(\.hasContainerFont, true)
             }
         case "sn-control-group":
             ControlGroup {

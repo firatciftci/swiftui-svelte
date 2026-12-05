@@ -50,8 +50,14 @@ struct Children: View {
                 switch piece {
                 case let .inline(nodes): InlineRun(nodes: nodes).layoutValue(key: BoxRunKey.self, value: nodes)
                 case let .block(child):
-                    NodeView(node: child, isBoxItem: true).environment(\.collapsesBoxMargins, isBlock)
-                        .layoutValue(key: BoxItemKey.self, value: child).zIndex(child.paintOrder)
+                    if isBlock, LoweredStack.isFitRoot(child) {
+                        FitSlot { NodeView(node: child, isBoxItem: true) }.environment(\.collapsesBoxMargins, isBlock)
+                            .layoutValue(key: BoxItemKey.self, value: child).layoutValue(key: BoxFitKey.self, value: true)
+                            .zIndex(child.paintOrder)
+                    } else {
+                        NodeView(node: child, isBoxItem: true).environment(\.collapsesBoxMargins, isBlock)
+                            .layoutValue(key: BoxItemKey.self, value: child).zIndex(child.paintOrder)
+                    }
                 }
             }
         } else {
@@ -114,17 +120,7 @@ enum NodeShape {
         let attributes = node.attributes
         var view = element
         if modifiers.contains(.safeArea) { view = view.applying(SafeAreaInsets(node: node)) }
-        if isLean {
-            view = view.applying(MinContentWords(node: node))
-        } else if isBoxItem {
-            view = view.applying(MinContentWords(node: node))
-            if !BoxElement.isBox(node) { view = view.applying(Framing(attributes: Framing.unsized(attributes), isBounded: false)) }
-            view = view.applying(BoxItem(node: node))
-        } else if modifiers.contains(.framing) || stretches, !BoxElement.isBox(node) {
-            let sized = FlexItem.resolved(attributes, along: flow, stretching: stretches)
-            let isBounded = modifiers.contains(.bounded) || ModifierSet(attributes: sized).contains(.bounded)
-            view = view.applying(Framing(attributes: sized, isBounded: isBounded)).applying(Sizing(attributes: sized))
-        }
+        view = sized(view, node, modifiers, isBoxItem, flow, stretches, isLean: isLean)
         if modifiers.contains(.decorations) {
             view = view.applying(BorderBand(attributes: attributes, isInset: !BoxElement.isBox(node)))
         }
@@ -138,6 +134,26 @@ enum NodeShape {
         if modifiers.contains(.sequenced) { view = view.applying(Sequences(attributes: attributes)) }
         if modifiers.contains(.appearance) { view = view.applying(Compositing(attributes: attributes)) }
         return view
+    }
+
+    private static func sized(
+        _ element: any View, _ node: Node, _ modifiers: ModifierSet, _ isBoxItem: Bool, _ flow: Axis?,
+        _ stretches: Bool = false, isLean: Bool = false
+    ) -> any View {
+        if isLean {
+            if isBoxItem { return element.applying(MinContentWords(node: node)) }
+            return node.name == "sn-icon" ? element : element.applying(TextBox(node: node))
+        }
+        let attributes = node.attributes
+        if isBoxItem {
+            var view = element.applying(MinContentWords(node: node))
+            if !BoxElement.isBox(node) { view = view.applying(Framing(attributes: Framing.unsized(attributes), isBounded: false)) }
+            return view.applying(BoxItem(node: node))
+        }
+        guard modifiers.contains(.framing) || stretches, !BoxElement.isBox(node) else { return element }
+        let sized = FlexItem.resolved(attributes, along: flow, stretching: stretches)
+        let isBounded = modifiers.contains(.bounded) || ModifierSet(attributes: sized).contains(.bounded)
+        return element.applying(Framing(attributes: sized, isBounded: isBounded)).applying(Sizing(attributes: sized))
     }
 
     private static func behaved(_ shaped: any View, _ node: Node, _ modifiers: ModifierSet) -> any View {
@@ -232,7 +248,7 @@ enum NodeShape {
         if BoxElement.isBox(node) { return BoxElement(node: node, isNested: isBoxItem) }
         let alignment = attributes["alignment"]?.string
         let spacing = attributes["spacing"]?.number.map { CGFloat($0) }
-        if LoweredStack.isLowered(node) { return LoweredStack(node: node, isBoxItem: isBoxItem) }
+        if LoweredStack.isLowered(node) { return LoweredStack.view(of: node, isBoxItem: isBoxItem) }
         switch node.name {
         case "sn-stack": return NavStack(node: node)
         case "sn-link": return NavLink(node: node)
@@ -333,7 +349,7 @@ private struct MultipleElement: View {
                 header
             } footer: {
                 if let footer = node.attachment("footer") {
-                    Children(node: footer)
+                    Children(node: footer).environment(\.hasContainerFont, true)
                 } else if let footer = node.attributes["footer"]?.string {
                     Text(footer)
                 }
@@ -354,7 +370,7 @@ private struct MultipleElement: View {
 
     @ViewBuilder private var header: some View {
         if let header = node.attachment("header") {
-            Children(node: header)
+            Children(node: header).environment(\.hasContainerFont, true)
         } else if let header = node.attributes["header"]?.string {
             Text(header)
         }

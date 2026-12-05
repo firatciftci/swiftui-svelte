@@ -326,7 +326,7 @@ extension Styles {
         return result
     }
 
-    private static func plainText(_ node: Node) -> String? {
+    static func plainText(_ node: Node) -> String? {
         let attributes = node.attributes
         guard markdown(node) == nil, !spanAttributes.contains(where: { (attributes[$0] ?? .null) != .null }) else { return nil }
         let whitespace = Whitespace(attributes["whitespace"]?.string)

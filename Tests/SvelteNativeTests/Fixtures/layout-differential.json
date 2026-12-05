@@ -5560,7 +5560,7 @@
        ],
        "spacing": 4,
        "alignment": "center",
-       "boxitems": "fit"
+       "boxitems": "native"
       },
       "children": [
        {
@@ -5942,7 +5942,7 @@
          ],
          "spacing": 4,
          "alignment": "leading",
-         "boxitems": "fit"
+         "boxitems": "native"
         },
         "children": [
          {
@@ -8649,6 +8649,984 @@
      86,
      70,
      10,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns fit, center, and end wrapping text",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "boxstyle": [
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "padding": {
+        "top": 12,
+        "leading": 12,
+        "bottom": 12,
+        "trailing": 12
+       },
+       "boxstyle": [
+        19,
+        5,
+        0,
+        29,
+        1,
+        12,
+        30,
+        1,
+        12,
+        31,
+        1,
+        12,
+        32,
+        1,
+        12
+       ],
+       "spacing": 8,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa bbb",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "center",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 7,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 8,
+      "tag": "vstack",
+      "attributes": {
+       "padding": {
+        "leading": 8,
+        "trailing": 8
+       },
+       "boxstyle": [
+        19,
+        5,
+        0,
+        30,
+        1,
+        8,
+        32,
+        1,
+        8
+       ],
+       "spacing": 4,
+       "alignment": "trailing",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 9,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 10,
+        "tag": "p",
+        "text": "c dd",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     156
+    ],
+    "2": [
+     8,
+     8,
+     284,
+     72
+    ],
+    "3": [
+     20,
+     20,
+     260,
+     30
+    ],
+    "4": [
+     20,
+     58,
+     60,
+     10
+    ],
+    "5": [
+     8,
+     80,
+     284,
+     34
+    ],
+    "6": [
+     8,
+     80,
+     284,
+     20
+    ],
+    "7": [
+     140,
+     104,
+     20,
+     10
+    ],
+    "8": [
+     8,
+     114,
+     284,
+     34
+    ],
+    "9": [
+     16,
+     114,
+     268,
+     20
+    ],
+    "10": [
+     244,
+     138,
+     40,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns keep a word wider than themselves",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "center",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aaaaaaaaaaaa",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "bb",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "aaaaaaaaaa b cc",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 7,
+        "tag": "p",
+        "text": "dd",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     58
+    ],
+    "2": [
+     0,
+     0,
+     120,
+     24
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     10
+    ],
+    "4": [
+     50,
+     14,
+     20,
+     10
+    ],
+    "5": [
+     0,
+     24,
+     100,
+     34
+    ],
+    "6": [
+     0,
+     24,
+     100,
+     20
+    ],
+    "7": [
+     0,
+     48,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native rows wrap their one text",
+   "category": "lowered",
+   "width": 160,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "vstack",
+    "attributes": {
+     "boxstyle": [
+      19,
+      5,
+      0
+     ],
+     "spacing": 8,
+     "alignment": "leading",
+     "boxitems": "native"
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "hstack",
+      "attributes": {
+       "spacing": 8,
+       "alignment": "center",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "tag": "hstack",
+      "attributes": {
+       "spacing": 8,
+       "alignment": "bottom",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 5,
+        "tag": "vstack",
+        "attributes": {
+         "spacing": 4,
+         "alignment": "leading",
+         "boxitems": "native"
+        },
+        "children": [
+         {
+          "id": 6,
+          "tag": "p",
+          "text": "aa",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 7,
+          "tag": "p",
+          "text": "aa bbb c dddd ee fff gggg hh cc",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 8,
+      "tag": "hstack",
+      "attributes": {
+       "spacing": 8,
+       "alignment": "top",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 9,
+        "tag": "p",
+        "text": "aaaaaaaaaaaaaaaaaa b",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     180,
+     90
+    ],
+    "2": [
+     0,
+     0,
+     180,
+     20
+    ],
+    "3": [
+     0,
+     0,
+     180,
+     20
+    ],
+    "4": [
+     0,
+     28,
+     180,
+     34
+    ],
+    "5": [
+     0,
+     28,
+     180,
+     34
+    ],
+    "6": [
+     0,
+     28,
+     20,
+     10
+    ],
+    "7": [
+     0,
+     42,
+     180,
+     20
+    ],
+    "8": [
+     0,
+     70,
+     180,
+     20
+    ],
+    "9": [
+     0,
+     70,
+     180,
+     20
+    ]
+   }
+  },
+  {
+   "name": "native columns nest the way a page does",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 4,
+      "leading": 4,
+      "bottom": 4,
+      "trailing": 4
+     },
+     "boxstyle": [
+      29,
+      1,
+      4,
+      30,
+      1,
+      4,
+      31,
+      1,
+      4,
+      32,
+      1,
+      4
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "padding": {
+        "top": 16,
+        "leading": 16,
+        "bottom": 16,
+        "trailing": 16
+       },
+       "boxstyle": [
+        19,
+        5,
+        0,
+        29,
+        1,
+        16,
+        30,
+        1,
+        16,
+        31,
+        1,
+        16,
+        32,
+        1,
+        16
+       ],
+       "spacing": 12,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "vstack",
+        "attributes": {
+         "spacing": 4,
+         "alignment": "leading",
+         "boxitems": "native"
+        },
+        "children": [
+         {
+          "id": 5,
+          "tag": "p",
+          "text": "bbb",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 6,
+          "tag": "p",
+          "text": "aa bbb c dddd ee fff gggg hh cc",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 7,
+          "tag": "hstack",
+          "attributes": {
+           "spacing": 6,
+           "alignment": "center",
+           "boxitems": "native"
+          },
+          "children": [
+           {
+            "id": 8,
+            "tag": "p",
+            "text": "dddd ee",
+            "attributes": {},
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": 9,
+        "tag": "vstack",
+        "attributes": {
+         "spacing": 4,
+         "alignment": "center",
+         "boxitems": "native"
+        },
+        "children": [
+         {
+          "id": 10,
+          "tag": "p",
+          "text": "c",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 11,
+          "tag": "p",
+          "text": "dd ee",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     146
+    ],
+    "2": [
+     4,
+     4,
+     292,
+     138
+    ],
+    "3": [
+     20,
+     20,
+     20,
+     10
+    ],
+    "4": [
+     20,
+     42,
+     260,
+     48
+    ],
+    "5": [
+     20,
+     42,
+     30,
+     10
+    ],
+    "6": [
+     20,
+     56,
+     260,
+     20
+    ],
+    "7": [
+     20,
+     80,
+     70,
+     10
+    ],
+    "8": [
+     20,
+     80,
+     70,
+     10
+    ],
+    "9": [
+     20,
+     102,
+     50,
+     24
+    ],
+    "10": [
+     40,
+     102,
+     10,
+     10
+    ],
+    "11": [
+     20,
+     116,
+     50,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns shrink in a parent row by their longest word",
+   "category": "lowered",
+   "width": 200,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "boxstyle": [
+      1,
+      1,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "center",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "bbb ccc dd ee",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 7,
+      "tag": "div",
+      "attributes": {
+       "height": 16,
+       "boxsizing": "border-box",
+       "width": 96,
+       "shrink": false,
+       "boxstyle": [
+        15,
+        0,
+        19,
+        1,
+        96,
+        20,
+        1,
+        16
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     200,
+     84
+    ],
+    "2": [
+     0,
+     0,
+     53.33,
+     84
+    ],
+    "3": [
+     0,
+     0,
+     53.33,
+     70
+    ],
+    "4": [
+     0,
+     74,
+     20,
+     10
+    ],
+    "5": [
+     61.33,
+     0,
+     34.67,
+     84
+    ],
+    "6": [
+     61.33,
+     0,
+     34.67,
+     40
+    ],
+    "7": [
+     104,
+     0,
+     96,
+     16
+    ]
+   }
+  },
+  {
+   "name": "native column aligns to the end in right-to-left",
+   "category": "lowered",
+   "width": 200,
+   "isRightToLeft": true,
+   "isLowered": true,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "boxstyle": [
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "vstack",
+      "attributes": {
+       "padding": {
+        "leading": 8,
+        "trailing": 8
+       },
+       "boxstyle": [
+        19,
+        5,
+        0,
+        30,
+        1,
+        8,
+        32,
+        1,
+        8
+       ],
+       "spacing": 4,
+       "alignment": "trailing",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "vstack",
+      "attributes": {
+       "boxstyle": [
+        19,
+        5,
+        0
+       ],
+       "spacing": 4,
+       "alignment": "leading",
+       "boxitems": "native"
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "bbb c",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     200,
+     60
+    ],
+    "2": [
+     8,
+     8,
+     184,
+     34
+    ],
+    "3": [
+     16,
+     8,
+     168,
+     20
+    ],
+    "4": [
+     16,
+     32,
+     20,
+     10
+    ],
+    "5": [
+     142,
+     42,
+     50,
+     10
+    ],
+    "6": [
+     142,
+     42,
+     50,
      10
     ]
    }
@@ -15543,6 +16521,1173 @@
      86,
      70,
      10,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns fit, center, and end wrapping text on the flexbox engine",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "boxstyle": [
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "padding": {
+        "top": 12,
+        "leading": 12,
+        "bottom": 12,
+        "trailing": 12
+       },
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        29,
+        1,
+        12,
+        30,
+        1,
+        12,
+        31,
+        1,
+        12,
+        32,
+        1,
+        12,
+        41,
+        1,
+        8,
+        42,
+        1,
+        8
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa bbb",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        5,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 7,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 8,
+      "tag": "div",
+      "attributes": {
+       "padding": {
+        "leading": 8,
+        "trailing": 8
+       },
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        4,
+        19,
+        5,
+        0,
+        30,
+        1,
+        8,
+        32,
+        1,
+        8,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 9,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 10,
+        "tag": "p",
+        "text": "c dd",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     156
+    ],
+    "2": [
+     8,
+     8,
+     284,
+     72
+    ],
+    "3": [
+     20,
+     20,
+     260,
+     30
+    ],
+    "4": [
+     20,
+     58,
+     60,
+     10
+    ],
+    "5": [
+     8,
+     80,
+     284,
+     34
+    ],
+    "6": [
+     8,
+     80,
+     284,
+     20
+    ],
+    "7": [
+     140,
+     104,
+     20,
+     10
+    ],
+    "8": [
+     8,
+     114,
+     284,
+     34
+    ],
+    "9": [
+     16,
+     114,
+     268,
+     20
+    ],
+    "10": [
+     244,
+     138,
+     40,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns keep a word wider than themselves on the flexbox engine",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "width": 80,
+     "boxsizing": "border-box",
+     "boxstyle": [
+      19,
+      1,
+      80
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        5,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aaaaaaaaaaaa",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "bb",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "aaaaaaaaaa b cc",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 7,
+        "tag": "p",
+        "text": "dd",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     80,
+     58
+    ],
+    "2": [
+     0,
+     0,
+     120,
+     24
+    ],
+    "3": [
+     0,
+     0,
+     120,
+     10
+    ],
+    "4": [
+     50,
+     14,
+     20,
+     10
+    ],
+    "5": [
+     0,
+     24,
+     100,
+     34
+    ],
+    "6": [
+     0,
+     24,
+     100,
+     20
+    ],
+    "7": [
+     0,
+     48,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native rows wrap their one text on the flexbox engine",
+   "category": "lowered",
+   "width": 160,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "boxstyle": [
+      1,
+      1,
+      6,
+      1,
+      10,
+      3,
+      19,
+      5,
+      0,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        10,
+        5,
+        19,
+        5,
+        0,
+        41,
+        1,
+        8,
+        42,
+        1,
+        8
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        10,
+        4,
+        19,
+        5,
+        0,
+        41,
+        1,
+        8,
+        42,
+        1,
+        8
+       ]
+      },
+      "children": [
+       {
+        "id": 5,
+        "tag": "div",
+        "attributes": {
+         "boxstyle": [
+          1,
+          1,
+          6,
+          1,
+          10,
+          3,
+          19,
+          5,
+          0,
+          41,
+          1,
+          4,
+          42,
+          1,
+          4
+         ]
+        },
+        "children": [
+         {
+          "id": 6,
+          "tag": "p",
+          "text": "aa",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 7,
+          "tag": "p",
+          "text": "aa bbb c dddd ee fff gggg hh cc",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": 8,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        41,
+        1,
+        8,
+        42,
+        1,
+        8
+       ]
+      },
+      "children": [
+       {
+        "id": 9,
+        "tag": "p",
+        "text": "aaaaaaaaaaaaaaaaaa b",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     180,
+     90
+    ],
+    "2": [
+     0,
+     0,
+     180,
+     20
+    ],
+    "3": [
+     0,
+     0,
+     180,
+     20
+    ],
+    "4": [
+     0,
+     28,
+     180,
+     34
+    ],
+    "5": [
+     0,
+     28,
+     180,
+     34
+    ],
+    "6": [
+     0,
+     28,
+     20,
+     10
+    ],
+    "7": [
+     0,
+     42,
+     180,
+     20
+    ],
+    "8": [
+     0,
+     70,
+     180,
+     20
+    ],
+    "9": [
+     0,
+     70,
+     180,
+     20
+    ]
+   }
+  },
+  {
+   "name": "native columns nest the way a page does on the flexbox engine",
+   "category": "lowered",
+   "width": 300,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 4,
+      "leading": 4,
+      "bottom": 4,
+      "trailing": 4
+     },
+     "boxstyle": [
+      29,
+      1,
+      4,
+      30,
+      1,
+      4,
+      31,
+      1,
+      4,
+      32,
+      1,
+      4
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "padding": {
+        "top": 16,
+        "leading": 16,
+        "bottom": 16,
+        "trailing": 16
+       },
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        29,
+        1,
+        16,
+        30,
+        1,
+        16,
+        31,
+        1,
+        16,
+        32,
+        1,
+        16,
+        41,
+        1,
+        12,
+        42,
+        1,
+        12
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "div",
+        "attributes": {
+         "boxstyle": [
+          1,
+          1,
+          6,
+          1,
+          10,
+          3,
+          19,
+          5,
+          0,
+          41,
+          1,
+          4,
+          42,
+          1,
+          4
+         ]
+        },
+        "children": [
+         {
+          "id": 5,
+          "tag": "p",
+          "text": "bbb",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 6,
+          "tag": "p",
+          "text": "aa bbb c dddd ee fff gggg hh cc",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 7,
+          "tag": "div",
+          "attributes": {
+           "boxstyle": [
+            1,
+            1,
+            10,
+            5,
+            19,
+            5,
+            0,
+            41,
+            1,
+            6,
+            42,
+            1,
+            6
+           ]
+          },
+          "children": [
+           {
+            "id": 8,
+            "tag": "p",
+            "text": "dddd ee",
+            "attributes": {},
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": 9,
+        "tag": "div",
+        "attributes": {
+         "boxstyle": [
+          1,
+          1,
+          6,
+          1,
+          10,
+          5,
+          19,
+          5,
+          0,
+          41,
+          1,
+          4,
+          42,
+          1,
+          4
+         ]
+        },
+        "children": [
+         {
+          "id": 10,
+          "tag": "p",
+          "text": "c",
+          "attributes": {},
+          "children": []
+         },
+         {
+          "id": 11,
+          "tag": "p",
+          "text": "dd ee",
+          "attributes": {},
+          "children": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     300,
+     146
+    ],
+    "2": [
+     4,
+     4,
+     292,
+     138
+    ],
+    "3": [
+     20,
+     20,
+     20,
+     10
+    ],
+    "4": [
+     20,
+     42,
+     260,
+     48
+    ],
+    "5": [
+     20,
+     42,
+     30,
+     10
+    ],
+    "6": [
+     20,
+     56,
+     260,
+     20
+    ],
+    "7": [
+     20,
+     80,
+     70,
+     10
+    ],
+    "8": [
+     20,
+     80,
+     70,
+     10
+    ],
+    "9": [
+     20,
+     102,
+     50,
+     24
+    ],
+    "10": [
+     40,
+     102,
+     10,
+     10
+    ],
+    "11": [
+     20,
+     116,
+     50,
+     10
+    ]
+   }
+  },
+  {
+   "name": "native columns shrink in a parent row by their longest word on the flexbox engine",
+   "category": "lowered",
+   "width": 200,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "boxstyle": [
+      1,
+      1,
+      41,
+      1,
+      8,
+      42,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        5,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "bbb ccc dd ee",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 7,
+      "tag": "div",
+      "attributes": {
+       "height": 16,
+       "boxsizing": "border-box",
+       "width": 96,
+       "shrink": false,
+       "boxstyle": [
+        15,
+        0,
+        19,
+        1,
+        96,
+        20,
+        1,
+        16
+       ]
+      },
+      "children": []
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     200,
+     84
+    ],
+    "2": [
+     0,
+     0,
+     53.33,
+     84
+    ],
+    "3": [
+     0,
+     0,
+     53.33,
+     70
+    ],
+    "4": [
+     0,
+     74,
+     20,
+     10
+    ],
+    "5": [
+     61.33,
+     0,
+     34.67,
+     84
+    ],
+    "6": [
+     61.33,
+     0,
+     34.67,
+     40
+    ],
+    "7": [
+     104,
+     0,
+     96,
+     16
+    ]
+   }
+  },
+  {
+   "name": "native column aligns to the end in right-to-left on the flexbox engine",
+   "category": "lowered",
+   "width": 200,
+   "isRightToLeft": true,
+   "isLowered": false,
+   "root": {
+    "id": 1,
+    "tag": "div",
+    "attributes": {
+     "padding": {
+      "top": 8,
+      "leading": 8,
+      "bottom": 8,
+      "trailing": 8
+     },
+     "boxstyle": [
+      29,
+      1,
+      8,
+      30,
+      1,
+      8,
+      31,
+      1,
+      8,
+      32,
+      1,
+      8
+     ]
+    },
+    "children": [
+     {
+      "id": 2,
+      "tag": "div",
+      "attributes": {
+       "padding": {
+        "leading": 8,
+        "trailing": 8
+       },
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        4,
+        19,
+        5,
+        0,
+        30,
+        1,
+        8,
+        32,
+        1,
+        8,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 3,
+        "tag": "p",
+        "text": "aa bbb c dddd ee fff gggg hh",
+        "attributes": {},
+        "children": []
+       },
+       {
+        "id": 4,
+        "tag": "p",
+        "text": "aa",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "tag": "div",
+      "attributes": {
+       "boxstyle": [
+        1,
+        1,
+        6,
+        1,
+        10,
+        3,
+        19,
+        5,
+        0,
+        41,
+        1,
+        4,
+        42,
+        1,
+        4
+       ]
+      },
+      "children": [
+       {
+        "id": 6,
+        "tag": "p",
+        "text": "bbb c",
+        "attributes": {},
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "frames": {
+    "1": [
+     0,
+     0,
+     200,
+     60
+    ],
+    "2": [
+     8,
+     8,
+     184,
+     34
+    ],
+    "3": [
+     16,
+     8,
+     168,
+     20
+    ],
+    "4": [
+     16,
+     32,
+     20,
+     10
+    ],
+    "5": [
+     142,
+     42,
+     50,
+     10
+    ],
+    "6": [
+     142,
+     42,
+     50,
      10
     ]
    }

@@ -752,6 +752,103 @@ const authored: Array<LayoutFixture> = [
     ]),
   },
   {
+    name: "native columns fit, center, and end wrapping text",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("p-2", [
+      box("flex flex-col items-start gap-2 w-fit p-3", [
+        text(`${words} ${words}`),
+        text("aa bbb"),
+      ]),
+      box("flex flex-col items-center gap-1 w-fit", [
+        text(`${words} ${words}`),
+        text("aa"),
+      ]),
+      box("flex flex-col items-end gap-1 w-fit px-2", [
+        text(words),
+        text("c dd"),
+      ]),
+    ]),
+  },
+  {
+    name: "native columns keep a word wider than themselves",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("w-20", [
+      box("flex flex-col items-center gap-1 w-fit", [
+        text("aaaaaaaaaaaa"),
+        text("bb"),
+      ]),
+      box("flex flex-col items-start gap-1 w-fit", [
+        text("aaaaaaaaaa b cc"),
+        text("dd"),
+      ]),
+    ]),
+  },
+  {
+    name: "native rows wrap their one text",
+    category: "lowered",
+    width: 160,
+    isLowered: true,
+    root: box("flex flex-col items-start gap-2 w-fit", [
+      box("flex items-center gap-2 w-fit", [text(words)]),
+      box("flex items-end gap-2 w-fit", [
+        box("flex flex-col items-start gap-1 w-fit", [
+          text("aa"),
+          text(`${words} cc`),
+        ]),
+      ]),
+      box("flex items-start gap-2 w-fit", [text("aaaaaaaaaaaaaaaaaa b")]),
+    ]),
+  },
+  {
+    name: "native columns nest the way a page does",
+    category: "lowered",
+    width: 300,
+    isLowered: true,
+    root: box("p-1", [
+      box("flex flex-col items-start gap-3 w-fit p-4", [
+        text("aa"),
+        box("flex flex-col items-start gap-1 w-fit", [
+          text("bbb"),
+          text(`${words} cc`),
+          box("flex items-center gap-1.5 w-fit", [text("dddd ee")]),
+        ]),
+        box("flex flex-col items-center gap-1 w-fit", [
+          text("c"),
+          text("dd ee"),
+        ]),
+      ]),
+    ]),
+  },
+  {
+    name: "native columns shrink in a parent row by their longest word",
+    category: "lowered",
+    width: 200,
+    isLowered: true,
+    root: box("flex gap-2", [
+      box("flex flex-col items-start gap-1 w-fit", [text(words), text("aa")]),
+      box("flex flex-col items-center gap-1 w-fit", [text("bbb ccc dd ee")]),
+      box("h-4 w-24 shrink-0"),
+    ]),
+  },
+  {
+    name: "native column aligns to the end in right-to-left",
+    category: "lowered",
+    width: 200,
+    isRightToLeft: true,
+    isLowered: true,
+    root: box("p-2", [
+      box("flex flex-col items-end gap-1 w-fit px-2", [
+        text(words),
+        text("aa"),
+      ]),
+      box("flex flex-col items-start gap-1 w-fit", [text("bbb c")]),
+    ]),
+  },
+  {
     name: "text and inline elements share lines in a block box",
     category: "inline",
     width: 300,

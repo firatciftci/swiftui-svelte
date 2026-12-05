@@ -5,6 +5,10 @@ nonisolated struct BoxItemKey: LayoutValueKey {
     static let defaultValue: Node? = nil
 }
 
+nonisolated struct BoxFitKey: LayoutValueKey {
+    static let defaultValue = false
+}
+
 struct BoxElement: View {
     let node: Node
     let isNested: Bool
@@ -156,7 +160,7 @@ enum BoxStyle {
         return style
     }
 
-    static func isBlock(_ style: Array<Double>) -> Bool {
+    nonisolated static func isBlock(_ style: Array<Double>) -> Bool {
         !(style.count > 1 && style[0] == 1 && style[1] != 0)
     }
 
@@ -269,33 +273,7 @@ nonisolated final class BoxEngine {
         }
         let isRemeasured = environment != self.environment
         self.environment = environment
-        let inner = scope.inner
-        let items =
-            onMain {
-                subviews.map { subview in
-                    if let run = subview[BoxRunKey.self] {
-                        return Item(
-                            id: run.first?.id, isScroller: false,
-                            state: State(
-                                source: BoxSource(), style: BoxSource().resolved(in: inner),
-                                revision: run.map(\.layoutRevision).max() ?? 0, contentRevision: run.first?.contentRevision ?? 0
-                            ))
-                    }
-                    let node = subview[BoxItemKey.self]
-                    let source = node.map(BoxStyle.source) ?? BoxSource()
-                    return Item(
-                        id: node?.id, isScroller: subview[BoxScrollerKey.self],
-                        state: State(
-                            source: source, style: source.resolved(in: inner), revision: node?.layoutRevision ?? 0,
-                            contentRevision: node?.contentRevision ?? 0
-                        ))
-                }
-            }
-            ?? subviews.map { subview in
-                Item(
-                    id: subview[BoxRunKey.self]?.first?.id ?? subview[BoxItemKey.self]?.id,
-                    isScroller: subview[BoxScrollerKey.self])
-            }
+        let items = Self.items(of: subviews, in: scope.inner, isFlow: BoxStyle.isBlock(self.style ?? []))
         var previous = slots
         var occurrences: [Int?: Int] = [:]
         var order: Array<UInt32> = []
@@ -338,6 +316,35 @@ nonisolated final class BoxEngine {
             isChanged = true
         }
         if isChanged { placed = nil }
+    }
+
+    private static func items(of subviews: LayoutSubviews, in inner: QueryContainers, isFlow: Bool) -> Array<Item> {
+        onMain {
+            subviews.map { subview in
+                if let run = subview[BoxRunKey.self] {
+                    return Item(
+                        id: run.first?.id, isScroller: false,
+                        state: State(
+                            source: BoxSource(), style: BoxSource().resolved(in: inner),
+                            revision: run.map(\.layoutRevision).max() ?? 0, contentRevision: run.first?.contentRevision ?? 0
+                        ))
+                }
+                let node = subview[BoxItemKey.self]
+                var source = node.map(BoxStyle.source) ?? BoxSource()
+                if isFlow, subview[BoxFitKey.self] { source.base = FitSlot.unfitted(source.base) }
+                return Item(
+                    id: node?.id, isScroller: subview[BoxScrollerKey.self],
+                    state: State(
+                        source: source, style: source.resolved(in: inner), revision: node?.layoutRevision ?? 0,
+                        contentRevision: node?.contentRevision ?? 0
+                    ))
+            }
+        }
+            ?? subviews.map { subview in
+                Item(
+                    id: subview[BoxRunKey.self]?.first?.id ?? subview[BoxItemKey.self]?.id,
+                    isScroller: subview[BoxScrollerKey.self])
+            }
     }
 
     func size(for proposal: ProposedViewSize, isNested: Bool, fills: SwiftUI.Axis.Set, subviews: LayoutSubviews) -> SNSize {

@@ -4,6 +4,17 @@ struct LoweredStack: View {
     let node: Node
     let isBoxItem: Bool
 
+    static func view(of node: Node, isBoxItem: Bool) -> any View {
+        guard isNative(node) else { return Self(node: node, isBoxItem: isBoxItem) }
+        let alignment = node.attributes["alignment"]?.string
+        let spacing = CGFloat(node.attributes["spacing"]?.number ?? 0)
+        let stack: any View =
+            node.name == "vstack"
+            ? VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { NativeItems(node: node) }
+            : HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { NativeItems(node: node) }
+        return !isBoxItem && isRoot(node) ? NativeRoot { AnyView(stack) } : stack
+    }
+
     var body: some View {
         let alignment = node.attributes["alignment"]?.string
         let spacing = CGFloat(node.attributes["spacing"]?.number ?? 0)
@@ -25,16 +36,42 @@ struct LoweredStack: View {
         }
     }
 
+    private static func isRoot(_ node: Node) -> Bool {
+        BoxScroll.segments(of: BoxStyle.declared(node)).contains(where: FitSlot.isFitted)
+    }
+
+    static func isFitRoot(_ node: Node) -> Bool {
+        guard isLowered(node), isRoot(node), BoxQuery.all(of: node).isEmpty, isNative(node) else { return false }
+        return !BoxScroll.segments(of: BoxStyle.of(node)).contains { segment in
+            [BoxTag.marginStart, BoxTag.marginEnd].contains(segment.first) && segment.dropFirst().first == 0
+        }
+    }
+
     static func isLowered(_ node: Node) -> Bool {
         node.attributes["boxitems"] != nil && (node.name == "vstack" || node.name == "hstack")
+    }
+
+    static func isNative(_ node: Node) -> Bool {
+        guard node.attributes["boxitems"]?.string == "native", isLowered(node) else { return false }
+        var flexible = 0
+        for child in node.renderedChildren {
+            if child.attributes["boxitems"]?.string == "native" {
+                flexible += 1
+            } else if isLean(child, isMeasured: true), child.attributes["boxstyle"] == nil {
+                if child.name != "sn-icon" { flexible += 1 }
+            } else {
+                return false
+            }
+        }
+        return node.name == "vstack" || flexible <= 1
     }
 
     private static let leanTags: Set<String> = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "sn-icon"]
     private static let leanModifiers: ModifierSet = [.typography, .tinted, .weighted, .designed, .italicized, .colored, .fonted]
 
-    static func isLean(_ node: Node) -> Bool {
+    static func isLean(_ node: Node, isMeasured: Bool = false) -> Bool {
         node.kind == .element && leanTags.contains(node.name) && node.attributes["alignment"] == nil
-            && node.modifiers.subtracting(.traits).isSubset(of: leanModifiers)
+            && node.modifiers.subtracting(isMeasured ? [.traits, .measured] : .traits).isSubset(of: leanModifiers)
     }
 
     static func spec(of node: Node, stretches: Bool) -> FlexSpec {
@@ -77,6 +114,33 @@ struct LoweredStack: View {
             if case let .length(length) = spec.basis { spec.basis = .length(length + spec.edges.width) }
         }
         return spec
+    }
+}
+
+struct NativeRoot: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout Void) -> CGSize {
+        guard let stack = subviews.first else { return .zero }
+        let size = stack.sizeThatFits(proposal)
+        guard let width = proposal.width, size.width > width else { return size }
+        return stack.sizeThatFits(ProposedViewSize(width: size.width, height: proposal.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache _: inout Void) {
+        let isOverflowing = proposal.width.map { bounds.width > $0 } ?? false
+        subviews.first?.place(
+            at: bounds.origin, anchor: .topLeading,
+            proposal: isOverflowing ? ProposedViewSize(width: bounds.width, height: proposal.height) : proposal)
+    }
+}
+
+private struct NativeItems: View {
+    let node: Node
+    @Environment(\.queryContainers) private var containers
+
+    var body: some View {
+        ForEach(node.renderedChildren(isRemoved: containers.isRemoved)) { child in
+            NodeView(node: child, isLean: LoweredStack.isLean(child, isMeasured: true))
+        }
     }
 }
 
@@ -394,5 +458,34 @@ struct BoxFrame: Layout {
         case "trailing", "bottom", "end": 1
         default: 0
         }
+    }
+}
+
+struct FitSlot: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout Void) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let size = content.sizeThatFits(ProposedViewSize(width: Self.width(of: content, in: proposal.width), height: nil))
+        return CGSize(width: max(proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 0, size.width), height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout Void) {
+        guard let content = subviews.first else { return }
+        content.place(
+            at: bounds.origin, anchor: .topLeading,
+            proposal: ProposedViewSize(width: Self.width(of: content, in: bounds.width), height: nil))
+    }
+
+    static func isFitted(_ segment: ArraySlice<Double>) -> Bool {
+        segment.first == BoxTag.width && segment.dropFirst().first == 5
+    }
+
+    static func unfitted(_ style: Array<Double>) -> Array<Double> {
+        Array(BoxScroll.segments(of: style).filter { !isFitted($0) }.joined())
+    }
+
+    private static func width(of content: LayoutSubview, in proposed: CGFloat?) -> CGFloat? {
+        guard let proposed, proposed.isFinite else { return proposed }
+        let width = content.sizeThatFits(ProposedViewSize(width: proposed, height: nil)).width
+        return max(width, proposed)
     }
 }

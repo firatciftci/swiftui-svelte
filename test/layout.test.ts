@@ -56,6 +56,14 @@ describe("lowering", async () => {
       '<div class="flex items-start justify-between gap-4 w-fit"><circleshape width={40} height={40} /><p class="grow basis-8">a</p></div>',
       '<hstack spacing={16} alignment="top" boxitems="fit" boxjustify="between" class="w-fit"><circleshape width={40} height={40} /><p class="grow basis-8">a</p></hstack>',
     ],
+    [
+      '<div class="flex flex-col items-start gap-1 w-fit p-2"><h2>a</h2>{#each items as item}<div class="flex flex-col items-center gap-1 w-fit"><p>{item}</p><div class="flex items-center gap-2 w-fit"><sn-icon name="sf:book" /><p>b</p></div></div>{/each}</div>',
+      '<vstack spacing={4} alignment="leading" boxitems="native" class="w-fit p-2"><h2>a</h2>{#each items as item}<vstack spacing={4} alignment="center" boxitems="native"><p>{item}</p><hstack spacing={8} alignment="center" boxitems="native"><sn-icon name="sf:book" /><p>b</p></hstack></vstack>{/each}</vstack>',
+    ],
+    [
+      '<div class="flex items-center gap-2 w-fit"><p>a</p><p>b</p></div>',
+      '<hstack spacing={8} alignment="center" boxitems="fit" class="w-fit"><p>a</p><p>b</p></hstack>',
+    ],
   ];
   const refused: Array<[string, string]> = [
     ['<div class="flex flex-col gap-2">text</div>', "text among the children"],

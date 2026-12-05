@@ -34,7 +34,7 @@ export type LoweringVerdict = {
 
 type Layout = Map<number, Array<number>>;
 type Resolved = { attrs: Attributes; layout: Layout };
-type Items = "stretch" | "fit";
+type Items = "stretch" | "fit" | "native";
 type Stack = {
   tag: "vstack" | "hstack";
   spacing: number;
@@ -158,6 +158,15 @@ const FRAMING_ATTRIBUTES: ReadonlySet<string> = new Set([
   "grow",
   "shrink",
   "fixedsize",
+]);
+const TEXTS: ReadonlySet<string> = new Set([
+  "p",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
 ]);
 const GROUPED: ReadonlySet<string> = new Set([
   "dialog",
@@ -650,10 +659,53 @@ function axisOf(layout: Layout): Stack | string {
   };
 }
 
+type NativeChild = (element: AST.RegularElement) => boolean;
+
+function leafKind(
+  table: ClassTable,
+  element: AST.RegularElement,
+): "text" | "icon" | null {
+  const isText = TEXTS.has(element.name);
+  if (!isText && element.name !== "sn-icon") return null;
+  const layout = childLayout(table, element);
+  if (typeof layout === "string" || layout.size > 0) return null;
+  const names = attributeNames(element);
+  if (
+    names.some((name) => FRAMING_ATTRIBUTES.has(name) || name === "alignment")
+  )
+    return null;
+  return isText ? "text" : "icon";
+}
+
+function isNativeStack(
+  table: ClassTable,
+  layout: Layout,
+  stack: Stack,
+  flow: Array<AST.RegularElement>,
+  isNativeChild: NativeChild,
+): boolean {
+  if (
+    stack.items !== "fit" ||
+    stack.justify != null ||
+    unitOf(layout, WIDTH) !== FIT_CONTENT
+  )
+    return false;
+  let flexible = 0;
+  for (const child of flow) {
+    const kind = leafKind(table, child);
+    if (kind === "icon") continue;
+    if (kind == null && !(boxes.has(child.name) && isNativeChild(child)))
+      return false;
+    flexible += 1;
+  }
+  return stack.tag === "vstack" || flexible <= 1;
+}
+
 function stackOf(
   table: ClassTable,
   element: AST.RegularElement,
   classes: string,
+  isNativeChild: NativeChild,
 ): Stack | string {
   const flow: Array<AST.RegularElement> = [];
   const content = listElements(element.fragment, flow);
@@ -676,20 +728,29 @@ function stackOf(
     const refusal = childOf(table, child, stack.tag === "vstack");
     if (refusal != null) return refusal;
   }
-  return stack;
+  return layers.length === 0 &&
+    isNativeStack(table, container.layout, stack, flow, isNativeChild)
+    ? { ...stack, items: "native" }
+    : stack;
 }
 
-function keptClasses(table: ClassTable, classes: string): string | null {
+function keptClasses(
+  table: ClassTable,
+  classes: string,
+  isNative: boolean,
+): string | null {
   const kept: Array<string> = [];
   for (const token of classes.split(/\s+/)) {
     if (token === "") continue;
     const single = resolved(table, "div", token);
     if (single == null) return null;
+    const isOnly = (tag: number, unit: number): boolean =>
+      single.layout.size === 1 && unitOf(single.layout, tag) === unit;
     const isContainerOnly =
       Object.keys(single.attrs).every((key) => key === "boxstyle") &&
       (hasOnlyTags(single.layout, CONTAINER_TAGS) ||
-        (single.layout.size === 1 &&
-          unitOf(single.layout, POSITION) === RELATIVE));
+        isOnly(POSITION, RELATIVE) ||
+        (isNative && isOnly(WIDTH, FIT_CONTENT)));
     if (isContainerOnly) continue;
     if (hasAnyTag(single.layout, CONTAINER_TAGS)) return null;
     kept.push(token);
@@ -707,6 +768,7 @@ type Visit = {
   subjects: Subjects;
   output: MagicString;
   verdicts: Array<LoweringVerdict>;
+  nested: Set<AST.RegularElement>;
 };
 
 function rewrite(
@@ -745,13 +807,21 @@ function loweringOf(
   element: AST.RegularElement,
   subjects: Subjects,
   classes: string | null | undefined,
+  isNested = false,
 ): string | { stack: Stack; kept: string } {
   if (classes === undefined) return "a dynamic class, style, or directive";
   if (classes == null) return "no classes";
   if (isSelected(subjects, classes)) return "a stylesheet rule selects it";
-  const stack = stackOf(table, element, classes);
+  const stack = stackOf(table, element, classes, (child) => {
+    const lowering = loweringOf(table, child, subjects, staticClass(child));
+    return typeof lowering !== "string" && lowering.stack.items === "native";
+  });
   if (typeof stack === "string") return stack;
-  const kept = keptClasses(table, classes);
+  const kept = keptClasses(
+    table,
+    classes,
+    isNested && stack.items === "native",
+  );
   return kept == null
     ? "classes that mix container and box styles"
     : { stack, kept };
@@ -763,7 +833,13 @@ function lowerElement(
   context: Visit,
 ): void {
   const classes = staticClass(element);
-  const lowering = loweringOf(table, element, context.subjects, classes);
+  const lowering = loweringOf(
+    table,
+    element,
+    context.subjects,
+    classes,
+    context.nested.has(element),
+  );
   const isLowered = typeof lowering !== "string";
   context.verdicts.push({
     start: element.start,
@@ -771,7 +847,12 @@ function lowerElement(
     classes: classes ?? null,
     reason: isLowered ? null : lowering,
   });
-  if (isLowered) rewrite(context, element, lowering.stack, lowering.kept);
+  if (!isLowered) return;
+  rewrite(context, element, lowering.stack, lowering.kept);
+  if (lowering.stack.items !== "native") return;
+  const flow: Array<AST.RegularElement> = [];
+  listElements(element.fragment, flow);
+  for (const child of flow) context.nested.add(child);
 }
 
 function visit(
@@ -805,6 +886,7 @@ function lowered(
     subjects: [...globals],
     output: new MagicString(source),
     verdicts: [],
+    nested: new Set(),
   };
   if (root != null) {
     const own = subjectsOf(root);
