@@ -37,10 +37,15 @@ function declarations(file: ts.SourceFile): {
   return { elements, markup, modifiers, colors: { named, system, css } };
 }
 
-export function load(): {
-  checker: ts.TypeChecker;
-  file: ts.SourceFile;
-} & ReturnType<typeof declarations> {
+type Loaded = { checker: ts.TypeChecker; file: ts.SourceFile } & ReturnType<
+  typeof declarations
+>;
+
+const cache = new Map<string, Loaded>();
+
+export function load(): Loaded {
+  const cached = cache.get(source);
+  if (cached != null) return cached;
   const program = ts.createProgram([source], {
     strict: true,
     noEmit: true,
@@ -49,10 +54,15 @@ export function load(): {
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     allowImportingTsExtensions: true,
   });
-  const checker = program.getTypeChecker();
   const file = program.getSourceFile(source);
   if (file == null) throw new Error("Couldn't read src/elements.ts.");
-  return { checker, file, ...declarations(file) };
+  const loaded = {
+    checker: program.getTypeChecker(),
+    file,
+    ...declarations(file),
+  };
+  cache.set(source, loaded);
+  return loaded;
 }
 
 function variants(type: ts.Type): ReadonlyArray<ts.Type> {

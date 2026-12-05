@@ -85,6 +85,7 @@ describe("icon sets", () => {
       ["hugeicons", hugeicons()],
       ["material-symbols", materialSymbols()],
     ] as const;
+    const unresolved: Array<string> = [];
     for (const [directory, set] of sets) {
       const json: unknown = JSON.parse(
         readFileSync(
@@ -106,8 +107,10 @@ describe("icon sets", () => {
       )
         throw new Error(`${directory} isn't an Iconify set`);
       for (const name of Object.keys(json.icons))
-        expect(set.resolve(name)?.kind).toBe("vector");
+        if (set.resolve(name)?.kind !== "vector")
+          unresolved.push(`${directory}:${name}`);
     }
+    expect(unresolved).toEqual([]);
   });
 
   it("folder sets read app SVGs and inherit the root styles", () => {

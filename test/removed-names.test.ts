@@ -29,6 +29,8 @@ const attribute = new RegExp(
   "g",
 );
 
+const mentions = new RegExp(`${tag.source}|${attribute.source}`);
+
 const scoped = Object.entries(removed.elementAttributes).map(
   ([element, names]) =>
     new RegExp(
@@ -57,6 +59,26 @@ function attributeNames(): Set<string> {
   return names;
 }
 
+function lineUses(file: string, text: string): Array<string> {
+  const uses: Array<string> = [];
+  if (!mentions.test(text)) return uses;
+  for (const [index, line] of text.split("\n").entries())
+    for (const pattern of [tag, attribute])
+      for (const match of line.matchAll(pattern))
+        uses.push(`${file}:${index + 1}: ${match[0].trim()}`);
+  return uses;
+}
+
+function scopedUses(file: string, text: string): Array<string> {
+  const uses: Array<string> = [];
+  for (const pattern of scoped)
+    for (const match of text.matchAll(pattern))
+      uses.push(
+        `${file}:${text.slice(0, match.index).split("\n").length}: ${match[0].split(/\s/, 1)[0] ?? ""} ${match[0].split(/\s/).at(-1) ?? ""}`,
+      );
+  return uses;
+}
+
 describe("removed names", () => {
   it("lists only names the schema no longer has", () => {
     const names = attributeNames();
@@ -80,15 +102,7 @@ describe("removed names", () => {
     const uses: Array<string> = [];
     for (const file of files) {
       const text = readFileSync(path.join(root, file), "utf8");
-      for (const [index, line] of text.split("\n").entries())
-        for (const pattern of [tag, attribute])
-          for (const match of line.matchAll(pattern))
-            uses.push(`${file}:${index + 1}: ${match[0].trim()}`);
-      for (const pattern of scoped)
-        for (const match of text.matchAll(pattern))
-          uses.push(
-            `${file}:${text.slice(0, match.index).split("\n").length}: ${match[0].split(/\s/, 1)[0] ?? ""} ${match[0].split(/\s/).at(-1) ?? ""}`,
-          );
+      uses.push(...lineUses(file, text), ...scopedUses(file, text));
     }
     expect(uses).toEqual([]);
   });

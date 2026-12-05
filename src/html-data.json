@@ -424,9 +424,9 @@
           },
           "values": [
             { "name": "automatic" },
+            { "name": "wheel" },
             { "name": "menu" },
             { "name": "segmented" },
-            { "name": "wheel" },
             { "name": "inline" },
             { "name": "navigation" }
           ]
