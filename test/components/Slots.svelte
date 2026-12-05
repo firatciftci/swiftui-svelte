@@ -3,10 +3,10 @@
 </script>
 
 {#snippet heading(text: string)}
-  <hstack
-    ><sn-icon name="sf:leaf" />
-    <p>{text}</p></hstack
-  >
+  <div class="flex items-center gap-2 w-fit">
+    <sn-icon name="sf:leaf" />
+    <p>{text}</p>
+  </div>
 {/snippet}
 
 <sn-section>

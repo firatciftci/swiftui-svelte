@@ -12,7 +12,7 @@
   }
 </script>
 
-<vstack spacing={12} padding maxwidth="infinity" maxheight="infinity">
+<div class="flex flex-col items-center gap-3 size-full p-4">
   <button
     variant="bordered"
     onclick={() => (index = (index + 1) % variants.length)}
@@ -21,7 +21,7 @@
   <p font="headline" design="monospaced" testid="arrangement-variant">
     {variants[index]}
   </p>
-  <ios:arrangement variant={variants[index]}>
+  <ios:arrangement class="flex-1 self-stretch" variant={variants[index]}>
     <primary
       ratio={0.6}
       overlayedge="leading"
@@ -62,4 +62,4 @@
   <p color="secondary" testid="secondary-placement">
     Secondary: {describe(secondary)}
   </p>
-</vstack>
+</div>

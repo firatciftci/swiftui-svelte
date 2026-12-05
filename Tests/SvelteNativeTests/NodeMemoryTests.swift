@@ -15,7 +15,7 @@ struct NodeMemoryTests {
     }
 
     private func batch(rows: Int) -> String {
-        var tokens = ["0,1,\(NodeStore.protocolVersion),0", "7,\"list\",7,\"hstack\",7,\"txt\",7,\"btn\",7,\"weight\"", "1,1,0,2,0,0,0"]
+        var tokens = ["0,1,\(NodeStore.protocolVersion),0", "7,\"list\",7,\"sn:row\",7,\"txt\",7,\"btn\",7,\"weight\"", "1,1,0,2,0,0,0"]
         for row in 0..<rows {
             let id = 3 + row * 5
             tokens.append("1,2,0,\(id),1,0,2,\(id + 1),2,1,4,\"regular\",1,-\(id + 2),\"Row \(row)\",\(id + 3),3,0,1,-\(id + 4),\"Select\"")

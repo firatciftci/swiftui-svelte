@@ -42,8 +42,9 @@
 </script>
 
 <form>
-  <vstack spacing={12} alignment="leading">
+  <div class="flex flex-col items-start gap-3 w-full">
     <input
+      class="w-full"
       testid="pick-photos"
       type="file"
       accept="image/*"
@@ -54,7 +55,7 @@
     <p testid="photos-canceled" font="caption" color="secondary">
       Canceled {canceled} times
     </p>
-    <hstack spacing={8}>
+    <div class="flex items-center gap-2 w-fit">
       {#each photos as photo (photo.url)}
         <img
           testid="picked-photo"
@@ -67,15 +68,16 @@
           alt={photo.name}
         />
       {/each}
-    </hstack>
+    </div>
     {#each photos as photo (photo.url)}
       <p testid="picked-info" font="caption" color="secondary">
         {photo.name}, {photo.type}, {Math.round(photo.size / 1024)} KB
       </p>
     {/each}
-  </vstack>
-  <vstack spacing={12} alignment="leading">
+  </div>
+  <div class="flex flex-col items-start gap-3 w-full">
     <input
+      class="w-full"
       testid="import-files"
       type="file"
       accept="text/plain,.csv,application/json"
@@ -90,15 +92,17 @@
         {/await}
       </div>
     {/each}
-  </vstack>
-  <vstack spacing={12} alignment="leading">
+  </div>
+  <div class="flex flex-col items-start gap-3 w-full">
     <textarea
+      class="w-full"
       testid="export-notes"
       aria-label="Notes"
       bind:value={notes}
       height={88}
     />
     <input
+      class="w-full"
       testid="export-name"
       placeholder="File name"
       autocorrect="off"
@@ -108,5 +112,5 @@
       Save the notes as a file
     </button>
     <p testid="export-result" font="caption" color="secondary">{saved}</p>
-  </vstack>
+  </div>
 </form>

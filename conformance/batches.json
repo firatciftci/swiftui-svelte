@@ -6,104 +6,104 @@
       "rule": "3.4.1, 3.4.2",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "stores a text node under its positive ID",
       "rule": "3.4.2, 3.4.6",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[6,3,\"b\"]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"b\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"b\""
     },
     {
       "label": "inserts before a named sibling",
       "rule": "3.4",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[1,2,3,-4,\"z\"]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"z\"\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"z\"\n    #text \"a\""
     },
     {
       "label": "keeps the name table across batches",
       "rule": "3.3",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,8]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack padding=8>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column padding=8>\n    #text \"a\""
     },
     {
       "label": "treats a null value as unattr",
       "rule": "3.4.5",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,8]", "result": "applied" },
         { "commit": "[4,2,2,null]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "removes an attribute with unattr",
       "rule": "3.4.5",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,8]", "result": "applied" },
         { "commit": "[5,2,2]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "treats a null value in an insert record as a declaration, not a value",
       "rule": "3.4.5",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[1,1,0,4,0,1,2,null,0]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\"\n  <vstack>"
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\"\n  <sn:column>"
     },
     {
       "label": "ignores remove, attr, unattr, and text for unknown IDs",
       "rule": "3.4",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[3,99,4,99,2,1,5,99,2,6,99,\"x\"]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "removes a node and its subtree with one remove",
       "rule": "3.4.4",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[3,2]", "result": "applied" }
@@ -115,7 +115,7 @@
       "rule": "3.4",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[3,3,3,2,3,3]", "result": "applied" }
@@ -127,238 +127,238 @@
       "rule": "3.4.2",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[3,2,1,1,0,2,0,0,0]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>"
+      "tree": "#fragment\n  <sn:column>"
     },
     {
       "label": "moves a node across parents",
       "rule": "3.4.3",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[1,1,0,4,0,0,0]", "result": "applied" },
         { "commit": "[2,4,0,3]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack>\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an unknown opcode",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[9,2]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a JSON syntax error",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects operands with no comma between them",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2 8]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a trailing comma",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,8,]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a number with a leading zero",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,08]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a number with a plus sign",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,+8]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a raw control character in a string",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[6,3,\"a\nb\"]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an integer operand outside the safe integer range",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,2,8,3,9007199254740992]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an integer operand too large for 64 bits",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,99999999999999999999,2,8]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an operand of the wrong type",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,\"2\",2,8]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an unknown name index",
       "rule": "3.3, 3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[4,2,40,8]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an element record with ID 0",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[1,1,0,0,0,0,0]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an insert into an unknown parent",
       "rule": "3.4, 3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[1,77,0,5,0,0,0]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a move into an unknown parent",
       "rule": "3.4, 3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[2,77,0,3]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects an insert of a node that is still in the tree",
       "rule": "3.4.2, 3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[1,1,0,2,0,0,0]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a move of a node into its own subtree",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[1,2,0,4,0,0,0]", "result": "applied" },
         { "commit": "[2,4,0,2]", "result": "malformed" }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\"\n    <vstack>"
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\"\n    <sn:column>"
     },
     {
       "label": "applies none of a malformed batch, its names included",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         { "commit": "[7,\"extra\",4,2,2,4,9]", "result": "malformed" },
         { "commit": "[7,\"color\",4,2,3,\"red\"]", "result": "applied" }
       ],
-      "tree": "#fragment\n  <vstack color=\"red\">\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column color=\"red\">\n    #text \"a\""
     },
     {
       "label": "applies nothing from a batch whose root names another protocol",
       "rule": "3.4.1, 10.3",
       "batches": [
         {
-          "commit": "[7,\"vstack\",0,1,99,0,1,1,0,2,0,0,0]",
+          "commit": "[7,\"sn:column\",0,1,99,0,1,1,0,2,0,0,0]",
           "result": "incompatible"
         }
       ],
@@ -369,7 +369,7 @@
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         {
@@ -377,14 +377,14 @@
           "result": "malformed"
         }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "rejects a node record nested more than 1,024 levels deep",
       "rule": "3.7",
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,0,1,1,0,2,0,0,1,-3,\"a\"]",
           "result": "applied"
         },
         {
@@ -392,46 +392,46 @@
           "result": "malformed"
         }
       ],
-      "tree": "#fragment\n  <vstack>\n    #text \"a\""
+      "tree": "#fragment\n  <sn:column>\n    #text \"a\""
     },
     {
       "label": "adopts a prerendered tree and keeps its nodes",
       "rule": "3.4.8, 3.12",
       "snapshot": {
         "mount": 1,
-        "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
+        "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
       },
       "batches": [
         {
-          "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,12,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"c\"]",
+          "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,12,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"c\"]",
           "result": "applied"
         }
       ],
       "kept": [1, 2, 3, 4, 5, 6],
-      "tree": "#fragment\n  <vstack padding=12>\n    <p>\n      #text \"a\"\n  <p>\n    #text \"c\""
+      "tree": "#fragment\n  <sn:column padding=12>\n    <p>\n      #text \"a\"\n  <p>\n    #text \"c\""
     },
     {
       "label": "builds a new node where the prerendered node has another name",
       "rule": "3.12",
       "snapshot": {
         "mount": 1,
-        "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
+        "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
       },
       "batches": [
         {
-          "commit": "[7,\"hstack\",7,\"p\",0,1,6,1,8,1,0,2,0,0,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]",
+          "commit": "[7,\"sn:row\",7,\"p\",0,1,6,1,8,1,0,2,0,0,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]",
           "result": "applied"
         }
       ],
       "kept": [1, 3, 4, 5, 6],
-      "tree": "#fragment\n  <hstack>\n    <p>\n      #text \"a\"\n  <p>\n    #text \"b\""
+      "tree": "#fragment\n  <sn:row>\n    <p>\n      #text \"a\"\n  <p>\n    #text \"b\""
     },
     {
       "label": "removes the prerendered nodes that the hydration batch doesn't adopt",
       "rule": "3.12",
       "snapshot": {
         "mount": 1,
-        "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
+        "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
       },
       "batches": [
         {
@@ -447,7 +447,7 @@
       "rule": "3.12",
       "snapshot": {
         "mount": 1,
-        "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
+        "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
       },
       "batches": [
         {
@@ -463,7 +463,7 @@
       "rule": "3.12",
       "snapshot": {
         "mount": 1,
-        "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
+        "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
       },
       "held": [
         [3, "click"],
@@ -485,7 +485,7 @@
       "rule": "3.12",
       "snapshot": {
         "mount": 1,
-        "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
+        "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
       },
       "batches": [
         {
@@ -501,7 +501,7 @@
       "rule": "3.12",
       "snapshot": {
         "mount": 1,
-        "commit": "[7,\"vstack\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
+        "commit": "[7,\"sn:column\",7,\"p\",7,\"padding\",0,1,6,1,8,1,0,2,0,1,2,8,1,3,1,0,1,-4,\"a\",8,1,0,5,1,0,1,-6,\"b\"]"
       },
       "batches": [{ "commit": "[3,1]", "result": "applied" }],
       "kept": [],

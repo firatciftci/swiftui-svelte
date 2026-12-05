@@ -33,7 +33,6 @@ struct ModifierSet: OptionSet, Hashable {
     static let centered = Self(rawValue: 1 << 30)
     static let scrollEffects = Self(rawValue: 1 << 31)
     static let sequenced = Self(rawValue: 1 << 32)
-    static let aligned = Self(rawValue: 1 << 33)
     static let keyboard = Self(rawValue: 1 << 34)
     static let dragDrop = Self(rawValue: 1 << 35)
     static let accessibilityFocused = Self(rawValue: 1 << 36)
@@ -61,7 +60,7 @@ struct ModifierSet: OptionSet, Hashable {
     static let inputTraits = Self(rawValue: 1 << 59)
     static let focusIdentified = Self(rawValue: 1 << 61)
     static let doneLabeled = Self(rawValue: 1 << 62)
-    static let traits: Self = [.rowTraits, .aligned]
+    static let traits: Self = [.rowTraits]
 
     static let byValue: [String: Self] = [
         "tint": .tinted, "weight": .weighted, "design": .designed, "italic": .italicized, "color": .colored,
@@ -129,7 +128,6 @@ struct ModifierSet: OptionSet, Hashable {
             .intersected: ["intersection"],
             .scrollEffects: ["scrolltransition", "parallax"],
             .sequenced: ["phases", "keyframes"],
-            .aligned: ["alignmentguide"],
             .layers: ["anchorname"],
             .masked: ["mask"],
             .shared: ["namespace", "matchedid", "matchedtransitionsource"],

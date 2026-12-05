@@ -27,11 +27,11 @@
 
 <form>
   <sn-section header="Lucide">
-    <hstack testid="lucide-icons" spacing={16}>
+    <div class="flex items-center gap-4 w-fit" testid="lucide-icons">
       {#each lucide as Icon, index (index)}
         <Icon size={28} {strokeWidth} />
       {/each}
-    </hstack>
+    </div>
     <input
       testid="stroke-width"
       type="range"
@@ -46,19 +46,19 @@
   </sn-section>
   <sn-section header="Phosphor">
     {#each weights as weight (weight)}
-      <hstack testid="phosphor-{weight}" spacing={16}>
+      <div class="flex items-center gap-4 w-full" testid="phosphor-{weight}">
         {#each phosphor as Icon, index (index)}
           <Icon size={28} {weight} />
         {/each}
         <div class="flex-1"></div>
         <p color="secondary">{weight}</p>
-      </hstack>
+      </div>
     {/each}
-    <hstack testid="phosphor-labeled" spacing={16}>
+    <div class="flex items-center gap-4 w-full" testid="phosphor-labeled">
       <PhosphorHeart size={28} aria-label="Favorite" />
       <PhosphorBell size={28}><title>Notifications</title></PhosphorBell>
       <div class="flex-1"></div>
       <p color="secondary">labeled</p>
-    </hstack>
+    </div>
   </sn-section>
 </form>

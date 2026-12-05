@@ -22,7 +22,7 @@
     struct DevtoolsSelectorTests {
         private let roots: Array<Node> = [
             makeNode(
-                1, "vstack",
+                1, "sn:column",
                 children: [
                     makeNode(2, "button", ["testid": "save", "a11ylabel": "Save draft"], children: [words(3, "Save")]),
                     makeNode(4, "button", ["testid": "cancel"], children: [words(5, "Cancel")]),

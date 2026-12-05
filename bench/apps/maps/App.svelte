@@ -100,8 +100,11 @@
 
 <sn-stack bind:path>
   <sn-screen title="Places" titledisplaymode="inline">
-    <vstack spacing={0}>
+    <div
+      style="display: flex; flex-direction: column; align-items: center; gap: 0px; width: 100%; height: 100%"
+    >
       <mapview
+        style="align-self: stretch"
         testid="maps.map"
         latitude={37.776}
         longitude={-122.42}
@@ -117,20 +120,25 @@
         {/each}
       </mapview>
       {#if selected != null}
-        <hstack spacing={12} padding>
-          <vstack alignment="leading">
+        <div
+          style="display: flex; align-items: center; gap: 12px; align-self: stretch; padding: 16px"
+        >
+          <div
+            style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: fit-content"
+          >
             <strong testid="maps.card.name">{selected.name}</strong>
             <p testid="maps.card.category" color="secondary">
               {selected.category}
             </p>
-          </vstack>
-          <div grow></div>
+          </div>
+          <div style="flex: 1 1 0%"></div>
           <button testid="maps.card.open" onclick={() => (path = ["detail"])}>
             Details
           </button>
-        </hstack>
+        </div>
       {/if}
       <input
+        style="align-self: stretch"
         type="search"
         testid="maps.search"
         placeholder="Search places"
@@ -138,8 +146,10 @@
         padding={{ horizontal: 16, vertical: 8 }}
         bind:value={query}
       />
-      <div style="overflow-y: auto">
-        <vstack alignment="leading" spacing={12} padding>
+      <div style="flex: 1 1 0%; align-self: stretch; overflow-y: auto">
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: fit-content; padding: 16px"
+        >
           {#each shown as place (place.index)}
             <button
               testid="maps.place.{place.index}"
@@ -149,19 +159,21 @@
               {place.name}
             </button>
           {/each}
-        </vstack>
+        </div>
       </div>
-    </vstack>
+    </div>
   </sn-screen>
   {#if path[0] === "detail" && selected != null}
     <sn-screen title={selected.name} titledisplaymode="inline" backbuttonhidden>
-      <vstack alignment="leading" spacing={8} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content; padding: 16px"
+      >
         <h1 testid="maps.detail.name">{selected.name}</h1>
         <p testid="maps.detail.address">{selected.address}</p>
         <button testid="maps.detail.close" onclick={() => (path = [])}>
           Close
         </button>
-      </vstack>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

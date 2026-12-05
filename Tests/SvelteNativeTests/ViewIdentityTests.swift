@@ -26,7 +26,6 @@
         "scrolltransition": "{ opacity: [0, 1] }", "parallax": "{ factor: 0.2 }", "phases": "[{}, { scale: 1.1 }]",
         "keyframes": "{ x: [{ value: 4, duration: 100 }] }",
         "fixedsize": "true", "layoutpriority": "1", "grow": "true", "shrink": "false",
-        "alignmentguide": "{ id: \"--value\", at: \"leading\" }",
         "boxsizing": "\"border-box\"", "border": "\"red\"",
         "margin": "8", "font": "\"title\"", "fontname": "\"Georgia\"", "fontfallbacks": "[\"Times\"]", "size": "20",
         "design": "\"serif\"", "weight": "\"bold\"", "italic": "true", "textcase": "\"uppercase\"", "imagescale": "\"large\"",
@@ -99,7 +98,7 @@
         globalThis.__svelteMount = (id) => {
           const declared = \(Array(samples.keys).sorted())
           ops.push(0, 1, 6, id);
-          const stack = name("vstack"), probe = name("probe"), txt = name("span");
+          const stack = name("sn:column"), probe = name("probe"), txt = name("span");
           const attributes = declared.map((attribute) => [name(attribute), null]);
           attributes.push([name("listens"), \(events)]);
           ops.push(1, 1, 0, 2, stack, attributes.length, ...attributes.flat(), 2, 3, probe, 0, 0, 4, txt, 0, 0);
@@ -130,11 +129,11 @@
         const text = (value) => [-(ids++), value];
         globalThis.__svelteMount = (id) => {
           ops.push(0, 1, 6, id);
-          const scene = element("vstack", { font: "largeTitle", spacing: 8 }, [
+          const scene = element("sn:column", { font: "largeTitle", spacing: 8 }, [
             element("span", {}, [text("Hello")]),
             element("button", {}, [element("sn-icon", { name: "star" })]),
-            element("hstack", { weight: "bold", design: "serif" }, [element("span", {}, [text("Bold")])]),
-            element("hstack", { alignment: "top", spacing: 16 }, [
+            element("sn:row", { weight: "bold", design: "serif" }, [element("span", {}, [text("Bold")])]),
+            element("sn:row", { alignment: "top", spacing: 16 }, [
               element("circleshape", { fill: "teal", width: 12, height: 12 }),
               element("span", {}, [text("Wrote the first published algorithm for a computing machine.")]),
             ]),

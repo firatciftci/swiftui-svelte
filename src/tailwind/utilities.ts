@@ -1,7 +1,6 @@
 import type {
   ElementModifiers,
   MarkupElements,
-  NativeElements,
 } from "@sveltenative/core/elements";
 import type { LayoutStyle } from "./layout-encoding.ts";
 import type { Attributes, Expression } from "./runtime.ts";
@@ -45,10 +44,6 @@ type Context = {
   corners: Record<string, Expression>;
   notes: Array<string>;
 };
-
-const VERTICAL = ["vstack"];
-const HORIZONTAL = ["hstack"];
-const STACKS = [...VERTICAL, ...HORIZONTAL];
 
 type Modifier<Name extends keyof ElementModifiers> = NonNullable<
   ElementModifiers[Name]
@@ -211,21 +206,13 @@ const BORDER_EDGES: Record<string, Array<string>> = {
   "border-block-end-width": ["bottom"],
 };
 
-const ALIGNMENTS: Readonly<
-  Record<
-    string,
-    {
-      horizontal: NonNullable<NativeElements["vstack"]["alignment"]>;
-      vertical: NonNullable<NativeElements["hstack"]["alignment"]>;
-    }
-  >
-> = {
-  start: { horizontal: "leading", vertical: "top" },
-  "flex-start": { horizontal: "leading", vertical: "top" },
-  center: { horizontal: "center", vertical: "center" },
-  end: { horizontal: "trailing", vertical: "bottom" },
-  "flex-end": { horizontal: "trailing", vertical: "bottom" },
-};
+const ALIGNMENTS: ReadonlySet<string> = new Set([
+  "start",
+  "flex-start",
+  "center",
+  "end",
+  "flex-end",
+]);
 
 const TEXT_CASES: Readonly<Record<string, Modifier<"textcase">>> = {
   uppercase: "uppercase",
@@ -553,32 +540,13 @@ const HANDLERS = new Map<string, Handler>([
   [
     "justify-content",
     (_value, _context, raw) => {
-      const sides: Record<string, string> = {
-        start: "start",
-        "flex-start": "start",
-        center: "center",
-        end: "end",
-        "flex-end": "end",
-      };
-      const side = sides[raw];
-      if (side == null) return null;
-      const vertical =
-        side === "start" ? "top" : side === "end" ? "bottom" : "center";
-      const horizontal =
-        side === "start" ? "leading" : side === "end" ? "trailing" : "center";
-      return [
-        { attrs: { framealignment: vertical }, only: VERTICAL },
-        { attrs: { framealignment: horizontal }, only: HORIZONTAL },
-      ];
+      return ALIGNMENTS.has(raw) ? [{ attrs: {} }] : null;
     },
   ],
   [
     "justify-items",
     (_value, _context, raw) => {
-      const entry = ALIGNMENTS[raw];
-      return entry == null
-        ? null
-        : [{ attrs: { alignment: entry.horizontal }, only: VERTICAL }];
+      return ALIGNMENTS.has(raw) ? [{ attrs: {} }] : null;
     },
   ],
   [
@@ -629,20 +597,20 @@ const HANDLERS = new Map<string, Handler>([
   ],
   [
     "gap",
-    (value, context) => {
-      return [{ attrs: { spacing: points(value, context) }, only: STACKS }];
+    () => {
+      return [{ attrs: {} }];
     },
   ],
   [
     "row-gap",
-    (value, context) => {
-      return [{ attrs: { spacing: points(value, context) }, only: VERTICAL }];
+    () => {
+      return [{ attrs: {} }];
     },
   ],
   [
     "column-gap",
-    (value, context) => {
-      return [{ attrs: { spacing: points(value, context) }, only: HORIZONTAL }];
+    () => {
+      return [{ attrs: {} }];
     },
   ],
   [
@@ -990,8 +958,7 @@ function boxPatches(
   context: Context,
 ): Array<Patch> | null {
   if (Object.hasOwn(MARGIN_EDGES, property)) {
-    if (/^-?space-[xy]-/.test(context.candidate))
-      return spacing(property, value, context);
+    if (/^-?space-[xy]-/.test(context.candidate)) return [{ attrs: {} }];
     const amount = raw === "auto" ? "auto" : points(value, context);
     const edges = Object.fromEntries(
       (MARGIN_EDGES[property] ?? []).map((edge) => [edge, amount]),
@@ -1218,26 +1185,8 @@ function customProperty(
   }
 }
 
-function spacing(
-  property: string,
-  value: string,
-  context: Context,
-): Array<Patch> | null {
-  if (!/^-?space-[xy]-/.test(context.candidate)) return null;
-  if (property === "margin-block-end")
-    return [{ attrs: { spacing: points(value, context) }, only: VERTICAL }];
-  if (property === "margin-inline-end")
-    return [{ attrs: { spacing: points(value, context) }, only: HORIZONTAL }];
-  return [{ attrs: {} }];
-}
-
 function alignItems(raw: string): Array<Patch> | null {
-  const entry = ALIGNMENTS[raw];
-  if (entry == null) return null;
-  return [
-    { attrs: { alignment: entry.horizontal }, only: VERTICAL },
-    { attrs: { alignment: entry.vertical }, only: HORIZONTAL },
-  ];
+  return ALIGNMENTS.has(raw) ? [{ attrs: {} }] : null;
 }
 
 function textAlign(raw: string): Array<Patch> {

@@ -3,7 +3,7 @@
   import Horse from "phosphor-svelte/lib/Horse";
 </script>
 
-<hstack>
+<div class="flex items-center gap-2">
   <Heart size={24} color="red" />
   <Horse size={32} weight="bold" />
-</hstack>
+</div>

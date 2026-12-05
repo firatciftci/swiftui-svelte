@@ -9,14 +9,16 @@
 </script>
 
 {#if display}
-  <vstack alignment="leading" spacing={4}>
+  <div
+    style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%"
+  >
     {#if label !== ""}
       <p font="caption" weight="semibold">{label}</p>
     {/if}
-    <div style="overflow-x: auto">
+    <div style="overflow-x: auto; align-self: stretch">
       <p font="caption" design="monospaced" whitespace="pre" selectable>
         {json}
       </p>
     </div>
-  </vstack>
+  </div>
 {/if}

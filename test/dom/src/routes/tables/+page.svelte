@@ -41,7 +41,7 @@
   ];
 </script>
 
-<vstack alignment="leading" spacing={16}>
+<div class="flex flex-col items-start gap-4">
   <sn-table
     testid="files"
     bind:selection={selected}
@@ -66,7 +66,7 @@
     {sort?.order ?? ""}, first: {sorted[0]?.name}
   </p>
   <p testid="files-events">{events.join("; ")}</p>
-  <hstack spacing={8}>
+  <div class="flex items-center gap-2 w-fit">
     <button
       testid="add-file"
       type="button"
@@ -98,7 +98,7 @@
       type="button"
       onclick={() => (selected = "Trip.key")}>Select trip</button
     >
-  </hstack>
+  </div>
 
   <sn-table testid="tasks" multiple bind:selection={picked}>
     <sn-table-column title="Task" />
@@ -189,4 +189,4 @@
     <sn-table-column title="Locked" />
     <sn-table-row tag="one"><span>One</span></sn-table-row>
   </sn-table>
-</vstack>
+</div>

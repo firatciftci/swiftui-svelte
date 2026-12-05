@@ -12,9 +12,9 @@ struct ContextMenuTests {
     }
 
     @Test func keepsTheMenuAndItsSlottedPreviewOutOfTheContent() {
-        let preview = element("vstack", [element("p")], id: 3, slot: "preview")
+        let preview = element("sn:column", [element("p")], id: 3, slot: "preview")
         let menu = element("sn-context-menu", [element("button"), element("hr"), preview], id: 2)
-        let row = element("hstack", [element("toggle"), menu])
+        let row = element("sn:row", [element("toggle"), menu])
         #expect(row.renderedChildren.map(\.name) == ["toggle"])
         #expect(row.attachment("sn-context-menu") === menu)
         #expect(menu.renderedChildren.map(\.name) == ["button", "hr"])

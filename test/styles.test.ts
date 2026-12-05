@@ -212,13 +212,13 @@ describe("compiling CSS", () => {
 describe("style usage", () => {
   it("finds fixed style strings and dynamic styles in a component", () => {
     expect(
-      styleUsage('<vstack style="padding: 4px" /><p style="color: red">a</p>'),
+      styleUsage('<div style="padding: 4px" /><p style="color: red">a</p>'),
     ).toEqual({ fixed: ["padding: 4px", "color: red"], dynamic: false });
-    expect(styleUsage('<vstack style="width: {w}px" />').dynamic).toBe(true);
-    expect(styleUsage("<vstack style={css} />").dynamic).toBe(true);
-    expect(styleUsage("<vstack style:width={w} />").dynamic).toBe(true);
-    expect(styleUsage("<vstack {style} />").dynamic).toBe(true);
-    expect(styleUsage("<vstack {...rest} />").dynamic).toBe(false);
+    expect(styleUsage('<div style="width: {w}px" />').dynamic).toBe(true);
+    expect(styleUsage("<div style={css} />").dynamic).toBe(true);
+    expect(styleUsage("<div style:width={w} />").dynamic).toBe(true);
+    expect(styleUsage("<div {style} />").dynamic).toBe(true);
+    expect(styleUsage("<div {...rest} />").dynamic).toBe(false);
     expect(styleUsage('<Card style="padding: 4px" />').fixed).toEqual([
       "padding: 4px",
     ]);
@@ -360,10 +360,10 @@ describe("styleUsage", () => {
       ),
     ).toEqual({ fixed: ["color: blue"], dynamic: false });
     for (const markup of [
-      '<vstack style="width: {width}px"></vstack>',
-      "<vstack style={css}></vstack>",
-      "<vstack style:opacity={0.5}></vstack>",
-      "<vstack {style}></vstack>",
+      '<div style="width: {width}px"></div>',
+      "<div style={css}></div>",
+      "<div style:opacity={0.5}></div>",
+      "<div {style}></div>",
     ])
       expect(styleUsage(markup).dynamic).toBe(true);
   });

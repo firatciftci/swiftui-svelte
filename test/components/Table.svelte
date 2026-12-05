@@ -6,9 +6,9 @@
 
 <sn-list>
   {#each table.rows as row (row.id)}
-    <hstack>
+    <div class="flex items-center gap-2 w-fit">
       <p weight={selected === row.id ? "bold" : "regular"}>{row.label}</p>
       <button onclick={() => (selected = row.id)}>Select</button>
-    </hstack>
+    </div>
   {/each}
 </sn-list>

@@ -20,13 +20,13 @@
   }
 </script>
 
-<vstack spacing={0}>
+<div class="flex flex-col items-center gap-0 size-full">
   <sn-table
+    class="flex-1 self-stretch"
     testid="files"
     bind:selection={selected}
     {sort}
     onsortchange={({ detail }) => sortBy(detail)}
-    maxheight="infinity"
   >
     <sn-table-column id="name" title="Name" width={{ min: 160 }} />
     <sn-table-column id="kind" title="Kind" />
@@ -42,4 +42,4 @@
   <p testid="table-status" font="footnote" color="secondary" padding>
     Selected: {selected ?? "nothing"}, first: {files[0]?.name}
   </p>
-</vstack>
+</div>

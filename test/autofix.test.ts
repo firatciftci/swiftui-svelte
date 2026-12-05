@@ -65,12 +65,12 @@ const component = [
   "  }",
   "</script>",
   "",
-  "<vstak spacing={8}>",
+  '<divv class="flex flex-col gap-2">',
   '  <p font="headlin" colr="red" transition={["fade"]}>{doubled()} {initial}</p>',
   "  <chart bind:xselection={picked}></chart>",
   '  <input bind:value={picked} font="body" size={14} />',
   '  <button onclick={bump} class="p-2" data-loc="x">Bump</button>',
-  "</vstak>",
+  "</divv>",
   "",
 ].join("\n");
 
@@ -81,7 +81,7 @@ describe("autofix", () => {
       expect.stringMatching(
         /^This reference only captures the initial value of `count`\. .+\nhttps:\/\/svelte\.dev\/e\/state_referenced_locally at line 6, column 19$/,
       ),
-      "There's no element named <vstak>. Did you mean <vstack>? If <vstak> is a native component, register it with SvelteView(components:). at line 12, column 1",
+      "There's no element named <divv>. Did you mean <div>? If <divv> is a native component, register it with SvelteView(components:). at line 12, column 1",
       `<p> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"? at line 13, column 6`,
       `<p> doesn't have an attribute named "colr". Did you mean "color"? at line 13, column 21`,
       `<p> transition has a part, "fade", that isn't a transition, so that part doesn't play. Use "opacity", "scale", "slide", "blur", "move", "push", { move: edge }, { push: edge }, or { scale: size }, where edge is "top", "bottom", "leading", or "trailing", and size is a number such as 0.95. To play parts together, pass an array such as ["scale", "opacity"]. at line 13, column 32`,
@@ -130,10 +130,10 @@ describe("autofix", () => {
       '  let text = $state("");',
       "</script>",
       "",
-      "<vstack>",
+      "<div>",
       '  <input bind:value={text} placeholder="Name" />',
       '  <p font="headline">{text}</p>',
-      "</vstack>",
+      "</div>",
       "",
     ].join("\n");
     expect(await autofix({ code: write("Clean.svelte", clean) })).toEqual({
@@ -209,9 +209,9 @@ describe("sveltenative fix", () => {
     output.on("data", (chunk: Buffer) => (text += chunk.toString()));
     const broken = write(
       "Typo.svelte",
-      '<vstack>\n  <p colr="red">Hi</p>\n</vstack>\n',
+      '<div>\n  <p colr="red">Hi</p>\n</div>\n',
     );
-    const clean = write("Fine.svelte", "<vstack>\n  <p>Hi</p>\n</vstack>\n");
+    const clean = write("Fine.svelte", "<div>\n  <p>Hi</p>\n</div>\n");
     expect(await fix([broken, clean], output)).toBe(1);
     expect(text).toBe(
       `${broken}\n  ✖ <p> doesn't have an attribute named "colr". Did you mean "color"? at line 2, column 6\nChecked 2 files and found 1 issue and 0 suggestions.\n`,

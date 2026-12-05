@@ -280,10 +280,10 @@ import UniformTypeIdentifiers
                     id: 1, tag: "div", text: nil, attributes: [:],
                     children: [
                         FixtureNode(
-                            id: 2, tag: "vstack", text: nil, attributes: column,
+                            id: 2, tag: "sn:column", text: nil, attributes: column,
                             children: [
                                 text(3, first),
-                                FixtureNode(id: 4, tag: "hstack", text: nil, attributes: row, children: [text(5, second), text(6, "cc")]),
+                                FixtureNode(id: 4, tag: "sn:row", text: nil, attributes: row, children: [text(5, second), text(6, "cc")]),
                             ]),
                         text(7, "dd"),
                     ])

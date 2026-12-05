@@ -71,17 +71,21 @@
           {/each}
         </div>
       {:else}
-        <vstack spacing={gap} onclick={() => (isExpanded = false)}>
-          {#each flow as toast (toast.id)}
+        <div
+          style="display:flex;flex-direction:column;align-items:center"
+          onclick={() => (isExpanded = false)}
+        >
+          {#each flow as toast, index (toast.id)}
             <ToastItem
               {toast}
               {position}
               {duration}
               {closeButton}
               {richColors}
+              gap={index === 0 ? 0 : gap}
             />
           {/each}
-        </vstack>
+        </div>
       {/if}
       {#if !isRight}
         <div style="flex:1 1 0%"></div>

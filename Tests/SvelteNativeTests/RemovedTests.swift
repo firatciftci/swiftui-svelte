@@ -21,7 +21,7 @@ final class RemovedTests {
     }
 
     private func firstGreenRow(_ middle: [String: JSONValue]) throws -> Int? {
-        let stack = element("vstack", ["spacing": .number(8)], [bar("red"), bar("blue", middle), bar("green")])
+        let stack = element("sn:column", ["spacing": .number(8)], [bar("red"), bar("blue", middle), bar("green")])
         let content = AnyView(NodeShape.view(of: stack)).frame(width: 10, height: 100, alignment: .topLeading).background(.white)
         let renderer = ImageRenderer(content: content)
         renderer.scale = 1
@@ -40,8 +40,8 @@ final class RemovedTests {
     }
 
     @Test func rendersAgainOnlyWhenAChildIsRemovedOrShown() {
-        let row = element("hstack", ["rowbackground": .string("red")])
-        let rows = element("sn-section", [:], [row, element("hstack")])
+        let row = element("sn:row", ["rowbackground": .string("red")])
+        let rows = element("sn-section", [:], [row, element("sn:row")])
         func changes(_ change: () -> Void) -> Bool {
             let changed = Mutex(false)
             withObservationTracking {

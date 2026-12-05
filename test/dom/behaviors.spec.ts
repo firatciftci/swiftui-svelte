@@ -63,18 +63,18 @@ async function offsetOf(page: Page, testID: string): Promise<number> {
 }
 
 test.describe("onresize", () => {
-  test("reports the border-box size in points on a vstack, an hstack, and a div", async ({
+  test("reports the border-box size in points on a column, a row, and a div", async ({
     page,
   }) => {
     await open(page);
     await expect
       .poll(async () => Object.keys(await sizes(page)))
-      .toEqual(["vstack", "hstack", "div"]);
+      .toEqual(["column", "row", "div"]);
     const reported = await sizes(page);
-    expect(reported.vstack).toEqual(
-      await borderBox(page.getByTestId("vstack")),
+    expect(reported.column).toEqual(
+      await borderBox(page.getByTestId("column")),
     );
-    expect(reported.hstack).toEqual({ width: 50, height: 20 });
+    expect(reported.row).toEqual({ width: 50, height: 20 });
     expect(reported.div).toEqual(
       await borderBox(page.getByTestId("sized-box")),
     );
@@ -85,13 +85,13 @@ test.describe("onresize", () => {
   }) => {
     await open(page);
     await expect
-      .poll(async () => sizeOf(page, "hstack"))
+      .poll(async () => sizeOf(page, "row"))
       .toEqual({ width: 50, height: 20 });
     await page.getByTestId("toggle-wide").click();
     await expect
-      .poll(async () => sizeOf(page, "hstack"))
+      .poll(async () => sizeOf(page, "row"))
       .toEqual({ width: 150, height: 30 });
-    const stack = await sizeOf(page, "vstack");
+    const stack = await sizeOf(page, "column");
     const before = stack?.width ?? 0;
     const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
     await page.setViewportSize({
@@ -100,12 +100,12 @@ test.describe("onresize", () => {
     });
     await expect
       .poll(async () => {
-        const size = await sizeOf(page, "vstack");
+        const size = await sizeOf(page, "column");
         return size?.width;
       })
       .toBeLessThan(before);
-    expect(await sizeOf(page, "vstack")).toEqual(
-      await borderBox(page.getByTestId("vstack")),
+    expect(await sizeOf(page, "column")).toEqual(
+      await borderBox(page.getByTestId("column")),
     );
   });
 
@@ -115,7 +115,7 @@ test.describe("onresize", () => {
       .poll(async () => Object.keys(await sizes(page)))
       .toHaveLength(3);
     await page.getByTestId("toggle-shown").click();
-    await expect(page.getByTestId("vstack")).toHaveCount(0);
+    await expect(page.getByTestId("column")).toHaveCount(0);
     const count = await page.getByTestId("resizes").textContent();
     const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
     await page.setViewportSize({
@@ -133,7 +133,7 @@ test("a native component forwards its event handlers, attributes, and attachment
   await open(page);
   const stack = page.getByTestId("clickable");
   await expect(stack).toHaveAttribute("aria-label", "Clickable stack");
-  await expect(page.getByTestId("attached")).toContainText("sn-vstack");
+  await expect(page.getByTestId("attached")).toContainText("flex-col");
   await page.getByTestId("clicks").click();
   await expect(page.getByTestId("clicks")).toHaveText("1");
 });

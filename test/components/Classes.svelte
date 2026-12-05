@@ -3,6 +3,6 @@
     $props();
 </script>
 
-<vstack class={className} {padding}>
+<button class={className} {padding}>
   <p>Classes</p>
-</vstack>
+</button>

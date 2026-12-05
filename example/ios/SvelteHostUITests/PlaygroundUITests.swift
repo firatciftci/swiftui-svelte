@@ -45,7 +45,7 @@ final class PlaygroundUITests: UITestCase {
         layouts.tap()
         waitFor(app.staticTexts["div lazy"])
         for number in 1...10 { XCTAssertTrue(app.staticTexts["\(number)"].exists, "swatch \(number)") }
-        let eager = app.staticTexts["vstack"].frame
+        let eager = app.staticTexts["column"].frame
         let lazy = app.staticTexts["div lazy"].frame
         XCTAssertEqual(eager.midY, lazy.midY, accuracy: 1)
         XCTAssertLessThan(eager.maxX, lazy.minX)

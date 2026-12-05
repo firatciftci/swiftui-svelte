@@ -4144,7 +4144,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "background": "#fb2c36",
      "padding": {
@@ -4281,7 +4281,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "spacing": 12,
      "alignment": "center",
@@ -4378,7 +4378,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "padding": {
       "leading": 8,
@@ -4483,7 +4483,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "hstack",
+    "tag": "sn:row",
     "attributes": {
      "padding": {
       "top": 8,
@@ -4609,7 +4609,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "spacing": 16,
      "alignment": "leading",
@@ -4618,7 +4618,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "padding": {
         "top": 8,
@@ -4735,7 +4735,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "padding": {
       "top": 12,
@@ -5294,7 +5294,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "padding": {
       "top": 12,
@@ -5430,7 +5430,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "padding": {
       "top": 12,
@@ -5551,7 +5551,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -5581,7 +5581,7 @@
      },
      {
       "id": 5,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "padding": {
         "leading": 8,
@@ -5618,7 +5618,7 @@
      },
      {
       "id": 8,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "center",
@@ -5700,7 +5700,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "padding": {
       "top": 8,
@@ -5820,7 +5820,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "padding": {
         "top": 16,
@@ -5859,7 +5859,7 @@
        },
        {
         "id": 4,
-        "tag": "vstack",
+        "tag": "sn:column",
         "attributes": {
          "boxstyle": [
           19,
@@ -5887,7 +5887,7 @@
          },
          {
           "id": 7,
-          "tag": "hstack",
+          "tag": "sn:row",
           "attributes": {
            "boxstyle": [
             19,
@@ -5933,7 +5933,7 @@
        },
        {
         "id": 10,
-        "tag": "vstack",
+        "tag": "sn:column",
         "attributes": {
          "boxstyle": [
           19,
@@ -6073,7 +6073,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -6112,7 +6112,7 @@
      },
      {
       "id": 5,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -6156,7 +6156,7 @@
      },
      {
       "id": 8,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -6270,7 +6270,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "spacing": 8,
      "alignment": "leading",
@@ -6279,7 +6279,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "padding": {
         "top": 4,
@@ -6355,7 +6355,7 @@
      },
      {
       "id": 6,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "width": "infinity",
        "boxsizing": "border-box",
@@ -6519,7 +6519,7 @@
      },
      {
       "id": 3,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 4,
        "alignment": "center",
@@ -6558,7 +6558,7 @@
      },
      {
       "id": 6,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 4,
        "alignment": "bottom",
@@ -6644,7 +6644,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "leading",
@@ -6669,7 +6669,7 @@
      },
      {
       "id": 5,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "leading",
@@ -6746,7 +6746,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "center",
@@ -6771,7 +6771,7 @@
      },
      {
       "id": 5,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "leading",
@@ -6836,7 +6836,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "hstack",
+    "tag": "sn:row",
     "attributes": {
      "padding": {
       "leading": 12,
@@ -6913,7 +6913,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "spacing": 8,
      "alignment": "leading",
@@ -6922,7 +6922,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -6968,7 +6968,7 @@
      },
      {
       "id": 6,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "padding": {
         "leading": 4,
@@ -7102,7 +7102,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -7132,7 +7132,7 @@
      },
      {
       "id": 5,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -7162,7 +7162,7 @@
      },
      {
       "id": 8,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -7299,7 +7299,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "spacing": 4,
      "alignment": "leading",
@@ -7308,7 +7308,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -7366,7 +7366,7 @@
      },
      {
       "id": 6,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -7424,7 +7424,7 @@
      },
      {
       "id": 10,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -7482,7 +7482,7 @@
      },
      {
       "id": 14,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -7540,7 +7540,7 @@
      },
      {
       "id": 18,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -7598,7 +7598,7 @@
      },
      {
       "id": 22,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -7655,7 +7655,7 @@
      },
      {
       "id": 26,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 0,
        "alignment": "center",
@@ -7674,7 +7674,7 @@
      },
      {
       "id": 28,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 0,
        "alignment": "center",
@@ -7693,7 +7693,7 @@
      },
      {
       "id": 30,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 0,
        "alignment": "center",
@@ -7908,7 +7908,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "spacing": 4,
      "alignment": "leading",
@@ -7917,7 +7917,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -7977,7 +7977,7 @@
      },
      {
       "id": 6,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "top",
@@ -8046,7 +8046,7 @@
      },
      {
       "id": 10,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -8169,7 +8169,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "spacing": 4,
      "alignment": "leading",
@@ -8178,7 +8178,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -8224,7 +8224,7 @@
      },
      {
       "id": 6,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -8322,7 +8322,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "hstack",
+    "tag": "sn:row",
     "attributes": {
      "padding": {
       "leading": 8,
@@ -8363,7 +8363,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "leading",
@@ -8388,7 +8388,7 @@
      },
      {
       "id": 5,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 4,
        "alignment": "center",
@@ -8563,7 +8563,7 @@
      },
      {
       "id": 3,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "center",
@@ -8589,7 +8589,7 @@
      },
      {
       "id": 6,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "leading",
@@ -8686,7 +8686,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "padding": {
         "top": 12,
@@ -8734,7 +8734,7 @@
      },
      {
       "id": 5,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -8764,7 +8764,7 @@
      },
      {
       "id": 8,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "padding": {
         "leading": 8,
@@ -8887,7 +8887,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -8917,7 +8917,7 @@
      },
      {
       "id": 5,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -8999,7 +8999,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "vstack",
+    "tag": "sn:column",
     "attributes": {
      "boxstyle": [
       19,
@@ -9013,7 +9013,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "center",
@@ -9031,7 +9031,7 @@
      },
      {
       "id": 4,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "bottom",
@@ -9040,7 +9040,7 @@
       "children": [
        {
         "id": 5,
-        "tag": "vstack",
+        "tag": "sn:column",
         "attributes": {
          "spacing": 4,
          "alignment": "leading",
@@ -9067,7 +9067,7 @@
      },
      {
       "id": 8,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "spacing": 8,
        "alignment": "top",
@@ -9149,7 +9149,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "hstack",
+    "tag": "sn:row",
     "attributes": {
      "padding": {
       "top": 16,
@@ -9237,7 +9237,7 @@
    "isLowered": true,
    "root": {
     "id": 1,
-    "tag": "hstack",
+    "tag": "sn:row",
     "attributes": {
      "padding": {
       "top": 16,
@@ -9324,7 +9324,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -9347,7 +9347,7 @@
      },
      {
       "id": 4,
-      "tag": "hstack",
+      "tag": "sn:row",
       "attributes": {
        "boxstyle": [
         19,
@@ -9463,7 +9463,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "padding": {
         "top": 16,
@@ -9502,7 +9502,7 @@
        },
        {
         "id": 4,
-        "tag": "vstack",
+        "tag": "sn:column",
         "attributes": {
          "spacing": 4,
          "alignment": "leading",
@@ -9525,7 +9525,7 @@
          },
          {
           "id": 7,
-          "tag": "hstack",
+          "tag": "sn:row",
           "attributes": {
            "spacing": 6,
            "alignment": "center",
@@ -9545,7 +9545,7 @@
        },
        {
         "id": 9,
-        "tag": "vstack",
+        "tag": "sn:column",
         "attributes": {
          "spacing": 4,
          "alignment": "center",
@@ -9664,7 +9664,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -9694,7 +9694,7 @@
      },
      {
       "id": 5,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -9817,7 +9817,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "padding": {
         "leading": 8,
@@ -9857,7 +9857,7 @@
      },
      {
       "id": 5,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -9939,7 +9939,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -10030,7 +10030,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "spacing": 4,
        "alignment": "leading",
@@ -10116,7 +10116,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,
@@ -10195,7 +10195,7 @@
     "children": [
      {
       "id": 2,
-      "tag": "vstack",
+      "tag": "sn:column",
       "attributes": {
        "boxstyle": [
         19,

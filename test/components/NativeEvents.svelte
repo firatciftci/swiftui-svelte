@@ -6,14 +6,14 @@
   };
 </script>
 
-<vstack testid="outer">
-  <vstack testid="tapped" onclick={record}>
+<div testid="outer">
+  <div testid="tapped" onclick={record}>
     <sn-stack testid="stack" onpop={record}>
       <div class="overflow-y-auto" testid="scroller" onscroll={record}></div>
     </sn-stack>
     <ios:glass-effect testid="glass" onresize={record}></ios:glass-effect>
-  </vstack>
-</vstack>
+  </div>
+</div>
 <form testid="focus-box" onfocusin={record}>
   <button testid="plain" type="button">Plain</button>
 </form>

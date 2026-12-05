@@ -2,10 +2,10 @@
   import { styled } from "./state.svelte.ts";
 </script>
 
-<vstack class="card" testid="card">
+<div class="flex flex-col items-center gap-0.5 w-fit card" testid="card">
   <p testid="inside" class={styled.highlighted ? "title" : undefined}>Inside</p>
   <button testid="button" class="action">Go</button>
-</vstack>
+</div>
 <p testid="outside">Outside</p>
 
 <style>

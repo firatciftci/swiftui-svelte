@@ -23,16 +23,16 @@
 </script>
 
 {#snippet content()}
-  <vstack spacing={12} padding={{ horizontal: 16, top: 196, bottom: 16 }}>
+  <div class="flex flex-col items-center gap-3 w-full px-4 pt-49 pb-4">
     {#each rows as row (row)}
-      <p maxwidth="infinity" alignment="leading">Row {row}</p>
+      <p class="self-stretch" alignment="leading">Row {row}</p>
     {/each}
-  </vstack>
+  </div>
 {/snippet}
 
 <div class="flex size-full flex-col">
-  <vstack padding spacing={8}>
-    <label>
+  <div class="flex flex-col items-center gap-2 w-full p-4">
+    <label class="w-full">
       Mode
       <select testid="signals-mode" variant="segmented" bind:value={mode}>
         <option value="native">Native signals</option>
@@ -44,7 +44,7 @@
       main thread. With event handlers, every frame of the drag and the scroll
       goes through JavaScript first.
     </p>
-  </vstack>
+  </div>
   <div class="relative flex-1">
     {#if mode === "native"}
       <div

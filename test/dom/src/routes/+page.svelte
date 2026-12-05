@@ -8,17 +8,20 @@
   let count = $state(0);
 </script>
 
-<vstack alignment="leading" spacing={12} testid="column">
+<div class="flex flex-col items-start gap-3 w-full" testid="column">
   <sn-label title="Unread" testid="unread">
     <sn-icon><span testid="unread-icon">●</span></sn-icon>
   </sn-label>
-  <hstack testid="row">
+  <div class="flex items-center gap-2 w-full" testid="row">
     <span class="font-bold" testid="sender">Ada</span>
     <div class="flex-1"></div>
     <span testid="subject">Engine notes</span>
-  </hstack>
+  </div>
   <div class="relative size-10" testid="layers">
-    <hstack class="h-10 w-10" testid="under"></hstack>
+    <div
+      class="flex items-center justify-center gap-2 h-10 w-10"
+      testid="under"
+    ></div>
     <span class="absolute inset-0 text-center" testid="over">3</span>
   </div>
   <div class="flex w-40 items-center gap-2 p-1" testid="boxes">
@@ -33,4 +36,4 @@
       >{message.from}: {message.subject}</a
     >
   {/each}
-</vstack>
+</div>

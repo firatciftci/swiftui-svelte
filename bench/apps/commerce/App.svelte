@@ -57,17 +57,23 @@
 <sn-stack bind:path>
   <sn-screen title="Shop">
     <div style="overflow-y: auto">
-      <vstack alignment="leading" spacing={16} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: fit-content; padding: 16px"
+      >
         {#each products as product, index (product.name)}
-          <hstack spacing={12}>
-            <vstack alignment="leading" spacing={2}>
+          <div
+            style="display: flex; align-items: center; gap: 12px; width: fit-content"
+          >
+            <div
+              style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: fit-content"
+            >
               <strong testid="commerce.product.{index}.name"
                 >{product.name}</strong
               >
               <p testid="commerce.product.{index}.price">
                 {money(product.price)}
               </p>
-            </vstack>
+            </div>
             <button
               testid="commerce.product.{index}.add"
               variant="bordered"
@@ -75,9 +81,11 @@
             >
               Add
             </button>
-          </hstack>
+          </div>
         {/each}
-        <hstack spacing={12}>
+        <div
+          style="display: flex; align-items: center; gap: 12px; width: fit-content"
+        >
           <p testid="commerce.cart.count">
             {totals.units === 1 ? "1 item" : `${totals.units} items`}
           </p>
@@ -88,14 +96,16 @@
           >
             Checkout
           </button>
-        </hstack>
-      </vstack>
+        </div>
+      </div>
     </div>
   </sn-screen>
   {#if path[0] === "checkout"}
     <sn-screen title="Checkout" backbuttonhidden>
       <div style="overflow-y: auto">
-        <vstack alignment="leading" spacing={12} padding>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; padding: 16px"
+        >
           <button testid="commerce.back" onclick={() => (path = [])}>
             Back to shop
           </button>
@@ -103,7 +113,9 @@
             <p testid="commerce.empty">Your cart is empty.</p>
           {/if}
           {#each lines as line (line.index)}
-            <hstack spacing={12}>
+            <div
+              style="display: flex; align-items: center; gap: 12px; width: fit-content"
+            >
               <p testid="commerce.line.{line.index}.name">
                 {line.product.name}
               </p>
@@ -124,31 +136,41 @@
               >
                 More
               </button>
-            </hstack>
+            </div>
           {/each}
-          <hstack spacing={8}>
+          <div
+            style="display: flex; align-items: center; gap: 8px; width: fit-content"
+          >
             <p>Subtotal</p>
             <p testid="commerce.subtotal">{money(totals.subtotal)}</p>
-          </hstack>
-          <hstack spacing={8}>
+          </div>
+          <div
+            style="display: flex; align-items: center; gap: 8px; width: fit-content"
+          >
             <p>Tax</p>
             <p testid="commerce.tax">{money(totals.tax)}</p>
-          </hstack>
-          <hstack spacing={8}>
+          </div>
+          <div
+            style="display: flex; align-items: center; gap: 8px; width: fit-content"
+          >
             <p>Shipping</p>
             <p testid="commerce.shipping">{money(totals.shipping)}</p>
-          </hstack>
-          <hstack spacing={8}>
+          </div>
+          <div
+            style="display: flex; align-items: center; gap: 8px; width: fit-content"
+          >
             <strong>Total</strong>
             <strong testid="commerce.total">{money(totals.total)}</strong>
-          </hstack>
+          </div>
           <input
+            style="align-self: stretch"
             testid="commerce.address"
             placeholder="Shipping address"
             autocomplete="street-address"
             bind:value={address}
           />
           <input
+            style="align-self: stretch"
             testid="commerce.card"
             placeholder="Card number"
             inputmode="numeric"
@@ -162,17 +184,19 @@
           >
             Place order
           </button>
-        </vstack>
+        </div>
       </div>
     </sn-screen>
   {/if}
   {#if path[1] === "confirmation"}
     <sn-screen title="Confirmation" backbuttonhidden>
-      <vstack alignment="leading" spacing={8} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content; padding: 16px"
+      >
         <h1 testid="commerce.order">Order {order.number}</h1>
         <p testid="commerce.confirm.total">Paid {money(order.total)}</p>
         <button onclick={() => (path = [])}>Keep shopping</button>
-      </vstack>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

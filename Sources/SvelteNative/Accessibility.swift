@@ -47,7 +47,7 @@ enum Accessibility {
     ]
     private static let roles: Set<String> = ["button", "link", "img", "heading", "searchbox", "switch", "checkbox", "slider", "group"]
     private static let groupingRoles: Set<String> = ["group", "button", "link", "checkbox", "switch"]
-    private static let containers = BoxElement.names.union(["vstack", "hstack"])
+    private static let containers = BoxElement.names.union([LoweredStack.column, LoweredStack.row])
 
     static func replacedTraits(of attributes: [String: JSONValue]) -> AccessibilityTraits {
         guard let role = attributes["role"]?.string, roles.contains(role) else { return [] }

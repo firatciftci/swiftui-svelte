@@ -18,8 +18,9 @@
   }
 </script>
 
-<vstack spacing={12} padding alignment="leading">
+<div class="flex flex-col items-start gap-3 w-full p-4">
   <mapview
+    class="self-stretch"
     testid="catalog-map"
     {latitude}
     {longitude}
@@ -41,7 +42,7 @@
   <p testid="map-changes" font="caption" color="secondary">
     Region changes: {changes}
   </p>
-  <label>
+  <label class="w-full">
     Style
     <select
       variant="segmented"
@@ -68,4 +69,4 @@
       >
     {/each}
   </div>
-</vstack>
+</div>

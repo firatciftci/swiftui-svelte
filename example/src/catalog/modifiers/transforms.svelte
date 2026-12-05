@@ -4,7 +4,7 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={32} padding>
+  <div class="flex flex-col items-center gap-8 w-full p-4">
     <div class="flex items-center gap-8 w-fit">
       <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
       <roundedrectangle
@@ -82,7 +82,7 @@
       </div>
     </div>
     <div
-      class="overflow-x-auto"
+      class="overflow-x-auto self-stretch"
       snap="view"
       indicators={false}
       ios:safe-area-padding={{ horizontal: 16 }}
@@ -117,5 +117,5 @@
       <div class="flex-1"></div>
       <p>{taps}</p>
     </div>
-  </vstack>
+  </div>
 </div>

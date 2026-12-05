@@ -59,8 +59,6 @@ export const elements: Readonly<Record<string, string>> = {
   "sn-toolbar-spacer": "SnToolbarSpacer",
   dialog: "SnDialog",
   time: "SnTime",
-  vstack: "SnVStack",
-  hstack: "SnHStack",
 };
 
 const slots: ReadonlyMap<string, ReadonlyMap<string, string>> = new Map([
@@ -99,7 +97,7 @@ const notRows = new Set([
 ]);
 
 const editScopes = new Set(["sn-screen", "sn-tab"]);
-const transparent = new Set(["SnVStack", "SnHStack", "Passthrough"]);
+const transparent = new Set(["Passthrough"]);
 const initialEditing = "SvelteNative_InitialEditing";
 
 const here = import.meta.dirname.split(path.sep).join("/");
@@ -775,9 +773,7 @@ function lowerSemantics(edit: Edit, element: Element): void {
     attributeNamed(element, name) != null;
   const role = attributeNamed(element, "role");
   switch (element.name) {
-    case "div":
-    case "vstack":
-    case "hstack": {
+    case "div": {
       if (
         role == null &&
         (hasAttribute("aria-label") || hasAttribute("aria-labelledby"))

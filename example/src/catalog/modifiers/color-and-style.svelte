@@ -1,5 +1,5 @@
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding>
+  <div class="flex flex-col items-center gap-4 w-full p-4">
     <p
       testid="gradient-text"
       font="title"
@@ -196,15 +196,15 @@
         <p font="caption2">Luminance</p>
       </div>
     </div>
-    <hstack
-      spacing={16}
-      padding
+    <div
+      class="flex items-center gap-4 self-stretch p-4"
       background="secondarySystemBackground"
       radius={12}
       hovered={{ "ios:lighten": 0.125 }}
     >
       <p>Lightened on hover</p>
       <rectangle
+        class="flex-1 self-stretch"
         fill="clear"
         radius={12}
         boxshadow={{
@@ -214,7 +214,7 @@
           color: "light-dark(#00000026, #00000080)",
         }}
       />
-    </hstack>
+    </div>
     <p
       padding
       background="white"
@@ -258,27 +258,27 @@
         />
       {/each}
     </div>
-    <hstack spacing={12}>
-      <vstack
+    <div class="flex items-center gap-3 w-fit">
+      <div
+        class="flex flex-col items-start justify-center"
         ios:drawing-group
         width={50}
         height={50}
-        framealignment="leading"
         background="green"
         color="black"
         testid="clipped-group"
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
-      </vstack>
+      </div>
       <p font="footnote" color="secondary">
         A drawing group cuts off what's outside its frame
       </p>
-    </hstack>
+    </div>
     <div class="flex items-center gap-2 w-fit" compositinggroup opacity={0.5}>
       <span color="red">Grouped</span> <span color="blue">spans</span>
     </div>
     <button variant="prominent" tint="green" ios:control-size="large">
       Large green button
     </button>
-  </vstack>
+  </div>
 </div>

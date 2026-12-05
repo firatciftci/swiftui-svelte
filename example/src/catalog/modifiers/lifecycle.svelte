@@ -34,14 +34,14 @@
   }
 </script>
 
-<vstack
-  spacing={16}
-  padding
+<div
+  class="flex flex-col items-center gap-4 w-full p-4"
   onresize={({ detail: size }) => (width = Math.round(size.width))}
   onreservedregionschange={({ detail: found }) => (regions = found)}
 >
   <p>This stack is {width} points wide.</p>
   <select
+    class="w-full"
     value={city}
     variant="segmented"
     onchange={(event) => (city = event.currentTarget.value)}
@@ -58,7 +58,10 @@
   >
     {status}
   </p>
-  <div testid="lifecycle-rows" class="flex h-30 flex-col gap-2 overflow-y-auto">
+  <div
+    testid="lifecycle-rows"
+    class="flex h-30 flex-col gap-2 self-stretch overflow-y-auto"
+  >
     {#each rows as row (row)}
       <p
         {@attach (row) => {
@@ -79,4 +82,4 @@
   <p testid="stack-regions">
     This stack: {regions == null ? "waiting" : describe(regions)}
   </p>
-</vstack>
+</div>

@@ -17,7 +17,7 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding alignment="leading">
+  <div class="flex flex-col items-start gap-4 w-full p-4">
     <p font="headline">Tap or hold</p>
     <p
       testid="conflict-card"
@@ -35,7 +35,7 @@
     </p>
     <p font="headline">Drag inside a scroll view</p>
     <div
-      class="overflow-x-auto"
+      class="overflow-x-auto self-stretch"
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
       <div class="flex items-center gap-2 w-fit p-4">
@@ -62,6 +62,7 @@
     </p>
     <p font="headline">A tap inside a tap</p>
     <select
+      class="w-full"
       value={priority}
       variant="segmented"
       onchange={(event) =>
@@ -131,5 +132,5 @@
     <p testid="lift-result" font="caption" color="secondary">
       Picked up: {lifted ? "yes" : "no"}, drag events: {drags}
     </p>
-  </vstack>
+  </div>
 </div>

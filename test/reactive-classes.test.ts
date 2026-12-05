@@ -56,7 +56,7 @@ it("doesn't resolve classes again on a resize that stays inside a breakpoint", a
   expect(stats.classResolves).toBe(before);
   await environment({ viewportWidth: 700 });
   expect(stats.classResolves).toBe(before + 1);
-  expect(find("vstack")?.attributes.has("padding")).toBe(false);
+  expect(find("button")?.attributes.has("padding")).toBe(false);
 });
 
 it("resolves classes that read the safe area again when it changes", async () => {
@@ -69,5 +69,5 @@ it("resolves classes that read the safe area again when it changes", async () =>
   await environment({
     safeAreaInsets: { top: 44, leading: 0, bottom: 0, trailing: 0 },
   });
-  expect(find("vstack")?.attributes.get("padding")).toEqual({ top: 44 });
+  expect(find("button")?.attributes.get("padding")).toEqual({ top: 44 });
 });

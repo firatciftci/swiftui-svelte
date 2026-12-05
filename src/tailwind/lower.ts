@@ -4,6 +4,7 @@ import MagicString from "magic-string";
 import { parse } from "svelte/compiler";
 import type { Attributes, ClassTable, State } from "./runtime.ts";
 import { TAG_OF } from "./layout-encoding.ts";
+import { COLUMN, ROW } from "./lowered.ts";
 import { resolveClasses } from "./runtime.ts";
 import { BOXES } from "./utilities.ts";
 
@@ -36,7 +37,7 @@ type Layout = Map<number, Array<number>>;
 type Resolved = { attrs: Attributes; layout: Layout };
 type Items = "stretch" | "fit" | "native";
 type Stack = {
-  tag: "vstack" | "hstack";
+  tag: typeof COLUMN | typeof ROW;
   spacing: number;
   alignment: string;
   justify: string | null;
@@ -143,8 +144,6 @@ const SIZING_ATTRIBUTES: ReadonlySet<string> = new Set([
   "margin",
   "boxsizing",
   "layoutpriority",
-  "alignmentguide",
-  "ios:alignment-guide",
 ]);
 const FRAMING_ATTRIBUTES: ReadonlySet<string> = new Set([
   ...SIZING_ATTRIBUTES,
@@ -651,7 +650,7 @@ function axisOf(layout: Layout): Stack | string {
   if (isColumn && !COLUMN_JUSTIFY.has(justify))
     return `justify-content ${justify} in a column`;
   return {
-    tag: isColumn ? "vstack" : "hstack",
+    tag: isColumn ? COLUMN : ROW,
     spacing,
     alignment,
     justify,
@@ -698,7 +697,7 @@ function isNativeStack(
       return false;
     flexible += 1;
   }
-  return stack.tag === "vstack" || flexible <= 1;
+  return stack.tag === COLUMN || flexible <= 1;
 }
 
 function stackOf(
@@ -725,7 +724,7 @@ function stackOf(
   if (typeof stack === "string") return stack;
   for (const child of flow) {
     if (layers.includes(child)) continue;
-    const refusal = childOf(table, child, stack.tag === "vstack");
+    const refusal = childOf(table, child, stack.tag === COLUMN);
     if (refusal != null) return refusal;
   }
   return layers.length === 0 &&

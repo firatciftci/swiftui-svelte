@@ -17,26 +17,29 @@
     {#each rows.items as item (item.id)}<p>Row</p>{/each}
   {:else if shape === "p"}
     {#each rows.items as item (item.id)}<p>{item.label}</p>{/each}
-  {:else if shape === "vstack-p"}
-    {#each rows.items as item (item.id)}<vstack><p>{item.label}</p></vstack
-      >{/each}
+  {:else if shape === "column-p"}
+    {#each rows.items as item (item.id)}<div
+        class="flex flex-col items-center gap-0.5 w-fit"
+      >
+        <p>{item.label}</p>
+      </div>{/each}
   {:else if shape === "attrs"}
     {#each rows.items as item (item.id)}
-      <vstack
-        spacing={0}
+      <div
         maxwidth="infinity"
         framealignment="leading"
         padding={{ vertical: 2 }}
       >
         <p linespacing={3} alignment="leading" lang="">{item.label}</p>
-      </vstack>
+      </div>
     {/each}
   {:else if shape === "class"}
     {#each rows.items as item (item.id)}
-      <vstack
-        class="border-t border-neutral-200 px-3 py-1.5 dark:border-neutral-600"
-        ><p>{item.label}</p></vstack
+      <div
+        class="flex flex-col items-center gap-0.5 w-fit border-t border-neutral-200 px-3 py-1.5 dark:border-neutral-600"
       >
+        <p>{item.label}</p>
+      </div>
     {/each}
   {:else if shape === "snippet"}
     {#each rows.items as item (item.id)}{@render row(item.label)}{/each}

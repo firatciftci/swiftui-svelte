@@ -20,7 +20,7 @@ struct TransitionEndTests {
         store.apply(
             batch([
                 0, 1, NodeStore.protocolVersion, 0,
-                7, "vstack", 7, "transition", 7, "animation", 7, "listens",
+                7, "sn:column", 7, "transition", 7, "animation", 7, "listens",
                 1, 1, 0, 2, 0, 0, 0,
             ]))
         return store

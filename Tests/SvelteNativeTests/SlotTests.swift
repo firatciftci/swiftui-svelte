@@ -18,7 +18,7 @@ struct SlotTests {
     @Test func keepsSlotsOutOfTheContentOfTheirParents() {
         let slots = ["header", "footer", "label", "span"]
         #expect(names(element("sn-section", slots.map { element($0) })) == ["label", "span"])
-        #expect(names(element("vstack", slots.map { element($0) })) == ["header", "footer", "label", "span"])
+        #expect(names(element("sn:column", slots.map { element($0) })) == ["header", "footer", "label", "span"])
     }
 
     @Test func findsEachSlotByName() {
@@ -32,7 +32,7 @@ struct SlotTests {
 
     @Test func keepsBarsAndLayersOutOfTheContent() {
         let layer = element("div", id: 1, style: [2, 2])
-        let card = element("vstack", [element("span"), layer, element("sn-bar"), element("sn-bar")])
+        let card = element("sn:column", [element("span"), layer, element("sn-bar"), element("sn-bar")])
         #expect(names(card) == ["span"])
         #expect(names(element("div", [element("span"), layer])) == ["span", "div"])
         #expect(names(element("button", [element("p"), element("img", style: [1, 0, 2, 2])])) == ["p"])

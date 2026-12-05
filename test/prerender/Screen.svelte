@@ -3,7 +3,7 @@
   let count = $state(0);
 </script>
 
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit">
   <p>{title}</p>
   <button onclick={() => count++}>Tapped {count}</button>
-</vstack>
+</div>

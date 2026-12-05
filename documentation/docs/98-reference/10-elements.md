@@ -11,7 +11,7 @@ Descriptions that end in _iOS-specific_ use iOS names or features, so a host for
 - [Navigation](#Navigation): [`sn-stack`](#Navigation-sn-stack), [`sn-link`](#Navigation-sn-link), [`sn-screen`](#Navigation-sn-screen), [`sn-split`](#Navigation-sn-split), [`sn-tabs`](#Navigation-sn-tabs), [`sn-tab`](#Navigation-sn-tab), [`sn-tab-group`](#Navigation-sn-tab-group), [`ios:tab-accessory`](#Navigation-ios:tab-accessory), [`ios:sidebar-bottom-bar`](#Navigation-ios:sidebar-bottom-bar)
 - [Toolbars and search](#Toolbars-and-search): [`sn-toolbar`](#Toolbars-and-search-sn-toolbar), [`sn-toolbar-spacer`](#Toolbars-and-search-sn-toolbar-spacer), [`sn-search`](#Toolbars-and-search-sn-search)
 - [Presentations](#Presentations): [`dialog`](#Presentations-dialog), [`sn-inspector`](#Presentations-sn-inspector), [`sn-context-menu`](#Presentations-sn-context-menu), [`sn-drag-image`](#Presentations-sn-drag-image), [`sn-actions`](#Presentations-sn-actions), [`ios:scene-accessory`](#Presentations-ios:scene-accessory)
-- [Stacks and grids](#Stacks-and-grids): [`div`](#Stacks-and-grids-div), [`vstack`](#Stacks-and-grids-vstack), [`hstack`](#Stacks-and-grids-hstack), [`hr`](html-and-svg#hr), [`sn-bar`](#Stacks-and-grids-sn-bar), [`ios:arrangement`](#Stacks-and-grids-ios:arrangement), [`primary`](#Stacks-and-grids-primary), [`secondary`](#Stacks-and-grids-secondary)
+- [Stacks and grids](#Stacks-and-grids): [`div`](#Stacks-and-grids-div), [`hr`](html-and-svg#hr), [`sn-bar`](#Stacks-and-grids-sn-bar), [`ios:arrangement`](#Stacks-and-grids-ios:arrangement), [`primary`](#Stacks-and-grids-primary), [`secondary`](#Stacks-and-grids-secondary)
 - [Lists and forms](#Lists-and-forms): [`sn-list`](#Lists-and-forms-sn-list), [`sn-table`](#Lists-and-forms-sn-table), [`sn-table-column`](#Lists-and-forms-sn-table-column), [`sn-table-row`](#Lists-and-forms-sn-table-row), [`sn-edit-button`](#Lists-and-forms-sn-edit-button), [`sn-section`](#Lists-and-forms-sn-section), [`sn-swipe-actions`](#Lists-and-forms-sn-swipe-actions), [`sn-section-actions`](#Lists-and-forms-sn-section-actions), [`form`](#Lists-and-forms-form), [`fieldset`](#Lists-and-forms-fieldset), [`details`](#Lists-and-forms-details), [`label`](#Lists-and-forms-label), [`sn-control-group`](#Lists-and-forms-sn-control-group)
 - [Text and images](#Text-and-images): [`p`](html-and-svg#p), [`time`](#Text-and-images-time), [`sn-timeline`](#Text-and-images-sn-timeline), [`sn-icon`](#Text-and-images-sn-icon), [`sn-label`](#Text-and-images-sn-label), [`img`](html-and-svg#img), [`iframe`](#Text-and-images-iframe), [`sn-empty`](#Text-and-images-sn-empty)
 - [Controls](#Controls): [`button`](#Controls-button), [`a`](html-and-svg#a), [`sn-share`](#Controls-sn-share), [`sn-menu`](#Controls-sn-menu), [`ios:tip`](#Controls-ios:tip), [`input`](#Controls-input), [`progress`](#Controls-progress), [`meter`](#Controls-meter)
@@ -397,7 +397,7 @@ This element doesn't take modifiers.
   let count = $state(0);
 </script>
 
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-full">
   <p font="largeTitle" weight="bold">{count}</p>
   <sn-toolbar>
     <button onclick={() => count++}>
@@ -408,6 +408,7 @@ This element doesn't take modifiers.
     <button onclick={() => (count = 0)}>Reset</button>
   </sn-toolbar>
   <input
+    class="w-full"
     testid="keyboard-field"
     placeholder="Toolbar above the keyboard"
     value=""
@@ -417,7 +418,7 @@ This element doesn't take modifiers.
     <div class="flex-1"></div>
     <button>Done</button>
   </sn-toolbar>
-</vstack>
+</div>
 ```
 
 ### `sn-toolbar-spacer`
@@ -900,14 +901,14 @@ This element doesn't take modifiers.
   let isAvailable = $state(false);
 </script>
 
-<vstack spacing={16} padding>
+<div class="flex flex-col items-center gap-4 w-full p-4">
   <p>When an external display connects, the system can show this card on it.</p>
   <p testid="accessory-availability" color="secondary">
     {isAvailable
       ? "An external display is connected."
       : "No external display is connected."}
   </p>
-  <label
+  <label class="w-full"
     ><input
       type="checkbox"
       testid="accessory-enabled"
@@ -927,7 +928,7 @@ This element doesn't take modifiers.
       </p>
     </div>
   </ios:scene-accessory>
-</vstack>
+</div>
 ```
 
 ## Stacks and grids
@@ -1172,38 +1173,6 @@ A CSS box that lays out its children with block, flexbox, or grid layout, based 
 </article>
 ```
 
-### `vstack`
-
-A `VStack`: lays out its children in a vertical column.
-
-| Attribute   | Type                  | Description                                                                           |
-| ----------- | --------------------- | ------------------------------------------------------------------------------------- |
-| `spacing`   | `number`              | The space between children, in points. Leave it out for SwiftUI's default spacing.    |
-| `alignment` | `HorizontalAlignment` | The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. |
-
-```svelte
-<vstack alignment="leading" spacing={4}>
-  <p font="headline">Ada Lovelace</p>
-  <p color="secondary">Mathematician</p>
-</vstack>
-```
-
-### `hstack`
-
-An `HStack`: lays out its children in a horizontal row.
-
-| Attribute   | Type                | Description                                                                                                    |
-| ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `spacing`   | `number`            | The space between children, in points. Leave it out for SwiftUI's default spacing.                             |
-| `alignment` | `VerticalAlignment` | The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. |
-
-```svelte
-<hstack alignment="firstTextBaseline" spacing={8}>
-  <p font="largeTitle" weight="bold">72°</p>
-  <p color="secondary">Sunny</p>
-</hstack>
-```
-
 ### `sn-bar`
 
 A bar pinned to one edge of its parent, like SwiftUI's `.safeAreaBar`. The parent's content makes room for the bar, and on iOS 26 and later the content that scrolls under it fades out with the scroll edge effect, while earlier iOS versions use `.safeAreaInset`. If you want to pad content by the device's safe area instead, use `env(safe-area-inset-*)` in `style`, or the Tailwind `*-safe` utilities.
@@ -1264,7 +1233,7 @@ An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary
   }
 </script>
 
-<vstack spacing={12} padding maxwidth="infinity" maxheight="infinity">
+<div class="flex flex-col items-center gap-3 size-full p-4">
   <button
     variant="bordered"
     onclick={() => (index = (index + 1) % variants.length)}
@@ -1273,7 +1242,7 @@ An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary
   <p font="headline" design="monospaced" testid="arrangement-variant">
     {variants[index]}
   </p>
-  <ios:arrangement variant={variants[index]}>
+  <ios:arrangement class="flex-1 self-stretch" variant={variants[index]}>
     <primary
       ratio={0.6}
       overlayedge="leading"
@@ -1314,7 +1283,7 @@ An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary
   <p color="secondary" testid="secondary-placement">
     Secondary: {describe(secondary)}
   </p>
-</vstack>
+</div>
 ```
 
 ### `primary`
@@ -1526,13 +1495,13 @@ A `Table`: rows of data in columns with headers, which the user can select and s
   }
 </script>
 
-<vstack spacing={0}>
+<div class="flex flex-col items-center gap-0 size-full">
   <sn-table
+    class="flex-1 self-stretch"
     testid="files"
     bind:selection={selected}
     {sort}
     onsortchange={({ detail }) => sortBy(detail)}
-    maxheight="infinity"
   >
     <sn-table-column id="name" title="Name" width={{ min: 160 }} />
     <sn-table-column id="kind" title="Kind" />
@@ -1548,7 +1517,7 @@ A `Table`: rows of data in columns with headers, which the user can select and s
   <p testid="table-status" font="footnote" color="secondary" padding>
     Selected: {selected ?? "nothing"}, first: {files[0]?.name}
   </p>
-</vstack>
+</div>
 ```
 
 ### `sn-table-column`
@@ -1617,11 +1586,12 @@ This element has no attributes of its own.
   let editing = $state(false);
 </script>
 
-<vstack spacing={0}>
+<div class="flex flex-col items-center gap-0 size-full">
   <p testid="edit-status" padding font="footnote" color="secondary">
     {editing ? "Editing" : "Not editing"}
   </p>
   <sn-list
+    class="flex-1 self-stretch"
     bind:editing
     ondelete={({ detail: indices }) =>
       (books = books.filter((_, index) => !indices.includes(index)))}
@@ -1630,7 +1600,7 @@ This element has no attributes of its own.
       <p>{book}</p>
     {/each}
   </sn-list>
-</vstack>
+</div>
 <sn-toolbar>
   <sn-edit-button />
 </sn-toolbar>
@@ -1982,8 +1952,8 @@ A `ControlGroup`: joins its controls, such as buttons, into one control.
   let zoom = $state(100);
 </script>
 
-<vstack spacing={12}>
-  <sn-control-group title="Zoom">
+<div class="flex flex-col items-center gap-3 w-full">
+  <sn-control-group class="self-stretch" title="Zoom">
     <button onclick={() => (zoom -= 10)}>
       <sn-icon name="sf:minus.magnifyingglass" label="Zoom out" />
     </button>
@@ -1992,7 +1962,7 @@ A `ControlGroup`: joins its controls, such as buttons, into one control.
     </button>
   </sn-control-group>
   <p color="secondary">{zoom}%</p>
-</vstack>
+</div>
 ```
 
 ## Text and images
@@ -2045,7 +2015,7 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
   let paused = $state(false);
 </script>
 
-<vstack spacing={20} padding>
+<div class="flex flex-col items-center gap-5 w-full p-4">
   <sn-timeline {paused}>
     <time
       date="omitted"
@@ -2059,14 +2029,14 @@ A `TimelineView`: redraws its children on a schedule that runs in Swift, so a cl
   <sn-timeline schedule="everyminute">
     <time date="long" color="secondary" />
   </sn-timeline>
-  <label
+  <label class="w-full"
     ><input
       type="checkbox"
       checked={paused}
       onchange={(event) => (paused = event.currentTarget.checked)}
     />Pause the clock</label
   >
-</vstack>
+</div>
 ```
 
 ### `sn-icon`
@@ -2311,7 +2281,7 @@ A `Button`: runs `onclick` when tapped.
   let count = $state(0);
 </script>
 
-<vstack spacing={12}>
+<div class="flex flex-col items-center gap-3 w-full">
   <p font="largeTitle" weight="bold">{count}</p>
   <button variant="prominent" onclick={() => count++}>Add one</button>
   <button
@@ -2387,7 +2357,7 @@ A `Button`: runs `onclick` when tapped.
     This text has pressed styles, but nothing tracks presses on it, so Debug
     builds show a warning on the left edge of the screen.
   </p>
-</vstack>
+</div>
 ```
 
 ### `sn-share`
@@ -2649,8 +2619,8 @@ A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when 
   let uploaded = $state(3);
 </script>
 
-<vstack spacing={16} padding>
-  <progress value={uploaded} max={10}>
+<div class="flex flex-col items-center gap-4 w-full p-4">
+  <progress class="w-full" value={uploaded} max={10}>
     <p>{uploaded} of 10 files</p>
   </progress>
   <button variant="bordered" onclick={() => (uploaded = (uploaded + 1) % 11)}>
@@ -2659,7 +2629,7 @@ A `ProgressView`: shows a bar filled to `value` out of `max`, or a spinner when 
   <progress>
     <p>Loading</p>
   </progress>
-</vstack>
+</div>
 ```
 
 ### `meter`
@@ -2677,7 +2647,7 @@ A `meter` shows a value between `min` and `max` on a circular or linear scale.
 | `variant`  | `"automatic" \| "circular" \| "circularCapacity" \| "linear" \| "linearCapacity"` | The meter style: `automatic`, `circular`, `circularCapacity`, `linear`, or `linearCapacity`. |
 
 ```svelte
-<hstack spacing={24} padding>
+<div class="flex items-center gap-6 w-fit mx-auto p-4">
   <meter
     testid="battery-meter"
     value={0.7}
@@ -2700,7 +2670,7 @@ A `meter` shows a value between `min` and `max` on a circular or linear scale.
   <meter value={0.4} variant="linearCapacity" width={120}>
     <p>Storage</p>
   </meter>
-</hstack>
+</div>
 ```
 
 ## Text input
@@ -3135,9 +3105,14 @@ A `Canvas` that draws its SVG children, such as `path`, `rect`, `circle`, and `t
   });
 </script>
 
-<vstack alignment="leading" spacing={12} padding>
+<div class="flex flex-col items-start gap-3 w-full p-4">
   <p font="title" weight="bold">Canvas</p>
-  <canvasview testid="sunflower-canvas" height={260} viewBox="0 0 260 260">
+  <canvasview
+    class="self-stretch"
+    testid="sunflower-canvas"
+    height={260}
+    viewBox="0 0 260 260"
+  >
     <title>A sunflower made of 500 dots</title>
     {#each dots as dot (dot.index)}
       <circle cx={dot.x} cy={dot.y} r={dot.size} fill={dot.color} />
@@ -3146,7 +3121,7 @@ A `Canvas` that draws its SVG children, such as `path`, `rect`, `circle`, and `t
   <p font="caption" color="secondary">
     500 circles, drawn in one pass by a single Canvas.
   </p>
-</vstack>
+</div>
 ```
 
 ## Liquid Glass
@@ -3170,7 +3145,7 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
   radius={24}
 >
   <ios:glass-effect spacing={24}>
-    <hstack spacing={24}>
+    <div class="flex items-center gap-6 w-fit">
       <sn-icon
         name="sf:scribble.variable"
         font="title"
@@ -3192,7 +3167,7 @@ A `GlassEffectContainer`: renders the Liquid Glass of its children together on i
         height={64}
         ios:glass-effect
       />
-    </hstack>
+    </div>
   </ios:glass-effect>
 </div>
 ```

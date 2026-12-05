@@ -35,7 +35,7 @@ struct ContainerFrameTests {
         @Test func sizesAnElementInAScrollViewIncludingItsPadding() async throws {
             final class Width { var value: CGFloat? }
             let width = Width()
-            let node = Node(id: 1, kind: .element, name: "vstack", text: "")
+            let node = Node(id: 1, kind: .element, name: "sn:column", text: "")
             node.setOwnAttributes([
                 "containerrelativeframe": .object(["fraction": .number(0.8)]), "padding": .number(10),
                 "background": .string("red"),

@@ -85,7 +85,7 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding>
+  <div class="flex flex-col items-center gap-4 w-full p-4">
     <p
       testid="gradient-text"
       font="title"
@@ -282,15 +282,15 @@ Every element takes these attributes, except the few whose entries say they don'
         <p font="caption2">Luminance</p>
       </div>
     </div>
-    <hstack
-      spacing={16}
-      padding
+    <div
+      class="flex items-center gap-4 self-stretch p-4"
       background="secondarySystemBackground"
       radius={12}
       hovered={{ "ios:lighten": 0.125 }}
     >
       <p>Lightened on hover</p>
       <rectangle
+        class="flex-1 self-stretch"
         fill="clear"
         radius={12}
         boxshadow={{
@@ -300,7 +300,7 @@ Every element takes these attributes, except the few whose entries say they don'
           color: "light-dark(#00000026, #00000080)",
         }}
       />
-    </hstack>
+    </div>
     <p
       padding
       background="white"
@@ -344,29 +344,29 @@ Every element takes these attributes, except the few whose entries say they don'
         />
       {/each}
     </div>
-    <hstack spacing={12}>
-      <vstack
+    <div class="flex items-center gap-3 w-fit">
+      <div
+        class="flex flex-col items-start justify-center"
         ios:drawing-group
         width={50}
         height={50}
-        framealignment="leading"
         background="green"
         color="black"
         testid="clipped-group"
       >
         <rectangle width={40} height={40} fill="red" offset={{ x: 30, y: 0 }} />
-      </vstack>
+      </div>
       <p font="footnote" color="secondary">
         A drawing group cuts off what's outside its frame
       </p>
-    </hstack>
+    </div>
     <div class="flex items-center gap-2 w-fit" compositinggroup opacity={0.5}>
       <span color="red">Grouped</span> <span color="blue">spans</span>
     </div>
     <button variant="prominent" tint="green" ios:control-size="large">
       Large green button
     </button>
-  </vstack>
+  </div>
 </div>
 ```
 
@@ -386,9 +386,8 @@ Every element takes these attributes, except the few whose entries say they don'
 | `maxheight`                    | `Length`                                                                                                                                             | The maximum height in points, or `infinity` to grow to fill the available height.                                                                                                                                                                                                                                                                                                                                                          |
 | `ios:fixed-size`               | `boolean \| "horizontal" \| "vertical"`                                                                                                              | Keeps the element at its ideal size instead of letting its parent shrink it: `true` for both axes, or `horizontal` or `vertical`.                                                                                                                                                                                                                                                                                                          |
 | `ios:layout-priority`          | `number`                                                                                                                                             | The priority the element has when its parent doesn't have room for every child. Higher values keep their size first.                                                                                                                                                                                                                                                                                                                       |
-| `grow`                         | `boolean`                                                                                                                                            | Grows the element along its parent stack's direction to fill the space left over, like CSS `flex-grow`. It grows wider in an `hstack` and taller in a `vstack`, and does nothing elsewhere. Tailwind's `flex-1` and `grow` set it.                                                                                                                                                                                                         |
+| `grow`                         | `boolean`                                                                                                                                            | Grows the element along its parent's main axis to fill the space left over, like CSS `flex-grow`. Tailwind's `flex-1` and `grow` set it.                                                                                                                                                                                                                                                                                                   |
 | `shrink`                       | `boolean`                                                                                                                                            | Set to `false` to keep the element at its ideal size along its parent stack's direction, like CSS `flex-shrink: 0`. Tailwind's `shrink-0` sets it.                                                                                                                                                                                                                                                                                         |
-| `ios:alignment-guide`          | `AlignmentGuide \| Array<AlignmentGuide>`                                                                                                            | Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis.                                                                                                                                                                                                                                              |
 | `framealignment`               | `LayerAlignment`                                                                                                                                     | Where the content sits inside a flexible frame, such as `center` or `topLeading`.                                                                                                                                                                                                                                                                                                                                                          |
 | `aspectratio`                  | `number`                                                                                                                                             | The ratio of width to height that the element keeps.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `ios:container-relative-frame` | `true \| ContainerAxes \| { axes?: ContainerAxes; count?: number; span?: number; spacing?: number; fraction?: number; alignment?: LayerAlignment; }` | Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border.                          |
@@ -415,27 +414,7 @@ Every element takes these attributes, except the few whose entries say they don'
     ios:ignores-safe-area
   />
   <div class="overflow-y-auto">
-    <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
-      <vstack alignment="--value" spacing={4}>
-        <hstack spacing={12}>
-          <p color="secondary">Name</p>
-          <p
-            testid="guide-name"
-            ios:alignment-guide={{ id: "--value", at: "leading" }}
-          >
-            Ada Lovelace
-          </p>
-        </hstack>
-        <hstack spacing={12}>
-          <p color="secondary">Occupation</p>
-          <p
-            testid="guide-job"
-            ios:alignment-guide={{ id: "--value", at: "leading" }}
-          >
-            Mathematician
-          </p>
-        </hstack>
-      </vstack>
+    <div class="flex flex-col items-center gap-3 w-full px-5 py-3">
       <p
         testid="fixed-frame"
         width={200}
@@ -456,12 +435,14 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         Keeps its ideal size
       </p>
-      <hstack spacing={8}>
-        <p shrink={false} background="orange" color="black">Never wraps</p>
-        <p grow background="brown" color="black">Takes the rest of the row</p>
-      </hstack>
+      <div class="flex items-center gap-2 self-stretch">
+        <p class="shrink-0" background="orange" color="black">Never wraps</p>
+        <p class="grow" background="brown" color="black">
+          Takes the rest of the row
+        </p>
+      </div>
       <p
-        maxwidth="infinity"
+        class="self-stretch"
         framealignment="leading"
         padding={8}
         background="teal"
@@ -482,15 +463,15 @@ Every element takes these attributes, except the few whose entries say they don'
       >
         Flexible frame
       </p>
-      <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
+      <roundedrectangle class="aspect-video w-full max-w-50" fill="indigo" />
       <div
-        class="overflow-x-auto"
+        class="overflow-x-auto self-stretch"
         snap="view"
         indicators={false}
         ios:safe-area-padding={{ horizontal: 16 }}
         ios:content-margins={{ vertical: 8 }}
       >
-        <hstack spacing={12}>
+        <div class="flex items-center gap-3 w-fit">
           {#each pages as color (color)}
             <roundedrectangle
               fill={color}
@@ -499,9 +480,9 @@ Every element takes these attributes, except the few whose entries say they don'
               ios:container-relative-frame={{ fraction: 0.8 }}
             />
           {/each}
-        </hstack>
+        </div>
       </div>
-      <div class="grid place-items-center">
+      <div class="grid place-items-center self-stretch">
         <circleshape
           class="col-start-1 row-start-1"
           fill="red"
@@ -518,7 +499,7 @@ Every element takes these attributes, except the few whose entries say they don'
           offset={{ x: 15 }}
         />
       </div>
-      <div class="relative">
+      <div class="relative self-stretch">
         <div class="flex items-center gap-2 w-fit">
           <p>Inbox</p>
           <sn-icon name="sf:tray" anchorname="inbox" />
@@ -536,8 +517,8 @@ Every element takes these attributes, except the few whose entries say they don'
           3
         </p>
       </div>
-      <hstack>
-        <label
+      <div class="flex items-center gap-2 self-stretch">
+        <label class="flex-1"
           ><input
             type="checkbox"
             checked={hidden}
@@ -554,9 +535,9 @@ Every element takes these attributes, except the few whose entries say they don'
         >
           Badge
         </p>
-      </hstack>
-      <hstack>
-        <label
+      </div>
+      <div class="flex items-center gap-2 self-stretch">
+        <label class="flex-1"
           ><input
             type="checkbox"
             checked={removed}
@@ -573,8 +554,8 @@ Every element takes these attributes, except the few whose entries say they don'
         >
           Badge
         </p>
-      </hstack>
-    </vstack>
+      </div>
+    </div>
   </div>
 </div>
 ```
@@ -602,7 +583,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={32} padding>
+  <div class="flex flex-col items-center gap-8 w-full p-4">
     <div class="flex items-center gap-8 w-fit">
       <roundedrectangle fill="orange" width={60} height={60} rotation={30} />
       <roundedrectangle
@@ -680,7 +661,7 @@ Every element takes these attributes, except the few whose entries say they don'
       </div>
     </div>
     <div
-      class="overflow-x-auto"
+      class="overflow-x-auto self-stretch"
       snap="view"
       indicators={false}
       ios:safe-area-padding={{ horizontal: 16 }}
@@ -715,7 +696,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <div class="flex-1"></div>
       <p>{taps}</p>
     </div>
-  </vstack>
+  </div>
 </div>
 ```
 
@@ -755,8 +736,8 @@ Every element takes these attributes, except the few whose entries say they don'
   let next = 4;
 </script>
 
-<vstack spacing={16} padding>
-  <hstack spacing={8} animated animation="snappy">
+<div class="flex flex-col items-center gap-4 w-fit mx-auto p-4">
+  <div class="flex items-center gap-2 w-fit" animated animation="snappy">
     {#each items as item (item)}
       <p
         width={40}
@@ -769,7 +750,7 @@ Every element takes these attributes, except the few whose entries say they don'
         {item}
       </p>
     {/each}
-  </hstack>
+  </div>
   <div class="flex items-center gap-2 w-fit">
     <button variant="bordered" onclick={() => items.push(next++)}>Add</button>
     <button variant="bordered" onclick={() => items.shift()}>Remove</button>
@@ -791,7 +772,7 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     Curved
   </button>
-  <hstack spacing={16}>
+  <div class="flex items-center gap-4 w-fit">
     <p
       minwidth={96}
       minheight={40}
@@ -815,7 +796,7 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       Instant
     </p>
-  </hstack>
+  </div>
   <button
     variant="bordered"
     onclick={() =>
@@ -895,7 +876,7 @@ Every element takes these attributes, except the few whose entries say they don'
   {#if growth != null}
     <p testid="growth" font="footnote" color="secondary">{growth}</p>
   {/if}
-  <hstack spacing={12} alignment="top">
+  <div class="flex items-start gap-3 w-fit">
     {#each [true, false] as grouped (grouped)}
       <div
         class="relative"
@@ -931,7 +912,7 @@ Every element takes these attributes, except the few whose entries say they don'
         {/if}
       </div>
     {/each}
-  </hstack>
+  </div>
   <button variant="bordered" onclick={() => (noted = !noted)}>
     {noted ? "Hide the note" : "Show the note"}
   </button>
@@ -977,7 +958,7 @@ Every element takes these attributes, except the few whose entries say they don'
       Saved!
     </p>
   {/if}
-</vstack>
+</div>
 ```
 
 ## Gestures
@@ -1024,7 +1005,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={20} padding>
+  <div class="flex flex-col items-center gap-5 w-full p-4">
     <p font="headline">{last}</p>
     <div
       class="flex flex-col items-center gap-0.5 box-content p-4"
@@ -1043,7 +1024,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <p testid="press-result" font="caption" color="secondary">
       Taps: {taps}, widest: {widest}
     </p>
-    <div class="grid place-items-center">
+    <div class="grid place-items-center self-stretch">
       <p
         testid="covered-text"
         class="col-start-1 row-start-1"
@@ -1154,18 +1135,15 @@ Every element takes these attributes, except the few whose entries say they don'
       </p>
     {/if}
     <div class="relative" width={240} height={80}>
-      <vstack
+      <div
+        class="flex flex-col items-center justify-center size-full p-4"
         testid="layered-box"
-        alignment="leading"
-        maxwidth="infinity"
-        maxheight="infinity"
-        padding
         background="quaternarySystemFill"
         radius={16}
         onpointerdown={() => (layeredTouches += 1)}
       >
         <p>Touch here</p>
-      </vstack>
+      </div>
       <div
         class="flex flex-col items-center gap-0.5 absolute inset-y-0 right-0"
         testid="layered-cover"
@@ -1178,15 +1156,15 @@ Every element takes these attributes, except the few whose entries say they don'
       </div>
     </div>
     <p testid="layered-state">Touches under the layer: {layeredTouches}</p>
-    <vstack
+    <div
+      class="flex flex-col items-center justify-center"
       testid="hollow-box"
-      alignment="leading"
       width={240}
       height={80}
       onpointerdown={() => (hollowTouches += 1)}
     >
       <p>Touch the empty space</p>
-    </vstack>
+    </div>
     <p testid="hollow-state">Touches on the empty space: {hollowTouches}</p>
     <div
       class="flex flex-col items-center justify-center gap-0.5"
@@ -1227,7 +1205,7 @@ Every element takes these attributes, except the few whose entries say they don'
         rotation={angle}
       />
     </div>
-    <div class="overflow-x-auto" height={56} indicators={false}>
+    <div class="overflow-x-auto self-stretch" height={56} indicators={false}>
       <div class="flex items-center gap-2 w-fit p-4">
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
@@ -1268,7 +1246,7 @@ Every element takes these attributes, except the few whose entries say they don'
       <button variant="bordered" ios:hover-effect="highlight">Highlight</button>
       <button variant="bordered" ios:hover-effect={false}>No effect</button>
     </div>
-  </vstack>
+  </div>
 </div>
 ```
 
@@ -1299,7 +1277,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding alignment="leading">
+  <div class="flex flex-col items-start gap-4 w-full p-4">
     <p font="headline">Tap or hold</p>
     <p
       testid="conflict-card"
@@ -1317,7 +1295,7 @@ Every element takes these attributes, except the few whose entries say they don'
     </p>
     <p font="headline">Drag inside a scroll view</p>
     <div
-      class="overflow-x-auto"
+      class="overflow-x-auto self-stretch"
       onscroll={({ detail: scroll }) => (scrolled = Math.round(scroll.x))}
     >
       <div class="flex items-center gap-2 w-fit p-4">
@@ -1344,6 +1322,7 @@ Every element takes these attributes, except the few whose entries say they don'
     </p>
     <p font="headline">A tap inside a tap</p>
     <select
+      class="w-full"
       value={priority}
       variant="segmented"
       onchange={(event) =>
@@ -1413,7 +1392,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <p testid="lift-result" font="caption" color="secondary">
       Picked up: {lifted ? "yes" : "no"}, drag events: {drags}
     </p>
-  </vstack>
+  </div>
 </div>
 ```
 
@@ -1446,9 +1425,9 @@ Every element takes these attributes, except the few whose entries say they don'
   }
 </script>
 
-<vstack spacing={16} padding alignment="leading">
+<div class="flex flex-col items-start gap-4 w-full p-4">
   <p font="headline">Drag a fruit into the basket</p>
-  <div class="flex flex-wrap gap-2">
+  <div class="flex flex-wrap gap-2 self-stretch">
     {#each fruits as fruit (fruit.name)}
       <p
         testid={`fruit-${fruit.name}`}
@@ -1480,10 +1459,8 @@ Every element takes these attributes, except the few whose entries say they don'
       Banana
     </p>
   </div>
-  <vstack
-    spacing={8}
-    padding
-    maxwidth="infinity"
+  <div
+    class="flex flex-col items-center justify-center gap-2 self-stretch box-content p-4"
     minheight={120}
     background={isTargeted ? "mint" : "secondarySystemBackground"}
     radius={12}
@@ -1508,11 +1485,11 @@ Every element takes these attributes, except the few whose entries say they don'
         <p font="headline">{basket.length} in the basket</p>
       </div>
     </sn-context-menu>
-  </vstack>
+  </div>
   <p testid="basket-highlights" font="caption" color="secondary">
     Highlights: {highlights}
   </p>
-</vstack>
+</div>
 ```
 
 ## Hardware keyboards
@@ -1544,7 +1521,7 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding alignment="leading">
+  <div class="flex flex-col items-start gap-4 w-full p-4">
     <p font="headline">Shortcuts</p>
     <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
@@ -1588,8 +1565,12 @@ Every element takes these attributes, except the few whose entries say they don'
       Position: {position}, last key: {lastKey}
     </p>
     <p font="headline">Submitting a form</p>
-    <vstack spacing={8} onsubmit={() => (saved = name)}>
+    <div
+      class="flex flex-col items-center gap-2 self-stretch"
+      onsubmit={() => (saved = name)}
+    >
       <input
+        class="w-full"
         testid="name-field"
         placeholder="Name"
         bind:value={name}
@@ -1598,19 +1579,23 @@ Every element takes these attributes, except the few whose entries say they don'
       {#if naming}
         <p font="caption" color="secondary">Press Return to save the name.</p>
       {/if}
-      <vstack ios:submit-scope>
+      <div
+        class="flex flex-col items-center gap-0.5 self-stretch"
+        ios:submit-scope
+      >
         <input
+          class="w-full"
           testid="search-field"
           placeholder="Search"
           bind:value={query}
           onchange={() => (searches += 1)}
         />
-      </vstack>
-    </vstack>
+      </div>
+    </div>
     <p testid="submit-result" font="caption" color="secondary">
       Saved: {saved}, searches: {searches}
     </p>
-  </vstack>
+  </div>
 </div>
 ```
 
@@ -1633,10 +1618,14 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding alignment="leading">
+  <div class="flex flex-col items-start gap-4 w-full p-4">
     <p font="headline">Sign up</p>
-    <vstack spacing={8} bind:focus={field}>
+    <div
+      class="flex flex-col items-center gap-2 self-stretch"
+      bind:focus={field}
+    >
       <input
+        class="w-full"
         testid="email-field"
         focusid="email"
         placeholder="Email"
@@ -1644,13 +1633,14 @@ Every element takes these attributes, except the few whose entries say they don'
         onchange={() => (field = "password")}
       />
       <input
+        class="w-full"
         type="password"
         testid="password-field"
         focusid="password"
         placeholder="Password"
         bind:value={password}
       />
-    </vstack>
+    </div>
     <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" onclick={() => (field = "email")}
         >Edit email</button
@@ -1662,6 +1652,7 @@ Every element takes these attributes, except the few whose entries say they don'
     </p>
     <p font="headline">Following focus</p>
     <div
+      class="self-stretch"
       focus={null}
       onfocusin={(event) => {
         moves += 1;
@@ -1682,7 +1673,7 @@ Every element takes these attributes, except the few whose entries say they don'
     <p testid="follow-result" font="caption" color="secondary">
       Focus changes: {moves}, last: {last}
     </p>
-  </vstack>
+  </div>
 </div>
 ```
 
@@ -1730,14 +1721,14 @@ Every element takes these attributes, except the few whose entries say they don'
   }
 </script>
 
-<vstack
-  spacing={16}
-  padding
+<div
+  class="flex flex-col items-center gap-4 w-full p-4"
   onresize={({ detail: size }) => (width = Math.round(size.width))}
   onreservedregionschange={({ detail: found }) => (regions = found)}
 >
   <p>This stack is {width} points wide.</p>
   <select
+    class="w-full"
     value={city}
     variant="segmented"
     onchange={(event) => (city = event.currentTarget.value)}
@@ -1754,7 +1745,10 @@ Every element takes these attributes, except the few whose entries say they don'
   >
     {status}
   </p>
-  <div testid="lifecycle-rows" class="flex h-30 flex-col gap-2 overflow-y-auto">
+  <div
+    testid="lifecycle-rows"
+    class="flex h-30 flex-col gap-2 self-stretch overflow-y-auto"
+  >
     {#each rows as row (row)}
       <p
         {@attach (row) => {
@@ -1775,7 +1769,7 @@ Every element takes these attributes, except the few whose entries say they don'
   <p testid="stack-regions">
     This stack: {regions == null ? "waiting" : describe(regions)}
   </p>
-</vstack>
+</div>
 ```
 
 ## Accessibility
@@ -2039,8 +2033,8 @@ Every element takes these attributes, except the few whose entries say they don'
 </script>
 
 <div class="overflow-y-auto" ios:scroll-dismisses-keyboard="interactively">
-  <vstack spacing={16} padding>
-    <label>
+  <div class="flex flex-col items-center gap-4 w-full p-4">
+    <label class="w-full">
       <p>Japanese dates</p>
       <input type="date" value="2026-03-14" lang="ja-JP" />
     </label>
@@ -2063,7 +2057,7 @@ Every element takes these attributes, except the few whose entries say they don'
     >
       <p>Always dark</p>
     </div>
-    <label
+    <label class="w-full"
       ><input
         type="checkbox"
         checked={locked}
@@ -2081,14 +2075,18 @@ Every element takes these attributes, except the few whose entries say they don'
       </button>
     </div>
     <input
+      class="w-full"
       testid="note-field"
       placeholder="Scroll to hide the keyboard"
       value={note}
       oninput={(event) => (note = event.currentTarget.value)}
     />
     <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
-    <vstack spacing={10} ios:labels-hidden>
-      <hstack>
+    <div
+      class="flex flex-col items-center gap-2.5 self-stretch"
+      ios:labels-hidden
+    >
+      <div class="flex items-center gap-2 self-stretch">
         <p>Wi-Fi</p>
         <div class="flex-1"></div>
         <label
@@ -2098,12 +2096,12 @@ Every element takes these attributes, except the few whose entries say they don'
             onchange={(event) => (wifi = event.currentTarget.checked)}
           />Wi-Fi</label
         >
-      </hstack>
-      <hstack>
+      </div>
+      <div class="flex items-center gap-2 self-stretch">
         <p>Guests</p>
-        <div class="flex-1"></div>
         <p color="secondary" monospaceddigit>{guests}</p>
         <input
+          class="flex-1"
           type="number"
           aria-label="Guests"
           value={guests}
@@ -2112,9 +2110,9 @@ Every element takes these attributes, except the few whose entries say they don'
           onchange={(event) =>
             (guests = event.currentTarget.valueAsNumber || 1)}
         />
-      </hstack>
-    </vstack>
-    <label
+      </div>
+    </div>
+    <label class="w-full"
       ><input
         type="checkbox"
         checked={loading}
@@ -2130,24 +2128,27 @@ Every element takes these attributes, except the few whose entries say they don'
       <p color="secondary">Three items, arriving Tuesday</p>
       <p ios:unredacted font="caption" color="secondary">Updated just now</p>
     </div>
-    <label
+    <label class="w-full"
       ><input
         type="checkbox"
         checked={hidden}
         onchange={(event) => (hidden = event.currentTarget.checked)}
       />Hide private details</label
     >
-    <vstack spacing={6} ios:redacted={hidden ? "privacy" : false}>
-      <label>
+    <div
+      class="flex flex-col items-center gap-1.5 self-stretch"
+      ios:redacted={hidden ? "privacy" : false}
+    >
+      <label class="w-full">
         Name on card
         <output><p>Alex Morgan</p></output>
       </label>
-      <label>
+      <label class="w-full">
         Card number
         <output><p ios:privacy-sensitive>•••• 4242</p></output>
       </label>
-    </vstack>
-  </vstack>
+    </div>
+  </div>
 </div>
 <dialog bind:open={darkSheet} detents={["medium"]}>
   <p ios:preferred-color-scheme="dark">This sheet asks for dark mode.</p>
@@ -2168,11 +2169,11 @@ Every element takes these attributes, except the few whose entries say they don'
   let expanded = $state(false);
 </script>
 
-<vstack spacing={24} maxheight="infinity" framealignment="top">
+<div class="flex flex-col items-center gap-6 size-full">
   <img
     src="asset:Logo"
+    class="w-full"
     fit="fill"
-    maxwidth="infinity"
     height={160}
     clipped
     ios:background-extension-effect
@@ -2188,7 +2189,7 @@ Every element takes these attributes, except the few whose entries say they don'
     radius={24}
   >
     <ios:glass-effect spacing={20}>
-      <hstack spacing={20}>
+      <div class="flex items-center gap-5 w-fit">
         <button onclick={() => (expanded = !expanded)}>
           <sn-icon
             name="sf:paintbrush.fill"
@@ -2225,10 +2226,10 @@ Every element takes these attributes, except the few whose entries say they don'
             ios:glass-union="tools"
           />
         {/if}
-      </hstack>
+      </div>
     </ios:glass-effect>
   </div>
-</vstack>
+</div>
 ```
 
 ## Phases and keyframes
@@ -2301,9 +2302,10 @@ Every element takes these attributes, except the few whose entries say they don'
 
 ```svelte
 <div class="overflow-y-auto">
-  <vstack spacing={24} padding>
-    <vstack spacing={8}>
+  <div class="flex flex-col items-center gap-6 w-full p-4">
+    <div class="flex flex-col items-center gap-2 self-stretch">
       <img
+        class="w-full"
         testid="duotone-logo"
         src="asset:Logo"
         fit="fit"
@@ -2315,7 +2317,7 @@ Every element takes these attributes, except the few whose entries say they don'
         alt="Svelte Native logo in duotone"
       />
       <p font="caption" color="secondary">Color shader: duotone</p>
-    </vstack>
+    </div>
     <div class="flex flex-col items-center gap-2 w-fit">
       <p
         font="largeTitle"
@@ -2334,8 +2336,9 @@ Every element takes these attributes, except the few whose entries say they don'
         Distortion shader: a wave that moves over time
       </p>
     </div>
-    <vstack spacing={8}>
+    <div class="flex flex-col items-center gap-2 self-stretch">
       <img
+        class="w-full"
         src="asset:Logo"
         fit="fit"
         height={120}
@@ -2343,8 +2346,8 @@ Every element takes these attributes, except the few whose entries say they don'
         alt="Svelte Native logo, pixelated"
       />
       <p font="caption" color="secondary">Layer shader: pixelate</p>
-    </vstack>
-  </vstack>
+    </div>
+  </div>
 </div>
 ```
 

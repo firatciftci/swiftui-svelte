@@ -79,8 +79,8 @@ struct DetailsControl: View {
 enum FlexItem {
     static func axis(of parent: Node) -> Axis? {
         switch parent.name {
-        case "hstack": .horizontal
-        case "vstack": .vertical
+        case LoweredStack.row: .horizontal
+        case LoweredStack.column: .vertical
         default: nil
         }
     }

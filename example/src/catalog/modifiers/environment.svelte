@@ -10,8 +10,8 @@
 </script>
 
 <div class="overflow-y-auto" ios:scroll-dismisses-keyboard="interactively">
-  <vstack spacing={16} padding>
-    <label>
+  <div class="flex flex-col items-center gap-4 w-full p-4">
+    <label class="w-full">
       <p>Japanese dates</p>
       <input type="date" value="2026-03-14" lang="ja-JP" />
     </label>
@@ -34,7 +34,7 @@
     >
       <p>Always dark</p>
     </div>
-    <label
+    <label class="w-full"
       ><input
         type="checkbox"
         checked={locked}
@@ -52,14 +52,18 @@
       </button>
     </div>
     <input
+      class="w-full"
       testid="note-field"
       placeholder="Scroll to hide the keyboard"
       value={note}
       oninput={(event) => (note = event.currentTarget.value)}
     />
     <button onclick={() => (darkSheet = true)}>Show a dark sheet</button>
-    <vstack spacing={10} ios:labels-hidden>
-      <hstack>
+    <div
+      class="flex flex-col items-center gap-2.5 self-stretch"
+      ios:labels-hidden
+    >
+      <div class="flex items-center gap-2 self-stretch">
         <p>Wi-Fi</p>
         <div class="flex-1"></div>
         <label
@@ -69,12 +73,12 @@
             onchange={(event) => (wifi = event.currentTarget.checked)}
           />Wi-Fi</label
         >
-      </hstack>
-      <hstack>
+      </div>
+      <div class="flex items-center gap-2 self-stretch">
         <p>Guests</p>
-        <div class="flex-1"></div>
         <p color="secondary" monospaceddigit>{guests}</p>
         <input
+          class="flex-1"
           type="number"
           aria-label="Guests"
           value={guests}
@@ -83,9 +87,9 @@
           onchange={(event) =>
             (guests = event.currentTarget.valueAsNumber || 1)}
         />
-      </hstack>
-    </vstack>
-    <label
+      </div>
+    </div>
+    <label class="w-full"
       ><input
         type="checkbox"
         checked={loading}
@@ -101,24 +105,27 @@
       <p color="secondary">Three items, arriving Tuesday</p>
       <p ios:unredacted font="caption" color="secondary">Updated just now</p>
     </div>
-    <label
+    <label class="w-full"
       ><input
         type="checkbox"
         checked={hidden}
         onchange={(event) => (hidden = event.currentTarget.checked)}
       />Hide private details</label
     >
-    <vstack spacing={6} ios:redacted={hidden ? "privacy" : false}>
-      <label>
+    <div
+      class="flex flex-col items-center gap-1.5 self-stretch"
+      ios:redacted={hidden ? "privacy" : false}
+    >
+      <label class="w-full">
         Name on card
         <output><p>Alex Morgan</p></output>
       </label>
-      <label>
+      <label class="w-full">
         Card number
         <output><p ios:privacy-sensitive>•••• 4242</p></output>
       </label>
-    </vstack>
-  </vstack>
+    </div>
+  </div>
 </div>
 <dialog bind:open={darkSheet} detents={["medium"]}>
   <p ios:preferred-color-scheme="dark">This sheet asks for dark mode.</p>

@@ -18,7 +18,7 @@
   const hostileColor = "rgb(0 0 0); background: url(javascript:alert(1))";
 </script>
 
-<vstack alignment="leading" spacing={16} padding>
+<div class="flex flex-col items-start gap-4 p-4">
   <div style:width="{width}px">
     <chart
       testid="bars"
@@ -37,7 +37,7 @@
     </chart>
   </div>
   <p data-testid="picked">{picked ?? "none"}</p>
-  <hstack spacing={8}>
+  <div class="flex items-center gap-2 w-fit">
     <button
       data-testid="append"
       onclick={() => {
@@ -63,7 +63,7 @@
       >Domain</button
     >
     <button data-testid="narrow" onclick={() => (width = 300)}>Narrow</button>
-  </hstack>
+  </div>
   <chart testid="lines" height={200} legend="top" xlabel="Day">
     {#each [1, 2, 3, 4] as day (day)}
       <linemark
@@ -114,4 +114,4 @@
     <rulemark y={-1e308} label={markup} linewidth={Number.POSITIVE_INFINITY} />
   </chart>
   <chart testid="empty" height={120}></chart>
-</vstack>
+</div>

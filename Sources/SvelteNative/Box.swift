@@ -77,7 +77,7 @@ struct BoxElement: View {
     static func isBox(_ node: Node) -> Bool {
         guard node.kind == .element else { return false }
         if names.contains(node.name) { return true }
-        guard ["vstack", "hstack"].contains(node.name) else { return false }
+        guard [LoweredStack.column, LoweredStack.row].contains(node.name) else { return false }
         let style = BoxStyle.declared(node)
         return style.count > 1 && style[0] == 1 && [1, 2].contains(style[1])
     }
@@ -563,7 +563,7 @@ struct BoxItem: ViewModifier {
     func body(content: Content) -> some View {
         let alignment = node.attributes["alignment"]?.string
         let isLowered = LoweredStack.isLowered(node)
-        let isRow = isLowered && node.name == "hstack"
+        let isRow = isLowered && node.name == LoweredStack.row
         let fill = BoxFill(
             node: node, alignment: isRow ? .leading : Self.alignment(alignment),
             verticalFactor: isLowered ? BoxFrame.factor(of: isRow ? alignment : node.attributes["boxjustify"]?.string) : 0)

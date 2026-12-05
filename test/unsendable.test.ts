@@ -56,7 +56,7 @@ describe("attribute values that can't be sent", () => {
     const request = invocations.find(({ method }) => method === "focus");
     expect(request).toMatchObject({ id: byTestId("child")?.id, known: true });
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining("<vstack> cyclic isn't sent to the app"),
+      expect.stringContaining("<div> cyclic isn't sent to the app"),
     );
     await update(() => (unsendable.label = "after"));
     expect(byTestId("label")?.children[0]?.text).toBe("after");

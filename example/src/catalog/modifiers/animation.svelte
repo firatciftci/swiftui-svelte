@@ -15,8 +15,8 @@
   let next = 4;
 </script>
 
-<vstack spacing={16} padding>
-  <hstack spacing={8} animated animation="snappy">
+<div class="flex flex-col items-center gap-4 w-fit mx-auto p-4">
+  <div class="flex items-center gap-2 w-fit" animated animation="snappy">
     {#each items as item (item)}
       <p
         width={40}
@@ -29,7 +29,7 @@
         {item}
       </p>
     {/each}
-  </hstack>
+  </div>
   <div class="flex items-center gap-2 w-fit">
     <button variant="bordered" onclick={() => items.push(next++)}>Add</button>
     <button variant="bordered" onclick={() => items.shift()}>Remove</button>
@@ -51,7 +51,7 @@
   >
     Curved
   </button>
-  <hstack spacing={16}>
+  <div class="flex items-center gap-4 w-fit">
     <p
       minwidth={96}
       minheight={40}
@@ -75,7 +75,7 @@
     >
       Instant
     </p>
-  </hstack>
+  </div>
   <button
     variant="bordered"
     onclick={() =>
@@ -155,7 +155,7 @@
   {#if growth != null}
     <p testid="growth" font="footnote" color="secondary">{growth}</p>
   {/if}
-  <hstack spacing={12} alignment="top">
+  <div class="flex items-start gap-3 w-fit">
     {#each [true, false] as grouped (grouped)}
       <div
         class="relative"
@@ -191,7 +191,7 @@
         {/if}
       </div>
     {/each}
-  </hstack>
+  </div>
   <button variant="bordered" onclick={() => (noted = !noted)}>
     {noted ? "Hide the note" : "Show the note"}
   </button>
@@ -237,4 +237,4 @@
       Saved!
     </p>
   {/if}
-</vstack>
+</div>

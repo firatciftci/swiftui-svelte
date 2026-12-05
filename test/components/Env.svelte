@@ -11,7 +11,7 @@
   });
 </script>
 
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit">
   <p testid="scheme">{env.colorScheme}</p>
   <p testid="size">{env.dynamicTypeSize}</p>
   <p testid="insets">{env.safeAreaInsets.top},{env.safeAreaInsets.bottom}</p>
@@ -30,4 +30,4 @@
   {#if env.horizontalSizeClass === "regular"}
     <p testid="wide">wide</p>
   {/if}
-</vstack>
+</div>

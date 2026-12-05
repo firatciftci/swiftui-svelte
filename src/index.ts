@@ -1,8 +1,6 @@
 export type {
-  AlignmentGuide,
   AnimationOptions,
   Color,
-  CustomAlignment,
   GestureEvent,
   JSONValue,
   Rect,

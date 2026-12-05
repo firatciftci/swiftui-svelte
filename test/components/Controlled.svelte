@@ -51,7 +51,7 @@
   <sn-screen title="Sidebar" />
   <sn-screen title="Detail" />
 </sn-split>
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit">
   <sn-search
     value="fixed"
     oninput={() => {}}
@@ -63,4 +63,4 @@
     scope="all"
     onscopechange={() => {}}
   />
-</vstack>
+</div>

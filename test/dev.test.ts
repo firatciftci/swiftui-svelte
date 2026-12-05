@@ -44,11 +44,11 @@ describe("development checks", () => {
     checkAttribute("input", "autocomplete");
     checkAttribute("mapview", "latitude");
     checkElement("mapview");
-    checkElement("vstack");
+    checkElement("div");
     expect(warn).not.toHaveBeenCalled();
-    checkAttribute("vstack", "zzzzzzzzzz");
+    checkAttribute("div", "zzzzzzzzzz");
     expect(warn).toHaveBeenCalledWith(
-      `<vstack> doesn't have an attribute named "zzzzzzzzzz".`,
+      `<div> doesn't have an attribute named "zzzzzzzzzz".`,
     );
   });
 
@@ -62,7 +62,7 @@ describe("development checks", () => {
       flushSync();
       await settle();
     }
-    expect(warn.mock.calls).toEqual([[fontSizeMessage("vstack")]]);
+    expect(warn.mock.calls).toEqual([[fontSizeMessage("div")]]);
     updated();
     for (const initial of [20, 24]) {
       const created = mountComponent(FontSize, { initial });
@@ -71,7 +71,7 @@ describe("development checks", () => {
       created();
     }
     expect(warn.mock.calls).toEqual([
-      [fontSizeMessage("vstack")],
+      [fontSizeMessage("div")],
       [fontSizeMessage("p")],
     ]);
   });
@@ -80,8 +80,8 @@ describe("development checks", () => {
     const native = vi.fn<(json: string) => void>();
     vi.stubGlobal("__nativeDiagnostic", native);
     try {
-      checkAttribute("hstack", "qqqqqqqqqq");
-      checkAttribute("hstack", "qqqqqqqqqq");
+      checkAttribute("div", "qqqqqqqqqq");
+      checkAttribute("div", "qqqqqqqqqq");
       checkElement("ph");
     } finally {
       vi.unstubAllGlobals();
@@ -91,9 +91,9 @@ describe("development checks", () => {
       native.mock.calls.map(([json]): unknown => JSON.parse(json)),
     ).toEqual([
       {
-        element: "hstack",
+        element: "div",
         attribute: "qqqqqqqqqq",
-        message: `<hstack> doesn't have an attribute named "qqqqqqqqqq".`,
+        message: `<div> doesn't have an attribute named "qqqqqqqqqq".`,
       },
       {
         element: "ph",
@@ -140,27 +140,27 @@ describe("development checks", () => {
     await settle();
     stop();
     checkValue("p", "font", "headlin");
-    checkValue("vstack", "dir", "sideways");
+    checkValue("div", "dir", "sideways");
     checkValue("p", "font", "headline");
     checkValue("p", "font", 17);
     checkValue("p", "ios:fixed-size", "");
-    checkValue("vstack", "role", "headng");
+    checkValue("div", "role", "headng");
     checkValue("p", "color", "chartreuse-ish");
-    checkValue("vstack", "blendmode", "zzzz");
-    checkValue("vstack", "alignment", "--value");
-    checkValue("hstack", "alignment", "--");
-    checkValue("hstack", "alignment", "firstTextBaselin");
+    checkValue("div", "blendmode", "zzzz");
+    checkValue("sn-bar", "alignment", "leading");
+    checkValue("sn-bar", "alignment", "--");
+    checkValue("sn-bar", "alignment", "firstTextBaselin");
     expect(
       warn.mock.calls
         .map(([message]: Array<unknown>) => String(message))
         .filter((message) => message.includes("isn't a value")),
     ).toEqual([
       `<p> font="headlin" isn't a value font accepts, so it has no effect. Did you mean "headline"?`,
-      `<vstack> dir="sideways" isn't a value dir accepts, so it has no effect. Use "ltr" or "rtl".`,
-      `<vstack> role="headng" isn't a value role accepts, so it has no effect. Did you mean "heading"?`,
-      `<vstack> blendmode="zzzz" isn't a value blendmode accepts, so it has no effect. The reference in documentation/docs/98-reference lists the values it takes.`,
-      `<hstack> alignment="--" isn't a value alignment accepts, so it has no effect. Use "center", "top", "bottom", "firstTextBaseline", "lastTextBaseline", or a custom name that starts with --.`,
-      `<hstack> alignment="firstTextBaselin" isn't a value alignment accepts, so it has no effect. Did you mean "firstTextBaseline"?`,
+      `<div> dir="sideways" isn't a value dir accepts, so it has no effect. Use "ltr" or "rtl".`,
+      `<div> role="headng" isn't a value role accepts, so it has no effect. Did you mean "heading"?`,
+      `<div> blendmode="zzzz" isn't a value blendmode accepts, so it has no effect. The reference in documentation/docs/98-reference lists the values it takes.`,
+      `<sn-bar> alignment="--" isn't a value alignment accepts, so it has no effect. Use "center", "top", "bottom", "leading", "trailing", "listRowSeparatorLeading", "listRowSeparatorTrailing", "firstTextBaseline", or "lastTextBaseline".`,
+      `<sn-bar> alignment="firstTextBaselin" isn't a value alignment accepts, so it has no effect. Did you mean "firstTextBaseline"?`,
     ]);
   });
 

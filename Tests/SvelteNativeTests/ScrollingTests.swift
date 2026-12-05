@@ -26,7 +26,7 @@ struct ScrollingTests {
         #expect(BoxScroll.axes(of: node) == .horizontal)
         node.setOwnAttribute("boxstyle", style([4, 3, 5, 3]))
         #expect(BoxScroll.axes(of: node) == [.horizontal, .vertical])
-        let stack = Node(id: 1, kind: .element, name: "vstack", text: "")
+        let stack = Node(id: 1, kind: .element, name: "sn:column", text: "")
         stack.setOwnAttribute("boxstyle", style([1, 1, 5, 3]))
         #expect(BoxScroll.axes(of: stack).isEmpty)
     }
@@ -118,7 +118,7 @@ struct ScrollingTests {
         }
 
         @Test func scrollsATaggedRowOfTheStackInsideToTheTop() async throws {
-            let stack = Node(id: 2, kind: .element, name: "vstack", text: "")
+            let stack = Node(id: 2, kind: .element, name: "sn:column", text: "")
             stack.setOwnAttribute("spacing", .number(0))
             stack.children = rows()
             let root = element(1, [5, 3], [stack])

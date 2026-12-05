@@ -5,3 +5,5 @@
 <a href="https://example.com" target="_blank">Link</a>
 <span>Styled</span>
 <svg><path d="M0 0" fill="chartreuse-ish" /></svg>
+<sn:column spacing={8}><p>Lowered</p></sn:column>
+<sn:row spacing={8}><p>Lowered</p></sn:row>

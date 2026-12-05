@@ -2,9 +2,9 @@
   import { styled } from "./state.svelte.ts";
 </script>
 
-<vstack class={styled.inCard ? "card" : "plain"} testid="wrapper">
+<div class={styled.inCard ? "card" : "plain"} testid="wrapper">
   <p testid="label">Label</p>
-</vstack>
+</div>
 
 <style>
   .card p {

@@ -8,7 +8,7 @@
   radius={24}
 >
   <ios:glass-effect spacing={24}>
-    <hstack spacing={24}>
+    <div class="flex items-center gap-6 w-fit">
       <sn-icon
         name="sf:scribble.variable"
         font="title"
@@ -30,6 +30,6 @@
         height={64}
         ios:glass-effect
       />
-    </hstack>
+    </div>
   </ios:glass-effect>
 </div>

@@ -11,7 +11,7 @@ describe("render", () => {
     expect(screen.getAllByText("Same")).toHaveLength(2);
     expect(screen.getAllByName("p")).toHaveLength(6);
     expect(() => screen.getByText("Missing")).toThrow(
-      /^Found no element with the text "Missing"\.\n\n#fragment\n {2}<vstack>/,
+      /^Found no element with the text "Missing"\.\n\n#fragment\n {2}<div>/,
     );
     expect(() => screen.getByText("Same")).toThrow(
       /^Found 2 elements with the text "Same"\. Use a getAll query/,
@@ -41,7 +41,7 @@ describe("render", () => {
     const second = await render(Taps);
     first.unmount();
     expect(() => first.root).toThrow("The component isn't mounted.");
-    expect(second.serialize()).toContain("<vstack>");
+    expect(second.serialize()).toContain("<div>");
     cleanup();
     expect(() => second.root).toThrow("The component isn't mounted.");
   });

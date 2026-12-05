@@ -14,7 +14,7 @@
 <sn-toolbar>
   <sn-edit-button testid="edit" />
 </sn-toolbar>
-<hstack spacing={8}>
+<div class="flex items-center gap-2 w-fit">
   <button testid="toggle" onclick={() => (editing = !editing)}>Toggle</button>
   <button
     testid="add-book"
@@ -22,7 +22,7 @@
   >
   <button testid="remove-first" onclick={() => books.shift()}>Shift</button>
   <sn-edit-button testid="locked-edit" disabled />
-</hstack>
+</div>
 <p testid="status">{editing ? "Editing" : "Not editing"}</p>
 <p testid="events">{events.join(",")}</p>
 <sn-list

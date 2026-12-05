@@ -324,7 +324,7 @@ describe("sveltenative doctor", () => {
     const scripts = app();
     writeFileSync(
       path.join(scripts, "src", "Wide.svelte"),
-      '{#if env.idiom === "pad"}<hstack />{/if}',
+      '{#if env.idiom === "pad"}<div />{/if}',
     );
     mkdirSync(path.join(scripts, "src", "lib"));
     writeFileSync(

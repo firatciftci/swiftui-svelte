@@ -49,10 +49,10 @@ struct TextCaseTests {
         let lower = try width(element("span", ["textcase": .string("lowercase")], [text("SWIFT WORDS")]))
         let shouting = try width(element("span", [:], [text("SWIFT WORDS")]))
         let inherited = try width(
-            element("vstack", ["textcase": .string("uppercase")], [element("span", [:], [text("Swift words")])]))
+            element("sn:column", ["textcase": .string("uppercase")], [element("span", [:], [text("Swift words")])]))
         let reset = try width(
             element(
-                "vstack", ["textcase": .string("uppercase")],
+                "sn:column", ["textcase": .string("uppercase")],
                 [element("span", ["textcase": .string("none")], [text("Swift words")])]))
         #expect(upper > plain + 10)
         #expect(abs(upper - shouting) <= 1)

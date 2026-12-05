@@ -33,7 +33,7 @@ struct ReservedRegionsTests {
 
     @Test func measuresOnlyElementsThatListen() {
         #expect(ModifierSet(attribute: "listens", value: .array([.string("reservedregionschange")])).contains(.resizing))
-        let node = Node(id: 0, kind: .element, name: "vstack", text: "")
+        let node = Node(id: 0, kind: .element, name: "sn:column", text: "")
         node.setOwnAttribute("listens", .array([.string("reservedregionschange")]))
         #expect(node.listens(to: "reservedregionschange"))
         #expect(!node.listens(to: "resize"))

@@ -26,7 +26,7 @@
   }
 </script>
 
-<vstack alignment="leading" spacing={12} padding>
+<div class="flex flex-col items-start gap-3 w-full p-4">
   <h1>Large title</h1>
   <h2>Second title</h2>
   <h3>Third title</h3>
@@ -78,9 +78,10 @@
   >
     Each piece of this sentence fades in as the reveal reaches it.
   </p>
-  <hstack spacing={8}>
+  <div class="flex items-center gap-2 self-stretch">
     <select
       value={unit}
+      class="flex-1"
       variant="segmented"
       onchange={(event) =>
         (unit =
@@ -93,5 +94,5 @@
     <button testid="reveal-button" variant="bordered" onclick={toggleReveal}
       >{revealed === 1 ? "Hide" : "Reveal"}</button
     >
-  </hstack>
-</vstack>
+  </div>
+</div>

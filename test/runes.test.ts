@@ -100,7 +100,7 @@ describe("runes mode", () => {
       "Use $derived",
     ],
     [
-      "<vstack>\n  <slot />\n</vstack>\n",
+      "<div>\n  <slot />\n</div>\n",
       "View.svelte:2:3: <slot> is Svelte 4 syntax",
       "{@render children?.()}",
     ],

@@ -225,19 +225,19 @@
   <sn-screen title="Benchmark">
     {#if page === "page"}
       <div class="overflow-y-auto">
-        <vstack alignment="leading" spacing={12} padding>
+        <div class="flex flex-col items-start gap-3 w-fit p-4">
           <p font="headline">{status}</p>
           {#each entries as entry (entry.id)}
-            <vstack alignment="leading" spacing={4}>
+            <div class="flex flex-col items-start gap-1 w-fit">
               <p font="headline">{entry.title}</p>
               <p color="secondary">{entry.body}</p>
-              <hstack spacing={6}>
+              <div class="flex items-center gap-1.5 w-fit">
                 <sn-icon name="sf:book" />
                 <p font="caption">Source {entry.id}</p>
-              </hstack>
-            </vstack>
+              </div>
+            </div>
           {/each}
-        </vstack>
+        </div>
       </div>
     {:else if page === "page-flex"}
       <div class="overflow-y-auto">
@@ -266,7 +266,7 @@
           }}
         />
         {#each rows as row (row.id)}
-          <hstack>
+          <div class="flex items-center gap-2 w-full">
             <p>{row.label}</p>
             <div class="flex-1"></div>
             <label
@@ -276,10 +276,10 @@
                 onchange={(event) => (row.done = event.currentTarget.checked)}
               /></label
             >
-          </hstack>
+          </div>
         {/each}
         {#each rotorRows as row (row.id)}
-          <hstack ios:rotor="Rows">
+          <div class="flex items-center gap-2 w-full" ios:rotor="Rows">
             <p>{row.label}</p>
             <div class="flex-1"></div>
             <label
@@ -289,7 +289,7 @@
                 onchange={(event) => (row.done = event.currentTarget.checked)}
               /></label
             >
-          </hstack>
+          </div>
         {/each}
       </sn-list>
     {/if}

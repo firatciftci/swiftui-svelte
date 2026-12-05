@@ -2,7 +2,7 @@
   import { state } from "./state.svelte.ts";
 </script>
 
-<vstack
+<div
   data-number={state.values.number}
   data-boolean={state.values.boolean}
   data-string={state.values.string}
@@ -15,4 +15,4 @@
   data-nested={state.values.nested}
   data-none={state.values.none}
   data-file={state.values.file}
-/>
+></div>

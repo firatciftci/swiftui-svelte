@@ -34,35 +34,35 @@ describe("lowering", async () => {
   const lowered: Array<[string, string]> = [
     [
       '<div class="flex flex-col items-start gap-1 w-fit"><p>a</p><button>b</button></div>',
-      '<vstack spacing={4} alignment="leading" boxitems="fit" class="w-fit"><p>a</p><button>b</button></vstack>',
+      '<sn:column spacing={4} alignment="leading" boxitems="fit" class="w-fit"><p>a</p><button>b</button></sn:column>',
     ],
     [
       '<div class="flex flex-col items-center gap-2"><p>a</p>{#if shown}<p class="px-2">b</p>{/if}</div>',
-      '<vstack spacing={8} alignment="center" boxitems="fit"><p>a</p>{#if shown}<p class="px-2">b</p>{/if}</vstack>',
+      '<sn:column spacing={8} alignment="center" boxitems="fit"><p>a</p>{#if shown}<p class="px-2">b</p>{/if}</sn:column>',
     ],
     [
       '<div class="flex flex-col justify-center gap-2"><div class="h-5 w-1/2"></div></div>',
-      '<vstack spacing={8} alignment="leading" boxitems="stretch" boxjustify="center"><div class="h-5 w-1/2"></div></vstack>',
+      '<sn:column spacing={8} alignment="leading" boxitems="stretch" boxjustify="center"><div class="h-5 w-1/2"></div></sn:column>',
     ],
     [
       '<div class="flex items-center gap-2"><sn-icon name="sf:book" /><p>a</p>{#each items as item}<p>{item}</p>{/each}</div>',
-      '<hstack spacing={8} alignment="center" boxitems="fit"><sn-icon name="sf:book" /><p>a</p>{#each items as item}<p>{item}</p>{/each}</hstack>',
+      '<sn:row spacing={8} alignment="center" boxitems="fit"><sn-icon name="sf:book" /><p>a</p>{#each items as item}<p>{item}</p>{/each}</sn:row>',
     ],
     [
       '<div class="flex items-end gap-2 w-full"><p>a</p><div class="flex-1"></div><div class="h-4 w-4 shrink-0"></div></div>',
-      '<hstack spacing={8} alignment="bottom" boxitems="fit" class="w-full"><p>a</p><div class="flex-1"></div><div class="h-4 w-4 shrink-0"></div></hstack>',
+      '<sn:row spacing={8} alignment="bottom" boxitems="fit" class="w-full"><p>a</p><div class="flex-1"></div><div class="h-4 w-4 shrink-0"></div></sn:row>',
     ],
     [
       '<div class="flex items-start justify-between gap-4 w-fit"><circleshape width={40} height={40} /><p class="grow basis-8">a</p></div>',
-      '<hstack spacing={16} alignment="top" boxitems="fit" boxjustify="between" class="w-fit"><circleshape width={40} height={40} /><p class="grow basis-8">a</p></hstack>',
+      '<sn:row spacing={16} alignment="top" boxitems="fit" boxjustify="between" class="w-fit"><circleshape width={40} height={40} /><p class="grow basis-8">a</p></sn:row>',
     ],
     [
       '<div class="flex flex-col items-start gap-1 w-fit p-2"><h2>a</h2>{#each items as item}<div class="flex flex-col items-center gap-1 w-fit"><p>{item}</p><div class="flex items-center gap-2 w-fit"><sn-icon name="sf:book" /><p>b</p></div></div>{/each}</div>',
-      '<vstack spacing={4} alignment="leading" boxitems="native" class="w-fit p-2"><h2>a</h2>{#each items as item}<vstack spacing={4} alignment="center" boxitems="native"><p>{item}</p><hstack spacing={8} alignment="center" boxitems="native"><sn-icon name="sf:book" /><p>b</p></hstack></vstack>{/each}</vstack>',
+      '<sn:column spacing={4} alignment="leading" boxitems="native" class="w-fit p-2"><h2>a</h2>{#each items as item}<sn:column spacing={4} alignment="center" boxitems="native"><p>{item}</p><sn:row spacing={8} alignment="center" boxitems="native"><sn-icon name="sf:book" /><p>b</p></sn:row></sn:column>{/each}</sn:column>',
     ],
     [
       '<div class="flex items-center gap-2 w-fit"><p>a</p><p>b</p></div>',
-      '<hstack spacing={8} alignment="center" boxitems="fit" class="w-fit"><p>a</p><p>b</p></hstack>',
+      '<sn:row spacing={8} alignment="center" boxitems="fit" class="w-fit"><p>a</p><p>b</p></sn:row>',
     ],
   ];
   const refused: Array<[string, string]> = [
@@ -188,7 +188,7 @@ describe("lowering", async () => {
   it("lowers a static column to a stack with explicit spacing and a source map", () => {
     const result = lowerMarkup(column, table, "Lowering.svelte");
     expect(result?.code).toBe(
-      '<vstack spacing={8} alignment="leading" boxitems="stretch" class="p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</vstack>',
+      '<sn:column spacing={8} alignment="leading" boxitems="stretch" class="p-4 bg-red-500">\n  <div class="h-5"></div>\n  {#each items as item}<div class="h-5 w-10"></div>{/each}\n</sn:column>',
     );
     const map = new TraceMap(JSON.stringify(result?.map));
     expect(originalPositionFor(map, { line: 2, column: 2 })).toMatchObject({
@@ -200,7 +200,7 @@ describe("lowering", async () => {
 
   it("lowers a relative column and keeps its absolute children as layers", () => {
     expect(lowerMarkup(layered, table)?.code).toBe(
-      '<vstack spacing={8} alignment="leading" boxitems="stretch" class="p-4"><div class="absolute inset-0 -z-10 bg-blue-500"></div><div class="h-5"></div><div class="absolute -top-1 -right-1 size-2"></div></vstack>',
+      '<sn:column spacing={8} alignment="leading" boxitems="stretch" class="p-4"><div class="absolute inset-0 -z-10 bg-blue-500"></div><div class="h-5"></div><div class="absolute -top-1 -right-1 size-2"></div></sn:column>',
     );
   });
 
@@ -220,7 +220,7 @@ describe("lowering", async () => {
         table,
       )?.code,
     ).toBe(
-      '<sn-section><header class="flex flex-col gap-2"><p>a</p></header></sn-section><vstack spacing={8} alignment="leading" boxitems="stretch"><div class="h-5"></div></vstack><button class="flex flex-col gap-2"><div class="h-5"></div></button>',
+      '<sn-section><header class="flex flex-col gap-2"><p>a</p></header></sn-section><sn:column spacing={8} alignment="leading" boxitems="stretch"><div class="h-5"></div></sn:column><button class="flex flex-col gap-2"><div class="h-5"></div></button>',
     );
   });
 
@@ -229,7 +229,7 @@ describe("lowering", async () => {
     const b =
       '<style>\n  :global(div) .x { color: red; }\n</style>\n<p class="x">b</p>';
     const global = globalSubjects(b);
-    expect(lowerMarkup(a, table, "A.svelte")?.code).toContain("<vstack");
+    expect(lowerMarkup(a, table, "A.svelte")?.code).toContain("<sn:column");
     expect(lowerMarkup(a, table, "A.svelte", global)).toBeNull();
     expect(explainMarkup(a, table, "A.svelte", global)[0]?.reason).toBe(
       "a stylesheet rule selects it",

@@ -3,7 +3,8 @@
   let last = $state("none");
 </script>
 
-<hstack
+<div
+  class="flex items-center gap-2 w-fit"
   testid="rating"
   aria-label="Rating"
   ios:input-labels={["Rating", "Stars"]}
@@ -31,7 +32,7 @@
       }}>Maximum</button
     >
   </sn-actions>
-</hstack>
+</div>
 <p testid="title" role="heading" aria-level={1}>Ratings</p>
 <p testid="decoration" aria-hidden="true">★★★</p>
 <p testid="last">{last}</p>

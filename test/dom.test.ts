@@ -94,11 +94,11 @@ describe("the web preprocess", () => {
 
   it("turns native elements into imported components that compile", async () => {
     const code = await transform(
-      '<script lang="ts">\n  const title = "Inbox";\n</script>\n<sn-screen {title}><vstack spacing={8}><hstack><sn-label>Inbox</sn-label></hstack></vstack></sn-screen>',
+      '<script lang="ts">\n  const title = "Inbox";\n</script>\n<sn-screen {title}><div class="flex flex-col gap-2"><div><sn-label>Inbox</sn-label></div></div></sn-screen>',
     );
     expect(code).toContain("import SvelteNative_SnScreen from");
     expect(code).toContain("<SvelteNative_SnScreen {title}>");
-    expect(code).toContain("<SvelteNative_SnVStack spacing={8}>");
+    expect(code).toContain('<div class="flex flex-col gap-2">');
     expect(code).toContain(
       "<SvelteNative_SnLabel>Inbox</SvelteNative_SnLabel>",
     );
@@ -107,8 +107,8 @@ describe("the web preprocess", () => {
   });
 
   it("adds a script when the component has none", async () => {
-    const code = await transform("<vstack><p>One</p></vstack>");
-    expect(code).toMatch(/^<script>\nimport SvelteNative_SnVStack from /);
+    const code = await transform("<sn-label>One</sn-label>");
+    expect(code).toMatch(/^<script>\nimport SvelteNative_SnLabel from /);
     expect(() => compile(code ?? "", { generate: "server" })).not.toThrow();
   });
 
@@ -156,7 +156,7 @@ describe("the web preprocess", () => {
 
   it("applies a list's initial editing at the start of its edit scope", async () => {
     const code = await transform(
-      "<script>let editing = $state(true);</script><sn-toolbar><sn-edit-button /></sn-toolbar><vstack><sn-list editing={false}><p>One</p></sn-list><sn-list bind:editing><p>Two</p></sn-list></vstack><sn-screen><sn-edit-button /><div><sn-list editing><p>Three</p></sn-list></div></sn-screen>",
+      "<script>let editing = $state(true);</script><sn-toolbar><sn-edit-button /></sn-toolbar><div><sn-list editing={false}><p>One</p></sn-list><sn-list bind:editing><p>Two</p></sn-list></div><sn-screen><sn-edit-button /><div><sn-list editing><p>Three</p></sn-list></div></sn-screen>",
     );
     expect(code).toContain(
       "<SvelteNative_InitialEditing editing={(editing)} /><SvelteNative_SnToolbar>",
@@ -308,7 +308,7 @@ describe("the web preprocess", () => {
 
   it("turns a context menu into its web version", async () => {
     const code = await transform(
-      '<hstack><p>Row</p><sn-context-menu><button>Open</button><vstack slot="preview"><p>Big</p></vstack></sn-context-menu></hstack>',
+      '<div><p>Row</p><sn-context-menu><button>Open</button><div slot="preview"><p>Big</p></div></sn-context-menu></div>',
     );
     expect(code).toContain("<SvelteNative_SnContextMenu><button>Open</button>");
     expect(() => compile(code ?? "", { generate: "client" })).not.toThrow();
@@ -316,7 +316,7 @@ describe("the web preprocess", () => {
 
   it("leaves the accessibility actions out of the page", async () => {
     const code = await transform(
-      "<hstack><p>Row</p><sn-actions><button>Archive</button></sn-actions></hstack>",
+      "<div><p>Row</p><sn-actions><button>Archive</button></sn-actions></div>",
     );
     expect(code).toContain(
       "<SvelteNative_SnActions><button>Archive</button></SvelteNative_SnActions>",
@@ -337,7 +337,7 @@ describe("the web preprocess", () => {
 
   it("places each split column by the element children before it", async () => {
     const code = await transform(
-      '<script>let wide = true;</script><sn-split>\n  <vstack />\n  {#if wide}<sn-screen title="Middle" />{/if}\n  <sn-stack><sn-screen title="Root" /></sn-stack>\n</sn-split>',
+      '<script>let wide = true;</script><sn-split>\n  <div />\n  {#if wide}<sn-screen title="Middle" />{/if}\n  <sn-stack><sn-screen title="Root" /></sn-stack>\n</sn-split>',
     );
     expect(code).toContain(
       "<SvelteNative_SnSplit columns={1 + (wide ? 1 : 0) + 1}>",
@@ -352,7 +352,7 @@ describe("the web preprocess", () => {
 
   it("moves a split's presentations, attachments, and positioned or removed children out of its columns", async () => {
     const code = await transform(
-      '<script>let open = $state(false); let wide = true;</script><sn-split>\n  <sn-screen title="Mailboxes" />\n  <sn-search />\n  {#if wide}<sn-toolbar />{/if}\n  <div class="absolute">Badge</div>\n  <div style="position: fixed">Banner</div>\n  <vstack removed />\n  <div slot="extra" />\n  <sn-screen title="Message" />\n  <dialog bind:open><p>Compose</p></dialog>\n</sn-split>',
+      '<script>let open = $state(false); let wide = true;</script><sn-split>\n  <sn-screen title="Mailboxes" />\n  <sn-search />\n  {#if wide}<sn-toolbar />{/if}\n  <div class="absolute">Badge</div>\n  <div style="position: fixed">Banner</div>\n  <div removed />\n  <div slot="extra" />\n  <sn-screen title="Message" />\n  <dialog bind:open><p>Compose</p></dialog>\n</sn-split>',
     );
     expect(code).toContain("<SvelteNative_SnSplit columns={2}>");
     expect(code).toContain('<SvelteNative_SnScreen column={1} title="Message"');
@@ -364,7 +364,7 @@ describe("the web preprocess", () => {
       "{#if wide}<SvelteNative_SnToolbar",
       "Badge",
       "Banner",
-      "<SvelteNative_SnVStack",
+      '<div style="display: none" />',
       'slot="extra"',
       "<SvelteNative_SnDialog",
     ])
@@ -441,7 +441,7 @@ describe("the web preprocess", () => {
   it("rejects a platform element that a web build reaches", async () => {
     await expect(
       transform(
-        "<vstack>\n  <ios:glass-effect><p>Glass</p></ios:glass-effect>\n</vstack>",
+        "<div>\n  <ios:glass-effect><p>Glass</p></ios:glass-effect>\n</div>",
       ),
     ).rejects.toThrow(
       "Test.svelte:2:4: <ios:glass-effect> is for iOS only, so a web build can't include it.",
@@ -453,7 +453,7 @@ describe("the web preprocess", () => {
       platformMarkup: "placeholder",
     }).markup?.({
       content:
-        '<vstack>\n  <ios:glass-effect><p>Glass</p></ios:glass-effect>\n  <p ios:image-scale="large" color="red">Text</p>\n</vstack>',
+        '<div>\n  <ios:glass-effect><p>Glass</p></ios:glass-effect>\n  <p ios:image-scale="large" color="red">Text</p>\n</div>',
       filename: "Test.svelte",
     });
     const code = processed?.code ?? "";
@@ -519,11 +519,11 @@ describe("the web preprocess", () => {
 
   it("lowers dynamic modifiers through the runtime helper", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let on = $state(false);\n</script>\n<vstack padding={8} hidden={on}>One</vstack><div disabled={on}>Two</div>',
+      '<script lang="ts">\n  let on = $state(false);\n</script>\n<sn-control-group padding={8} hidden={on}>One</sn-control-group><div disabled={on}>Two</div>',
     );
     expect(code).toContain("import SvelteNative_modifiers from");
     expect(code).toContain(
-      '<SvelteNative_SnVStack style={SvelteNative_modifiers.style(undefined, { "padding": (8), "hidden": (on) })} >',
+      '<SvelteNative_SnControlGroup style={SvelteNative_modifiers.style(undefined, { "padding": (8), "hidden": (on) })} >',
     );
     expect(code).toContain(
       '<div {...SvelteNative_modifiers.disabled((on))} style={SvelteNative_modifiers.style(undefined, { "disabled": (on) })}>',
@@ -556,13 +556,13 @@ describe("the web preprocess", () => {
 
   it("passes disabled on to native components", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let on = $state(false);\n</script>\n<sn-link disabled>Go</sn-link><vstack disabled={on}><button>Inside</button></vstack>',
+      '<script lang="ts">\n  let on = $state(false);\n</script>\n<sn-link disabled>Go</sn-link><sn-control-group disabled={on}><button>Inside</button></sn-control-group>',
     );
     expect(code).toContain(
       '<SvelteNative_SnLink disabled={true} style="pointer-events: none">Go</SvelteNative_SnLink>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnVStack disabled={(on)} style={SvelteNative_modifiers.style(undefined, { "disabled": (on) })}>',
+      '<SvelteNative_SnControlGroup disabled={(on)} style={SvelteNative_modifiers.style(undefined, { "disabled": (on) })}>',
     );
     for (const generate of ["server", "client"] as const)
       expect(() => compile(code ?? "", { generate })).not.toThrow();
@@ -570,20 +570,20 @@ describe("the web preprocess", () => {
 
   it("lowers modifier events and native bindings to attachments on the element or the component's root", async () => {
     const code = await transform(
-      '<script lang="ts">\n  let row: number | null = $state(null);\n  let field: string | null = $state(null);\n  let on = $state(false);\n</script>\n<div class="overflow-y-auto" bind:scrollid={row} scrolldisabled={on} onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p tag={item}>Row</p>{/each}</div><vstack bind:focus={field} onresize={() => {}}><input focusid="email" bind:focused={on} /></vstack><sn-list onscrollidchange={() => {}}><p>Row</p></sn-list><hstack focused={on} /><sn-table-row tag={1} />',
+      '<script lang="ts">\n  let row: number | null = $state(null);\n  let field: string | null = $state(null);\n  let on = $state(false);\n</script>\n<div class="overflow-y-auto" bind:scrollid={row} scrolldisabled={on} onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p tag={item}>Row</p>{/each}</div><sn-control-group bind:focus={field} onresize={() => {}}><input focusid="email" bind:focused={on} /></sn-control-group><sn-list onscrollidchange={() => {}}><p>Row</p></sn-list><sn-label focused={on} /><sn-table-row tag={1} />',
     );
     expect(code).toContain("import SvelteNative_behaviors from");
     expect(code).toContain(
       '<div {@attach SvelteNative_behaviors.scroll({ id: { get: () => row, set: (SvelteNative_element) => (row = SvelteNative_element) }, disabled: () => (on), phase: true })} {@attach SvelteNative_behaviors.scroller} class="overflow-y-auto"   onsnscrollphase={() => {}}>{#each [1, 2] as item (item)}<p {@attach SvelteNative_behaviors.tag(() => (item))} >Row</p>{/each}</div>',
     );
     expect(code).toContain(
-      '<SvelteNative_SnVStack {@attach SvelteNative_behaviors.focus({ scope: { get: () => field, set: (SvelteNative_element) => (field = SvelteNative_element) } })} {@attach SvelteNative_behaviors.resize}  onresize={() => {}}><input {@attach SvelteNative_behaviors.focus({ id: () => "email", focused: { get: () => on, set: (SvelteNative_element) => (on = SvelteNative_element) } })}   /></SvelteNative_SnVStack>',
+      '<SvelteNative_SnControlGroup {@attach SvelteNative_behaviors.focus({ scope: { get: () => field, set: (SvelteNative_element) => (field = SvelteNative_element) } })} {@attach SvelteNative_behaviors.resize}  onresize={() => {}}><input {@attach SvelteNative_behaviors.focus({ id: () => "email", focused: { get: () => on, set: (SvelteNative_element) => (on = SvelteNative_element) } })}   /></SvelteNative_SnControlGroup>',
     );
     expect(code).toContain(
       "<SvelteNative_SnList {@attach SvelteNative_behaviors.scroll({ id: { get: () => undefined }, isNearest: true })} onscrollidchange={() => {}}>",
     );
     expect(code).toContain(
-      "<SvelteNative_SnHStack {@attach SvelteNative_behaviors.focus({ focused: { get: () => (on) } })}  />",
+      "<SvelteNative_SnLabel {@attach SvelteNative_behaviors.focus({ focused: { get: () => (on) } })}  />",
     );
     expect(code).toContain("<SvelteNative_SnTableRow tag={1} />");
     for (const generate of ["server", "client"] as const)
@@ -720,8 +720,8 @@ describe("split columns", () => {
   it("read slots, removed, and position from a child's attributes", () => {
     for (const name of attachments) expect(isSplitColumn(name, {})).toBe(false);
     expect(isSplitColumn("sn-screen", {})).toBe(true);
-    expect(isSplitColumn("vstack", { removed: false })).toBe(true);
-    expect(isSplitColumn("vstack", { removed: true })).toBe(false);
+    expect(isSplitColumn("div", { removed: false })).toBe(true);
+    expect(isSplitColumn("div", { removed: true })).toBe(false);
     expect(isSplitColumn("div", { slot: "extra" })).toBe(false);
     expect(isSplitColumn("div", { class: "absolute inset-0" })).toBe(false);
     expect(isSplitColumn("div", { class: "fixed" })).toBe(false);

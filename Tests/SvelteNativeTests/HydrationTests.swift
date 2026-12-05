@@ -4,7 +4,7 @@ import Testing
 @testable import SvelteNative
 
 struct HydrationTests {
-    private static let snapshot = #"[7,"vstack",7,"span",7,"value",0,1,6,1,8,1,0,2,0,1,2,"a",1,3,1,0,1,-4,"snap"]"#
+    private static let snapshot = #"[7,"sn:column",7,"span",7,"value",0,1,6,1,8,1,0,2,0,1,2,"a",1,3,1,0,1,-4,"snap"]"#
 
     private static func script(adopting record: String = #"2, 0, 1, 2, "a", 1, 3, 1, 0, 1, -4, "live""#) -> String {
         """
@@ -12,7 +12,7 @@ struct HydrationTests {
         globalThis.__svelteMount = (id, name, json) => {
           globalThis.mountJSON = json;
           const { hydrate } = JSON.parse(json);
-          const batch = (root, opcode) => JSON.stringify([0, root, 6, id, 7, "vstack", 7, "span", 7, "value", opcode, root, 0, \(record)]);
+          const batch = (root, opcode) => JSON.stringify([0, root, 6, id, 7, "sn:column", 7, "span", 7, "value", opcode, root, 0, \(record)]);
           if (hydrate == null) {
             __nativeCommit(batch(1, 1));
             return;
@@ -53,7 +53,7 @@ struct HydrationTests {
         let id = runtime.mount("default", props: "{}", actions: [:])
         #expect(runtime.loads == 0)
         #expect(runtime.store.isHydrating)
-        #expect(runtime.store.root(for: id)?.children.first?.name == "vstack")
+        #expect(runtime.store.root(for: id)?.children.first?.name == "sn:column")
         let shown = (1...4).map { runtime.store.node($0) }
         #expect(runtime.store.node(4)?.text == "snap")
         try await eventually { runtime.store.node(4)?.text == "live" }
@@ -79,7 +79,7 @@ struct HydrationTests {
         runtime.dispatch(3, "click")
         try await eventually { runtime.store.node(4)?.text == "live" }
         runtime.settle()
-        #expect(runtime.store.node(3)?.name == "vstack")
+        #expect(runtime.store.node(3)?.name == "sn:column")
         #expect(runtime.store.node(3) !== prerendered)
         #expect(events(runtime)?.isEmpty == true)
     }

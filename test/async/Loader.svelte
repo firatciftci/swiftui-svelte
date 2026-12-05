@@ -16,11 +16,11 @@
 </script>
 
 <svelte:boundary>
-  <vstack>
+  <div class="flex flex-col items-center gap-0.5">
     <p testid="value">{await load(count)}</p>
     <Doubled {count} />
     <button testid="next" onclick={() => (count += 1)}>Next</button>
-  </vstack>
+  </div>
   {#snippet pending()}
     <p testid="pending">Loading</p>
   {/snippet}

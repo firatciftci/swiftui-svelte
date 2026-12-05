@@ -138,7 +138,7 @@
         }
 
         @Test func activatesTheControlUnderTheNodeTheFirstTime() async throws {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "button", children: [words(3, "Save")])]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "button", children: [words(3, "Save")])]))
             harness.frames[2] = buttonFrame
             let control = FakeControl(buttonFrame, label: "Save")
             harness.surface.controls = [control]
@@ -150,7 +150,7 @@
 
         @Test func refusesADisabledNodeOrOneInsideADisabledAncestor() async {
             var harness = Harness(
-                makeNode(1, "vstack", ["disabled": true], children: [makeNode(2, "button"), makeNode(3, "button", ["disabled": false])]))
+                makeNode(1, "sn:column", ["disabled": true], children: [makeNode(2, "button"), makeNode(3, "button", ["disabled": false])]))
             harness.frames = [2: buttonFrame, 3: buttonFrame]
             harness.surface.controls = [FakeControl(buttonFrame)]
             #expect(await code { try await harness.input().tap(harness.node(2)) } == "disabled")
@@ -159,7 +159,7 @@
         }
 
         @Test func refusesAControlThePlatformReportsAsDisabled() async {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "button")]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "button")]))
             harness.frames[2] = buttonFrame
             harness.surface.controls = [FakeControl(buttonFrame, isEnabled: false)]
             #expect(await code { try await harness.input().tap(harness.node(2)) } == "disabled")
@@ -167,7 +167,7 @@
 
         @Test func refusesInertHiddenAndUntouchableNodes() async {
             for attributes: [String: JSONValue] in [["inert": true], ["hidden": true], ["hittestable": false]] {
-                var harness = Harness(makeNode(1, "vstack", attributes, children: [makeNode(2, "button")]))
+                var harness = Harness(makeNode(1, "sn:column", attributes, children: [makeNode(2, "button")]))
                 harness.frames[2] = buttonFrame
                 harness.surface.controls = [FakeControl(buttonFrame)]
                 #expect(await code { try await harness.input().tap(harness.node(2)) } == "inert")
@@ -175,7 +175,7 @@
         }
 
         @Test func refusesANodeCoveredByAnotherView() async {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "button")]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "button")]))
             harness.frames[2] = buttonFrame
             harness.surface.controls = [
                 FakeControl(buttonFrame, label: "Save", isReachable: false),
@@ -186,7 +186,7 @@
 
         @Test func refusesANodeOutsideAMountedAlert() async {
             let alert = makeNode(5, "alert", children: [makeNode(6, "button", children: [words(7, "Clear")])])
-            let root = makeNode(1, "vstack", children: [makeNode(2, "button"), alert])
+            let root = makeNode(1, "sn:column", children: [makeNode(2, "button"), alert])
             root.presented = [alert]
             var harness = Harness(root)
             harness.frames = [2: buttonFrame]
@@ -199,13 +199,13 @@
         }
 
         @Test func refusesANodeOffScreen() async {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "button")]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "button")]))
             harness.frames[2] = CGRect(x: 10, y: 900, width: 80, height: 40)
             #expect(await code { try await harness.input().tap(harness.node(2)) } == "offscreen")
         }
 
         @Test func fallsBackToTheTapHandlerForAViewWithoutAControl() async throws {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "zstack", ["listens": ["tap"]])]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "zstack", ["listens": ["tap"]])]))
             harness.frames[2] = buttonFrame
             var events: Array<String> = []
             let result = try await harness.input { events.append("\($0) \($1)") }.tap(harness.node(2))
@@ -215,7 +215,7 @@
         }
 
         @Test func refusesAViewWithNeitherAControlNorATapHandler() async {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "zstack")]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "zstack")]))
             harness.frames[2] = buttonFrame
             #expect(await code { try await harness.input().tap(harness.node(2)) } == "unsupported")
         }
@@ -230,7 +230,7 @@
         }
 
         @Test func reachesNativeControlsWithoutANodeByLabel() async throws {
-            let harness = Harness(makeNode(1, "vstack"))
+            let harness = Harness(makeNode(1, "sn:column"))
             let back = FakeControl(CGRect(x: 0, y: 40, width: 60, height: 44), label: "Back")
             harness.surface.controls = [FakeControl(.zero, label: "Back", isReachable: false), back]
             _ = try await harness.input().tap(label: "Back", identifier: nil)
@@ -239,7 +239,7 @@
         }
 
         @Test func typesIntoTheNativeFieldAndSubmits() async throws {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "input")]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "input")]))
             harness.frames[2] = buttonFrame
             let field = FakeField(buttonFrame)
             harness.surface.field = field
@@ -250,7 +250,7 @@
         }
 
         @Test func refusesTypingIntoACoveredOrDisabledField() async {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "input")]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "input")]))
             harness.frames[2] = buttonFrame
             let field = FakeField(buttonFrame)
             harness.surface.field = field
@@ -263,7 +263,7 @@
         }
 
         @Test func editsTheFocusedFieldWithKeys() async throws {
-            let harness = Harness(makeNode(1, "vstack"))
+            let harness = Harness(makeNode(1, "sn:column"))
             let field = FakeField(buttonFrame)
             field.isFocused = true
             field.text = "ab"
@@ -274,7 +274,7 @@
         }
 
         @Test func sendsOtherKeysToTheNodesKeyHandler() async throws {
-            let harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "zstack", ["listens": ["keypress"]])]))
+            let harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "zstack", ["listens": ["keypress"]])]))
             var events: Array<String> = []
             _ = try await harness.input { events.append("\($0) \($1)") }.key("escape", on: harness.node(2))
             #expect(events == ["2 keypress"])
@@ -282,7 +282,7 @@
         }
 
         @Test func swipesWithDragEventsAndRefusesWhenCovered() async throws {
-            var harness = Harness(makeNode(1, "vstack", children: [makeNode(2, "zstack", ["listens": ["drag"]])]))
+            var harness = Harness(makeNode(1, "sn:column", children: [makeNode(2, "zstack", ["listens": ["drag"]])]))
             harness.frames[2] = buttonFrame
             var events: Array<String> = []
             _ = try await harness.input { events.append("\($0) \($1)") }.swipe(harness.node(2), direction: "left", distance: nil)
@@ -296,9 +296,9 @@
         @Test func keepsTextAndTheNodesAUserActsOn() {
             let toggle = makeNode(4, "input", ["type": "checkbox", "checked": true], children: [words(5, "Milk")])
             let root = makeNode(
-                1, "vstack",
+                1, "sn:column",
                 children: [
-                    makeNode(2, "hstack", children: [words(3, "Groceries")]),
+                    makeNode(2, "sn:row", children: [words(3, "Groceries")]),
                     toggle,
                     makeNode(6, "button", ["disabled": true, "testid": "add"], children: [words(7, "Add")]),
                     makeNode(8, "zstack", ["hidden": true], children: [words(9, "Secret")]),

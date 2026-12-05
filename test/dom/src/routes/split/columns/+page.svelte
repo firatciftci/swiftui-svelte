@@ -10,13 +10,13 @@
   let isOpen = $state(false);
 </script>
 
-<hstack spacing={8}>
+<div class="flex items-center gap-2 w-fit">
   <button testid="set-detail" onclick={() => (column = "detail")}>Detail</button
   >
   <button testid="toggle-notes" onclick={() => (hasNotes = !hasNotes)}
     >Notes</button
   >
-</hstack>
+</div>
 <p testid="columns-state">{column}</p>
 <sn-split testid="split" bind:compactcolumn={column}>
   <sn-screen title="Places" testid="sidebar">
@@ -28,7 +28,7 @@
       >
     </sn-list>
   </sn-screen>
-  <vstack testid="detail">
+  <div class="flex flex-col items-center gap-0.5 w-fit" testid="detail">
     <p testid="place">{place ?? "No place"}</p>
     <button testid="open-sheet" onclick={() => (isOpen = true)}>Open</button>
     {#if isOpen}
@@ -40,7 +40,7 @@
         </sn-stack>
       </dialog>
     {/if}
-  </vstack>
+  </div>
   {#if hasNotes}
     <sn-screen title="Notes" testid="notes">
       <p>Notes on {place ?? "nothing"}</p>

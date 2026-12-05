@@ -19,7 +19,7 @@
   });
 </script>
 
-<vstack alignment="leading" spacing={12}>
+<div class="flex flex-col items-start gap-3 w-fit">
   <sn-timeline {paused} testid="seconds" bind:this={element}>
     <time
       testid="clock"
@@ -52,4 +52,4 @@
     time={"bogus" as "standard"}
   />
   <button testid="pause" onclick={() => (paused = !paused)}>Pause</button>
-</vstack>
+</div>

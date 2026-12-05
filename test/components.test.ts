@@ -297,12 +297,10 @@ describe("the bind: preprocess", () => {
 
   it("binds focus on any element", () => {
     expect(
-      rewriteMarkup(
-        "<hstack focusable bind:focused={active}></hstack>",
-        "A.svelte",
-      )?.code,
+      rewriteMarkup("<div focusable bind:focused={active}></div>", "A.svelte")
+        ?.code,
     ).toContain(
-      '<hstack focusable focused={active} {@attach __sveltenativeBind("focused", (__sveltenativeValue) => {active = __sveltenativeValue;})}></hstack>',
+      '<div focusable focused={active} {@attach __sveltenativeBind("focused", (__sveltenativeValue) => {active = __sveltenativeValue;})}></div>',
     );
   });
 
@@ -342,11 +340,11 @@ describe("the bind: preprocess", () => {
 
   it("returns a source map for files it leaves alone", async () => {
     const result = await svelteNativePreprocess().markup?.({
-      content: "<vstack></vstack>",
+      content: "<div></div>",
       filename: "A.svelte",
     });
     expect(result).toMatchObject({
-      code: "<vstack></vstack>",
+      code: "<div></div>",
       map: { sources: ["A.svelte"] },
     });
   });
@@ -420,9 +418,9 @@ describe("the bind: preprocess", () => {
       "A.svelte:1:8: <input> supports bind:focused, bind:focus, bind:value, or bind:selection, not bind:checked.",
     );
     expect(() =>
-      rewriteMarkup("<vstack bind:spacing={gap}></vstack>", "A.svelte"),
+      rewriteMarkup("<div bind:spacing={gap}></div>", "A.svelte"),
     ).toThrow(
-      "<vstack> supports bind:focused or bind:focus, not bind:spacing.",
+      "<div> supports bind:scrollid, bind:focused, or bind:focus, not bind:spacing.",
     );
     expect(() =>
       rewriteMarkup("<input bind:value={name + 1} />", "A.svelte"),

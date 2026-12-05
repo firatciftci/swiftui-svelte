@@ -42,8 +42,11 @@
   <sn-screen title="Sign up">
     <form novalidate onsubmit={submit}>
       <sn-section>
-        <vstack alignment="leading" spacing={4}>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%"
+        >
           <input
+            style="align-self: stretch"
             testid="forms.name"
             placeholder="Name"
             autocomplete="name"
@@ -55,9 +58,12 @@
               {errors.name}
             </p>
           {/if}
-        </vstack>
-        <vstack alignment="leading" spacing={4}>
+        </div>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%"
+        >
           <input
+            style="align-self: stretch"
             type="email"
             testid="forms.email"
             placeholder="Email"
@@ -70,9 +76,12 @@
               {errors.email}
             </p>
           {/if}
-        </vstack>
-        <vstack alignment="leading" spacing={4}>
+        </div>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%"
+        >
           <input
+            style="align-self: stretch"
             type="password"
             autocomplete="new-password"
             testid="forms.password"
@@ -84,10 +93,12 @@
               {errors.password}
             </p>
           {/if}
-        </vstack>
+        </div>
       </sn-section>
       <sn-section header="Plan">
-        <hstack spacing={8}>
+        <div
+          style="display: flex; align-items: center; gap: 8px; width: fit-content"
+        >
           {#each plans as option (option)}
             <button
               type="button"
@@ -99,7 +110,7 @@
               {option}
             </button>
           {/each}
-        </hstack>
+        </div>
         <label>
           Newsletter
           <input
@@ -116,13 +127,15 @@
   </sn-screen>
   {#if path[0] === "done"}
     <sn-screen title="Done" backbuttonhidden>
-      <vstack spacing={8} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: fit-content; padding: 16px"
+      >
         <h1 testid="forms.done.title">Welcome, {name.trim()}!</h1>
         <p testid="forms.done.summary">{summary}</p>
         <button testid="forms.done.edit" onclick={() => (path = [])}>
           Edit
         </button>
-      </vstack>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

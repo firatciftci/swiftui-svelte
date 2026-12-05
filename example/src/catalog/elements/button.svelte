@@ -2,7 +2,7 @@
   let count = $state(0);
 </script>
 
-<vstack spacing={12}>
+<div class="flex flex-col items-center gap-3 w-full">
   <p font="largeTitle" weight="bold">{count}</p>
   <button variant="prominent" onclick={() => count++}>Add one</button>
   <button
@@ -78,4 +78,4 @@
     This text has pressed styles, but nothing tracks presses on it, so Debug
     builds show a warning on the left edge of the screen.
   </p>
-</vstack>
+</div>

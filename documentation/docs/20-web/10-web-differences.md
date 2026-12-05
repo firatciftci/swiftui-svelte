@@ -6,7 +6,7 @@ The web build renders the same components to HTML and CSS, but a few parts of th
 
 ## Elements without a web version
 
-These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-split`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-swipe-actions`, `sn-section-actions`, `sn-edit-button`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-control-group`, `sn-context-menu`, `sn-drag-image`, `sn-share`, `sn-date-picker`, `sn-timeline`, `sn-inspector`, `dialog`, `time`, `vstack`, and `hstack`.
+These elements have web versions: `sn-screen`, `sn-stack`, `sn-link`, `sn-split`, `sn-tabs`, `sn-tab`, `sn-toolbar`, `sn-toolbar-spacer`, `sn-menu`, `sn-search`, `sn-list`, `sn-section`, `sn-swipe-actions`, `sn-section-actions`, `sn-edit-button`, `sn-table`, `sn-table-column`, `sn-table-row`, `sn-empty`, `sn-label`, `sn-icon`, `sn-control-group`, `sn-context-menu`, `sn-drag-image`, `sn-share`, `sn-date-picker`, `sn-timeline`, `sn-inspector`, `dialog`, and `time`.
 
 The elements that `src/dom/unsupported.json` lists, such as `sn-bar`, `sn-tab-group`, `canvasview`, and shapes such as `rectangle`, have no web version. While you develop, each one shows a placeholder that names the element and links to this section, followed by its children; a production build renders only its children. Any other `sn-` element, such as a native component that the app registers, also renders only its children, and `sn-actions` renders nothing, since its actions are for VoiceOver. An add-on's elements, such as `chart` and its marks or `mapview` and `mapmarker`, have web versions once your app passes the add-on's components to `svelteNativeWeb()`, as the sections on charts and maps show.
 
@@ -140,7 +140,7 @@ The package's `src/dom/unsupported.json` lists the modifiers that have no effect
 
 ## Modifier events and bindings
 
-The native components pass their event handlers, ARIA attributes, `role`, `id`, and `{@attach}` attachments on to their root element, so `onclick` on a `vstack` works as it does on a `div`. As on iOS, the events that Svelte Native adds don't bubble, and their handlers receive a `CustomEvent` whose `detail` holds the payload.
+The native components pass their event handlers, ARIA attributes, `role`, `id`, and `{@attach}` attachments on to their root element, so `onclick` on an `sn-label` works as it does on a `div`. As on iOS, the events that Svelte Native adds don't bubble, and their handlers receive a `CustomEvent` whose `detail` holds the payload.
 
 `onresize` receives the element's `width` and `height` in CSS pixels, rounded to two decimals, when the element first appears and whenever its size changes. The size includes the element's padding and border but not its transforms, as on iOS, and an element that the browser doesn't render, such as one with `display: none`, reports nothing until it shows.
 

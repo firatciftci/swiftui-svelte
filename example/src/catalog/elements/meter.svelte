@@ -1,4 +1,4 @@
-<hstack spacing={24} padding>
+<div class="flex items-center gap-6 w-fit mx-auto p-4">
   <meter
     testid="battery-meter"
     value={0.7}
@@ -21,4 +21,4 @@
   <meter value={0.4} variant="linearCapacity" width={120}>
     <p>Storage</p>
   </meter>
-</hstack>
+</div>

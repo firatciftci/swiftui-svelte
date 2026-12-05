@@ -14,9 +14,9 @@
   }
 </script>
 
-<vstack spacing={16} padding alignment="leading">
+<div class="flex flex-col items-start gap-4 w-full p-4">
   <p font="headline">Drag a fruit into the basket</p>
-  <div class="flex flex-wrap gap-2">
+  <div class="flex flex-wrap gap-2 self-stretch">
     {#each fruits as fruit (fruit.name)}
       <p
         testid={`fruit-${fruit.name}`}
@@ -48,10 +48,8 @@
       Banana
     </p>
   </div>
-  <vstack
-    spacing={8}
-    padding
-    maxwidth="infinity"
+  <div
+    class="flex flex-col items-center justify-center gap-2 self-stretch box-content p-4"
     minheight={120}
     background={isTargeted ? "mint" : "secondarySystemBackground"}
     radius={12}
@@ -76,8 +74,8 @@
         <p font="headline">{basket.length} in the basket</p>
       </div>
     </sn-context-menu>
-  </vstack>
+  </div>
   <p testid="basket-highlights" font="caption" color="secondary">
     Highlights: {highlights}
   </p>
-</vstack>
+</div>

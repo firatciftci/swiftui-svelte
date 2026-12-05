@@ -75,7 +75,7 @@ describe("prerender", () => {
     const tree = parseSnapshotCommit(snapshot?.commits[0] ?? "");
     expect(tree.root).toBe(1);
     expect(tree.mount).toBe(1);
-    expect(tree.children.map((child) => child.name)).toEqual(["vstack"]);
+    expect(tree.children.map((child) => child.name)).toEqual(["div"]);
     expect(texts(tree.children)).toEqual(["Hi", "Tapped 0"]);
   });
 

@@ -27,7 +27,7 @@
   }
 </script>
 
-<hstack testid="controls" spacing={8}>
+<div class="flex items-center gap-2 w-fit" testid="controls">
   <button testid="set-all" onclick={() => setVisibility("all")}>All</button>
   <button testid="set-double" onclick={() => setVisibility("doubleColumn")}
     >Double</button
@@ -41,7 +41,7 @@
   <button testid="set-content" onclick={() => (column = "content")}
     >Content</button
   >
-</hstack>
+</div>
 <p testid="split-state">{visibility} {column}</p>
 <p testid="split-events">{events.join(",")}</p>
 <sn-split

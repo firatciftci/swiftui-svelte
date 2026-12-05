@@ -45,7 +45,7 @@ struct BoxShadowTests {
     private func alpha(
         _ attributes: [String: JSONValue], at points: Array<CGPoint>, red: Bool = false
     ) throws -> Array<Double> {
-        let node = Node(id: 1, kind: .element, name: "vstack", text: "")
+        let node = Node(id: 1, kind: .element, name: "sn:column", text: "")
         node.setOwnAttributes(attributes.merging(["width": .number(100), "height": .number(100)]) { $1 })
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: node)).padding(50))
         renderer.scale = 1

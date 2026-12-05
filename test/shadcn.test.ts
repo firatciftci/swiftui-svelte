@@ -129,7 +129,6 @@ describe("shadcn/ui components", async () => {
 
   it("lays out the Card, its title, and its description", () => {
     expect(resolve(2, light)).toEqual({
-      spacing: 24,
       radius: 14,
       background: "#ffffff",
       padding: { top: 24, bottom: 24 },

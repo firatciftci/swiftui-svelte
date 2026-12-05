@@ -232,12 +232,12 @@ struct AccessibilityTests {
     }
 
     @Test func readsChildBehaviorsHeadingsAndNames() {
-        #expect(Accessibility.children(of: element(1, ["role": "group"], name: "hstack")) == .combine)
+        #expect(Accessibility.children(of: element(1, ["role": "group"], name: "sn:row")) == .combine)
         #expect(Accessibility.children(of: element(1, ["role": "button"], name: "div")) == .combine)
-        #expect(Accessibility.children(of: element(1, ["role": "checkbox", "aria-label": "Remember"], name: "vstack")) == .combine)
+        #expect(Accessibility.children(of: element(1, ["role": "checkbox", "aria-label": "Remember"], name: "sn:column")) == .combine)
         #expect(Accessibility.children(of: element(1, ["role": "img", "aria-label": "Chart"], name: "section")) == .ignore)
-        #expect(Accessibility.children(of: element(1, ["aria-label": "Grouped"], name: "vstack")) == .contain)
-        #expect(Accessibility.children(of: element(1, ["role": "slider", "aria-label": "Rating"], name: "hstack")) == nil)
+        #expect(Accessibility.children(of: element(1, ["aria-label": "Grouped"], name: "sn:column")) == .contain)
+        #expect(Accessibility.children(of: element(1, ["role": "slider", "aria-label": "Rating"], name: "sn:row")) == nil)
         #expect(Accessibility.children(of: element(1, ["role": "heading"], name: "div")) == nil)
         #expect(Accessibility.children(of: element(1, [:], name: "div")) == nil)
         #expect(Accessibility.children(of: element(1, ["role": "button", "aria-label": "Save"])) == nil)

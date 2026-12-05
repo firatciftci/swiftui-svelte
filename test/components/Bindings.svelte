@@ -98,7 +98,7 @@
   <sn-screen title="Content" />
   <sn-screen title="Detail" />
 </sn-split>
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit">
   <sn-search
     bind:value={query}
     bind:presented={isSearching}
@@ -109,7 +109,7 @@
   >
     <p ios:completion="Apple">Apple</p>
   </sn-search>
-</vstack>
+</div>
 <sn-tabs testid="tabs" bind:selection={tab}>
   <sn-tab title="Home" value="home"><p>Home</p></sn-tab>
   <sn-tab title="Settings" value="settings"><p>Settings</p></sn-tab>
@@ -177,7 +177,7 @@
   <button role="destructive">Delete</button>
 </dialog>
 <chart testid="chart" bind:xselection={picked}></chart>
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit">
   <ios:scene-accessory
     variant="external"
     bind:enabled={isAccessoryEnabled}
@@ -186,15 +186,16 @@
   >
     <p>On the big screen</p>
   </ios:scene-accessory>
-</vstack>
-<vstack
+</div>
+<div
+  class="flex flex-col items-center gap-0.5 w-fit"
   testid="total"
   ios:accessibility-focused={isTotalFocused}
   onaccessibilityfocusedchange={({ detail: focused }) =>
     (isTotalFocused = focused)}
 >
   <p>Total</p>
-</vstack>
+</div>
 <button testid="read-total" onclick={() => (isTotalFocused = true)}>Read</button
 >
 <p testid="state">

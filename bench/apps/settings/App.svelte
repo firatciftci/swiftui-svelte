@@ -33,8 +33,12 @@
 <sn-stack bind:path>
   <sn-screen title="Settings">
     <div style="overflow-y: auto">
-      <vstack alignment="leading" spacing={20} padding>
-        <vstack alignment="leading" spacing={8}>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 20px; width: 100%; padding: 16px"
+      >
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content"
+        >
           <strong>Account</strong>
           <p testid="settings.account.state">
             {settings.isSignedIn ? "Signed in" : "Signed out"}
@@ -47,7 +51,9 @@
             Sign out
           </button>
           {#if isConfirming}
-            <hstack spacing={8}>
+            <div
+              style="display: flex; align-items: center; gap: 8px; width: fit-content"
+            >
               <button
                 type="button"
                 testid="settings.signout.cancel"
@@ -63,10 +69,12 @@
               >
                 Confirm
               </button>
-            </hstack>
+            </div>
           {/if}
-        </vstack>
-        <vstack alignment="leading" spacing={8}>
+        </div>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content"
+        >
           <button
             type="button"
             testid="settings.about"
@@ -74,20 +82,25 @@
           >
             About
           </button>
-        </vstack>
-        <vstack alignment="leading" spacing={8}>
+        </div>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; align-self: stretch"
+        >
           <strong>Profile</strong>
           <input
+            style="align-self: stretch"
             testid="settings.name"
             placeholder="Name"
             autocomplete="name"
             autocorrect="off"
             bind:value={settings.name}
           />
-        </vstack>
-        <vstack alignment="leading" spacing={8}>
+        </div>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; align-self: stretch"
+        >
           <strong>Notifications</strong>
-          <label>
+          <label style="align-self: stretch">
             Notifications
             <input
               type="checkbox"
@@ -96,7 +109,7 @@
               bind:checked={settings.isNotificationsOn}
             />
           </label>
-          <label>
+          <label style="align-self: stretch">
             Weekly digest
             <input
               type="checkbox"
@@ -105,10 +118,14 @@
               bind:checked={settings.isDigestOn}
             />
           </label>
-        </vstack>
-        <vstack alignment="leading" spacing={8}>
+        </div>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content"
+        >
           <strong>Appearance</strong>
-          <hstack spacing={8}>
+          <div
+            style="display: flex; align-items: center; gap: 8px; width: fit-content"
+          >
             {#each themes as option (option)}
               <button
                 type="button"
@@ -120,12 +137,16 @@
                 {option}
               </button>
             {/each}
-          </hstack>
+          </div>
           <p testid="settings.theme.value">{settings.theme}</p>
-        </vstack>
-        <vstack alignment="leading" spacing={8}>
+        </div>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content"
+        >
           <strong>Text size</strong>
-          <hstack spacing={16}>
+          <div
+            style="display: flex; align-items: center; gap: 16px; width: fit-content"
+          >
             <button
               type="button"
               testid="settings.textsize.decrement"
@@ -143,19 +164,21 @@
             >
               Larger
             </button>
-          </hstack>
-        </vstack>
-      </vstack>
+          </div>
+        </div>
+      </div>
     </div>
   </sn-screen>
   {#if path[0] === "about"}
     <sn-screen title="About" backbuttonhidden>
-      <vstack alignment="leading" spacing={8} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content; padding: 16px"
+      >
         <p testid="settings.about.version">Version 1.0 (1)</p>
         <button testid="settings.about.close" onclick={() => (path = [])}>
           Close
         </button>
-      </vstack>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

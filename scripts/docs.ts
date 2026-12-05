@@ -10,6 +10,11 @@ const catalog = path.join(root, "example/src/catalog");
 const reference = path.join(root, "documentation/docs/98-reference");
 const repository = "https://github.com/sveltenative/sveltenative/blob/main";
 const printer = ts.createPrinter({ removeComments: true });
+const classForms: ReadonlyMap<string, string> = new Map([
+  ["aspectratio", "aspect"],
+  ["grow", "grow"],
+  ["shrink", "shrink"],
+]);
 
 type Attribute = { name: string; types: Array<string>; doc: string };
 type Entry = { doc: string; own: Array<Attribute>; isModified: boolean };
@@ -62,7 +67,14 @@ function example(folder: string, name: string, uses: Array<string>): string {
   const file = path.join(catalog, folder, `${name.replace(":", "-")}.svelte`);
   const source = readFileSync(file, "utf8").trim();
   for (const used of uses) {
-    if (!new RegExp(String.raw`[\s{<]${used}[\s=/>}]`).test(source))
+    const form = classForms.get(used);
+    const hasClassForm =
+      form != null &&
+      new RegExp(String.raw`class="[^"]*\b${form}\b`).test(source);
+    if (
+      !hasClassForm &&
+      !new RegExp(String.raw`[\s{<]${used}[\s=/>}]`).test(source)
+    )
       throw new Error(`${path.relative(root, file)} doesn't use ${used}.`);
   }
   return ["```svelte", source, "```"].join("\n");

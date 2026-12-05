@@ -260,7 +260,7 @@
 >
   <sn-screen title="Playground">
     <sn-list onrefresh={refresh}>
-      <vstack alignment="leading" spacing={8}>
+      <div class="flex flex-col items-start gap-2 w-full">
         <p font="headline">Counter</p>
         <div class="flex items-center gap-4 w-fit">
           <button onclick={() => withAnimation(() => count--, "bouncy")}>
@@ -275,7 +275,11 @@
             <sn-icon name="sf:plus.circle.fill" label="Increase" font="title" />
           </button>
         </div>
-        <progress value={Math.min(Math.max(count, 0), 10)} max={10} />
+        <progress
+          class="w-full"
+          value={Math.min(Math.max(count, 0), 10)}
+          max={10}
+        />
         <p font="caption" color="secondary">Running for {seconds}s</p>
         {#if returns > 0}
           <p font="caption" color="secondary">
@@ -284,10 +288,11 @@
               : `Welcome back. You've come back ${returns} times.`}
           </p>
         {/if}
-      </vstack>
+      </div>
 
-      <vstack alignment="leading" spacing={8}>
+      <div class="flex flex-col items-start gap-2 w-full">
         <input
+          class="w-full"
           placeholder="Your name"
           debounce={150}
           bind:value={() => name, (value) => (name = value.slice(0, 12))}
@@ -306,7 +311,7 @@
             Keyboard: {Math.round(env.keyboardHeight)} pt
           </p>
         {/if}
-      </vstack>
+      </div>
 
       <div
         class="flex items-center gap-3 w-full"
@@ -384,7 +389,7 @@
         >
           <p weight="semibold">Eager</p>
           <p weight="semibold">Lazy</p>
-          <p design="monospaced">vstack</p>
+          <p design="monospaced">column</p>
           <p design="monospaced">div lazy</p>
         </div>
         <div class="flex items-center gap-2 w-fit" testid="shapes">
@@ -497,8 +502,8 @@
             height={32}
           />
         </div>
-        <hstack spacing={12}>
-          <label>
+        <div class="flex items-center gap-3 w-full">
+          <label class="flex-1">
             <input
               type="checkbox"
               checked={badgeHidden}
@@ -515,7 +520,7 @@
           >
             Badge
           </p>
-        </hstack>
+        </div>
         <button disabled testid="disabled-button">Disabled</button>
         <div
           class="overflow-y-auto"
@@ -580,7 +585,7 @@
 
       <details bind:open={showsContent}>
         <summary>Content</summary>
-        <hstack spacing={16}>
+        <div class="flex items-center gap-4 w-fit">
           <img
             src="asset:Logo"
             fit="fit"
@@ -615,7 +620,7 @@
             font="title"
             color="accent"
           />
-        </hstack>
+        </div>
         <button variant="borderless" onclick={() => bells++}>
           Ring the bell
         </button>
@@ -626,7 +631,7 @@
           subject="Svelte Native"
           title="Share this project"
         />
-        <hstack spacing={12}>
+        <div class="flex items-center gap-3 w-fit">
           <img
             src="https://github.com/sveltenative-missing-user-0000.png"
             alt="Missing avatar"
@@ -639,7 +644,7 @@
               The image didn't load, so its failure view is showing.
             </p>
           {/if}
-        </hstack>
+        </div>
       </details>
 
       <details bind:open={showsInputs}>
@@ -774,14 +779,14 @@
         <meter value={0.6} current="60%">
           <p>Storage</p>
         </meter>
-        <hstack spacing={16}>
+        <div class="flex items-center gap-4 w-fit">
           <meter value={0.6} current="60%" variant="circular">
             <p>Storage</p>
           </meter>
           <meter value={0.25} variant="circularCapacity" tint="green">
             <p>Storage</p>
           </meter>
-        </hstack>
+        </div>
         <label>Version <output>1.0.0</output></label>
         <div class="flex items-center gap-4 w-fit">
           <sn-menu
@@ -956,16 +961,15 @@
         >
           {#each cards as card (card.value)}
             <sn-tab title={card.title} value={card.value}>
-              <vstack
-                maxwidth="infinity"
-                maxheight="infinity"
+              <div
+                class="flex flex-col items-center justify-center size-full"
                 background={card.color}
                 radius={16}
               >
                 <p font="title2" weight="semibold" color="white">
                   {card.title}
                 </p>
-              </vstack>
+              </div>
             </sn-tab>
           {/each}
         </sn-tabs>
@@ -1043,7 +1047,7 @@
           </p>
         </div>
         <ios:glass-effect spacing={24}>
-          <hstack spacing={24} padding={8}>
+          <div class="flex items-center gap-6 w-fit p-2">
             <sn-icon
               name="sf:scribble.variable"
               font="title"
@@ -1066,7 +1070,7 @@
               height={64}
               ios:glass-effect={{ variant: "clear", shape: 16 }}
             />
-          </hstack>
+          </div>
         </ios:glass-effect>
         <button
           ios:sensory-feedback="success"

@@ -23,7 +23,6 @@ const acceptedEvents: Readonly<Record<string, ReadonlyArray<string>>> = {
   focused: ["focus", "blur"],
   open: ["toggle"],
 };
-const stacks = new Set(["vstack", "hstack"]);
 const directions = new Set(["horizontal", "vertical"]);
 const superseded: ReadonlyArray<{
   name: string;
@@ -199,8 +198,6 @@ const checks = {
     const found: Array<string> = [];
     for (const [element, table] of Object.entries(elementValues)) {
       const { axis, axes } = table;
-      if (axis != null && stacks.has(element))
-        found.push(`direction: ${element} axis`);
       if (axis?.some((value) => !directions.has(value)) === true)
         found.push(`axis: ${element} takes one direction`);
       if (

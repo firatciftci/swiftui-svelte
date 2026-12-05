@@ -5,10 +5,10 @@
 
 <sn-list>
   {#each { length: count }, index (index)}
-    <hstack>
+    <div class="flex items-center gap-2 w-fit">
       <p>Row {index}</p>
       <button onclick={() => taps++}>Tap</button>
-    </hstack>
+    </div>
   {/each}
 </sn-list>
 <p>{taps}</p>

@@ -7,8 +7,8 @@
 </script>
 
 <svelte:boundary>
-  <vstack padding={8}>
-    {#if shown}<vstack transition:fade><p>Saved</p></vstack>{/if}
+  <div class="p-2">
+    {#if shown}<div transition:fade><p>Saved</p></div>{/if}
     <h1 color="blue">Title</h1>
     <p font="body" whitespace="pre-line">
       Some <b>bold</b>, <a href="https://example.com" underline>a link</a>, and
@@ -49,6 +49,6 @@
     <input type="color" bind:value={color} />
     <svelte:element this={tag}>Dynamic</svelte:element>
     <dialog open={presented}><p>Dialog</p></dialog>
-  </vstack>
+  </div>
 </svelte:boundary>
 <p onclick={(event) => event.offsetX}>Clicked</p>

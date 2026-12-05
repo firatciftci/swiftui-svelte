@@ -512,39 +512,19 @@ type LayerAlignment =
   | "trailingFirstTextBaseline"
   | "leadingLastTextBaseline"
   | "centerLastTextBaseline"
-  | "trailingLastTextBaseline"
-  | CustomAlignment;
-/** The name of a custom alignment, which starts with two dashes, such as `--value`. Set it as a stack's `alignment`, and the children line up where their `ios:alignment-guide` puts it. A child without a guide lines up its leading or top edge. An app can use up to 16 custom names. */
-export type CustomAlignment = `--${string}`;
+  | "trailingLastTextBaseline";
 type HorizontalAlignment =
   | "leading"
   | "center"
   | "trailing"
   | "listRowSeparatorLeading"
-  | "listRowSeparatorTrailing"
-  | CustomAlignment;
+  | "listRowSeparatorTrailing";
 type VerticalAlignment =
   | "top"
   | "center"
   | "bottom"
   | "firstTextBaseline"
-  | "lastTextBaseline"
-  | CustomAlignment;
-/** Sets where an alignment falls on an element. */
-export type AlignmentGuide = {
-  /** The alignment to set: a custom name such as `--value`, or a built-in one such as `leading` or `firstTextBaseline`. */
-  id: HorizontalAlignment | VerticalAlignment;
-  /** Where the alignment falls on this element: an edge or the center, such as `leading`, `center`, or `lastTextBaseline`, or a number of points from its leading or top edge. */
-  at:
-    | number
-    | "leading"
-    | "center"
-    | "trailing"
-    | "top"
-    | "bottom"
-    | "firstTextBaseline"
-    | "lastTextBaseline";
-};
+  | "lastTextBaseline";
 /** A width and height in points. */
 export type Size = {
   /** The width in points. */
@@ -1102,12 +1082,10 @@ type Modifiers = {
   "ios:fixed-size"?: boolean | "horizontal" | "vertical";
   /** The priority the element has when its parent doesn't have room for every child. Higher values keep their size first. @class ios */
   "ios:layout-priority"?: number;
-  /** Grows the element along its parent stack's direction to fill the space left over, like CSS `flex-grow`. It grows wider in an `hstack` and taller in a `vstack`, and does nothing elsewhere. Tailwind's `flex-1` and `grow` set it. @class css */
+  /** Grows the element along its parent's main axis to fill the space left over, like CSS `flex-grow`. Tailwind's `flex-1` and `grow` set it. @class css */
   grow?: boolean;
   /** Set to `false` to keep the element at its ideal size along its parent stack's direction, like CSS `flex-shrink: 0`. Tailwind's `shrink-0` sets it. @class css */
   shrink?: boolean;
-  /** Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis. @class ios */
-  "ios:alignment-guide"?: AlignmentGuide | Array<AlignmentGuide>;
   /** Sizes the element relative to the nearest container around it, such as a scroll view or the window, like SwiftUI's `containerRelativeFrame`. `true` matches the container's width, and `vertical` or `both` selects the other axes. An object splits the container into columns or scales it by a fraction, such as `{ fraction: 0.8 }` for 80% of the width. The size includes the element's padding and border. @class ios */
   "ios:container-relative-frame"?:
     | true
@@ -2204,20 +2182,6 @@ export interface NativeElements {
     "bind:enabled"?: boolean;
     /** Runs with `true` when the system can show the accessory, such as when an external display connects, and with `false` when it no longer can. */
     onavailabilitychange?: DetailHandler<boolean>;
-  };
-  /** A `VStack`: lays out its children in a vertical column. */
-  vstack: Modifiers & {
-    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-    spacing?: number;
-    /** The horizontal alignment of the children, such as `leading`, `center`, or `trailing`. */
-    alignment?: HorizontalAlignment;
-  };
-  /** An `HStack`: lays out its children in a horizontal row. */
-  hstack: Modifiers & {
-    /** The space between children, in points. Leave it out for SwiftUI's default spacing. */
-    spacing?: number;
-    /** The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`. */
-    alignment?: VerticalAlignment;
   };
   /** An `ArrangementView` (iOS 27.1 and later): arranges a `primary` and a `secondary` child for the space it gets, such as side by side on the open iPhone Duo and stacked when it's closed. Before iOS 27.1, and on Mac Catalyst, macOS, and visionOS, it falls back to a stack. Don't put it inside an `sn-list`, a scrolling `div`, or a `form`, or around an `sn-stack`, `sn-split`, or `sn-tabs`; SwiftUI doesn't support those, and a debug build warns about them. */
   "ios:arrangement": Modifiers & {

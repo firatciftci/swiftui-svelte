@@ -54,12 +54,12 @@ struct BundleTests {
         let counter = runtime.mount("Counter", props: "{}", actions: [:])
         let greeting = runtime.mount("Greeting", props: #"{"name":"Lin"}"#, actions: [:])
         runtime.settle()
-        #expect(runtime.store.root(for: counter)?.children.first?.name == "vstack")
+        #expect(runtime.store.root(for: counter)?.children.first?.name == "div")
         #expect(dump(runtime.store.root(for: greeting)) == self.greeting("Lin: 0"))
         runtime.unmount(greeting)
         runtime.settle()
         #expect(runtime.store.root(for: greeting) == nil)
-        #expect(runtime.store.root(for: counter)?.children.first?.name == "vstack")
+        #expect(runtime.store.root(for: counter)?.children.first?.name == "div")
         #expect(runtime.store.nodeCount < 20)
     }
 

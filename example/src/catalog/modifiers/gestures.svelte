@@ -20,7 +20,7 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={20} padding>
+  <div class="flex flex-col items-center gap-5 w-full p-4">
     <p font="headline">{last}</p>
     <div
       class="flex flex-col items-center gap-0.5 box-content p-4"
@@ -39,7 +39,7 @@
     <p testid="press-result" font="caption" color="secondary">
       Taps: {taps}, widest: {widest}
     </p>
-    <div class="grid place-items-center">
+    <div class="grid place-items-center self-stretch">
       <p
         testid="covered-text"
         class="col-start-1 row-start-1"
@@ -150,18 +150,15 @@
       </p>
     {/if}
     <div class="relative" width={240} height={80}>
-      <vstack
+      <div
+        class="flex flex-col items-center justify-center size-full p-4"
         testid="layered-box"
-        alignment="leading"
-        maxwidth="infinity"
-        maxheight="infinity"
-        padding
         background="quaternarySystemFill"
         radius={16}
         onpointerdown={() => (layeredTouches += 1)}
       >
         <p>Touch here</p>
-      </vstack>
+      </div>
       <div
         class="flex flex-col items-center gap-0.5 absolute inset-y-0 right-0"
         testid="layered-cover"
@@ -174,15 +171,15 @@
       </div>
     </div>
     <p testid="layered-state">Touches under the layer: {layeredTouches}</p>
-    <vstack
+    <div
+      class="flex flex-col items-center justify-center"
       testid="hollow-box"
-      alignment="leading"
       width={240}
       height={80}
       onpointerdown={() => (hollowTouches += 1)}
     >
       <p>Touch the empty space</p>
-    </vstack>
+    </div>
     <p testid="hollow-state">Touches on the empty space: {hollowTouches}</p>
     <div
       class="flex flex-col items-center justify-center gap-0.5"
@@ -223,7 +220,7 @@
         rotation={angle}
       />
     </div>
-    <div class="overflow-x-auto" height={56} indicators={false}>
+    <div class="overflow-x-auto self-stretch" height={56} indicators={false}>
       <div class="flex items-center gap-2 w-fit p-4">
         {#each Array.from({ length: 12 }, (_, index) => index + 1) as item (item)}
           <p
@@ -264,5 +261,5 @@
       <button variant="bordered" ios:hover-effect="highlight">Highlight</button>
       <button variant="bordered" ios:hover-effect={false}>No effect</button>
     </div>
-  </vstack>
+  </div>
 </div>

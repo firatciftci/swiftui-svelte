@@ -25,7 +25,7 @@
   }
 </script>
 
-<hstack spacing={8}>
+<div class="flex items-center gap-2 w-fit">
   <button
     testid="add-message"
     onclick={() => messages.unshift(`Note ${String(messages.length + 1)}`)}
@@ -37,7 +37,7 @@
     >Remove Invoice</button
   >
   <button testid="full-pin" onclick={() => (isPinFull = true)}>Full pin</button>
-</hstack>
+</div>
 <p testid="events">{events.join(",")}</p>
 <sn-list testid="messages">
   {#each messages as message (message)}

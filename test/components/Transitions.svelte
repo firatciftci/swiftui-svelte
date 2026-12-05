@@ -4,20 +4,22 @@
 </script>
 
 {#if shared.show}
-  <vstack
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit"
     testid="card"
     transition="opacity"
     onintroend={() => effects.push("card in")}
     onoutroend={() => effects.push("card out")}
   >
     <p>card</p>
-  </vstack>
-  <vstack
+  </div>
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit"
     testid="faded"
     transition:fade
     onoutroend={() => effects.push("faded out")}
   >
     <p>faded</p>
-  </vstack>
+  </div>
   <p testid="plain" onoutroend={() => effects.push("plain out")}>plain</p>
 {/if}

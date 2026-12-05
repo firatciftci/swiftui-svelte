@@ -100,9 +100,9 @@
       </sn-section>
 
       <sn-section header={m.sound_header()}>
-        <hstack spacing={12}>
+        <div class="flex items-center gap-3 w-full">
           <sn-icon name="sf:speaker.fill" color="secondary" />
-          <label>
+          <label class="flex-1">
             {m.volume()}
             <input
               type="range"
@@ -113,7 +113,7 @@
             />
           </label>
           <sn-icon name="sf:speaker.wave.3.fill" color="secondary" />
-        </hstack>
+        </div>
         <label>
           {m.tone()}
           <select variant="navigation" bind:value={tone}>

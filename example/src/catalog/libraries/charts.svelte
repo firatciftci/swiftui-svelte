@@ -50,9 +50,10 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={24} padding alignment="leading">
+  <div class="flex flex-col items-start gap-6 w-full p-4">
     <p font="headline">Sales by region</p>
     <chart
+      class="self-stretch"
       testid="sales-chart"
       height={220}
       legend="bottom"
@@ -86,6 +87,7 @@
     >
     <p font="headline">Steps this week</p>
     <chart
+      class="self-stretch"
       testid="steps-chart"
       height={180}
       ydomain={[0, 25_000]}
@@ -118,6 +120,7 @@
     </p>
     <p font="headline">Price by weight</p>
     <chart
+      class="self-stretch"
       testid="price-chart"
       height={180}
       xlabel="Weight (kg)"
@@ -135,6 +138,7 @@
     </chart>
     <p font="headline">Spending</p>
     <chart
+      class="self-stretch"
       testid="spending-chart"
       height={220}
       sectorselection={slice}
@@ -158,5 +162,5 @@
         ? "Touch and hold a slice to see what it costs."
         : `${picked.name}: $${picked.amount.toLocaleString("en-US")} a month`}
     </p>
-  </vstack>
+  </div>
 </div>

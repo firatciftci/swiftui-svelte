@@ -47,13 +47,17 @@
   Lock
 </button>
 <input testid="before-locked" aria-label="Before" />
-<vstack testid="locked-stack" disabled={isLocked}>
+<div
+  class="flex flex-col items-center gap-0.5"
+  testid="locked-stack"
+  disabled={isLocked}
+>
   <input testid="locked-input" aria-label="Stack field" />
   <button testid="locked-button" type="button" onclick={() => (presses += 1)}>
     Press
   </button>
   <a testid="locked-link" href="/settings">Settings</a>
-</vstack>
+</div>
 <div testid="locked-box" disabled={isLocked}>
   <input testid="locked-box-input" aria-label="Box field" />
   <a testid="locked-box-link" href="/settings" focusable>Settings</a>

@@ -22,13 +22,14 @@
 </script>
 
 <div class="overflow-y-auto" testid="page" {@attach page}>
-  <vstack
+  <div
+    class="flex flex-col items-center justify-center gap-0.5 w-fit"
     testid="header"
     height={header}
     opacity={1 - page.y / env.viewportHeight}
   >
     <p testid="ended">Ended at {ended}</p>
-  </vstack>
+  </div>
   <div
     testid="card"
     {@attach card}

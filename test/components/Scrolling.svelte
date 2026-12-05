@@ -37,11 +37,17 @@
   <div class="overflow-y-auto" testid="scroller"><p>Offset {offset}</p></div>
 {/if}
 {#if watchesSize}
-  <vstack testid="box" onresize={({ detail }) => resized(detail)}
-    ><p>Width {width}</p></vstack
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit"
+    testid="box"
+    onresize={({ detail }) => resized(detail)}
   >
+    <p>Width {width}</p>
+  </div>
 {:else}
-  <vstack testid="box"><p>Width {width}</p></vstack>
+  <div class="flex flex-col items-center gap-0.5 w-fit" testid="box">
+    <p>Width {width}</p>
+  </div>
 {/if}
 <button testid="toggle-scroll" onclick={() => (showsScroll = !showsScroll)}
   >Scroll</button
@@ -54,9 +60,10 @@
 </sn-menu>
 <sn-menu testid="plain-menu" title="More"><button>Paste</button></sn-menu>
 <p>Primary {primaryActions}</p>
-<vstack
+<div
+  class="flex flex-col items-center gap-0.5 w-fit"
   testid="regions"
   onreservedregionschange={({ detail: found }) => (regions = found)}
 >
   <p>Regions {regions.map((region) => region.kind).join(",")}</p>
-</vstack>
+</div>

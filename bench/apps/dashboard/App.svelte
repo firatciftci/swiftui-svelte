@@ -56,8 +56,12 @@
 <sn-stack>
   <sn-screen title="Dashboard">
     <div style="overflow-y: auto">
-      <vstack alignment="leading" spacing={20} padding>
-        <hstack spacing={8}>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 20px; width: 100%; padding: 16px"
+      >
+        <div
+          style="display: flex; align-items: center; gap: 8px; width: fit-content"
+        >
           {#each ranges as option (option.id)}
             <button
               testid="dashboard.range.{option.id}"
@@ -68,33 +72,41 @@
               {option.label}
             </button>
           {/each}
-        </hstack>
+        </div>
         {#if range != null}
           <div
             style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%"
           >
-            <vstack alignment="leading" spacing={2}>
+            <div
+              style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: fit-content"
+            >
               <small color="secondary">Revenue</small>
               <strong testid="dashboard.kpi.revenue.value"
                 >${format(range.revenue)}</strong
               >
-            </vstack>
-            <vstack alignment="leading" spacing={2}>
+            </div>
+            <div
+              style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: fit-content"
+            >
               <small color="secondary">Orders</small>
               <strong testid="dashboard.kpi.orders.value"
                 >{format(range.orders)}</strong
               >
-            </vstack>
-            <vstack alignment="leading" spacing={2}>
+            </div>
+            <div
+              style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: fit-content"
+            >
               <small color="secondary">Conversion</small>
               <strong testid="dashboard.kpi.conversion.value"
                 >{range.conversion}</strong
               >
-            </vstack>
-            <vstack alignment="leading" spacing={2}>
+            </div>
+            <div
+              style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: fit-content"
+            >
               <small color="secondary">Churn</small>
               <strong testid="dashboard.kpi.churn.value">{range.churn}</strong>
-            </vstack>
+            </div>
           </div>
           <div
             style="display: flex; align-items: flex-end; gap: 4px; height: 96px; width: 100%"
@@ -116,9 +128,13 @@
         >
           Sort by {sortKey}
         </button>
-        <vstack alignment="leading" spacing={10}>
+        <div
+          style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: fit-content"
+        >
           {#each rows as row, position (row.name)}
-            <hstack spacing={12}>
+            <div
+              style="display: flex; align-items: center; gap: 12px; width: fit-content"
+            >
               <p testid="dashboard.row.{position}">{position + 1}</p>
               <p testid="dashboard.row.{position}.name">{row.name}</p>
               <p testid="dashboard.row.{position}.value">
@@ -126,10 +142,10 @@
                   ? `$${format(row.revenue)}`
                   : format(row.orders)}
               </p>
-            </hstack>
+            </div>
           {/each}
-        </vstack>
-      </vstack>
+        </div>
+      </div>
     </div>
   </sn-screen>
 </sn-stack>

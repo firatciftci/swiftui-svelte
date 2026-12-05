@@ -48,19 +48,19 @@ type Row = {
 const rows: Array<Row> = [
   {
     finding: "touch-action",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "touch-none",
     attrs: { touchaction: "none" },
   },
   {
     finding: "touch-action",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "touch-pan-x",
     attrs: { touchaction: "pan-x" },
   },
   {
     finding: "touch-action",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "touch-pan-y",
     attrs: { touchaction: "pan-y" },
   },
@@ -80,7 +80,7 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-1",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "peer-checked:bg-red-500 data-[state=open]:p-2 first:p-2 odd:p-2",
     attrs: {},
     warns: [
@@ -106,13 +106,13 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-3",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "hover:bg-amber-500 active:scale-95",
     attrs: { hovered: { background: "#fe9a00" }, pressed: { scale: 0.95 } },
   },
   {
     finding: "QA-4",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "aspect-video",
     attrs: { aspectratio: 16 / 9 },
   },
@@ -149,13 +149,13 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-9",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "grayscale saturate-150 hue-rotate-90",
     attrs: { grayscale: 1, huerotation: 90, saturation: 1.5 },
   },
   {
     finding: "QA-9",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "backdrop-blur-md",
     attrs: { background: "regularMaterial" },
   },
@@ -167,7 +167,7 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-11",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "transition ease-out hover:bg-red-500",
     attrs: {
       hovered: {
@@ -182,7 +182,7 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-12",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "shadow-md",
     attrs: {
       boxshadow: [
@@ -193,7 +193,7 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-12",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "shadow-lg/20",
     attrs: {
       boxshadow: [
@@ -211,13 +211,13 @@ const rows: Array<Row> = [
   },
   {
     finding: "QA-14",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "outline-2 scroll-smooth isolate cursor-pointer",
     attrs: {},
   },
   {
     finding: "QA-17",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "2xl:p-4",
     attrs: { padding: edges(16) },
     state: { width: 1600 },
@@ -237,26 +237,26 @@ const rows: Array<Row> = [
   },
   {
     finding: "M7.7",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "rounded-full",
     attrs: { radius: 33_554_428 },
   },
   {
     finding: "M7.7",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "hidden md:block",
     attrs: { removed: true },
   },
   {
     finding: "M7.7",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "hidden md:block",
     attrs: {},
     state: { width: 800 },
   },
   {
     finding: "M7.7",
-    tag: "vstack",
+    tag: "sn:column",
     classes: "hidden md:flex",
     attrs: {},
     state: { width: 800 },

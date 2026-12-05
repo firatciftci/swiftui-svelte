@@ -27,7 +27,7 @@
 </script>
 
 <div class="flex flex-col gap-2">
-  <hstack spacing={8}>
+  <div class="flex items-center gap-2">
     <img testid="asset" src="asset:Logo" alt="Logo" />
     <img testid="bundled" src="logo-mono.png" alt="Mono logo" />
     <img
@@ -45,7 +45,7 @@
       height={32}
       alt="Dynamic"
     />
-  </hstack>
+  </div>
   <button type="button" onclick={() => (index = (index + 1) % names.length)}>
     Next image
   </button>

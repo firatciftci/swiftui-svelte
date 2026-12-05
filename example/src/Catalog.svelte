@@ -188,8 +188,10 @@
 
 {#if cover != null}
   <dialog open presentation="full-screen" onclose={() => (cover = null)}>
-    <vstack spacing={0}>
-      <cover.component />
+    <div class="flex flex-col items-center gap-0 size-full">
+      <div class="grid flex-1 self-stretch">
+        <cover.component />
+      </div>
       <button
         testid="catalog-close"
         variant="prominent"
@@ -198,6 +200,6 @@
       >
         {m.catalog_close()}
       </button>
-    </vstack>
+    </div>
   </dialog>
 {/if}

@@ -6,9 +6,9 @@
   class="border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50"
   >Outline</button
 >
-<vstack
+<div
   class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm"
-></vstack>
+></div>
 <p class="leading-none font-semibold">Title</p>
 <p class="text-sm text-muted-foreground">Description</p>
 <input

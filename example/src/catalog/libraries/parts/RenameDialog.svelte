@@ -16,6 +16,7 @@
   message="Tapping outside doesn't close this dialog."
 >
   <input
+    class="w-full"
     testid="rename-field"
     placeholder="Name"
     donelabel="Done"

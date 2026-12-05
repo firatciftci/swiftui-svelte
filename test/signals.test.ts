@@ -205,7 +205,7 @@ describe("the placement pass", () => {
   it("lowers $derived.by with a single expression, the environment, time, and helpers", () => {
     const { code } = place(
       "  const lift = $derived.by(() => interpolate(page.y, [0, 120], [env.safeAreaInsets.top, 0]));\n",
-      "<vstack {@attach page} offset={{ x: 0, y: lift }} rotation={time.seconds * 10} height={clamp(page.y, 0, env.viewportHeight)}></vstack>",
+      "<div {@attach page} offset={{ x: 0, y: lift }} rotation={time.seconds * 10} height={clamp(page.y, 0, env.viewportHeight)}></div>",
     );
     expect(code).toContain(
       '$derived(__sveltenativeBound(["interpolate",["s",0,"y"],["arr",0,120],["arr",["e","safeAreaInsets.top"],0],"clamp"], [page], []))',

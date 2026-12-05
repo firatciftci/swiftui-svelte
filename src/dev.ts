@@ -7,6 +7,7 @@ import {
   modifierValues,
 } from "./known.ts";
 import { markupTags } from "./markup.ts";
+import { loweredStacks } from "./tailwind/lowered.ts";
 
 const warned = new Set<string>();
 
@@ -15,7 +16,7 @@ export function isMarkup(name: string): boolean {
 }
 
 export function isNative(name: string): boolean {
-  return !elementNames.has(name) && !isMarkup(name);
+  return !elementNames.has(name) && !loweredStacks.has(name) && !isMarkup(name);
 }
 
 function distance(a: string, b: string): number {

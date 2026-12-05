@@ -16,7 +16,7 @@ struct ListTests {
             "sn-list", [:],
             [
                 element("sn-section", [:], [element("span", ["tag": .string("b")]), element("span", ["tag": .number(3)])]),
-                element("hstack", ["tag": .string("a")], [element("span", ["tag": .string("nested")])]),
+                element("sn:row", ["tag": .string("a")], [element("span", ["tag": .string("nested")])]),
                 element("span"),
             ])
         #expect(Lists.tags(in: list) == [.string("b"), .number(3), .string("a"), .string("nested")])

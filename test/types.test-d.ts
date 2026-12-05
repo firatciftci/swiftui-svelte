@@ -20,8 +20,8 @@ type TextInput = Extract<
 
 describe("the element map", () => {
   it("gives Svelte and svelte-check the same native elements", () => {
-    expectTypeOf<SvelteHTMLElements["vstack"]>().toEqualTypeOf<
-      NativeElements["vstack"]
+    expectTypeOf<SvelteHTMLElements["sn-stack"]>().toEqualTypeOf<
+      NativeElements["sn-stack"]
     >();
     expectTypeOf<svelteNative.IntrinsicElements>().toExtend<
       NativeElements & MarkupElements
@@ -83,24 +83,6 @@ describe("the attribute map", () => {
     >();
     expectTypeOf<MarkupElements["img"]["fit"]>().toEqualTypeOf<
       "fit" | "fill" | "stretch" | "tile" | undefined
-    >();
-    expectTypeOf<NativeElements["vstack"]["alignment"]>().toEqualTypeOf<
-      | "leading"
-      | "center"
-      | "trailing"
-      | "listRowSeparatorLeading"
-      | "listRowSeparatorTrailing"
-      | `--${string}`
-      | undefined
-    >();
-    expectTypeOf<NativeElements["hstack"]["alignment"]>().toEqualTypeOf<
-      | "top"
-      | "center"
-      | "bottom"
-      | "firstTextBaseline"
-      | "lastTextBaseline"
-      | `--${string}`
-      | undefined
     >();
   });
 
@@ -199,8 +181,14 @@ describe("the Tailwind tables", () => {
 });
 
 export const text: MarkupElements["p"] = { balanced: true };
-// @ts-expect-error balanced balances the lines of a txt and does nothing on a stack
-export const stack: SvelteHTMLElements["vstack"] = { balanced: true };
+// @ts-expect-error balanced balances the lines of text and does nothing on a box
+export const stack: SvelteHTMLElements["div"] = { balanced: true };
+// @ts-expect-error sn:column is the lowering pass's stack node, which apps don't write
+export const column: svelteNative.IntrinsicElements["sn:column"] = {};
+// @ts-expect-error sn:row is the lowering pass's stack node, which apps don't write
+export const lowered: svelteNative.IntrinsicElements["sn:row"] = {};
+// @ts-expect-error vstack was replaced by a div with flex classes
+export const removed: svelteNative.IntrinsicElements["vstack"] = {};
 export const box: SvelteHTMLElements["div"] = { class: "flex gap-2" };
 // @ts-expect-error a CSS box reads its layout from classes and style, not from a direction
 export const row: SvelteHTMLElements["div"] = { direction: "vertical" };

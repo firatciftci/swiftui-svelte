@@ -30,7 +30,7 @@ struct GeometryTests {
 
     @Test func sizesBorderBoxElementsAroundTheirBorderAndPadding() {
         func rendered(_ attributes: [String: JSONValue]) -> CGSize? {
-            let node = Node(id: 1, kind: .element, name: "vstack", text: "")
+            let node = Node(id: 1, kind: .element, name: "sn:column", text: "")
             node.setOwnAttributes(attributes)
             let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: node)))
             renderer.scale = 1

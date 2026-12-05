@@ -120,13 +120,18 @@ describe("the library's layers, built without the tailwind() plugin", () => {
         "padding-end": 8,
       }),
     );
-    const items = findAll("hstack").filter(
+    const items = findAll("div").filter(
       (node) => node.attributes.get("scaleanchor") != null,
     );
     expect(items).toHaveLength(2);
     for (const item of items)
       expect(layout(item)).toEqual(
-        box({ "grid-row-start": 1, "grid-column-start": 1 }),
+        box({
+          display: "flex",
+          "align-items": "center",
+          "grid-row-start": 1,
+          "grid-column-start": 1,
+        }),
       );
     expect(
       findAll("div").filter((node) => node.attributes.get("grow") === true),

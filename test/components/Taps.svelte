@@ -5,10 +5,14 @@
   let name = $state("");
 </script>
 
-<vstack>
+<div>
   <p testid="title">{label}: {count}</p>
   <button onclick={() => count++}><p>Add</p></button>
-  <vstack testid="area" onclick={() => taps++} />
+  <div
+    class="flex flex-col items-center gap-0.5 w-fit"
+    testid="area"
+    onclick={() => taps++}
+  ></div>
   <p>Tapped {taps}</p>
   <p>Same</p>
   <p>Same</p>
@@ -18,4 +22,4 @@
     oninput={(event) => (name = event.currentTarget.value)}
   />
   <p>Hello, {name}</p>
-</vstack>
+</div>

@@ -1,6 +1,8 @@
 <button class="btn preset-filled">Filled</button>
 <button class="btn preset-filled-primary-500">Primary</button>
-<vstack class="card preset-filled-surface-100-900 p-4">
+<div
+  class="flex flex-col items-center gap-0.5 w-fit card preset-filled-surface-100-900 p-4"
+>
   <p class="h3">Card title</p>
-</vstack>
+</div>
 <input class="input" placeholder="Type here" />

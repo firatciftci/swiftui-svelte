@@ -72,7 +72,7 @@ struct DragDropTests {
 
     @MainActor @Test func keepsTheDragImageOutOfTheContent() {
         let image = Node(id: 2, kind: .element, name: "sn-drag-image", text: "")
-        let ticket = Node(id: 1, kind: .element, name: "hstack", text: "")
+        let ticket = Node(id: 1, kind: .element, name: "sn:row", text: "")
         ticket.children = [Node(id: 3, kind: .element, name: "p", text: ""), image]
         #expect(ticket.renderedChildren.map(\.id) == [3])
         #expect(ticket.attachment("sn-drag-image") === image)

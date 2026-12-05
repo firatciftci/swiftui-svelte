@@ -60,7 +60,9 @@
         New note
       </button>
       {#each visible as note, position (note.id)}
-        <hstack spacing={12}>
+        <div
+          style="display: flex; align-items: center; gap: 12px; width: fit-content"
+        >
           <p testid="notes.row.{position}.title">
             {note.title === "" ? "Untitled note" : note.title}
           </p>
@@ -70,21 +72,29 @@
           >
             Open
           </button>
-        </hstack>
+        </div>
       {/each}
     </sn-list>
   </sn-screen>
   {#if open != null}
     <sn-screen title="Note" backbuttonhidden>
-      <vstack alignment="leading" spacing={12} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; height: 100%; padding: 16px"
+      >
         <input
+          style="align-self: stretch"
           testid="notes.title"
           placeholder="Title"
           bind:value={open.title}
         />
-        <textarea testid="notes.body" placeholder="Body" bind:value={open.body}
-        ></textarea>
-        <hstack spacing={12}>
+        <textarea
+          style="flex: 1 1 0%; align-self: stretch"
+          testid="notes.body"
+          placeholder="Body"
+          bind:value={open.body}></textarea>
+        <div
+          style="display: flex; align-items: center; gap: 12px; width: fit-content"
+        >
           <button testid="notes.delete" onclick={() => remove(open.id)}>
             Delete
           </button>
@@ -95,8 +105,8 @@
           >
             Done
           </button>
-        </hstack>
-      </vstack>
+        </div>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

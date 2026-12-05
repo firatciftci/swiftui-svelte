@@ -37,18 +37,22 @@
 <p testid="resizes">{resizes}</p>
 <p testid="sizes">{JSON.stringify(sizes)}</p>
 {#if isShown}
-  <vstack testid="vstack" onresize={measure("vstack")}>
+  <div
+    class="flex flex-col items-center gap-0.5"
+    testid="column"
+    onresize={measure("column")}
+  >
     <p>Stack</p>
-  </vstack>
-  <hstack
-    testid="hstack"
+  </div>
+  <div
+    class="flex items-center"
+    testid="row"
     style="width: fit-content"
-    spacing={0}
-    onresize={measure("hstack")}
+    onresize={measure("row")}
   >
     <div style="width: 50px; height: 20px"></div>
     {#if isWide}<div style="width: 100px; height: 30px"></div>{/if}
-  </hstack>
+  </div>
   <div
     testid="sized-box"
     style="width: 120.5px; height: 40px; border: 2px solid"
@@ -57,7 +61,8 @@
   ></div>
 {/if}
 
-<vstack
+<div
+  class="flex flex-col items-center gap-0.5"
   testid="clickable"
   aria-label="Clickable stack"
   onclick={() => (clicks += 1)}
@@ -67,7 +72,7 @@
 >
   <p testid="clicks">{clicks}</p>
   <p testid="attached">{attached}</p>
-</vstack>
+</div>
 
 <button testid="show-15" onclick={() => (top = 15)}>Show 15</button>
 <button testid="show-card" onclick={() => (top = "card")}>Show card</button>
@@ -88,7 +93,13 @@
 >
   {#each rows as row (row)}
     {#if row === 10}
-      <vstack testid="row-card" tag="card"><p>Card</p></vstack>
+      <div
+        class="flex flex-col items-center gap-0.5 w-fit"
+        testid="row-card"
+        tag="card"
+      >
+        <p>Card</p>
+      </div>
     {/if}
     <p testid="row-{row}" tag={row}>Row {row}</p>
   {/each}
@@ -100,7 +111,8 @@
 >
 <button testid="edit-code" onclick={() => (field = 1)}>Edit code</button>
 <button testid="done" onclick={() => (field = null)}>Done</button>
-<vstack
+<div
+  class="flex flex-col items-center gap-0.5"
   testid="form"
   bind:focus={
     () => field,
@@ -112,10 +124,10 @@
 >
   <input testid="email" aria-label="Email" focusid="email" />
   <input testid="password" aria-label="Password" focusid="password" />
-  <hstack focusid={1}>
+  <div class="flex items-center gap-2" focusid={1}>
     <input testid="code" aria-label="Code" />
-  </hstack>
-</vstack>
+  </div>
+</div>
 <input testid="outside" aria-label="Outside" />
 
 <p testid="track-focused">{isTrackFocused}</p>

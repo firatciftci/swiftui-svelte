@@ -710,7 +710,7 @@ function rewriteAnimation(
       content,
       filename,
       directive.start,
-      "animate:flip needs an element around its {#each} block, such as a vstack or a list. The element animates the reordering in its place.",
+      "animate:flip needs an element around its {#each} block, such as a div or a list. The element animates the reordering in place.",
     );
   code.remove(directive.start, directive.end);
   if (animated.has(parent)) return;
@@ -761,7 +761,7 @@ function rewriteTransition(
       filename,
       directive.start,
       transitions.has(kind)
-        ? `${attribute}:${directive.name} becomes a native transition only on an element such as vstack or div, and Svelte's own version reads getComputedStyle, which native apps don't have. Move the directive onto such an element, or set the transition attribute, which takes opacity, scale, slide, blur, move, and push.`
+        ? `${attribute}:${directive.name} becomes a native transition only on an element such as div. Svelte's own version reads getComputedStyle, which native apps don't have. Move the directive onto such an element, or set the transition attribute, which takes opacity, scale, slide, blur, move, and push.`
         : `${attribute}:${directive.name} has no native equivalent, and Svelte's own version reads getComputedStyle, which native apps don't have. Use fade, fly, scale, slide, or blur from svelte/transition, a transition function of your own, or the transition attribute, which takes opacity, scale, slide, blur, move, and push.`,
     );
   helpers.add(motionHelper);

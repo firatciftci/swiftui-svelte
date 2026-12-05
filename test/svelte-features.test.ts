@@ -91,9 +91,9 @@ describe("transitions and animations", () => {
       animation: { type: "easeOut", duration: 200 },
     });
     expect(byTestId("list")?.children.map((child) => child.name)).toEqual([
-      "vstack",
-      "vstack",
-      "vstack",
+      "div",
+      "div",
+      "div",
     ]);
   });
 
@@ -110,26 +110,26 @@ describe("transitions and animations", () => {
         '<script>import { fade } from "svelte/transition";</script><span transition:fade>x</span>',
       ),
     ).toContain(
-      "transition:fade becomes a native transition only on an element such as vstack or div",
+      "transition:fade becomes a native transition only on an element such as div",
     );
     expect(
       rejects(
-        "<script>function wipe() { return {}; }</script><vstack in:wipe><p>x</p></vstack>",
+        "<script>function wipe() { return {}; }</script><div in:wipe><p>x</p></div>",
       ),
     ).toBe("");
     expect(
       rejects(
-        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<vstack animate:spin>{item}</vstack>{/each}',
+        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<div animate:spin>{item}</div>{/each}',
       ),
     ).toContain(
       "animate:spin has no native equivalent. Use flip from svelte/animate, or set animated on the element around the {#each} block.",
     );
     expect(
       rejects(
-        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<vstack animate:flip>{item}</vstack>{/each}',
+        '<script>import { flip } from "svelte/animate";</script>{#each items as item (item)}<div animate:flip>{item}</div>{/each}',
       ),
     ).toContain(
-      "animate:flip needs an element around its {#each} block, such as a vstack or a list.",
+      "animate:flip needs an element around its {#each} block, such as a div or a list.",
     );
   });
 });
@@ -194,7 +194,7 @@ describe("legacy Svelte 4 syntax", () => {
       "<script>let { a, ...rest } = $props(); const b = $derived(a * 2);</script><p {...rest}>{b}</p>",
       "<script>export const version = 1; export function reset() {}</script>",
       '<script>import { onMount, tick } from "svelte";</script>',
-      '<sn-context-menu><vstack slot="preview"><p>Hi</p></vstack></sn-context-menu>',
+      '<sn-context-menu><div slot="preview"><p>Hi</p></div></sn-context-menu>',
       "{#snippet row(item)}<p>{item}</p>{/snippet}<List {row} />",
       "<p>Costs $: 4</p>",
       "<svelte:options runes />",
@@ -231,7 +231,7 @@ describe("features that need the DOM", () => {
     ).toContain("A.svelte:2:16: on:resize is Svelte 4 syntax");
     expect(rejects("<svg bind:this={chart}></svg>")).toBe("");
     expect(rejects("<p bind:this={paragraph}>Hi</p>")).toBe("");
-    expect(rejects("<vstack bind:this={label}>Hi</vstack>")).toBe("");
+    expect(rejects("<div bind:this={label}>Hi</div>")).toBe("");
     expect(() =>
       compile("<script>$host();</script>", {
         experimental: { customRenderer: "@sveltenative/core/renderer" },
@@ -382,7 +382,7 @@ describe("features that work", () => {
       { tag: "a", attributes: {}, children: ["b"] },
     ]);
     expect(
-      rewriteMarkup("<vstack>{@html body}</vstack>", "A.svelte", {
+      rewriteMarkup("<div>{@html body}</div>", "A.svelte", {
         htmlSchemes: ["myapp"],
       })?.code,
     ).toContain('<SvelteNativeHtml html={body} schemes={["myapp"]} />');

@@ -9,14 +9,14 @@
 
 <sn-stack>
   <sn-screen testid="home" title="Home">
-    <vstack>
+    <div class="flex flex-col items-center gap-0.5">
       <p testid="greeting">{greet("HMR")}</p>
       <button testid="increment" onclick={() => count++}>Add</button>
       <button testid="details" onclick={() => (showsDetails = true)}
         >Details</button
       >
       <Label {count} />
-    </vstack>
+    </div>
   </sn-screen>
   {#if showsDetails}
     <Details />

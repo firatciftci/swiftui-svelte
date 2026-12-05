@@ -53,7 +53,7 @@ struct ImageScaleTests {
         let medium = try height(element("sn-icon", star))
         let small = try height(element("sn-icon", star.merging(["imagescale": .string("small")]) { $1 }))
         let large = try height(element("sn-icon", star.merging(["imagescale": .string("large")]) { $1 }))
-        let inherited = try height(element("hstack", ["imagescale": .string("large")], [element("sn-icon", star)]))
+        let inherited = try height(element("sn:row", ["imagescale": .string("large")], [element("sn-icon", star)]))
         #expect(small < medium)
         #expect(large > medium)
         #expect(inherited == large)

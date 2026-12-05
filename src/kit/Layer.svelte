@@ -17,11 +17,13 @@
   {#if layer.component != null}
     <layer.component />
   {:else}
-    <vstack>
+    <div
+      style="display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:100%"
+    >
       <div style="flex:1 1 0%"></div>
       <p font="largeTitle" weight="bold">{layer.status}</p>
       <p color="secondary">{layer.message}</p>
       <div style="flex:1 1 0%"></div>
-    </vstack>
+    </div>
   {/if}
 {/if}

@@ -4,22 +4,22 @@
   const { padding }: { padding?: number } = $props();
 </script>
 
-<vstack
+<div
   testid="fixed"
   class="card"
   style="padding: 4px; background-color: #ff0000"
-></vstack>
-<vstack
+></div>
+<div
   testid="dynamic"
   style="width: {styled.width}px"
   style:opacity={styled.faded ? 0.5 : undefined}
-></vstack>
-<vstack testid="explicit" style="padding: 4px" {padding}></vstack>
+></div>
+<div testid="explicit" style="padding: 4px" {padding}></div>
 <p>Plain <span testid="span" style="color: red">red</span></p>
-<vstack
+<div
   testid="safe"
   style="padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: env(safe-area-inset-bottom); padding-right: env(safe-area-inset-right)"
-></vstack>
+></div>
 <p testid="first" style="reading-order: -2">Read first</p>
 
 <style>

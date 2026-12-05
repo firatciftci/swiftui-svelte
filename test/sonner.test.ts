@@ -105,7 +105,7 @@ async function update(change: () => void): Promise<void> {
 }
 
 function toastHandle(): ReturnType<typeof findAll>[number] | undefined {
-  return findAll("hstack").find((node) => {
+  return findAll("div").find((node) => {
     const listens = node.attributes.get("listens");
     return Array.isArray(listens) && listens.includes("pointer");
   });
@@ -168,7 +168,7 @@ describe("sonner toasts", () => {
     ]);
     expect(
       new Set(
-        findAll("hstack")
+        findAll("div")
           .map((node) => node.attributes.get("offset"))
           .filter((offset) => offset != null)
           .map((offset) => JSON.stringify(offset)),

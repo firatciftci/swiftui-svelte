@@ -11,27 +11,7 @@
     ios:ignores-safe-area
   />
   <div class="overflow-y-auto">
-    <vstack spacing={12} padding={{ horizontal: 20, vertical: 12 }}>
-      <vstack alignment="--value" spacing={4}>
-        <hstack spacing={12}>
-          <p color="secondary">Name</p>
-          <p
-            testid="guide-name"
-            ios:alignment-guide={{ id: "--value", at: "leading" }}
-          >
-            Ada Lovelace
-          </p>
-        </hstack>
-        <hstack spacing={12}>
-          <p color="secondary">Occupation</p>
-          <p
-            testid="guide-job"
-            ios:alignment-guide={{ id: "--value", at: "leading" }}
-          >
-            Mathematician
-          </p>
-        </hstack>
-      </vstack>
+    <div class="flex flex-col items-center gap-3 w-full px-5 py-3">
       <p
         testid="fixed-frame"
         width={200}
@@ -52,12 +32,14 @@
       >
         Keeps its ideal size
       </p>
-      <hstack spacing={8}>
-        <p shrink={false} background="orange" color="black">Never wraps</p>
-        <p grow background="brown" color="black">Takes the rest of the row</p>
-      </hstack>
+      <div class="flex items-center gap-2 self-stretch">
+        <p class="shrink-0" background="orange" color="black">Never wraps</p>
+        <p class="grow" background="brown" color="black">
+          Takes the rest of the row
+        </p>
+      </div>
       <p
-        maxwidth="infinity"
+        class="self-stretch"
         framealignment="leading"
         padding={8}
         background="teal"
@@ -78,15 +60,15 @@
       >
         Flexible frame
       </p>
-      <roundedrectangle fill="indigo" aspectratio={16 / 9} maxwidth={200} />
+      <roundedrectangle class="aspect-video w-full max-w-50" fill="indigo" />
       <div
-        class="overflow-x-auto"
+        class="overflow-x-auto self-stretch"
         snap="view"
         indicators={false}
         ios:safe-area-padding={{ horizontal: 16 }}
         ios:content-margins={{ vertical: 8 }}
       >
-        <hstack spacing={12}>
+        <div class="flex items-center gap-3 w-fit">
           {#each pages as color (color)}
             <roundedrectangle
               fill={color}
@@ -95,9 +77,9 @@
               ios:container-relative-frame={{ fraction: 0.8 }}
             />
           {/each}
-        </hstack>
+        </div>
       </div>
-      <div class="grid place-items-center">
+      <div class="grid place-items-center self-stretch">
         <circleshape
           class="col-start-1 row-start-1"
           fill="red"
@@ -114,7 +96,7 @@
           offset={{ x: 15 }}
         />
       </div>
-      <div class="relative">
+      <div class="relative self-stretch">
         <div class="flex items-center gap-2 w-fit">
           <p>Inbox</p>
           <sn-icon name="sf:tray" anchorname="inbox" />
@@ -132,8 +114,8 @@
           3
         </p>
       </div>
-      <hstack>
-        <label
+      <div class="flex items-center gap-2 self-stretch">
+        <label class="flex-1"
           ><input
             type="checkbox"
             checked={hidden}
@@ -150,9 +132,9 @@
         >
           Badge
         </p>
-      </hstack>
-      <hstack>
-        <label
+      </div>
+      <div class="flex items-center gap-2 self-stretch">
+        <label class="flex-1"
           ><input
             type="checkbox"
             checked={removed}
@@ -169,7 +151,7 @@
         >
           Badge
         </p>
-      </hstack>
-    </vstack>
+      </div>
+    </div>
   </div>
 </div>

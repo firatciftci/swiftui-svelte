@@ -9,9 +9,9 @@
 
 <button testid="toggle-wide" onclick={() => (isWide = !isWide)}>Wide</button>
 <sn-split testid="split">
-  <vstack testid="sidebar">
+  <div class="flex flex-col items-center gap-0.5 w-fit" testid="sidebar">
     <p>Plain sidebar</p>
-  </vstack>
+  </div>
   {#if isWide}
     <sn-screen title="Middle" testid="content">
       <p>Middle</p>

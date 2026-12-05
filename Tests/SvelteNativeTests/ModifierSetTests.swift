@@ -97,14 +97,14 @@ struct ModifierSetTests {
     }
 
     @Test func leavesPlainNodesWithoutModifiers() {
-        let node = Node(id: 1, kind: .element, name: "vstack", text: "")
+        let node = Node(id: 1, kind: .element, name: "sn:column", text: "")
         node.setOwnAttributes(["spacing": .number(4), "alignment": .string("leading")])
         node.children = [Node(id: 2, kind: .text, name: "", text: "a"), Node(id: 3, kind: .element, name: "span", text: "")]
         #expect(node.modifiers.isEmpty)
     }
 
     @Test func enablesGroupsFromAttributesListenersAndAttachments() {
-        let node = Node(id: 1, kind: .element, name: "vstack", text: "")
+        let node = Node(id: 1, kind: .element, name: "sn:column", text: "")
         node.setOwnAttributes(["padding": .null, "listens": .array([.string("tap"), .string("scroll")])])
         #expect(node.modifiers == [.framing, .gestures, .scrollObserved])
         let layer = Node(id: 2, kind: .element, name: "div", text: "")

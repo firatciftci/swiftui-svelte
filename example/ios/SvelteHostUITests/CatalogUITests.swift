@@ -2,25 +2,25 @@ import XCTest
 
 final class CatalogFirstQuarterUITests: CatalogUITestCase {
     func testOpensTheFirstQuarterOfTheCatalog() {
-        openCatalog(from: 0, to: 35)
+        openCatalog(from: 0, to: 27)
     }
 }
 
 final class CatalogSecondQuarterUITests: CatalogUITestCase {
     func testOpensTheSecondQuarterOfTheCatalog() {
-        openCatalog(from: 35, to: 70)
+        openCatalog(from: 27, to: 53)
     }
 }
 
 final class CatalogThirdQuarterUITests: CatalogUITestCase {
     func testOpensTheThirdQuarterOfTheCatalog() {
-        openCatalog(from: 70, to: 105)
+        openCatalog(from: 53, to: 79)
     }
 }
 
 final class CatalogFourthQuarterUITests: CatalogUITestCase {
     func testOpensTheFourthQuarterOfTheCatalog() {
-        openCatalog(from: 105)
+        openCatalog(from: 79)
     }
 }
 
@@ -31,7 +31,7 @@ struct CatalogScreen {
 }
 
 class CatalogUITestCase: UITestCase {
-    static let rowCount = 107
+    static let rowCount = 105
 
     func openCatalog(from start: Int = 0, to end: Int? = nil, visit: (String) -> Void = { _ in }) {
         tab("Catalog")

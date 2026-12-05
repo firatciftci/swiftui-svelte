@@ -54,7 +54,7 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding>
+  <div class="flex flex-col items-center gap-4 w-fit mx-auto p-4">
     <svg
       {width}
       {height}
@@ -144,5 +144,5 @@
         </text>
       {/each}
     </svg>
-  </vstack>
+  </div>
 </div>

@@ -7,7 +7,7 @@
   }
 </script>
 
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit">
   <svelte:boundary>
     <p>{check(state.label)}</p>
     {#snippet failed(error, reset)}
@@ -21,4 +21,4 @@
       >
     {/snippet}
   </svelte:boundary>
-</vstack>
+</div>

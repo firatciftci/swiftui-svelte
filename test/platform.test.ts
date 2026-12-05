@@ -60,7 +60,7 @@ async function failure(entry: string, platform: Platform): Promise<string> {
 
 describe("platform elements", () => {
   it("fail an Android or web build when nothing narrows platform, with one diagnostic naming the line", async () => {
-    const entry = app({ "App.svelte": "<vstack>\n  <ios:tip />\n</vstack>\n" });
+    const entry = app({ "App.svelte": "<div>\n  <ios:tip />\n</div>\n" });
     for (const platform of ["android", "web"] as const) {
       const message = await failure(entry, platform);
       expect(message.match(/App\.svelte:\d+:\d+:/g)).toEqual([
@@ -75,8 +75,7 @@ describe("platform elements", () => {
 
   it("fail on a platform attribute the same way", async () => {
     const entry = app({
-      "App.svelte":
-        '<p>\n  Hi\n</p>\n<vstack\n  android:ripple="bounded"\n/>\n',
+      "App.svelte": '<p>\n  Hi\n</p>\n<div\n  android:ripple="bounded"\n/>\n',
     });
     for (const platform of ["ios", "web"] as const) {
       const message = await failure(entry, platform);
@@ -119,7 +118,7 @@ describe("platform elements", () => {
 
   it("compile inside a branch that narrows platform, or in a file with the platform's name", async () => {
     const entry = app({
-      "App.svelte": `<script>\n  import { platform as target } from "@sveltenative/core/platform";\n  import Tip from "./Tip.ios.svelte";\n  const ready = true;\n</script>\n{#if target === "ios"}\n  <ios:tip />\n{:else if "web" !== target && ready}\n  <vstack android:ripple="bounded" />\n{:else}\n  {#if !(target === "android" || target === "web")}<ios:glass-effect />{/if}\n{/if}\n<Tip />\n`,
+      "App.svelte": `<script>\n  import { platform as target } from "@sveltenative/core/platform";\n  import Tip from "./Tip.ios.svelte";\n  const ready = true;\n</script>\n{#if target === "ios"}\n  <ios:tip />\n{:else if "web" !== target && ready}\n  <div android:ripple="bounded" />\n{:else}\n  {#if !(target === "android" || target === "web")}<ios:glass-effect />{/if}\n{/if}\n<Tip />\n`,
       "Tip.ios.svelte": "<ios:tip />\n",
     });
     for (const platform of ["ios", "android", "web"] as const)

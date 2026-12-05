@@ -1838,66 +1838,6 @@
       ]
     },
     {
-      "name": "vstack",
-      "description": {
-        "kind": "markdown",
-        "value": "A `VStack`: lays out its children in a vertical column."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "The horizontal alignment of the children, such as `leading`, `center`, or `trailing`."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "leading" },
-            { "name": "trailing" },
-            { "name": "listRowSeparatorLeading" },
-            { "name": "listRowSeparatorTrailing" }
-          ]
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
-          }
-        }
-      ]
-    },
-    {
-      "name": "hstack",
-      "description": {
-        "kind": "markdown",
-        "value": "An `HStack`: lays out its children in a horizontal row."
-      },
-      "attributes": [
-        {
-          "name": "alignment",
-          "description": {
-            "kind": "markdown",
-            "value": "The vertical alignment of the children: `top`, `center`, `bottom`, `firstTextBaseline`, or `lastTextBaseline`."
-          },
-          "values": [
-            { "name": "center" },
-            { "name": "top" },
-            { "name": "bottom" },
-            { "name": "firstTextBaseline" },
-            { "name": "lastTextBaseline" }
-          ]
-        },
-        {
-          "name": "spacing",
-          "description": {
-            "kind": "markdown",
-            "value": "The space between children, in points. Leave it out for SwiftUI's default spacing."
-          }
-        }
-      ]
-    },
-    {
       "name": "ios:arrangement",
       "description": {
         "kind": "markdown",
@@ -10666,7 +10606,7 @@
       "name": "grow",
       "description": {
         "kind": "markdown",
-        "value": "Grows the element along its parent stack's direction to fill the space left over, like CSS `flex-grow`. It grows wider in an `hstack` and taller in a `vstack`, and does nothing elsewhere. Tailwind's `flex-1` and `grow` set it."
+        "value": "Grows the element along its parent's main axis to fill the space left over, like CSS `flex-grow`. Tailwind's `flex-1` and `grow` set it."
       }
     },
     {
@@ -10737,13 +10677,6 @@
       "description": {
         "kind": "markdown",
         "value": "Whether VoiceOver focus is on the element, which you can move there by setting this to `true`, for example to the first result after a search."
-      }
-    },
-    {
-      "name": "ios:alignment-guide",
-      "description": {
-        "kind": "markdown",
-        "value": "Sets where an alignment falls on this element, like SwiftUI's `alignmentGuide`. The stack around it lines its children up on that point. Pass an array to set up to four guides on each axis."
       }
     },
     {

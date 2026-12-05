@@ -203,9 +203,6 @@ enum NodeShape {
         if node.modifiers.contains(.framing) {
             view = view.applying(LayoutPriority(priority: node.attributes["layoutpriority"]?.number ?? 0))
         }
-        if node.modifiers.contains(.aligned) {
-            view = view.applying(AlignmentGuides(node.attributes["alignmentguide"]) ?? AlignmentGuides(guides: []))
-        }
         if node.modifiers.contains(.rowTraits) { view = rowTraits(view, node) }
         return view
     }
@@ -255,8 +252,8 @@ enum NodeShape {
         case "sn-screen": return Screen(node: node)
         case "sn-tabs": return Tabs(node: node)
         case "sn-split": return SplitView(node: node)
-        case "vstack": return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
-        case "hstack": return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
+        case LoweredStack.column: return VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { Children(node: node) }
+        case LoweredStack.row: return HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { Children(node: node) }
         case "fieldset", "sn-control-group":
             return Container(node: node)
         case "rectangle", "roundedrectangle", "unevenroundedrectangle", "circleshape", "ellipseshape", "capsule", "pathshape":

@@ -2,4 +2,6 @@
   const { html }: { html: string } = $props();
 </script>
 
-<vstack testid="html">{@html html}</vstack>
+<div class="flex flex-col items-center gap-0.5 w-fit" testid="html">
+  {@html html}
+</div>

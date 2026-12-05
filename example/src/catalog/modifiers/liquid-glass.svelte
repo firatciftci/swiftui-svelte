@@ -2,11 +2,11 @@
   let expanded = $state(false);
 </script>
 
-<vstack spacing={24} maxheight="infinity" framealignment="top">
+<div class="flex flex-col items-center gap-6 size-full">
   <img
     src="asset:Logo"
+    class="w-full"
     fit="fill"
-    maxwidth="infinity"
     height={160}
     clipped
     ios:background-extension-effect
@@ -22,7 +22,7 @@
     radius={24}
   >
     <ios:glass-effect spacing={20}>
-      <hstack spacing={20}>
+      <div class="flex items-center gap-5 w-fit">
         <button onclick={() => (expanded = !expanded)}>
           <sn-icon
             name="sf:paintbrush.fill"
@@ -59,7 +59,7 @@
             ios:glass-union="tools"
           />
         {/if}
-      </hstack>
+      </div>
     </ios:glass-effect>
   </div>
-</vstack>
+</div>

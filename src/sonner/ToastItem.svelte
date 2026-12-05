@@ -14,6 +14,7 @@
     closeButton,
     richColors,
     stackDepth = 0,
+    gap = 0,
   }: {
     toast: ToastT;
     position: Position;
@@ -21,6 +22,7 @@
     closeButton: boolean;
     richColors: boolean;
     stackDepth?: number;
+    gap?: number;
   } = $props();
 
   const TINTS: Partial<Record<ToastType, Color>> = {
@@ -153,8 +155,8 @@
 </script>
 
 {#snippet content()}
-  <hstack
-    spacing={10}
+  <div
+    style="display:flex;align-items:center;gap:10px"
     padding={{ leading: 16, trailing: hasClose ? 8 : 16, top: 12, bottom: 12 }}
     minheight={44}
     maxwidth={400}
@@ -165,14 +167,16 @@
     {:else if icon != null}
       <sn-icon name={icon} font="title3"></sn-icon>
     {/if}
-    <vstack alignment="leading" spacing={2}>
+    <div
+      style="display:flex;flex-direction:column;align-items:flex-start;gap:2px"
+    >
       {#if toast.title != null}
         <p font="subheadline" weight="semibold">{toast.title}</p>
       {/if}
       {#if toast.description != null}
         <p font="footnote">{toast.description}</p>
       {/if}
-    </vstack>
+    </div>
     <div style="flex:1 1 0%"></div>
     {#if action != null}
       <button variant="borderless" onclick={() => runAction(action)}>
@@ -189,39 +193,50 @@
         <sn-icon name="sf:xmark" font="footnote" weight="semibold"></sn-icon>
       </button>
     {/if}
-  </hstack>
+  </div>
 {/snippet}
 
 {#snippet card()}
-  <hstack {offset} opacity={isLeaving ? 0 : 1}>
+  <div
+    style="display:flex;align-items:center"
+    {offset}
+    opacity={isLeaving ? 0 : 1}
+  >
     {#if CustomComponent != null}
       <CustomComponent {...toast.componentProps} closeToast={close} />
     {:else}
-      <hstack
+      <div
+        style="display:flex;align-items:center"
         radius={16}
         shadow={{ radius: 12, y: 4 }}
         background={tint ?? "systemBackground"}
       >
         {#if platform === "ios"}
-          <hstack
+          <div
+            style="display:flex;align-items:center"
             opacity={stackDepth > 0 ? 0 : 1}
             ios:glass-effect={env.liquidGlass ? { tint, shape: 16 } : undefined}
             background={env.liquidGlass ? undefined : "regularMaterial"}
           >
             {@render content()}
-          </hstack>
+          </div>
         {:else}
-          <hstack opacity={stackDepth > 0 ? 0 : 1} background="regularMaterial">
+          <div
+            style="display:flex;align-items:center"
+            opacity={stackDepth > 0 ? 0 : 1}
+            background="regularMaterial"
+          >
             {@render content()}
-          </hstack>
+          </div>
         {/if}
-      </hstack>
+      </div>
     {/if}
-  </hstack>
+  </div>
 {/snippet}
 
-<hstack
-  style="grid-row-start:1;grid-column-start:1"
+<div
+  style="display:flex;align-items:center;grid-row-start:1;grid-column-start:1"
+  margin={gap > 0 ? { top: gap } : undefined}
   transition={[{ move: isBottom ? "bottom" : "top" }, "opacity"]}
   animation={{ type: "easeInOut", duration: 250 }}
   offset={{ x: 0, y: stackShift }}
@@ -231,14 +246,14 @@
   {#if toast.dismissible === false}
     {@render card()}
   {:else}
-    <hstack
-      style="touch-action:none"
+    <div
+      style="display:flex;align-items:center;touch-action:none"
       onpointerdown={onPointerDown}
       onpointermove={onPointerMove}
       onpointerup={onPointerUp}
       onpointercancel={onPointerCancel}
     >
       {@render card()}
-    </hstack>
+    </div>
   {/if}
-</hstack>
+</div>

@@ -61,7 +61,9 @@
   </sn-screen>
   {#if current != null}
     <sn-screen title="Viewer" titledisplaymode="inline" backbuttonhidden>
-      <vstack spacing={12} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: fit-content; padding: 16px"
+      >
         <img
           testid="media.viewer.image"
           src={current.src}
@@ -72,7 +74,9 @@
           {current.index + 1} of {photos.length}
         </p>
         <p testid="media.viewer.state">{isPlaying ? "Playing" : "Paused"}</p>
-        <hstack spacing={16}>
+        <div
+          style="display: flex; align-items: center; gap: 16px; width: fit-content"
+        >
           <button
             testid="media.viewer.previous"
             onclick={() => show(current.index - 1)}
@@ -88,9 +92,9 @@
           >
             Next
           </button>
-        </hstack>
+        </div>
         <button testid="media.viewer.close" onclick={close}>Close</button>
-      </vstack>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

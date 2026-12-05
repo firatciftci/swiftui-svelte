@@ -3,14 +3,14 @@
   let isAvailable = $state(false);
 </script>
 
-<vstack spacing={16} padding>
+<div class="flex flex-col items-center gap-4 w-full p-4">
   <p>When an external display connects, the system can show this card on it.</p>
   <p testid="accessory-availability" color="secondary">
     {isAvailable
       ? "An external display is connected."
       : "No external display is connected."}
   </p>
-  <label
+  <label class="w-full"
     ><input
       type="checkbox"
       testid="accessory-enabled"
@@ -30,4 +30,4 @@
       </p>
     </div>
   </ios:scene-accessory>
-</vstack>
+</div>

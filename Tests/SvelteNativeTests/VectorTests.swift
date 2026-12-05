@@ -98,7 +98,7 @@ struct VectorTests {
     @Test func readsTheNameOfADrawingFromTheElementsItIsLabelledBy() {
         let caption = element("p", 2, ["id": "caption"], [Node(id: 3, kind: .text, name: "", text: "Weekly  visits")])
         let unit = element("span", 4, ["id": "unit"], [Node(id: 5, kind: .text, name: "", text: "per day")])
-        let root = element("vstack", 1, [:], [caption, unit])
+        let root = element("sn:column", 1, [:], [caption, unit])
         let labelledBy: [String: JSONValue] = ["aria-labelledby": "caption unit", "aria-label": "Chart"]
         #expect(Vector.label(labelledBy, title: "Title", in: [root]) == "Weekly visits per day")
         #expect(Vector.label(["aria-labelledby": "missing", "aria-label": "Chart"], title: nil, in: [root]) == "Chart")

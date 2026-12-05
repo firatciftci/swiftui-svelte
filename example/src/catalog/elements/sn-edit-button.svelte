@@ -3,11 +3,12 @@
   let editing = $state(false);
 </script>
 
-<vstack spacing={0}>
+<div class="flex flex-col items-center gap-0 size-full">
   <p testid="edit-status" padding font="footnote" color="secondary">
     {editing ? "Editing" : "Not editing"}
   </p>
   <sn-list
+    class="flex-1 self-stretch"
     bind:editing
     ondelete={({ detail: indices }) =>
       (books = books.filter((_, index) => !indices.includes(index)))}
@@ -16,7 +17,7 @@
       <p>{book}</p>
     {/each}
   </sn-list>
-</vstack>
+</div>
 <sn-toolbar>
   <sn-edit-button />
 </sn-toolbar>

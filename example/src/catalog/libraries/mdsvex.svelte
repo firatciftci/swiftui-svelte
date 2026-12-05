@@ -3,7 +3,7 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={12} padding>
+  <div class="flex flex-col gap-3 w-full p-4">
     <Sample />
-  </vstack>
+  </div>
 </div>

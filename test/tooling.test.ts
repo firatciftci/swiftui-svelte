@@ -87,13 +87,13 @@ describe("preprocessors before svelteNativePreprocess()", () => {
     '  let name = $state("");',
     "</script>",
     "",
-    "<vstack spacing={8}>",
+    '<div class="flex flex-col gap-2">',
     "  <p>{level}</p>",
     '  <input bind:value={name} placeholder="Name" />',
-    "</vstack>",
+    "</div>",
     "",
     '<style lang="postcss">',
-    "  vstack { p { color: red; } }",
+    "  div { p { color: red; } }",
     "</style>",
     "",
   ].join("\n");
@@ -120,7 +120,7 @@ describe("preprocessors before svelteNativePreprocess()", () => {
     it(`compiles TypeScript and PostCSS through ${label}`, async () => {
       const { markup, js } = await build(source, "Form.svelte", [group]);
       expect(markup).not.toContain("enum Level");
-      expect(markup).toMatch(/vstack p\s*\{/);
+      expect(markup).toMatch(/div p\s*\{/);
       expect(js).toContain("['input', { placeholder: 'Name' }]");
       expect(js).toContain('__sveltenativeBind("value"');
     });
@@ -141,7 +141,7 @@ describe("svelte-check", () => {
     );
     writeFileSync(
       path.join(project, "App.svelte"),
-      '<vstack spacing={8}>\n  <vstack fnt="headline"></vstack>\n  <vstack font="headline"></vstack>\n</vstack>\n',
+      '<div class="flex flex-col gap-2">\n  <sn-label fnt="headline"></sn-label>\n  <sn-label font="headline"></sn-label>\n</div>\n',
     );
     let output: string;
     try {
@@ -165,7 +165,7 @@ describe("svelte-check", () => {
       .split("\n")
       .filter((line) => line.includes(" ERROR "));
     expect(errors).toEqual([
-      expect.stringMatching(/"App\.svelte" 2:11 .+'\\"fnt\\"' does not exist/),
+      expect.stringMatching(/"App\.svelte" 2:13 .+'\\"fnt\\"' does not exist/),
     ]);
   }, 60_000);
 });
@@ -271,17 +271,19 @@ describe("the Svelte language server", () => {
             uri,
             languageId: "svelte",
             version: 1,
-            text: '<vstack>\n  <p >Hi</p>\n  <p font="">Hi</p>\n  <vs\n</vstack>\n',
+            text: '<div>\n  <p >Hi</p>\n  <p font="">Hi</p>\n  <sn\n</div>\n',
           },
         },
       });
       const labels = (items: Array<Completion>): Array<string> =>
         items.map((item) => item.label);
       const tags = await complete(3, 5);
-      expect(labels(tags)).toEqual(expect.arrayContaining(["vstack", "div"]));
+      expect(labels(tags)).toEqual(
+        expect.arrayContaining(["sn-stack", "sn-tabs"]),
+      );
       expect(
-        JSON.stringify(tags.find((item) => item.label === "vstack")),
-      ).toContain("VStack");
+        JSON.stringify(tags.find((item) => item.label === "sn-stack")),
+      ).toContain("NavigationStack");
       expect(labels(await complete(1, 5))).toEqual(
         expect.arrayContaining(["font", "markdown", "whitespace"]),
       );

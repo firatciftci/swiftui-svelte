@@ -1,6 +1,6 @@
-<vstack
+<div
   testid="fixed"
   style="padding:  4px;
     opacity: 0.5"
-></vstack>
-<vstack testid="spaced" style="padding: 4px"></vstack>
+></div>
+<div testid="spaced" style="padding: 4px"></div>

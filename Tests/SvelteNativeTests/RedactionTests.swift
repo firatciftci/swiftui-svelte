@@ -21,7 +21,7 @@ struct RedactionTests {
         let text = Node(id: 2, kind: .element, name: "span", text: "")
         text.setOwnAttributes(child.merging(["width": .number(120), "height": .number(30)]) { $1 })
         text.children = [Node(id: 3, kind: .text, name: "", text: "iiiiiiii")]
-        let parent = Node(id: 1, kind: .element, name: "vstack", text: "")
+        let parent = Node(id: 1, kind: .element, name: "sn:column", text: "")
         parent.setOwnAttributes(attributes)
         parent.children = [text]
         let renderer = ImageRenderer(content: AnyView(NodeShape.view(of: parent)).background(Color.white))

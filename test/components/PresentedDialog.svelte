@@ -11,7 +11,7 @@
   <PresentedDialog name="{name} inner" />
 {/snippet}
 
-<vstack testid={name}>
+<div class="flex flex-col items-center gap-0.5 w-fit" testid={name}>
   <p>{name}</p>
   <button testid="{name} close" onclick={presentation.close}
     ><p>Close</p></button
@@ -27,4 +27,4 @@
       present(nested, { onclose: () => effects.push(`${name} inner closed`) })}
     ><p>Nest</p></button
   >
-</vstack>
+</div>

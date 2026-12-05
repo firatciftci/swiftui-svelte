@@ -48,13 +48,22 @@
   </sn-screen>
   {#if thread != null}
     <sn-screen title={thread.name} titledisplaymode="inline" backbuttonhidden>
-      <vstack spacing={0}>
-        <hstack padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: center; gap: 0px; width: 100%; height: 100%"
+      >
+        <div
+          style="display: flex; align-items: center; gap: 8px; align-self: stretch; padding: 16px"
+        >
           <button testid="chat.back" onclick={() => (path = [])}>Back</button>
-          <div grow></div>
-        </hstack>
-        <div style="overflow-y: auto" anchor="bottom">
-          <vstack spacing={8} padding>
+          <div style="flex: 1 1 0%"></div>
+        </div>
+        <div
+          style="flex: 1 1 0%; align-self: stretch; overflow-y: auto"
+          anchor="bottom"
+        >
+          <div
+            style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 16px"
+          >
             {#each thread.messages as message, index (index)}
               <p
                 testid="chat.message.{index}"
@@ -64,10 +73,13 @@
                 {message.text}
               </p>
             {/each}
-          </vstack>
+          </div>
         </div>
-        <hstack spacing={8} padding>
+        <div
+          style="display: flex; align-items: center; gap: 8px; align-self: stretch; padding: 16px"
+        >
           <input
+            style="flex: 1 1 0%"
             testid="chat.input"
             placeholder="Message"
             enterkeyhint="send"
@@ -80,8 +92,8 @@
           >
             Send
           </button>
-        </hstack>
-      </vstack>
+        </div>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

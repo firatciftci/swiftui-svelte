@@ -4,27 +4,6 @@ title: Value types
 
 The attribute types on the other reference pages refer to these types from `src/elements.ts`.
 
-## `AlignmentGuide`
-
-Sets where an alignment falls on an element.
-
-```ts
-type AlignmentGuide = {
-  /** The alignment to set: a custom name such as `--value`, or a built-in one such as `leading` or `firstTextBaseline`. */
-  id: HorizontalAlignment | VerticalAlignment;
-  /** Where the alignment falls on this element: an edge or the center, such as `leading`, `center`, or `lastTextBaseline`, or a number of points from its leading or top edge. */
-  at:
-    | number
-    | "leading"
-    | "center"
-    | "trailing"
-    | "top"
-    | "bottom"
-    | "firstTextBaseline"
-    | "lastTextBaseline";
-};
-```
-
 ## `AnimationOptions`
 
 An animation: a curve name, or an object that sets the curve and its timing. `true` uses the default curve, and `false` turns the animation off.
@@ -411,14 +390,6 @@ type Curve =
   | "timingCurve";
 ```
 
-## `CustomAlignment`
-
-The name of a custom alignment, which starts with two dashes, such as `--value`. Set it as a stack's `alignment`, and the children line up where their `ios:alignment-guide` puts it. A child without a guide lines up its leading or top edge. An app can use up to 16 custom names.
-
-```ts
-type CustomAlignment = `--${string}`;
-```
-
 ## `DetailHandler`
 
 A handler for a native event receives a `CustomEvent` whose `detail` holds the event's value, such as the new selection, whose `target` is the element the event came from, and whose `currentTarget` is the element the handler is on. The event doesn't bubble on iOS or on the web, so an element around it sees the event only with a capture listener. On the web, the DOM events that fire inside an `sn-` element, such as the click on a `sn-link` or the input in a `sn-search` field, still bubble like any DOM event, with no `detail`.
@@ -675,8 +646,7 @@ type HorizontalAlignment =
   | "center"
   | "trailing"
   | "listRowSeparatorLeading"
-  | "listRowSeparatorTrailing"
-  | CustomAlignment;
+  | "listRowSeparatorTrailing";
 ```
 
 ## `ImageElement`
@@ -771,8 +741,7 @@ type LayerAlignment =
   | "trailingFirstTextBaseline"
   | "leadingLastTextBaseline"
   | "centerLastTextBaseline"
-  | "trailingLastTextBaseline"
-  | CustomAlignment;
+  | "trailingLastTextBaseline";
 ```
 
 ## `Length`
@@ -1414,8 +1383,7 @@ type VerticalAlignment =
   | "center"
   | "bottom"
   | "firstTextBaseline"
-  | "lastTextBaseline"
-  | CustomAlignment;
+  | "lastTextBaseline";
 ```
 
 ## `Weight`

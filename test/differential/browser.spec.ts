@@ -234,7 +234,8 @@ const KNOWN: Partial<
   Record<string, { reason: string; differences: Array<string> }>
 > = {
   "flex-row": {
-    reason: "A vstack keeps its column. flex-row matches an hstack.",
+    reason:
+      "A lowered column keeps its direction. flex-row matches a lowered row.",
     differences: [
       "flex-direction: the browser has row, and the native table sets nothing",
     ],
@@ -319,7 +320,7 @@ const TEXT_ONLY =
   /^(?:underline|line-through|no-underline|tracking-|text-(?:left|center|right|start|end)$|truncate|line-clamp-)/;
 
 function tagOf(utility: string): string {
-  return TEXT_ONLY.test(utility) ? "p" : "vstack";
+  return TEXT_ONLY.test(utility) ? "p" : "sn:column";
 }
 
 const WEIGHT_NUMBERS: Record<string, string> = {

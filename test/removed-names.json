@@ -33,6 +33,7 @@
     "gridrow",
     "group",
     "groupbox",
+    "hstack",
     "icon",
     "imageview",
     "inspector",
@@ -90,6 +91,7 @@
     "toolbarspacer",
     "txt",
     "viewthatfits",
+    "vstack",
     "webpage",
     "zstack"
   ],
@@ -147,6 +149,7 @@
     "idealwidth",
     "ignoressafearea",
     "imagescale",
+    "ios:alignment-guide",
     "labelshidden",
     "layoutpriority",
     "lighten",

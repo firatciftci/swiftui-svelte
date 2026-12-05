@@ -2,7 +2,7 @@
   let count = $state(0);
 </script>
 
-<vstack>
+<div class="flex flex-col items-center gap-0.5 w-full">
   <p font="largeTitle" weight="bold">{count}</p>
   <sn-toolbar>
     <button onclick={() => count++}>
@@ -13,6 +13,7 @@
     <button onclick={() => (count = 0)}>Reset</button>
   </sn-toolbar>
   <input
+    class="w-full"
     testid="keyboard-field"
     placeholder="Toolbar above the keyboard"
     value=""
@@ -22,4 +23,4 @@
     <div class="flex-1"></div>
     <button>Done</button>
   </sn-toolbar>
-</vstack>
+</div>

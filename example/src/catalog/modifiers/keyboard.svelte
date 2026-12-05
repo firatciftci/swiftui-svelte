@@ -12,7 +12,7 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={16} padding alignment="leading">
+  <div class="flex flex-col items-start gap-4 w-full p-4">
     <p font="headline">Shortcuts</p>
     <div class="flex items-center gap-3 w-fit">
       <button variant="bordered" shortcut="cmd+s" onclick={() => (saves += 1)}
@@ -56,8 +56,12 @@
       Position: {position}, last key: {lastKey}
     </p>
     <p font="headline">Submitting a form</p>
-    <vstack spacing={8} onsubmit={() => (saved = name)}>
+    <div
+      class="flex flex-col items-center gap-2 self-stretch"
+      onsubmit={() => (saved = name)}
+    >
       <input
+        class="w-full"
         testid="name-field"
         placeholder="Name"
         bind:value={name}
@@ -66,17 +70,21 @@
       {#if naming}
         <p font="caption" color="secondary">Press Return to save the name.</p>
       {/if}
-      <vstack ios:submit-scope>
+      <div
+        class="flex flex-col items-center gap-0.5 self-stretch"
+        ios:submit-scope
+      >
         <input
+          class="w-full"
           testid="search-field"
           placeholder="Search"
           bind:value={query}
           onchange={() => (searches += 1)}
         />
-      </vstack>
-    </vstack>
+      </div>
+    </div>
     <p testid="submit-result" font="caption" color="secondary">
       Saved: {saved}, searches: {searches}
     </p>
-  </vstack>
+  </div>
 </div>

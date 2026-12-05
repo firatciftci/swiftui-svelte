@@ -37,8 +37,8 @@ final class FlexItemTests {
         var box: [String: JSONValue] = ["background": .string("blue")]
         if grow { box["grow"] = .bool(true) }
         return element(
-            "hstack", attributes.merging(["spacing": .number(0)]) { $1 },
-            [element("vstack", box, [bar("red", 20, 10)]), bar("green", 30, 10)])
+            "sn:row", attributes.merging(["spacing": .number(0)]) { $1 },
+            [element("sn:column", box, [bar("red", 20, 10)]), bar("green", 30, 10)])
     }
 
     @Test func growsAChildAlongARow() throws {
@@ -48,14 +48,14 @@ final class FlexItemTests {
 
     @Test func growsAChildAlongAColumn() throws {
         let column = element(
-            "vstack", ["spacing": .number(0)],
-            [element("hstack", ["background": .string("blue"), "grow": .bool(true)], [bar("red", 10, 20)]), bar("green", 10, 30)])
+            "sn:column", ["spacing": .number(0)],
+            [element("sn:row", ["background": .string("blue"), "grow": .bool(true)], [bar("red", 10, 20)]), bar("green", 10, 30)])
         #expect(try blues(in: column, width: 10, height: 200, along: .vertical) == 150)
     }
 
     @Test func readsTheMainAxisOfTheParent() {
-        #expect(FlexItem.axis(of: element("hstack")) == .horizontal)
-        #expect(FlexItem.axis(of: element("vstack")) == .vertical)
+        #expect(FlexItem.axis(of: element("sn:row")) == .horizontal)
+        #expect(FlexItem.axis(of: element("sn:column")) == .vertical)
         #expect(FlexItem.axis(of: element("div")) == nil)
     }
 
@@ -71,7 +71,7 @@ final class FlexItemTests {
 
     @Test func pushesSiblingsApartWithAnEmptyGrowingDiv() throws {
         let gap = element("div", ["grow": .bool(true), "boxstyle": [14, 1, 15, 1, 16, 2, 0]])
-        let stack = element("hstack", ["spacing": .number(0)], [bar("red", 20, 10), gap, bar("blue", 20, 10)])
+        let stack = element("sn:row", ["spacing": .number(0)], [bar("red", 20, 10), gap, bar("blue", 20, 10)])
         let content = AnyView(NodeShape.view(of: stack)).frame(width: 200, height: 10, alignment: .topLeading).background(.white)
         let renderer = ImageRenderer(content: content)
         renderer.scale = 1
@@ -85,8 +85,8 @@ final class FlexItemTests {
 
     @Test func splitsTheFreeSpaceBetweenAnEmptyGrowingDivAndAGrowingSibling() throws {
         let gap = element("div", ["grow": .bool(true), "boxstyle": [14, 1, 15, 1, 16, 2, 0]])
-        let grower = element("vstack", ["background": .string("blue"), "grow": .bool(true)], [bar("red", 20, 10)])
-        let stack = element("hstack", ["spacing": .number(0)], [gap, grower])
+        let grower = element("sn:column", ["background": .string("blue"), "grow": .bool(true)], [bar("red", 20, 10)])
+        let stack = element("sn:row", ["spacing": .number(0)], [gap, grower])
         #expect(try blues(in: stack, width: 200, height: 10, along: .horizontal) == 80)
     }
 }

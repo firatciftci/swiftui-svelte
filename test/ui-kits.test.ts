@@ -141,7 +141,6 @@ describe("daisyUI components", async () => {
     });
     expect(resolve(2, dark)).toMatchObject({ background: "#1d232a" });
     expect(resolve(3, light)).toMatchObject({
-      spacing: 8,
       padding: { top: 24, leading: 24, bottom: 24, trailing: 24 },
     });
     expect(resolve(4, light)).toEqual({ size: 18, weight: "semibold" });

@@ -41,13 +41,19 @@
 <sn-stack bind:path>
   <sn-screen title="Feed">
     <div style="overflow-y: auto">
-      <vstack alignment="leading" spacing={16} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: fit-content; padding: 16px"
+      >
         {#each posts.slice(0, shown) as post (post.index)}
-          <vstack alignment="leading" spacing={6}>
+          <div
+            style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: fit-content"
+          >
             <strong testid="feed.post.{post.index}.author">{post.author}</strong
             >
             <p testid="feed.post.{post.index}.body">{post.body}</p>
-            <hstack spacing={12}>
+            <div
+              style="display: flex; align-items: center; gap: 12px; width: fit-content"
+            >
               <p testid="feed.post.{post.index}.likes">{post.likes}</p>
               <button
                 testid="feed.post.{post.index}.like"
@@ -62,27 +68,29 @@
               >
                 Open
               </button>
-            </hstack>
-          </vstack>
+            </div>
+          </div>
         {/each}
         {#if shown < posts.length}
           <button testid="feed.more" onclick={() => (shown = posts.length)}>
             Load more
           </button>
         {/if}
-      </vstack>
+      </div>
     </div>
   </sn-screen>
   {#if open != null}
     <sn-screen title="Post">
-      <vstack alignment="leading" spacing={8} padding>
+      <div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: fit-content; padding: 16px"
+      >
         <strong testid="feed.detail.author">{open.author}</strong>
         <p testid="feed.detail.body">{open.body}</p>
         <p testid="feed.detail.likes">{open.likes}</p>
         <button testid="feed.detail.close" onclick={() => (path = [])}>
           Close
         </button>
-      </vstack>
+      </div>
     </sn-screen>
   {/if}
 </sn-stack>

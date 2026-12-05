@@ -7,16 +7,20 @@
 </script>
 
 <div class="overflow-y-auto">
-  <vstack spacing={12} padding alignment="leading">
+  <div class="flex flex-col items-start gap-3 w-full p-4">
     <textarea
+      class="w-full"
       testid="markdown-source"
       aria-label="Markdown"
       bind:value={md}
       height={160}
     />
-    <hr />
-    <vstack testid="markdown-preview" spacing={12} alignment="leading">
+    <hr class="self-stretch" />
+    <div
+      class="flex flex-col items-start gap-3 self-stretch"
+      testid="markdown-preview"
+    >
       <Markdown {md} />
-    </vstack>
-  </vstack>
+    </div>
+  </div>
 </div>

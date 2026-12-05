@@ -14,7 +14,7 @@
   });
 </script>
 
-<vstack alignment="leading" spacing={12}>
+<div class="flex flex-col items-start gap-3 w-fit">
   <sn-share
     testid="share-link"
     item={link}
@@ -40,4 +40,4 @@
     >Change link</button
   >
   <button testid="lock" onclick={() => (locked = !locked)}>Lock</button>
-</vstack>
+</div>

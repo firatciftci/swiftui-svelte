@@ -73,11 +73,11 @@ final class BoxPrecisionTests {
             }
         }
         let groups = [
-            texts(in: "a vstack", lines: 1), texts(in: "a vstack of its own"), texts(in: "a block div"), texts(in: "a wrapping flex row"),
+            texts(in: "a column", lines: 1), texts(in: "a column of its own"), texts(in: "a block div"), texts(in: "a wrapping flex row"),
         ]
-        let stacks = groups[1].map { element("vstack", [:], [$0]) }
+        let stacks = groups[1].map { element("sn:column", [:], [$0]) }
         let blocks = [
-            element("vstack", ["alignment": "leading", "spacing": 8], groups[0]), element("div", [:], groups[2]),
+            element("sn:column", ["alignment": "leading", "spacing": 8], groups[0]), element("div", [:], groups[2]),
             element("div", ["boxstyle": [1, 1, 7, 1]], groups[3]),
         ]
         let root = element("div", ["boxstyle": [5, 3]], stacks + blocks)

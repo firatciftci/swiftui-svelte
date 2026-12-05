@@ -22,9 +22,9 @@
 {/snippet}
 
 <sn-screen title="Scroll into view" titledisplaymode="inline">
-  <vstack spacing={8}>
-    <vstack spacing={8} padding ios:fixed-size="vertical">
-      <select bind:value={kind} variant="segmented">
+  <div class="flex flex-col items-center gap-2 size-full">
+    <div class="flex flex-col items-center gap-2 self-stretch shrink-0 p-4">
+      <select class="w-full" bind:value={kind} variant="segmented">
         <option value="list">List</option>
         <option value="div">Scrolling div</option>
       </select>
@@ -35,19 +35,22 @@
       <p testid="scroll-target" color="secondary">
         {target === 0 ? "No rows added" : `Scrolled to row ${target}`}
       </p>
-    </vstack>
+    </div>
     {#if kind === "list"}
-      <sn-list testid="new-rows" variant="plain">
+      <sn-list class="flex-1 self-stretch" testid="new-rows" variant="plain">
         {#each rows as index (index)}
           {@render row(index)}
         {/each}
       </sn-list>
     {:else}
-      <div testid="new-rows" class="flex flex-1 flex-col gap-2 overflow-y-auto">
+      <div
+        testid="new-rows"
+        class="flex flex-1 flex-col gap-2 self-stretch overflow-y-auto"
+      >
         {#each rows as index (index)}
           {@render row(index)}
         {/each}
       </div>
     {/if}
-  </vstack>
+  </div>
 </sn-screen>

@@ -36,8 +36,9 @@
 </script>
 
 <sn-list animated bind:this={rows}>
-  <hstack>
+  <div class="flex items-center gap-2 w-full">
     <input
+      class="flex-1"
       testid="new-todo"
       bind:this={field}
       placeholder="New to-do"
@@ -61,7 +62,7 @@
     >
       Add
     </button>
-  </hstack>
+  </div>
 
   <sn-section
     ondelete={({ detail: indices }) => {
@@ -73,11 +74,11 @@
       : undefined}
   >
     {#each visible as todo (todo.id)}
-      <hstack
-        spacing={12}
+      <div
+        class="flex items-center gap-3 w-full"
         ios:row-background={todo.done ? "#34C7591F" : undefined}
       >
-        <label
+        <label class="flex-1"
           ><input
             type="checkbox"
             checked={todo.done}
@@ -120,7 +121,7 @@
             </p>
           </div>
         </sn-context-menu>
-      </hstack>
+      </div>
     {/each}
   </sn-section>
 

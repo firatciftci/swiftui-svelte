@@ -93,24 +93,23 @@ describe("mounting", () => {
   it("declares attributes that are written in the markup but undefined", async () => {
     await render(Declared);
     const insert = ops.find(
-      (op) => op.op === "insert" && op.node.name === "vstack",
+      (op) => op.op === "insert" && op.node.name === "div",
     );
     expect(insert?.op === "insert" ? insert.node.attributes : []).toEqual(
       expect.arrayContaining([
         ["opacity", null],
         ["background", null],
-        ["spacing", 4],
       ]),
     );
     await update(() => {});
-    expect(serialize()).toContain("<vstack spacing=4>");
+    expect(serialize()).toContain("<div>");
   });
 
   it("sends a root fragment with the component's elements", async () => {
     await render(Counter);
     expect(serialize()).toMatchInlineSnapshot(`
       "#fragment
-        <vstack spacing=8>
+        <div>
           <p font="headline">
             #text "Count: 0"
           <button>
@@ -850,7 +849,7 @@ describe("slots", () => {
       "#fragment
         <sn-section>
           <header>
-            <hstack>
+            <div>
               <sn-icon name="leaf">
               <p>
                 #text "Fruit"
@@ -861,7 +860,7 @@ describe("slots", () => {
               #text "Seasonal"
         <select value="a">
           <label>
-            <hstack>
+            <div>
               <sn-icon name="leaf">
               <p>
                 #text "Pick one"
@@ -1351,7 +1350,7 @@ describe("attributes", () => {
 
   it("passes values through JSON", async () => {
     await render(Values);
-    const attributes = Object.fromEntries(find("vstack")?.attributes ?? []);
+    const attributes = Object.fromEntries(find("div")?.attributes ?? []);
     expect(attributes).toEqual({
       "data-number": 1.5,
       "data-boolean": true,
@@ -1378,10 +1377,7 @@ describe("attributes", () => {
     } finally {
       stringify.mockRestore();
     }
-    expect(find("vstack")?.attributes.get("data-map")).toEqual({
-      a: 1,
-      b: ["x"],
-    });
+    expect(find("div")?.attributes.get("data-map")).toEqual({ a: 1, b: ["x"] });
   });
 
   it("sends a Blob or a File as a reference to the host's copy of its bytes", async () => {
@@ -1400,13 +1396,13 @@ describe("attributes", () => {
     await render(Values);
     const file = new FileShim(["hi"], "a.txt", { type: "text/plain" });
     await update(() => (state.values.file = file));
-    expect(find("vstack")?.attributes.get("data-file")).toEqual({
+    expect(find("div")?.attributes.get("data-file")).toEqual({
       $blob: 1,
       type: "text/plain",
       name: "a.txt",
     });
     await update(() => (state.values.file = [file, new BlobShim(["b"])]));
-    expect(find("vstack")?.attributes.get("data-file")).toEqual([
+    expect(find("div")?.attributes.get("data-file")).toEqual([
       { $blob: 1, type: "text/plain", name: "a.txt" },
       { $blob: 2, type: "" },
     ]);
@@ -1416,16 +1412,16 @@ describe("attributes", () => {
   it("sends a changed attribute value", async () => {
     await render(Values);
     await update(() => (state.values.number = 2));
-    expect(find("vstack")?.attributes.get("data-number")).toBe(2);
+    expect(find("div")?.attributes.get("data-number")).toBe(2);
     await update(() => (state.values.big = 2n ** 70n));
-    expect(find("vstack")?.attributes.get("data-big")).toBe(2 ** 70);
+    expect(find("div")?.attributes.get("data-big")).toBe(2 ** 70);
   });
 });
 
-function declaredByStack(): Array<string> {
+function declaredByButton(): Array<string> {
   const declared: Array<string> = [];
   for (const op of ops) {
-    if (op.op !== "insert" || op.node.name !== "vstack") continue;
+    if (op.op !== "insert" || op.node.name !== "button") continue;
     for (const [attribute, value] of op.node.attributes)
       if (value === null) declared.push(attribute);
   }
@@ -1463,17 +1459,17 @@ describe("tailwind classes", () => {
 
   it("applies the attributes of each class, sent without the class name", async () => {
     await render(Classes, { className: "p-4 bg-white" });
-    const stack = find("vstack");
-    expect(stack?.attributes.get("padding")).toEqual(padding);
-    expect(stack?.attributes.get("background")).toBe("#ffffff");
-    expect(stack?.attributes.has("class")).toBe(false);
+    const button = find("button");
+    expect(button?.attributes.get("padding")).toEqual(padding);
+    expect(button?.attributes.get("background")).toBe("#ffffff");
+    expect(button?.attributes.has("class")).toBe(false);
   });
 
   it("lets an explicit attribute replace the one a class sets", async () => {
     await render(Classes, { className: "p-4 bg-white", padding: 0 });
-    const stack = find("vstack");
-    expect(stack?.attributes.get("padding")).toBe(0);
-    expect(stack?.attributes.get("background")).toBe("#ffffff");
+    const button = find("button");
+    expect(button?.attributes.get("padding")).toBe(0);
+    expect(button?.attributes.get("background")).toBe("#ffffff");
   });
 
   it("applies conditional classes for the current color scheme and width", async () => {
@@ -1481,9 +1477,9 @@ describe("tailwind classes", () => {
       JSON.stringify({ colorScheme: "dark", viewportWidth: 800 }),
     );
     await render(Classes, { className: "bg-white dark:bg-black md:p-2" });
-    const stack = find("vstack");
-    expect(stack?.attributes.get("background")).toBe("#000000");
-    expect(stack?.attributes.get("padding")).toEqual({
+    const button = find("button");
+    expect(button?.attributes.get("background")).toBe("#000000");
+    expect(button?.attributes.get("padding")).toEqual({
       top: 8,
       leading: 8,
       bottom: 8,
@@ -1493,19 +1489,19 @@ describe("tailwind classes", () => {
 
   it("declares the attributes of classes that don't apply yet", async () => {
     await render(Classes, { className: "dark:bg-black" });
-    expect(declaredByStack()).toContain("background");
+    expect(declaredByButton()).toContain("background");
     await render(DeclaredClasses, { on: false });
-    expect(declaredByStack()).toEqual(
+    expect(declaredByButton()).toEqual(
       expect.arrayContaining(["background", "padding"]),
     );
   });
 
   it("re-resolves conditional classes when the environment changes", async () => {
     await render(Classes, { className: "bg-white dark:bg-black" });
-    expect(find("vstack")?.attributes.get("background")).toBe("#ffffff");
+    expect(find("button")?.attributes.get("background")).toBe("#ffffff");
     __svelteEnvironment(JSON.stringify({ colorScheme: "dark" }));
     await settle();
-    expect(find("vstack")?.attributes.get("background")).toBe("#000000");
+    expect(find("button")?.attributes.get("background")).toBe("#000000");
   });
 });
 
@@ -1583,7 +1579,7 @@ describe("tailwind native conditions", () => {
   it("applies a platform's rules only on that platform, and never on the web", async () => {
     __svelteEnvironment(JSON.stringify({ platform: "ios" }));
     await render(Classes, { className: "ios:p-1 android:p-2 web:p-3" });
-    expect(find("vstack")?.attributes.get("padding")).toEqual({
+    expect(find("button")?.attributes.get("padding")).toEqual({
       top: 4,
       leading: 4,
       bottom: 4,
@@ -1594,7 +1590,7 @@ describe("tailwind native conditions", () => {
   it("flips the Android rules when the host reports Android", async () => {
     __svelteEnvironment(JSON.stringify({ platform: "android" }));
     await render(Classes, { className: "ios:p-1 android:p-2 web:p-3" });
-    expect(find("vstack")?.attributes.get("padding")).toEqual({
+    expect(find("button")?.attributes.get("padding")).toEqual({
       top: 8,
       leading: 8,
       bottom: 8,
@@ -1607,22 +1603,22 @@ describe("tailwind native conditions", () => {
       JSON.stringify({ viewportWidth: 800, viewportHeight: 400 }),
     );
     await render(Classes, { className: "landscape:h-1" });
-    expect(find("vstack")?.attributes.get("border")).toEqual({ width: 1 });
+    expect(find("button")?.attributes.get("border")).toEqual({ width: 1 });
   });
 
   it("measures safe-area offsets and re-resolves them when the insets change", async () => {
     __svelteEnvironment(JSON.stringify({ safeAreaInsets: insets(47) }));
     await render(Classes, { className: "pt-safe" });
-    expect(find("vstack")?.attributes.get("padding")).toEqual({ top: 55 });
+    expect(find("button")?.attributes.get("padding")).toEqual({ top: 55 });
     __svelteEnvironment(JSON.stringify({ safeAreaInsets: insets(59) }));
     await settle();
-    expect(find("vstack")?.attributes.get("padding")).toEqual({ top: 67 });
+    expect(find("button")?.attributes.get("padding")).toEqual({ top: 67 });
   });
 
   it("measures hairlines from the host's pixel ratio", async () => {
     __svelteEnvironment(JSON.stringify({ pixelRatio: 3 }));
     await render(Classes, { className: "hairline" });
-    expect(find("vstack")?.attributes.get("border")).toEqual({
+    expect(find("button")?.attributes.get("border")).toEqual({
       width: { top: 1 / 3, leading: 1 / 3, bottom: 1 / 3, trailing: 1 / 3 },
     });
   });

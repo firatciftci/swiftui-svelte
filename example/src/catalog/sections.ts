@@ -37,8 +37,6 @@ export const sections: Array<{
     title: "Stacks and grids",
     elements: [
       "div",
-      "vstack",
-      "hstack",
       "hr",
       "sn-bar",
       "ios:arrangement",
@@ -187,7 +185,6 @@ export const modifierGroups: Array<{
       "ios:layout-priority",
       "grow",
       "shrink",
-      "ios:alignment-guide",
       "framealignment",
       "aspectratio",
       "ios:container-relative-frame",

@@ -12,7 +12,7 @@
   <p testid="image-errors">Errors: {errors}</p>
   <p testid="image-loads">Loads: {loads}</p>
   <p>{status}</p>
-  <hstack spacing={16}>
+  <div class="flex items-center gap-4 w-fit">
     <img src="asset:Logo" width={64} height={64} alt="Svelte Native logo" />
     <img
       src="logo-mono.png"
@@ -28,7 +28,7 @@
       downsample={16}
       alt="Downsampled logo"
     />
-  </hstack>
+  </div>
   <img
     src={swatch}
     width={44}

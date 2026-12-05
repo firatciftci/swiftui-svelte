@@ -25,7 +25,7 @@
   }
 </script>
 
-<vstack spacing={8} alignment="leading">
+<div class="flex flex-col items-start gap-2">
   <mapview
     testid="map"
     {latitude}
@@ -54,7 +54,7 @@
   </mapview>
   <p testid="center">{latitude.toFixed(4)}, {longitude.toFixed(4)}</p>
   <p testid="changes">{changes}</p>
-  <hstack spacing={8}>
+  <div class="flex items-center gap-2 w-fit">
     <button
       testid="to-ankara"
       onclick={() => {
@@ -63,7 +63,7 @@
       }}>Ankara</button
     >
     <button testid="zoom-in" onclick={() => (span = 1)}>Zoom in</button>
-  </hstack>
+  </div>
   <mapview testid="framed" width={300} height={200}>
     {#each places as place (place.name)}
       <mapmarker
@@ -73,4 +73,4 @@
       />
     {/each}
   </mapview>
-</vstack>
+</div>

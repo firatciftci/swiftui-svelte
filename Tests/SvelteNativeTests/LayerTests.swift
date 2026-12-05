@@ -70,7 +70,7 @@ final class LayerTests {
         let content = element("rectangle", ["fill": .string("#00ff00"), "width": .number(20), "height": .number(20)])
         let behind = box("#ff0000", insetZero, z: -10)
         let badge = box("#0000ff", [2, 2, 19, 1, 8, 20, 1, 8, 37, 1, 0, 40, 1, 0])
-        let stack = element("vstack", ["width": .number(40), "height": .number(40)], [behind, content, badge])
+        let stack = element("sn:column", ["width": .number(40), "height": .number(40)], [behind, content, badge])
         #expect(stack.renderedChildren.map(\.name) == ["rectangle"])
         #expect(stack.modifiers.contains(.layers))
         let pixels = try pixels(of: stack)
@@ -96,7 +96,7 @@ final class LayerTests {
     @Test func becomesALayerWhenItsClassesPositionIt() throws {
         let store = NodeStore()
         let tokens: Array<Any> = [
-            0, 1, NodeStore.protocolVersion, 0, 7, "vstack", 7, "div", 7, "boxstyle",
+            0, 1, NodeStore.protocolVersion, 0, 7, "sn:column", 7, "div", 7, "boxstyle",
             1, 1, 0, 2, 0, 0, 1, 3, 1, 0, 0,
             4, 3, 2, [2, 2],
         ]

@@ -38,7 +38,7 @@ A render batch is applied on the UI thread, in order, before the host renders th
 The bundle builds a tree of nodes. There are three kinds:
 
 - **Fragment.** A container with no native representation. The root of each mounted app is a fragment.
-- **Element.** A named node with attributes and children. Its name is one of the element names in `src/elements.ts`, or the name of a registered native component (Section 6.3.3).
+- **Element.** A named node with attributes and children. Its name is one of the element names in `src/elements.ts`, one of the lowered stack names in Section 9.10, or the name of a registered native component (Section 6.3.3).
 - **Text.** A string node. Comments are never sent to the host.
 
 Every node has an integer ID. The bundle allocates IDs from a counter that starts at 1 and only increases, so within one engine instance an ID never names a different node. A node that the bundle removes and later inserts again keeps its ID (Section 3.4.2). The host must treat IDs as opaque keys. The host must not assume that IDs are dense or ordered.
@@ -949,6 +949,19 @@ The bundle resolves every `sn-icon` before it sends the element, so the host nev
 Each shape has `d` (SVG path data), `fill` and `stroke`, `strokeWidth`, `lineCap` (`butt`, `round`, or `square`), `lineJoin` (`miter`, `round`, or `bevel`), `fillRule` (`nonzero` or `evenodd`), `opacity`, and `transform` (an SVG matrix `[a, b, c, d, e, f]`). A paint that starts with `#` is that color, `none` draws nothing, and any other paint, such as `currentColor`, uses the element's foreground color.
 
 The host draws the shapes in order and scales the view box to fit a square of `size` points, or to 17 points scaled with Dynamic Type when `size` is missing. `strokewidth` on the element replaces the `strokeWidth` of every shape, in view box units, and an icon without a `label` must be hidden from assistive technologies.
+
+### 9.10 Lowered stacks
+
+The Vite plugin compiles some `div` elements into `sn:column` and `sn:row` nodes (`src/tailwind/lower.ts`). These two names belong to the protocol but not to the element vocabulary: `src/elements.ts` doesn't define them, apps don't write them, and the type checker rejects them in markup, and every host must render both without reporting them as unsupported (Section 9.5).
+
+The plugin lowers a `div` only when its classes describe a flex column or row that a platform stack reproduces. A host may lay these nodes out with its flexbox engine or with a native stack (`VStack` and `HStack` in SwiftUI, `Column` and `Row` in Compose), as long as the frames match the flexbox layout of the `div` they came from:
+
+- `sn:column` lays out its children from top to bottom, like `display: flex; flex-direction: column`. `sn:row` lays them out from the leading edge, like `display: flex` in a row.
+- `spacing` is the gap between children, in points.
+- `alignment` places each child on the cross axis: `leading`, `center`, or `trailing` in a column, and `top`, `center`, or `bottom` in a row, as `align-items` does with `start`, `center`, and `end`.
+- `boxitems` is `stretch` when the children stretch across the cross axis, as with `align-items: stretch`, and `alignment` then names the start edge. It is `fit` when the children keep their own size and `alignment` places them. It is `native` when, in addition, the node fits its content, has no `boxjustify`, and holds only text, icons, and other `native` stacks, with at most one child that isn't an icon in a row, so that a native stack gives the same frames on its own.
+- `boxjustify`, when present, distributes the children along the main axis as `justify-content` does: `center`, `end`, `between`, `around`, or `evenly` in a row, and `center` or `end` in a column. Without it, the children start at the top or leading edge.
+- The node's other attributes mean what they mean on a `div`, including the padding, border, and width that its remaining classes resolve to, its events, and its accessibility attributes. Absolutely positioned children that cover the node are layered over or behind the stacked children, as in a `div`.
 
 ## 10. Versioning
 

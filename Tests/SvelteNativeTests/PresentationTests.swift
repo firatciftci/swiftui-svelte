@@ -94,7 +94,7 @@ struct PresentationTests {
         actions.setOwnAttributes(["role": .string("alertdialog"), "presentation": .string("sheet")])
         button.children = [actions]
         #expect(button.hostsPresentations)
-        let stack = Node(id: 6, kind: .element, name: "vstack", text: "")
+        let stack = Node(id: 6, kind: .element, name: "sn:column", text: "")
         stack.children = [Node(id: 7, kind: .element, name: "dialog", text: "")]
         #expect(!stack.hostsPresentations)
     }

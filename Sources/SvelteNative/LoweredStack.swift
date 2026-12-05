@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct LoweredStack: View {
+    static let column = "sn:column"
+    static let row = "sn:row"
+
     let node: Node
     let isBoxItem: Bool
 
@@ -9,7 +12,7 @@ struct LoweredStack: View {
         let alignment = node.attributes["alignment"]?.string
         let spacing = CGFloat(node.attributes["spacing"]?.number ?? 0)
         let stack: any View =
-            node.name == "vstack"
+            node.name == Self.column
             ? VStack(alignment: Styles.horizontalAlignment(alignment), spacing: spacing) { NativeItems(node: node) }
             : HStack(alignment: Styles.verticalAlignment(alignment), spacing: spacing) { NativeItems(node: node) }
         return !isBoxItem && isRoot(node) ? NativeRoot { AnyView(stack) } : stack
@@ -20,7 +23,7 @@ struct LoweredStack: View {
         let spacing = CGFloat(node.attributes["spacing"]?.number ?? 0)
         let own = Self.spec(of: node, stretches: true)
         let fills = !isBoxItem && own.width == .fill(1)
-        if node.name == "vstack" {
+        if node.name == Self.column {
             let stack = FlexColumn(spacing: spacing, alignment: BoxFrame.factor(of: alignment), inset: own.inset) {
                 LoweredItems(node: node, isRow: false)
             }
@@ -48,7 +51,7 @@ struct LoweredStack: View {
     }
 
     static func isLowered(_ node: Node) -> Bool {
-        node.attributes["boxitems"] != nil && (node.name == "vstack" || node.name == "hstack")
+        node.attributes["boxitems"] != nil && (node.name == column || node.name == row)
     }
 
     static func isNative(_ node: Node) -> Bool {
@@ -63,7 +66,7 @@ struct LoweredStack: View {
                 return false
             }
         }
-        return node.name == "vstack" || flexible <= 1
+        return node.name == Self.column || flexible <= 1
     }
 
     private static let leanTags: Set<String> = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "sn-icon"]

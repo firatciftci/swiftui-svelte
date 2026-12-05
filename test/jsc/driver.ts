@@ -22,7 +22,7 @@ const shapes = [
   "each-empty",
   "p-static",
   "p",
-  "vstack-p",
+  "column-p",
   "attrs",
   "class",
   "snippet",
