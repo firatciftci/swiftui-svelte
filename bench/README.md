@@ -1,6 +1,6 @@
 # Reference apps
 
-The apps under `apps/` are small ports of common app types (feed, chat, maps, media, forms), and each one has acceptance tests that run in XCUITest on an iOS simulator.
+The apps under `apps/` are small ports of common app types: feed, chat, maps, media, forms, settings, onboarding, commerce, notes, and dashboard. Each one has acceptance tests that run in XCUITest on an iOS simulator.
 
 ## Running the iOS tests
 
