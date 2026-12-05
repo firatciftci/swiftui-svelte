@@ -29,9 +29,7 @@ final class LifecycleUITests: UITestCase {
     }
 
     func testCountsTheRowsOnScreenWithAnIntersectionObserver() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "lifecycle"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "lifecycle"])
         let count = app.staticTexts["rows-on-screen"]
         waitFor(count)
         expectation(for: NSPredicate(format: "label MATCHES '[1-9] rows on screen'"), evaluatedWith: count)

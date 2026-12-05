@@ -2,9 +2,7 @@ import XCTest
 
 final class SymbolEffectUITests: UITestCase {
     func testDrawsInAnAppearingSymbolAndHidesItWhenInactive() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-icon"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-icon"])
         let symbol = app.descendants(matching: .any)["appear-symbol"]
         waitFor(symbol)
         let center = CGPoint(x: symbol.frame.midX, y: symbol.frame.midY)
@@ -30,9 +28,7 @@ final class SymbolEffectUITests: UITestCase {
     }
 
     func testDrawsAnIconFromEachSetAtItsSize() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-icon"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-icon"])
         let labels = [
             "Lucide heart", "Lucide star, thin", "Hugeicons heart", "Material Symbols heart", "App logo",
             "Heart, with an SF Symbol on iOS",

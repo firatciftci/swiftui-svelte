@@ -2,9 +2,7 @@ import XCTest
 
 final class NavigationLinkUITests: UITestCase {
     func testPushesAndPopsScreensFromLinkRows() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-stack"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-stack"])
         let pears = app.buttons["Pears"]
         waitFor(pears)
         pears.tap()
@@ -23,9 +21,7 @@ final class NavigationLinkUITests: UITestCase {
     }
 
     func testFollowsLinksTwoScreensDeep() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-link"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-link"])
         let documents = app.buttons["Documents"]
         waitFor(documents)
         documents.tap()

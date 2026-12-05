@@ -2,10 +2,8 @@ import XCTest
 
 final class ContextMenuUITests: UITestCase {
     override func setUp() {
-        super.setUp()
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-context-menu"]
-        app.launch()
+        continueAfterFailure = false
+        launch(["-resetStorage", "-catalog", "sn-context-menu"])
     }
 
     func testOpensItsChildrenAsAMenu() {

@@ -2,9 +2,7 @@ import XCTest
 
 final class TextSelectionUITests: UITestCase {
     func testReportsAndMovesTheSelectionInATextEditor() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "textarea"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "textarea"])
         let editor = app.textViews["notes"]
         let status = app.staticTexts["notes-selection"]
         waitFor(editor)

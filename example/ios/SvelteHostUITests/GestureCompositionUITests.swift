@@ -2,9 +2,7 @@ import XCTest
 
 final class GestureCompositionUITests: UITestCase {
     private func openGestureComposition() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "gesture-composition"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "gesture-composition"])
     }
 
     func testNeverCountsALongPressAsATap() {

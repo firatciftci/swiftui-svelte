@@ -19,9 +19,7 @@ final class CompositionUITests: UITestCase {
     }
 
     private func openCodeField(keyboards: String) -> XCUIElement {
-        app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "input-text", "-AppleKeyboards", keyboards, "-AppleKeyboardsExpanded", "1"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "input-text", "-AppleKeyboards", keyboards, "-AppleKeyboardsExpanded", "1"])
         let field = app.textFields["Code"]
         waitFor(field)
         field.tap()

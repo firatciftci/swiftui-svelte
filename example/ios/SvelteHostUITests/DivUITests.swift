@@ -2,9 +2,7 @@ import XCTest
 
 final class DivUITests: UITestCase {
     func testMovesTheSameTilesFromAColumnIntoARow() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "div"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "div"])
         let one = app.staticTexts["tile-One"]
         let two = app.staticTexts["tile-Two"]
         let created = app.staticTexts["tiles-created"]
@@ -21,9 +19,7 @@ final class DivUITests: UITestCase {
     }
 
     func testLaysOutGridsAndBuildsAScrollingGridLazily() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "div"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "div"])
         let price = app.staticTexts["price-heading"]
         waitFor(price)
         XCTAssertGreaterThan(price.frame.minX, app.staticTexts["Plan"].frame.maxX)

@@ -2,9 +2,7 @@ import XCTest
 
 final class FormControlsUITests: UITestCase {
     private func openPage(_ page: String) {
-        app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", page]
-        app.launch()
+        launch(["-resetStorage", "-catalog", page])
     }
 
     func testFocusesTheRequiredFieldThenSubmitsAndResetsTheForm() {

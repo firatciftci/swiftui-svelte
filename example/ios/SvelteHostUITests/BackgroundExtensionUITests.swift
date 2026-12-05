@@ -2,9 +2,7 @@ import XCTest
 
 final class BackgroundExtensionUITests: UITestCase {
     func testExtendsTheHeroImageUnderTheBars() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "liquid-glass"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "liquid-glass"])
         let logo = app.images["Svelte Native logo"]
         let bar = app.navigationBars.firstMatch
         waitFor(logo)

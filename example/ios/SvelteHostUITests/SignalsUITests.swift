@@ -2,12 +2,12 @@ import XCTest
 
 final class SignalsUITests: UITestCase {
     func testMovesTheCardAndTheHeaderWithNativeSignals() {
-        relaunch(["-catalog", "signals"])
+        launch(["-resetStorage", "-catalog", "signals"])
         checkSignalsPage()
     }
 
     func testMovesTheCardAndTheHeaderWithEventHandlers() {
-        relaunch(["-catalog", "signals"])
+        launch(["-resetStorage", "-catalog", "signals"])
         waitFor(app.buttons["Event handlers"])
         app.buttons["Event handlers"].tap()
         checkSignalsPage()
@@ -29,7 +29,7 @@ final class SignalsUITests: UITestCase {
         guard ProcessInfo.processInfo.environment["SVELTENATIVE_HITCHES"] == "1" else {
             throw XCTSkip("Set TEST_RUNNER_SVELTENATIVE_HITCHES=1 to measure hitches.")
         }
-        relaunch(arguments + ["-countHitches"])
+        launch(["-resetStorage"] + arguments + ["-countHitches"])
         if let mode {
             waitFor(app.buttons[mode])
             app.buttons[mode].tap()
@@ -50,12 +50,6 @@ final class SignalsUITests: UITestCase {
         attachment.name = "hitches"
         attachment.lifetime = .keepAlways
         add(attachment)
-    }
-
-    private func relaunch(_ arguments: Array<String>) {
-        app.terminate()
-        app.launchArguments = arguments
-        app.launch()
     }
 
     private func checkSignalsPage() {

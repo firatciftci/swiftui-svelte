@@ -2,9 +2,7 @@ import XCTest
 
 final class WebPageUITests: UITestCase {
     func testLoadsSrcdocInAnIframeAndSwapsIt() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "iframe"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "iframe"])
         let status = app.staticTexts["iframe-status"]
         waitFor(status)
         XCTAssertTrue(status.waitForLabel("Loaded “Welcome”", timeout: 60), "The page didn't report its load: \(status.label).")

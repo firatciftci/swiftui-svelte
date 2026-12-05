@@ -605,6 +605,10 @@ extension SvelteRuntime {
         error ?? store.error.map { ScriptError(kind: .bridge, message: $0, frames: []) }
     }
 
+    @_spi(Diagnostics) public var isMounted: Bool {
+        mounts.keys.contains { store.root(for: $0) != nil }
+    }
+
     func phase(of mount: Int?, isOverdue: Bool) -> MountPhase {
         if !store.isCompatible { return .incompatible }
         if let root = store.root(for: mount) { return .mounted(root) }

@@ -2,9 +2,7 @@ import XCTest
 
 final class ListDetailsUITests: UITestCase {
     func testSwipesFromBothEdgesAndRevealsWithoutAFullSwipe() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-swipe-actions"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-swipe-actions"])
         let row = app.staticTexts["Lunch?"]
         waitFor(row)
         row.swipeRight()
@@ -22,9 +20,7 @@ final class ListDetailsUITests: UITestCase {
     }
 
     func testSkipsARowThatCantBeSelected() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "list-rows"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "list-rows"])
         let selected = app.staticTexts["selected"]
         waitFor(selected)
         app.staticTexts["Second"].tap()
@@ -35,9 +31,7 @@ final class ListDetailsUITests: UITestCase {
     }
 
     func testAddsFromSectionActions() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-section-actions"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-section-actions"])
         let add = app.buttons["Add a vegetable"]
         waitFor(add)
         add.tap()
@@ -46,9 +40,7 @@ final class ListDetailsUITests: UITestCase {
 
     func testRunsATabSectionActionFromTheSidebar() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the sidebar only shows on iPad")
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-tab-group"]
-        app.launch()
+        launch(["-catalog", "sn-tab-group"])
         let added = app.staticTexts["collections-added"]
         waitFor(added)
         let action = app.cells["New collection"].firstMatch

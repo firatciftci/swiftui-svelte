@@ -2,9 +2,7 @@ import XCTest
 
 final class ClippedUITests: UITestCase {
     func testCutsAScaledCircleAtTheFrameOnlyWhenClipped() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "transforms"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "transforms"])
         let clipped = app.descendants(matching: .any)["clipped-box"]
         let unclipped = app.descendants(matching: .any)["unclipped-box"]
         waitFor(clipped)

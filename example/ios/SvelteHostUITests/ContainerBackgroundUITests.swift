@@ -2,9 +2,7 @@ import XCTest
 
 final class ContainerBackgroundUITests: UITestCase {
     func testFillsTheNavigationContainerBehindTheListAndTheBar() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-screen"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-screen"])
         let row = app.staticTexts["The Odyssey"]
         let bar = app.navigationBars.firstMatch
         waitFor(row)
@@ -20,9 +18,7 @@ final class ContainerBackgroundUITests: UITestCase {
     }
 
     func testGivesEveryScreenInTheStackItsBackground() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-stack"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-stack"])
         let pears = app.buttons["Pears"]
         waitFor(pears)
         pears.tap()

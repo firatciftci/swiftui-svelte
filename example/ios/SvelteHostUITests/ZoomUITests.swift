@@ -2,9 +2,7 @@ import XCTest
 
 final class ZoomUITests: UITestCase {
     func testZoomsASheetOutOfTheCardThatOpensItAndBackIntoIt() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "animation"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "animation"])
         let card = app.buttons["zoom-card"]
         waitFor(card)
         if !card.isHittable { app.swipeUp() }

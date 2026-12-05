@@ -2,9 +2,7 @@ import XCTest
 
 final class SearchAndTabUITests: UITestCase {
     func testWaitsForTypingToStopBeforeSearching() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-search"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-search"])
         let count = app.staticTexts["search-count"]
         waitFor(count)
         XCTAssertEqual(count.label, "Searches: 0")
@@ -21,9 +19,7 @@ final class SearchAndTabUITests: UITestCase {
     }
 
     func testKeepsTheSelectedTabWhenATabIsInsertedBeforeIt() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-tab"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-tab"])
         let archive = app.tabBars.buttons["Archive"].exists ? app.tabBars.buttons["Archive"] : app.buttons["Archive"].firstMatch
         waitFor(archive)
         archive.tap()

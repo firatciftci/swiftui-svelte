@@ -2,9 +2,7 @@ import XCTest
 
 final class OutlineUITests: UITestCase {
     func testExpandsAnOutlineAndSelectsANestedRow() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "details"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "details"])
         let status = app.staticTexts["outline-status"]
         waitFor(status)
         XCTAssertEqual(status.label, "Selected: nothing, recents shown")

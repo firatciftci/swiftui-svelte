@@ -2,9 +2,7 @@ import XCTest
 
 final class DismissalConfirmationUITests: UITestCase {
     func testAsksBeforeASwipeDiscardsAnEditedSheet() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "dialog"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "dialog"])
         let outcome = app.staticTexts["draft-outcome"]
         let field = app.textFields["draft-field"]
         let title = app.navigationBars["New note"]

@@ -2,9 +2,7 @@ import XCTest
 
 final class TailwindFilterUITests: UITestCase {
     func testDrainsTheColorOfATailwindGrayscaleTile() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "tailwind"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "tailwind"])
         let tile = app.descendants(matching: .any)["grayscale-tile"]
         waitFor(tile)
         reveal(tile)
@@ -18,9 +16,7 @@ final class TailwindFilterUITests: UITestCase {
     }
 
     func testCountsAButtonsPaddingAsPartOfTheButton() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "tailwind-native"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "tailwind-native"])
         let star = app.buttons["favorite"]
         waitFor(star)
         XCTAssertGreaterThanOrEqual(star.frame.width, 32, "The p-2 padding isn't part of the button: \(star.frame).")

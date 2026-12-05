@@ -2,9 +2,7 @@ import XCTest
 
 final class TimelineUITests: UITestCase {
     func testTicksTheCatalogClockEverySecondAndHoldsItWhilePaused() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-timeline"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-timeline"])
         let clock = app.staticTexts["clock"]
         waitFor(clock)
         var seen: Set<String> = []

@@ -2,9 +2,7 @@ import XCTest
 
 final class PresentUITests: UITestCase {
     func testPresentsAndClosesStackedDialogs() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "present"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "present"])
         let status = app.staticTexts["present-status"]
         waitFor(status)
         XCTAssertEqual(status.label, "No dialog has closed yet.")

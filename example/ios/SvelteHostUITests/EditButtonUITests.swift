@@ -2,9 +2,7 @@ import XCTest
 
 final class EditButtonUITests: UITestCase {
     func testTurnsEditModeOnAndOffFromTheToolbar() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-edit-button"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-edit-button"])
         let status = app.staticTexts["edit-status"]
         waitFor(app.staticTexts["The Iliad"])
         XCTAssertEqual(status.label, "Not editing")
@@ -25,9 +23,7 @@ final class EditButtonUITests: UITestCase {
     }
 
     func testTurnsEditModeOnFromAToolbarBesideTheList() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-list"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-list"])
         waitFor(app.staticTexts["Write"])
         let edit = app.navigationBars.buttons["Edit"]
         waitFor(edit)

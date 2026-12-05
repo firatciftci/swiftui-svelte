@@ -2,9 +2,7 @@ import XCTest
 
 final class LabelsHiddenUITests: UITestCase {
     func testHidesAControlsLabelAndKeepsItsSiblingText() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "environment"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "environment"])
         let toggle = app.switches["Wi-Fi"]
         waitFor(toggle)
         if !toggle.isHittable { app.swipeUp() }

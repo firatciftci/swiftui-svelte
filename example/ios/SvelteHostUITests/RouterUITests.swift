@@ -51,9 +51,7 @@ final class RouterUITests: XCTestCase {
         app.buttons["Details"].firstMatch.tap()
         let restored = app.navigationBars["Read the custom renderer docs"]
         waitFor(restored)
-        app.terminate()
-        app.launchArguments = ["-route", "/todos/2"]
-        app.launch()
+        launch(["-route", "/todos/2"])
         waitFor(app.navigationBars["Render Svelte with SwiftUI"])
         app.navigationBars.buttons.firstMatch.tap()
         waitFor(app.switches["Render Svelte with SwiftUI"])

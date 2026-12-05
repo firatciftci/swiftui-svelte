@@ -2,9 +2,7 @@ import XCTest
 
 final class AlignmentGuideUITests: UITestCase {
     func testLinesUpValuesAfterLabelsOfDifferentWidths() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "frame-and-layout"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "frame-and-layout"])
         let name = app.staticTexts["guide-name"]
         let job = app.staticTexts["guide-job"]
         waitFor(name)

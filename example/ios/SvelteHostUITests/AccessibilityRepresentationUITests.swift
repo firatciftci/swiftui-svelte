@@ -2,9 +2,7 @@ import XCTest
 
 final class AccessibilityRepresentationUITests: UITestCase {
     func testReadsARowOfStarButtonsAsOneSlider() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "accessibility"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "accessibility"])
         let rating = app.sliders["rating"]
         XCTAssertTrue(rating.appears(), app.debugDescription)
         XCTAssertEqual(rating.label, "Rating")

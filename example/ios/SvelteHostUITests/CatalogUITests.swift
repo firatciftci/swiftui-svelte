@@ -111,13 +111,4 @@ class CatalogUITestCase: UITestCase {
         if !app.navigationBars["Catalog"].appears(timeout: 2), close.exists || titled.exists || vertical.exists { leave() }
         XCTAssertTrue(app.navigationBars["Catalog"].appears(), "\(identifier) didn't close")
     }
-
-    private func soon(_ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(10)
-        while !condition() {
-            guard Date() < deadline else { return false }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        return true
-    }
 }

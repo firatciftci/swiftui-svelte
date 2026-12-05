@@ -2,9 +2,7 @@ import XCTest
 
 final class DrawingGroupUITests: UITestCase {
     func testCutsOffWhatADrawingGroupDrawsOutsideItsFrame() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "color-and-style"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "color-and-style"])
         let group = app.descendants(matching: .any)["clipped-group"]
         waitFor(group)
         reveal(group)

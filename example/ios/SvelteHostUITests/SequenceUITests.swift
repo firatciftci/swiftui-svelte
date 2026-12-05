@@ -14,9 +14,7 @@ final class SequenceUITests: UITestCase {
     }
 
     func testBouncesAButtonThroughItsPhasesOnEachTap() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sequences"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sequences"])
         let button = app.buttons["bounce-button"]
         waitFor(button)
         let rest = button.frame.width
@@ -28,9 +26,7 @@ final class SequenceUITests: UITestCase {
     }
 
     func testShakesALabelAlongItsKeyframesOnEachTrigger() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sequences"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sequences"])
         let label = app.staticTexts["shake-label"]
         waitFor(label)
         let rest = label.frame.midX

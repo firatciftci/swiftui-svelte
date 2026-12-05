@@ -2,9 +2,7 @@ import XCTest
 
 final class DragDropUITests: UITestCase {
     private func open(_ page: String) {
-        app.terminate()
-        app.launchArguments = ["-catalog", page]
-        app.launch()
+        launch(["-resetStorage", "-catalog", page])
     }
 
     private func drag(_ source: XCUIElement, onto target: XCUIElement) {

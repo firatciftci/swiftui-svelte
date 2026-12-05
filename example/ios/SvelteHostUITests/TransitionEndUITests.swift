@@ -2,9 +2,7 @@ import XCTest
 
 final class TransitionEndUITests: UITestCase {
     func testReportsWhenATransitionAndAnAnimationFinish() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "animation"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "animation"])
         let status = app.staticTexts["note-status"]
         waitFor(status)
         XCTAssertEqual(status.label, "The note is hidden.")

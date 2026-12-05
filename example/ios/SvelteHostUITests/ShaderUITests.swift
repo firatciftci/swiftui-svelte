@@ -2,9 +2,7 @@ import XCTest
 
 final class ShaderUITests: UITestCase {
     func testRecolorsAnImageWithAMetalColorShader() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "shaders"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "shaders"])
         let logo = app.images["Svelte Native logo in duotone"]
         waitFor(logo)
         let frame = logo.frame

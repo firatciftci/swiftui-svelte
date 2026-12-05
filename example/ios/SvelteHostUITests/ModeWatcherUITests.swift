@@ -3,9 +3,7 @@ import XCTest
 final class ModeWatcherUITests: UITestCase {
     func testSystemModeFollowsTheDeviceWhileTheAppOverridesIt() {
         let device = ProcessInfo.processInfo.environment["DEVICE_APPEARANCE"] ?? "light"
-        app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "mode-watcher"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "mode-watcher"])
 
         app.buttons["Dark"].tap()
         waitFor(app.staticTexts["The app is showing dark mode."])

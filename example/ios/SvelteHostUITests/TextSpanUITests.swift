@@ -2,9 +2,7 @@ import XCTest
 
 final class TextSpanUITests: UITestCase {
     func testTapsASpanInsideATextAndReportsItsBounds() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "p"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "p"])
         let text = app.staticTexts["span-text"]
         let result = app.staticTexts["span-result"]
         waitFor(text)

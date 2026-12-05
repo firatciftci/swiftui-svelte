@@ -3,9 +3,7 @@ import XCTest
 final class FileInputUITests: UITestCase {
     func testSavesAFileAndPicksItBack() {
         let name = "Notes \(UUID().uuidString.prefix(8))"
-        app.terminate()
-        app.launchArguments = ["-catalog", "input-file"]
-        app.launch()
+        launch(["-catalog", "input-file"])
         let notes = app.textViews["export-notes"]
         waitFor(notes)
         notes.tap()
@@ -52,9 +50,7 @@ final class FileInputUITests: UITestCase {
 
     func testKeepsBothOrReplacesAFileWithTheSameName() throws {
         let name = "Twice \(UUID().uuidString.prefix(8))"
-        app.terminate()
-        app.launchArguments = ["-catalog", "input-file"]
-        app.launch()
+        launch(["-catalog", "input-file"])
         let field = app.textFields["export-name"]
         waitFor(field)
         field.tap()
@@ -94,9 +90,7 @@ final class FileInputUITests: UITestCase {
     }
 
     func testPicksPhotosAndShowsThemFromObjectURLs() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "input-file"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "input-file"])
         let pick = app.buttons["pick-photos"]
         waitFor(pick)
         XCTAssertEqual(pick.label, "Choose Files")

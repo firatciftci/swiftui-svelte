@@ -17,9 +17,7 @@ final class TextRevealUITests: UITestCase {
     }
 
     func testRevealsTextAsItsProgressAnimates() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "p"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "p"])
         let text = app.staticTexts["reveal-text"]
         waitFor(text)
         let hidden = try inkedPixels(of: text)

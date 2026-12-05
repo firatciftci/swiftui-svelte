@@ -2,9 +2,7 @@ import XCTest
 
 final class AsyncImageUITests: UITestCase {
     func testReportsOneErrorForAnEmptyImageSource() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "img"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "img"])
         let errors = app.staticTexts["image-errors"]
         waitFor(errors)
         XCTAssertTrue(errors.waitForLabel(containing: "Errors: 1"), errors.label)
@@ -16,9 +14,7 @@ final class AsyncImageUITests: UITestCase {
     }
 
     func testReportsALoadOnceWhenTheImageScrollsBackIntoView() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "img"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "img"])
         let loads = app.staticTexts["image-loads"]
         waitFor(loads)
         XCTAssertTrue(loads.waitForLabel(containing: "Loads: 1"), loads.label)

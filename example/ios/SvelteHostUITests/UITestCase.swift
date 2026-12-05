@@ -1,12 +1,41 @@
 import XCTest
 
 class UITestCase: XCTestCase {
-    var app = XCUIApplication()
+    private let application = XCUIApplication()
+    private var isLaunchPending = false
+    private(set) var launchedWarm = false
+
+    var app: XCUIApplication {
+        if isLaunchPending { launch() }
+        return application
+    }
 
     override func setUp() {
         continueAfterFailure = false
-        app.launchArguments = ["-resetStorage"]
-        app.launch()
+        isLaunchPending = true
+    }
+
+    func launch(_ arguments: Array<String> = ["-resetStorage"]) {
+        isLaunchPending = false
+        application.launchArguments = arguments
+        application.launchEnvironment[HostLink.environmentKey] = HostLink.shared.port
+        if arguments.first == "-resetStorage", application.state == .runningForeground {
+            let base = Self.base(of: arguments)
+            let catalog = arguments.firstIndex(of: "-catalog").map { arguments[$0 + 1] }
+            let refusal = HostLink.shared.reset(catalog: catalog) { Self.base(of: $0) == base }
+            launchedWarm = refusal == nil
+            guard refusal != nil else { return }
+            print("The app relaunches because \(refusal ?? "")")
+        }
+        launchedWarm = false
+        HostLink.shared.forget()
+        application.launch()
+    }
+
+    private static func base(of arguments: Array<String>) -> Array<String> {
+        var base = arguments.filter { $0 != "-resetStorage" }
+        if let index = base.firstIndex(of: "-catalog"), base.indices.contains(index + 1) { base.removeSubrange(index...index + 1) }
+        return base
     }
 
     func tab(_ title: String) {
@@ -83,6 +112,15 @@ class UITestCase: XCTestCase {
             if current == previous { return }
             previous = current
         }
+    }
+
+    func soon(timeout: TimeInterval = 10, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { return false }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        }
+        return true
     }
 
     func cancelSearch() {

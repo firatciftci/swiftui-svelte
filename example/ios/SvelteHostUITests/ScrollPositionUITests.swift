@@ -2,9 +2,7 @@ import XCTest
 
 final class ScrollPositionUITests: UITestCase {
     func testScrollsToABoundRowAndReportsTheTopRow() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "div"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "div"])
         let result = app.staticTexts["scroll-top"]
         waitFor(app.staticTexts["Row 1"])
         XCTAssertEqual(result.label, "Top row: none")
@@ -20,9 +18,7 @@ final class ScrollPositionUITests: UITestCase {
     }
 
     func testScrollsAListToABoundRow() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-list"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-list"])
         let result = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Top: ")).firstMatch
         waitFor(app.staticTexts["Write"])
         XCTAssertEqual(result.label, "Top: none")

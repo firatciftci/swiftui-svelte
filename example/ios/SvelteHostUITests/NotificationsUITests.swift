@@ -2,9 +2,7 @@ import XCTest
 
 final class NotificationsUITests: UITestCase {
     func testOpensTheRouteOfATappedNotification() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "notifications"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "notifications"])
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ AND label != %@", "Permission: ", "Permission: unknown"))

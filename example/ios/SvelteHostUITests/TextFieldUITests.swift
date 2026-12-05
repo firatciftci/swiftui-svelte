@@ -2,9 +2,7 @@ import XCTest
 
 final class TextFieldUITests: UITestCase {
     func testSavesDebouncedTextTypedJustBeforeATap() {
-        app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "input-text"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "input-text"])
         let bio = app.textFields["Bio"]
         waitFor(bio)
         bio.tap()
@@ -14,9 +12,7 @@ final class TextFieldUITests: UITestCase {
     }
 
     func testMarksTextThatIsNotANumberInvalidAndKeepsTheLastNumber() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "input-number"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "input-number"])
         let amount = app.textFields["amount"]
         reveal(amount)
         XCTAssertEqual(amount.value as? String, "$9.99")
@@ -31,9 +27,7 @@ final class TextFieldUITests: UITestCase {
     }
 
     func testChecksConstraintsWhenTheFormSubmits() {
-        app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "input-text"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "input-text"])
         let website = app.textFields["Website"]
         waitFor(website)
         website.tap()

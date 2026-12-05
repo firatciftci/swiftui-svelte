@@ -2,9 +2,7 @@ import XCTest
 
 final class ArrangementUITests: UITestCase {
     func testArrangesTwoPartsForTheSpaceItGets() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "ios:arrangement"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "ios:arrangement"])
         let primary = app.staticTexts["arrangement-primary"]
         let secondary = app.staticTexts["arrangement-secondary"]
         let primaryPlacement = app.staticTexts["primary-placement"]

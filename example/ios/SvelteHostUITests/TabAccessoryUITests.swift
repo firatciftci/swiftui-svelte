@@ -3,9 +3,7 @@ import XCTest
 final class TabAccessoryUITests: UITestCase {
     func testMovesTheBottomAccessoryIntoTheTabBarWhenItShrinks() throws {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "the tab bar shrinks only on iPhone")
-        app.terminate()
-        app.launchArguments = ["-catalog", "ios:tab-accessory"]
-        app.launch()
+        launch(["-catalog", "ios:tab-accessory"])
         let placement = app.staticTexts["accessory-placement"]
         waitFor(placement)
         XCTAssertTrue(placement.waitForLabel("expanded"), placement.label)

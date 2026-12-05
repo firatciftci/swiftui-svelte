@@ -2,9 +2,7 @@ import XCTest
 
 final class KeyboardUITests: UITestCase {
     private func openKeyboard() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "keyboard"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "keyboard"])
     }
 
     func testRunsButtonsFromTheirKeyboardShortcuts() {

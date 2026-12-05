@@ -2,9 +2,7 @@ import XCTest
 
 final class ChartsUITests: UITestCase {
     func testDrawsMarksFromEachBlocksAndUpdatesThem() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "charts"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "charts"])
         let sales = app.otherElements["sales-chart"]
         waitFor(sales)
         let june = sales.otherElements["Jun"]
@@ -19,9 +17,7 @@ final class ChartsUITests: UITestCase {
     }
 
     func testReportsWhatTheFingerSelectsOnAnAxisAndOnAPie() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "charts"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "charts"])
         let steps = app.otherElements["steps-chart"]
         waitFor(steps)
         let thursday = steps.otherElements.matching(NSPredicate(format: "label BEGINSWITH 'Nov 26,'")).firstMatch

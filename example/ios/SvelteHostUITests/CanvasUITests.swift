@@ -2,9 +2,7 @@ import XCTest
 
 final class CanvasUITests: UITestCase {
     func testDrawsFiveHundredCirclesOnOneCanvas() throws {
-        app.terminate()
-        app.launchArguments = ["-catalog", "canvasview"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "canvasview"])
         let canvas = app.images["A sunflower made of 500 dots"]
         waitFor(canvas)
         XCTAssertEqual(canvas.frame.height, 260, accuracy: 1)
@@ -25,9 +23,7 @@ final class CanvasUITests: UITestCase {
     }
 
     func testHidesUnnamedIconsFromVoiceOverAndLabelsNamedOnes() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "icons"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "icons"])
         waitFor(app.staticTexts["labeled"])
         XCTAssertTrue(app.images["Favorite"].exists, "The icon with aria-label isn't an image with that label")
         XCTAssertTrue(app.images["Notifications"].exists, "The icon with a title isn't an image with that label")

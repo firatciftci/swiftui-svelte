@@ -20,9 +20,7 @@ final class ShareLinkUITests: UITestCase {
     }
 
     private func openShareSheet(_ identifier: String) {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-share"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-share"])
         let share = app.buttons[identifier]
         waitFor(share)
         share.tap()

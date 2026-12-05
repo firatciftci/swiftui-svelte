@@ -2,9 +2,7 @@ import XCTest
 
 final class PressUITests: UITestCase {
     func testPressesATappableElementAndStillTapsIt() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "gestures"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "gestures"])
         let card = app.descendants(matching: .any)["press-card"].firstMatch
         let result = app.staticTexts["press-result"]
         waitFor(card)

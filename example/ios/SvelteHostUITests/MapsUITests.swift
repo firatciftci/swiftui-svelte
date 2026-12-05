@@ -2,9 +2,7 @@ import XCTest
 
 final class MapsUITests: UITestCase {
     func testReportsOneRegionChangePerGestureOnAMapThatFollowsIt() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "maps"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "maps"])
         let changes = app.staticTexts["map-changes"]
         waitFor(changes)
         let map = app.descendants(matching: .any)["catalog-map"].firstMatch
@@ -26,14 +24,5 @@ final class MapsUITests: UITestCase {
 
     private func count(_ element: XCUIElement) -> Int {
         Int(element.label.split(separator: " ").last ?? "") ?? -1
-    }
-
-    private func soon(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(timeout)
-        while !condition() {
-            guard Date() < deadline else { return false }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        }
-        return true
     }
 }

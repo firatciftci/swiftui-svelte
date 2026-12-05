@@ -2,9 +2,7 @@ import XCTest
 
 final class DiagnosticsUITests: UITestCase {
     func testListsDevelopmentWarningsInATrayUntilDismissed() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "button"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "button"])
         let tray = app.buttons["svelte-diagnostics"]
         waitFor(tray)
         XCTAssertTrue(tray.label.hasSuffix("warning") || tray.label.hasSuffix("warnings"), tray.label)

@@ -33,9 +33,7 @@ final class GestureUITests: UITestCase {
     }
 
     func testFiresPointerDownAtTouchAndCancelsWhenTheScrollWins() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "gestures"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "gestures"])
         let box = app.descendants(matching: .any)["touch-box"].firstMatch
         let state = app.staticTexts["touch-state"]
         scroll(to: state)
@@ -52,9 +50,7 @@ final class GestureUITests: UITestCase {
     }
 
     func testScrollsAfterRemovingAnElementThatHeldTheScroll() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "gestures"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "gestures"])
         let box = app.staticTexts["Touch to remove this box"]
         scrollToMiddle(box)
         waitFor(box)
@@ -68,9 +64,7 @@ final class GestureUITests: UITestCase {
     }
 
     func testSendsPointerEventsFromAnElementsEmptySpace() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "gestures"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "gestures"])
         let box = app.descendants(matching: .any)["hollow-box"].firstMatch
         let state = app.staticTexts["hollow-state"]
         scrollToMiddle(state)
@@ -80,9 +74,7 @@ final class GestureUITests: UITestCase {
     }
 
     func testKeepsPointerEventsFromAnElementUnderAPositionedLayer() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "gestures"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "gestures"])
         let box = app.descendants(matching: .any)["layered-box"].firstMatch
         let cover = app.descendants(matching: .any)["layered-cover"].firstMatch
         let state = app.staticTexts["layered-state"]
@@ -99,9 +91,7 @@ final class GestureUITests: UITestCase {
     }
 
     func testKeepsPointerEventsFromAnElementUnderASheet() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "gestures"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "gestures"])
         let box = app.descendants(matching: .any)["touch-box"].firstMatch
         let state = app.staticTexts["touch-state"]
         let cover = app.buttons["Cover the touch box"]

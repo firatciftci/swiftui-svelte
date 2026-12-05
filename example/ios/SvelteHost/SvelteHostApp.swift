@@ -7,7 +7,7 @@ import TipKit
 
 @main
 struct SvelteHostApp: App {
-    private let runtimes: SceneRuntimes
+    private let session: HostSession
 
     init() {
         FirstFrameMetrics.start()
@@ -15,14 +15,19 @@ struct SvelteHostApp: App {
         DiagnosticsModule.collectSynchronously()
         SvelteNotifications.install()
         if ProcessInfo.processInfo.arguments.contains("-resetStorage") {
-            SvelteRuntime.clearStorage(SvelteRuntime.storageName(for: Self.source))
+            SvelteRuntime.clearStorage(Self.storageName)
             try? Tips.resetDatastore()
         }
-        runtimes = SceneRuntimes {
+        session = HostSession(props: Self.props) {
             SvelteRuntime(source: Self.source, modules: Self.modules, components: Self.components)
         }
-        if !Self.isNativeBench, !Self.isSignalsTwin, !Self.isNativeKitBench, !Self.isSwiftUITwin { runtimes.prepare() }
+        if !Self.isNativeBench, !Self.isSignalsTwin, !Self.isNativeKitBench, !Self.isSwiftUITwin {
+            session.prepare()
+            HostControl.connect(to: session)
+        }
     }
+
+    static let storageName = SvelteRuntime.storageName(for: source)
 
     private static let isNativeBench = ProcessInfo.processInfo.arguments.contains("-NativeBench")
     private static let isSignalsTwin = ProcessInfo.processInfo.arguments.contains("-SignalsTwin")
@@ -73,7 +78,7 @@ struct SvelteHostApp: App {
                 } else if Self.isNativeKitBench {
                     NativeKitBench().ignoresSafeArea()
                 } else {
-                    SceneRoot(runtimes: runtimes, props: Self.props)
+                    SceneRoot(session: session)
                 }
             }
             .hitchReport(HitchCounter.isEnabled)
@@ -81,45 +86,27 @@ struct SvelteHostApp: App {
     }
 }
 
-final class SceneRuntimes {
-    private let make: () -> SvelteRuntime
-    private var spare: SvelteRuntime?
-
-    init(_ make: @escaping () -> SvelteRuntime) {
-        self.make = make
-    }
-
-    func prepare() {
-        let runtime = make()
-        runtime.start()
-        spare = runtime
-    }
-
-    func claim() -> SvelteRuntime {
-        defer { spare = nil }
-        return spare ?? make()
-    }
-}
-
 private struct SceneRoot: View {
-    let runtimes: SceneRuntimes
-    let props: [String: JSONValue]
+    let session: HostSession
     @State private var slot = RuntimeSlot()
 
     var body: some View {
-        SvelteView(runtime: slot.runtime(from: runtimes), props: props)
+        SvelteView(runtime: slot.runtime(from: session), props: session.props)
             .colorSchemeScope(.window)
             .foregroundStyle(.primary, Color("SecondaryText"))
+            .id(session.generation)
     }
 }
 
 private final class RuntimeSlot {
     private var runtime: SvelteRuntime?
+    private var generation = 0
 
-    func runtime(from runtimes: SceneRuntimes) -> SvelteRuntime {
-        if let runtime { return runtime }
-        let claimed = runtimes.claim()
+    func runtime(from session: HostSession) -> SvelteRuntime {
+        if let runtime, generation == session.generation { return runtime }
+        let claimed = session.claim()
         runtime = claimed
+        generation = session.generation
         return claimed
     }
 }

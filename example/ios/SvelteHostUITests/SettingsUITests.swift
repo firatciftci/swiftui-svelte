@@ -57,9 +57,7 @@ final class SettingsUITests: UITestCase {
     }
 
     func testFollowsTheDeviceLanguageAndDirection() {
-        app.terminate()
-        app.launchArguments = ["-resetStorage", "-AppleLanguages", "(ar)", "-AppleLocale", "ar_EG"]
-        app.launch()
+        launch(["-resetStorage", "-AppleLanguages", "(ar)", "-AppleLocale", "ar_EG"])
         tab("الإعدادات")
         waitFor(app.staticTexts["3 مهام في اليوم"])
         let label = app.staticTexts["3 مهام في اليوم"]

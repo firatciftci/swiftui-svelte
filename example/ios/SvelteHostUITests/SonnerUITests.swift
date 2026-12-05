@@ -3,8 +3,7 @@ import XCTest
 final class SonnerUITests: UITestCase {
     override func setUp() {
         continueAfterFailure = false
-        app.launchArguments = ["-catalog", "sonner"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sonner"])
     }
 
     func testShowsToastsAndDismissesThem() {

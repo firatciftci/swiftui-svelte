@@ -2,9 +2,7 @@ import XCTest
 
 final class TableUITests: UITestCase {
     func testSelectsAndSortsTheRowsOfATable() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "sn-table"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "sn-table"])
         let status = app.staticTexts["table-status"]
         waitFor(status)
         XCTAssertEqual(status.label, "Selected: nothing, first: Budget.numbers")

@@ -286,11 +286,7 @@ final class AccessibilityAuditUITests: CatalogUITestCase {
         let device = ProcessInfo.processInfo.environment["SIMULATOR_DEVICE_NAME"] ?? ""
         try XCTSkipUnless(
             UIDevice.current.userInterfaceIdiom == .phone && !device.contains("Duo"), "The excuses describe an iPhone's layout.")
-        if let size {
-            app.terminate()
-            app.launchArguments = ["-resetStorage", "-UIPreferredContentSizeCategoryName", size]
-            app.launch()
-        }
+        if let size { launch(["-resetStorage", "-UIPreferredContentSizeCategoryName", size]) }
         var findings: Array<String> = []
         openCatalog { page in
             let found = self.audit(page)

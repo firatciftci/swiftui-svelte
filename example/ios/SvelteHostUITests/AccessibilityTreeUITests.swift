@@ -28,9 +28,7 @@ final class AccessibilityTreeUITests: UITestCase {
         }
         var lines: Array<String> = []
         for page in pages.split(separator: ",") {
-            app.terminate()
-            app.launchArguments = ["-resetStorage", "-catalog", String(page)]
-            app.launch()
+            launch(["-resetStorage", "-catalog", String(page)])
             _ = app.navigationBars.firstMatch.waitForExistence(timeout: 10)
             RunLoop.current.run(until: Date().addingTimeInterval(1.5))
             lines.append("# \(page)")

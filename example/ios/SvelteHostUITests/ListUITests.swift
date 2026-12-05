@@ -5,13 +5,13 @@ final class ListUITests: UITestCase {
         let row = app.switches["Render Svelte with SwiftUI"]
         waitFor(row)
         XCTAssertEqual(row.value as? String, "0")
-        row.press(forDuration: 1.5)
+        Quiescence.ignoringAnimations { row.press(forDuration: 1.5) }
         let markDone = app.buttons["Mark as done"]
         waitFor(markDone)
         XCTAssertTrue(app.buttons["Show details"].exists)
         XCTAssertTrue(app.staticTexts["Not done yet"].exists)
         attachScreenshot("context menu")
-        markDone.tap()
+        Quiescence.ignoringAnimations { markDone.tap() }
         XCTAssertTrue(markDone.disappears(timeout: 5))
         XCTAssertEqual(row.value as? String, "1")
     }
@@ -80,9 +80,7 @@ final class ListUITests: UITestCase {
         app.buttons["Details"].firstMatch.tap()
         let detail = app.navigationBars["Read the custom renderer docs"]
         waitFor(detail)
-        app.terminate()
-        app.launchArguments = []
-        app.launch()
+        launch([])
         waitFor(detail)
         app.navigationBars.buttons.firstMatch.tap()
         tab("Settings")

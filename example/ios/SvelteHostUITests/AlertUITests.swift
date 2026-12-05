@@ -2,9 +2,7 @@ import XCTest
 
 final class AlertUITests: UITestCase {
     func testTypesIntoATextFieldInAnAlert() {
-        app.terminate()
-        app.launchArguments = ["-resetStorage", "-catalog", "dialog"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "dialog"])
         let name = app.staticTexts["album-name"]
         XCTAssertTrue(name.waitForLabel("Album: Lisbon"))
         app.buttons["Rename album"].tap()

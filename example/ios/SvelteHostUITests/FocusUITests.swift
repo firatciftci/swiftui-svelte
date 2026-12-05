@@ -2,9 +2,7 @@ import XCTest
 
 final class FocusUITests: UITestCase {
     func testMovesFocusBetweenFieldsByValue() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "focus"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "focus"])
         let result = app.staticTexts["focus-result"]
         let email = app.textFields["email-field"]
         let password = app.secureTextFields["password-field"]
@@ -25,9 +23,7 @@ final class FocusUITests: UITestCase {
     }
 
     func testReportsFocusChangesWithTheFieldsValue() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "focus"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "focus"])
         let result = app.staticTexts["follow-result"]
         let filter = app.textFields["filter-field"]
         waitFor(filter)

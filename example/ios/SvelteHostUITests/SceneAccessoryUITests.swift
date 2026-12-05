@@ -2,9 +2,7 @@ import XCTest
 
 final class SceneAccessoryUITests: UITestCase {
     func testKeepsTheSceneAccessoryOutOfTheAppWindow() {
-        app.terminate()
-        app.launchArguments = ["-catalog", "ios:scene-accessory"]
-        app.launch()
+        launch(["-resetStorage", "-catalog", "ios:scene-accessory"])
         let availability = app.staticTexts["accessory-availability"]
         waitFor(availability)
         RunLoop.current.run(until: .now + 1)
