@@ -78,7 +78,6 @@ const selectorKeys = new Set([
   "name",
   "index",
 ]);
-const appOps = new Set<Op["op"]>(["logs", "clock", "perf"]);
 
 function readArgument(
   command: ToolCommand,
@@ -243,9 +242,20 @@ function stop(server: Server | undefined) {
 async function ensureServer(): Promise<number> {
   mkdirSync(state, { recursive: true });
   const js = () => fingerprint(["src", "example/src", "vite.config.ts"]);
-  if (readJSON<string>(path.join(state, "js.json")) !== js()) {
+  const app = path.join(root, "example/ios/SvelteHost/Resources/app.js");
+  const hasDevtools = () =>
+    existsSync(app) &&
+    readFileSync(app, "utf8").includes("__svelteDevtoolsAsk");
+  if (
+    readJSON<string>(path.join(state, "js.json")) !== js() ||
+    !hasDevtools()
+  ) {
     log("bundling the example app");
-    execFileSync("pnpm", ["run", "build"], { cwd: root, stdio: "ignore" });
+    execFileSync("pnpm", ["run", "build"], {
+      cwd: root,
+      stdio: "ignore",
+      env: { ...process.env, SVELTENATIVE_DEVTOOLS: "1" },
+    });
     writeFileSync(path.join(state, "js.json"), JSON.stringify(js()));
   }
   const udid = simulator();
@@ -377,15 +387,6 @@ async function runTool(port: number, command: ToolCommand): Promise<number> {
     largest: command.largest,
   };
   const send = async (op: Op): Promise<ReplyEnvelope> => {
-    if (appOps.has(op.op))
-      return {
-        id: 0,
-        ok: false,
-        error: {
-          code: "unsupported",
-          message: `The probe's app runs the built bundle, which has no devtools app, so ${op.op} needs the dev server (sveltenative ios).`,
-        },
-      };
     const reply = await request<Reply>(port, {
       inspect: JSON.stringify(op),
       ...opening,

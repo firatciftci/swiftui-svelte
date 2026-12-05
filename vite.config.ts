@@ -3,6 +3,7 @@ import { svelteDevtools } from "@sveltejs/vite-devtools-svelte";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { mdsvex } from "mdsvex";
 import path from "node:path";
+import process from "node:process";
 import { defineConfig } from "vite";
 import { icons } from "./example/icons.ts";
 import { tailwind } from "./src/tailwind/vite.ts";
@@ -31,6 +32,7 @@ export default defineConfig({
       outFile: "example/ios/SvelteHost/Resources/app.js",
       snapshot: { locales: ["en", "ar"] },
       icons,
+      devtools: process.env.SVELTENATIVE_DEVTOOLS === "1",
     }),
   ],
   resolve: {

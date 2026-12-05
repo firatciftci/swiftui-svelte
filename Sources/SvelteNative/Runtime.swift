@@ -264,6 +264,10 @@ public final class SvelteRuntime {
                 inspect(id, json)
                 return
             }
+            if method == "devtoolsReply" {
+                devtools.replies.removeValue(forKey: id)?.resume(returning: json)
+                return
+            }
         #endif
         let options =
             (try? JSONValue(parsing: json)).flatMap { value -> [String: JSONValue]? in

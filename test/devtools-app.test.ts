@@ -174,4 +174,29 @@ describe("the devtools app", () => {
     await handleDevtoolsEvent({ id: 13, op: { op: "perf" } });
     expect(posts).toHaveLength(before);
   });
+
+  it("answers the host's own asks for logs through the native reply", async () => {
+    const replies: Array<{ id: number; outcome: unknown }> = [];
+    vi.stubGlobal("__nativeDevtoolsReply", (id: number, json: string) => {
+      replies.push({ id, outcome: JSON.parse(json) });
+    });
+    console.warn("asked from Swift");
+    const ask = Reflect.get(globalThis, "__svelteDevtoolsAsk") as (
+      id: number,
+      json: string,
+    ) => void;
+    ask(7, JSON.stringify({ op: "logs", level: "warn" }));
+    await vi.waitFor(() => {
+      expect(replies).toHaveLength(1);
+    });
+    expect(replies[0]).toMatchObject({
+      id: 7,
+      outcome: {
+        ok: true,
+        result: {
+          entries: [expect.objectContaining({ message: "asked from Swift" })],
+        },
+      },
+    });
+  });
 });

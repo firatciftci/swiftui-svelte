@@ -218,6 +218,7 @@ export default antfu({
       "test/dom/maps.spec.ts",
       "test/dom/playground.spec.ts",
       "test/dom/playwright.config.ts",
+      "vite.config.ts",
     ],
     rules: { "node/no-process-env": "off" },
   },

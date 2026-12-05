@@ -90,6 +90,7 @@ export function svelteNative({
   hermes = false,
   platform = "ios",
   icons,
+  devtools = false,
 }: {
   entry?: string;
   outFile: string;
@@ -98,6 +99,7 @@ export function svelteNative({
   hermes?: boolean;
   platform?: Platform;
   icons?: IconsOptions;
+  devtools?: boolean;
 }): Array<Plugin> {
   if (!outFile.endsWith(".js")) {
     throw new Error(
@@ -242,11 +244,16 @@ export function svelteNative({
     transform: {
       order: "pre",
       handler(code, id) {
-        if (id.split("?", 1)[0] === entryId)
+        if (id.split("?", 1)[0] === entryId) {
+          const inspector =
+            devtools && !isTest
+              ? `import { installDevtools } from ${JSON.stringify(sibling("devtools/app"))};\nif (typeof __nativeInspect === "function") installDevtools();\n`
+              : "";
           return {
-            code: `import "@sveltenative/core/renderer";\nimport "${iconsId}";\n${code}`,
+            code: `import "@sveltenative/core/renderer";\n${inspector}import "${iconsId}";\n${code}`,
             map: null,
           };
+        }
         if (id.endsWith(".svelte")) {
           checkPlatformElements(code, id, platform);
           return annotate(code, id, root, {

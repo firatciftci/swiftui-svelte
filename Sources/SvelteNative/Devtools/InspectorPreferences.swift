@@ -16,6 +16,8 @@
             }
         }
         var locale: Locale?
+        var replies: [Int: CheckedContinuation<String, Never>] = [:]
+        var nextRequest = 1
     }
 
     struct DevtoolsOverrides: ViewModifier {

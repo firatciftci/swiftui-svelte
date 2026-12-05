@@ -47,6 +47,7 @@
             let outcome: Result<JSONValue, InspectorError>
             do {
                 let request = try JSONDecoder().decode(InspectorRequest.self, from: Data(json.utf8))
+                if appOps.contains(request.op) { return try await askApp(json, in: runtime) }
                 outcome = .success(try await run(request, in: runtime))
             } catch let error as InspectorError {
                 outcome = .failure(error)
@@ -157,6 +158,21 @@
                 return ["animations": .bool(request.enabled != false)]
             default:
                 throw .invalid("\(request.op) is not an op the native inspector handles.")
+            }
+        }
+
+        private static let appOps: Set<String> = ["logs", "clock", "perf"]
+
+        private static func askApp(_ json: String, in runtime: SvelteRuntime) async throws(InspectorError) -> String {
+            guard runtime.engine.sync({ $0.has("__svelteDevtoolsAsk") }) else {
+                throw .unsupported(
+                    "This app's bundle has no devtools handlers. Build it with svelteNative({ devtools: true }) or run the dev server.")
+            }
+            let id = runtime.devtools.nextRequest
+            runtime.devtools.nextRequest += 1
+            return await withCheckedContinuation { continuation in
+                runtime.devtools.replies[id] = continuation
+                runtime.call("__svelteDevtoolsAsk", [JSONValue(id), .string(json)], waits: false)
             }
         }
 

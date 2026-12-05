@@ -503,9 +503,16 @@ nonisolated extension Duration {
 
 #if DEBUG
     extension ScriptEngine {
+        func has(_ function: String) -> Bool {
+            guard let callee = context?.objectForKeyedSubscript(function) else { return false }
+            return !callee.isUndefined
+        }
+
         private func installInspector(into context: JSContext) {
             let inspect: @convention(block) (Int, String) -> Void = { [weak self] id, json in self?.post(.invoke(id, "inspect", json)) }
             context.globalObject.setValue(inspect, forProperty: "__nativeInspect")
+            let reply: @convention(block) (Int, String) -> Void = { [weak self] id, json in self?.post(.invoke(id, "devtoolsReply", json)) }
+            context.globalObject.setValue(reply, forProperty: "__nativeDevtoolsReply")
         }
     }
 #endif

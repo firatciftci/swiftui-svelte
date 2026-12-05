@@ -185,8 +185,8 @@ function field(value: unknown, name: string): unknown {
     : undefined;
 }
 
-export function installDevtools(endpoint: string): void {
-  state.replyURL = `${endpoint}${devtoolsReplyPath}`;
+export function installDevtools(endpoint?: string): void {
+  if (endpoint != null) state.replyURL = `${endpoint}${devtoolsReplyPath}`;
   captureConsole();
   Object.assign(globalThis, {
     __svelteInspectReply: (id: number, json: string): void => {
@@ -194,6 +194,11 @@ export function installDevtools(endpoint: string): void {
       if (resolve == null) return;
       answers.delete(id);
       resolve(JSON.parse(json) as Outcome);
+    },
+    __svelteDevtoolsAsk: (id: number, json: string): void => {
+      void answer(JSON.parse(json) as Op).then((outcome) => {
+        __nativeDevtoolsReply(id, JSON.stringify(outcome));
+      });
     },
   });
 }
