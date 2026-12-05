@@ -730,16 +730,17 @@ test("structuredClone copies values, cycles, and shared buffers", (web) => {
   equal(Number.isNaN(copy.nested[2]), true);
 });
 
-test("structuredClone handles errors, rejects functions, and transfers buffers", (web) => {
+test("structuredClone handles errors, rejects functions, and flattens class instances", (web) => {
   const error = web.structuredClone(new RangeError("too far"));
   ok(error instanceof RangeError, "the error type is kept");
   equal(error.message, "too far");
+  equal(
+    Object.hasOwn(web.structuredClone(Reflect.construct(Error, [])), "message"),
+    false,
+    "an empty Error stays empty",
+  );
   throws(() => web.structuredClone({ run: () => 1 }), "DataCloneError");
   throws(() => web.structuredClone(Symbol("s")), "DataCloneError");
-  const buffer = new Uint8Array([9, 8]).buffer;
-  const moved = web.structuredClone({ buffer }, { transfer: [buffer] });
-  equal(buffer.byteLength, 0);
-  deep([...new Uint8Array(moved.buffer)], [9, 8]);
   class Point {
     x = 1;
   }
@@ -748,12 +749,14 @@ test("structuredClone handles errors, rejects functions, and transfers buffers",
   ok(!(point instanceof Point), "class instances become plain objects");
 });
 
+test("structuredClone transfers buffers", (web) => {
+  const buffer = new Uint8Array([9, 8]).buffer;
+  const moved = web.structuredClone({ buffer }, { transfer: [buffer] });
+  equal(buffer.byteLength, 0);
+  deep([...new Uint8Array(moved.buffer)], [9, 8]);
+});
+
 test("structuredClone keeps resizable buffers and rejects out-of-bounds views", (web) => {
-  equal(
-    Object.hasOwn(web.structuredClone(Reflect.construct(Error, [])), "message"),
-    false,
-    "an empty Error stays empty",
-  );
   const buffer = new ArrayBuffer(16, { maxByteLength: 64 });
   const copy = web.structuredClone(buffer);
   equal(copy.resizable, true);

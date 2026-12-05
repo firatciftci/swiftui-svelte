@@ -86,7 +86,7 @@ actor ScriptEngine {
 
     init(
         storage: sending LocalStorage, diagnostics: Diagnostics = Diagnostics(), modules: String = "{}",
-        engine: JavaScriptEngine = .javaScriptCore
+        engine: JavaScriptEngine = .default
     ) {
         indexedDB = IndexedDBStore(name: storage.name, group: storage.group)
         self.storage = storage

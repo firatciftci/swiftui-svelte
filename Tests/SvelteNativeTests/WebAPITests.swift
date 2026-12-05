@@ -26,7 +26,7 @@ struct WebAPITests {
         let port = try await server.start()
         defer { server.stop() }
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: .bundle(url), engine: testEngine)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         let report = Mutex<String?>(nil)
         let callback: @Sendable (String) -> Void = { json in report.withLock { $0 = json } }
@@ -48,15 +48,23 @@ struct WebAPITests {
         let json = try #require(report.withLock { $0 })
         let outcomes = try JSONDecoder().decode(Array<Outcome>.self, from: Data(json.utf8))
         #expect(outcomes.count >= 45)
-        let failures = outcomes.compactMap { outcome in outcome.error.map { "\(outcome.name): \($0)" } }
-        let dexie = "idb-keyval, idb, and Dexie run unchanged on IndexedDB"
-        #expect(!failures.contains { testEngine != .hermes || !$0.hasPrefix(dexie) }, "\(failures.joined(separator: "\n"))")
-        if testEngine == .hermes {
-            withKnownIssue("Hermes's await calls Promise.prototype.then, which Dexie patches, so Dexie loses its transaction zone") {
-                #expect(!failures.contains { $0.hasPrefix(dexie) })
+        let failed = outcomes.filter { $0.error != nil }
+        let gaps = JavaScriptEngine.default == .hermes ? Self.hermesGaps : [:]
+        let failures = failed.filter { gaps[$0.name] == nil }.map { "\($0.name): \($0.error ?? "")" }
+        #expect(failures.isEmpty, "\(failures.joined(separator: "\n"))")
+        for (name, reason) in gaps.sorted(by: { $0.key < $1.key }) {
+            withKnownIssue(Comment(rawValue: reason)) {
+                #expect(!failed.contains { $0.name == name })
             }
         }
     }
+
+    private static let hermesGaps = [
+        "idb-keyval, idb, and Dexie run unchanged on IndexedDB":
+            "Hermes's await calls Promise.prototype.then, which Dexie patches, so Dexie loses its transaction zone",
+        "structuredClone transfers buffers": "Hermes has no ArrayBuffer.prototype.transfer, so a transferred buffer can't be detached",
+        "structuredClone keeps resizable buffers and rejects out-of-bounds views": "Hermes has no resizable ArrayBuffer",
+    ]
 
     @Test func streamsLargeRequestBodiesAsTheServerTakesThem() async throws {
         let server = try TestServer()
@@ -404,7 +412,7 @@ extension WebAPITests {
             let isSame: Bool
         }
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let context = try #require(JavaScriptCoreContext())
+        let context = try #require(makeTestContext())
         TextCodec.install(into: context)
         _ = context.evaluateScript(
             """

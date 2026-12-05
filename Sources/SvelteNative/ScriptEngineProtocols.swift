@@ -3,6 +3,9 @@ import Foundation
 public nonisolated enum JavaScriptEngine: Sendable {
     case javaScriptCore
     case hermes
+
+    public static let `default`: JavaScriptEngine =
+        ProcessInfo.processInfo.environment["SVELTE_NATIVE_ENGINE"] == "hermes" ? .hermes : .javaScriptCore
 }
 
 nonisolated enum ScriptProgram: Sendable {

@@ -14,6 +14,7 @@
             struct Failure: Decodable {
                 let reason: String
                 let issue: Int
+                let engine: String?
                 let tests: [String: Array<String>]
             }
             let skip: Array<Skip>
@@ -71,11 +72,11 @@
             let runtime = SvelteRuntime(source: .bundle(web))
             runtime.start()
             let source = try String(contentsOf: Self.tree.appending(path: file), encoding: .utf8)
-            var scripts = [(try prelude(file: file, variant: variant, origin: origin), "prelude.js")]
-            for script in ["/resources/testharness.js"] + meta("script", in: source) {
-                let url = url(of: script, from: file)
-                scripts.append((try String(contentsOf: url, encoding: .utf8), url.path(percentEncoded: false)))
-            }
+            let harness = url(of: "/resources/testharness.js", from: file)
+            var scripts = [
+                (try prelude(file: file, variant: variant, origin: origin), "prelude.js"),
+                (try String(contentsOf: harness, encoding: .utf8), harness.path(percentEncoded: false)),
+            ]
             scripts.append(
                 (
                     """
@@ -89,7 +90,12 @@
                     });
                     """, "report.js"
                 ))
-            scripts.append((source, Self.tree.appending(path: file).path(percentEncoded: false)))
+            let resources = try meta("script", in: source).map { try String(contentsOf: url(of: $0, from: file), encoding: .utf8) }
+            let firstStatement = source.split(separator: "\n").first { !$0.hasPrefix("//") && !$0.allSatisfy(\.isWhitespace) } ?? ""
+            let directive = firstStatement.hasPrefix("'use strict'") || firstStatement.hasPrefix("\"use strict\"") ? ["'use strict'"] : []
+            scripts.append(
+                ((directive + resources + [source]).joined(separator: "\n;\n"), Self.tree.appending(path: file).path(percentEncoded: false))
+            )
             for (script, name) in scripts {
                 _ = runtime.evaluate { context in
                     context.setGlobal(
@@ -128,7 +134,8 @@
             let expectations = try JSONDecoder().decode(
                 Expectations.self, from: Data(contentsOf: Self.root.appending(path: "wpt.json")))
             var expected: [String: Set<String>] = [:]
-            for failure in expectations.fail {
+            let engine = JavaScriptEngine.default == .hermes ? "hermes" : "javaScriptCore"
+            for failure in expectations.fail where failure.engine.map({ $0 == engine }) ?? true {
                 #expect(!failure.reason.isEmpty && failure.issue > 0)
                 for (key, names) in failure.tests { expected[key, default: []].formUnion(names) }
             }

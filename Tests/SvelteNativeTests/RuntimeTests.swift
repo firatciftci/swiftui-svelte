@@ -8,6 +8,12 @@ import Testing
 #endif
 
 struct RuntimeTests {
+    @Test func runsOnTheEngineThatTheEnvironmentSelects() throws {
+        let runtime = try runtime(mountScript)
+        let kind = runtime.evaluate { $0.evaluateScript("typeof HermesInternal")?.toString() }.flatMap(\.self)
+        #expect(kind == (JavaScriptEngine.default == .hermes ? "object" : "undefined"))
+    }
+
     @Test func appliesCommitsFromTheBundle() throws {
         let runtime = try runtime(mountScript)
         #expect(runtime.store.root?.children.first?.name == "span")

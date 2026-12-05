@@ -83,7 +83,7 @@ public final class SvelteRuntime {
         appGroup: String? = nil,
         modules: Array<NativeModule> = [],
         components: Array<NativeComponent> = [],
-        engine: JavaScriptEngine = .javaScriptCore,
+        engine: JavaScriptEngine = .default,
         onError: (@MainActor (ScriptError) -> Void)? = nil
     ) {
         Self.created += 1

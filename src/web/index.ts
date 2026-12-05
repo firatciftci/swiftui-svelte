@@ -101,8 +101,12 @@ function hostJSON(json: string): unknown {
   }
 }
 
-function define(name: string, create: () => unknown): void {
-  if (Reflect.has(globalThis, name)) return;
+function define(
+  name: string,
+  create: () => unknown,
+  shouldReplace = false,
+): void {
+  if (!shouldReplace && Reflect.has(globalThis, name)) return;
   const value = create();
   if (typeof value === "function" && value.name !== name)
     Object.defineProperty(value, "name", { value: name, configurable: true });
@@ -141,17 +145,18 @@ export function installWebAPIs(): void {
   define("CloseEvent", () => CloseEventShim);
   define("AbortController", () => AbortControllerShim);
   define("AbortSignal", () => AbortSignalShim);
-  define("TextEncoder", () => TextEncoderShim);
-  if (typeof __nativeTextDecoder === "function")
+  const hasCodecs = typeof __nativeTextDecoder === "function";
+  if (hasCodecs)
     useNativeEncoding({
       open: __nativeTextDecoder,
       encodeUTF8: __nativeUTF8Encode,
       atob: __nativeAtob,
       btoa: __nativeBtoa,
     });
-  define("TextDecoder", () => TextDecoderShim);
-  define("atob", () => atobShim);
-  define("btoa", () => btoaShim);
+  define("TextEncoder", () => TextEncoderShim, hasCodecs);
+  define("TextDecoder", () => TextDecoderShim, hasCodecs);
+  define("atob", () => atobShim, hasCodecs);
+  define("btoa", () => btoaShim, hasCodecs);
   define("URL", () => URLShim);
   define("URLSearchParams", () => URLSearchParamsShim);
   define("Blob", () => BlobShim);

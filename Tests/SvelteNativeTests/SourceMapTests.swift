@@ -91,7 +91,7 @@ struct SourceMapTests {
         #expect(error.frames.first?.location.hasPrefix("src/app.ts:4:") == true)
     }
 
-    @Test(.enabled(if: testEngine == .hermes)) func mapsAnExceptionThrownByBytecode() throws {
+    @Test(.enabled(if: JavaScriptEngine.default == .hermes)) func mapsAnExceptionThrownByBytecode() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         for (fixtureName, name) in [

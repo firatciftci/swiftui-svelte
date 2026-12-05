@@ -556,6 +556,55 @@
           "Async iterator instances should have the correct list of properties"
         ]
       }
+    },
+    {
+      "reason": "Hermes has no resizable or transferable ArrayBuffer and no WebAssembly, and its built-in Promise runs some reactions in a different order.",
+      "issue": 276,
+      "engine": "hermes",
+      "tests": {
+        "html/webappapis/structured-clone/structured-clone.any.js": [
+          "A detached ArrayBuffer cannot be transferred",
+          "ArrayBuffer",
+          "Length-tracking DataView",
+          "Length-tracking DataView is transferable",
+          "Length-tracking TypedArray",
+          "Length-tracking TypedArray is transferable",
+          "Resizable ArrayBuffer",
+          "Resizable ArrayBuffer is transferable",
+          "Serializing OOB DataView throws",
+          "Serializing OOB TypedArray throws",
+          "Transferring OOB DataView throws",
+          "Transferring OOB TypedArray throws"
+        ],
+        "streams/readable-byte-streams/bad-buffers-and-views.any.js": [
+          "(harness)",
+          "ReadableStream with byte source: enqueue() throws if the BYOB request's buffer has been detached (in the closed state)",
+          "ReadableStream with byte source: enqueue() throws if the BYOB request's buffer has been detached (in the readable state)",
+          "ReadableStream with byte source: enqueuing an already-detached buffer throws",
+          "ReadableStream with byte source: read()ing from a closed stream still transfers the buffer",
+          "ReadableStream with byte source: read()ing from a stream with queued chunks still transfers the buffer",
+          "ReadableStream with byte source: reading into a zero-length buffer rejects",
+          "ReadableStream with byte source: reading into a zero-length view on a non-zero-length buffer rejects",
+          "ReadableStream with byte source: reading into an already-detached buffer rejects",
+          "ReadableStream with byte source: respond() throws if the BYOB request's buffer has been detached (in the closed state)",
+          "ReadableStream with byte source: respond() throws if the BYOB request's buffer has been detached (in the readable state)",
+          "ReadableStream with byte source: respondWithNewView() throws if the supplied view has a different offset (in the closed state)",
+          "ReadableStream with byte source: respondWithNewView() throws if the supplied view's buffer has been detached (in the readable state)"
+        ],
+        "streams/readable-byte-streams/enqueue-with-detached-buffer.any.js": [
+          "enqueue after detaching byobRequest.view.buffer should throw"
+        ],
+        "streams/readable-byte-streams/non-transferable-buffers.any.js": [
+          "ReadableStream with byte source: enqueue() with a non-transferable buffer",
+          "ReadableStream with byte source: fill() with a non-transferable buffer",
+          "ReadableStream with byte source: read() with a non-transferable buffer",
+          "ReadableStream with byte source: respondWithNewView() with a non-transferable buffer"
+        ],
+        "streams/transform-streams/errors.any.js": [
+          "abort should set the close reason for the writable when it happens before cancel during start, and cancel should reject",
+          "controller.error() should close writable immediately after readable.cancel()"
+        ]
+      }
     }
   ]
 }

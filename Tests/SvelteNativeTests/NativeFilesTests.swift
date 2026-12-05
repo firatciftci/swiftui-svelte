@@ -70,7 +70,7 @@ struct NativeFilesTests {
 
     @Test func bridgesFilesIntoJavaScriptAsFileObjects() async throws {
         let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-        let runtime = SvelteRuntime(source: .bundle(url), engine: testEngine)
+        let runtime = SvelteRuntime(source: .bundle(url))
         runtime.start()
         let info = try NativeFiles.shared.add(Data("picked".utf8), name: "Picked.txt", type: "text/plain")
         runtime.evaluate { context in

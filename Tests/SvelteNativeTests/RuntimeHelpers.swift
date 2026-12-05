@@ -26,11 +26,8 @@ extension FrameMonitor {
     var isRunning: Bool { link.map { !$0.isPaused } ?? false }
 }
 
-nonisolated let testEngine: JavaScriptEngine =
-    ProcessInfo.processInfo.environment["SVELTE_NATIVE_ENGINE"] == "hermes" ? .hermes : .javaScriptCore
-
 func makeTestContext() -> (any ScriptContext)? {
-    makeScriptContext(for: testEngine)
+    makeScriptContext(for: .default)
 }
 
 let mountScript = """
@@ -45,7 +42,7 @@ let mountScript = """
 func runtime(_ script: String, modules: Array<NativeModule> = []) throws -> SvelteRuntime {
     let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).js")
     try script.write(to: url, atomically: true, encoding: .utf8)
-    let runtime = SvelteRuntime(source: .bundle(url), modules: modules, engine: testEngine)
+    let runtime = SvelteRuntime(source: .bundle(url), modules: modules)
     runtime.start()
     runtime.settle()
     return runtime
@@ -66,7 +63,7 @@ func eventually(_ condition: () -> Bool) async throws {
 
 func webRuntime() throws -> SvelteRuntime {
     let url = try #require(Bundle.module.url(forResource: "web", withExtension: "js", subdirectory: "Fixtures"))
-    let runtime = SvelteRuntime(source: .bundle(url), engine: testEngine)
+    let runtime = SvelteRuntime(source: .bundle(url))
     runtime.start()
     return runtime
 }
