@@ -69,7 +69,12 @@ actor ScriptEngine {
     private(set) var context: (any ScriptContext)?
     var timers: [Int: ScheduledTimer] = [:]
     var timerNesting = 0
-    private nonisolated let modulesByURL = Mutex<[String: String]>([:])
+    private nonisolated struct EvaluatedModule: Sendable {
+        let code: String
+        let bytecodeMap: String?
+    }
+
+    private nonisolated let modulesByURL = Mutex<[String: EvaluatedModule]>([:])
     var nextTimerID = 1
     var environment = "{}"
     let modules: String
@@ -163,8 +168,11 @@ actor ScriptEngine {
         }
         modulesByURL.withLock { $0 = [:] }
         let bytecodeMap = bundle.bytecodeMap.flatMap { try? SourceMap(bytecode: $0, then: map) }
-        let maps = ScriptError.maps(bundle: source, map: map, bytecodeMap: bytecodeMap) { [weak self] file in
-            self?.modulesByURL.withLock { $0[file] ?? $0["file://" + file] }.flatMap(SourceMap.init(inlinedIn:))
+        let maps = ScriptError.maps(bundle: source, map: map, bytecodeMap: bytecodeMap) { [weak self] file, isAddress in
+            guard let module = self?.modulesByURL.withLock({ $0[file] ?? $0["file://" + file] }) else { return nil }
+            let map = SourceMap(inlinedIn: module.code)
+            guard isAddress else { return map }
+            return module.bytecodeMap.flatMap { try? SourceMap(bytecode: Data($0.utf8), then: map) }
         }
         context.exceptionHandler = { [weak self] context, exception in
             guard let self else { return }
@@ -338,11 +346,23 @@ actor ScriptEngine {
                 level: arguments.argument(0, in: context).toString() ?? "")
             return context.undefined()
         }
+        let engine = engine
         let evaluate = context.function { [weak self] context, arguments in
             let code = arguments.argument(0, in: context).toString() ?? ""
             let url = arguments.argument(1, in: context).toString() ?? ""
-            self?.modulesByURL.withLock { $0[url] = code }
-            return context.evaluate(.source(code), url: URL(string: url)) ?? context.undefined()
+            let encoded = arguments.argument(2, in: context)
+            let map = arguments.argument(3, in: context)
+            self?.modulesByURL.withLock {
+                $0[url] = EvaluatedModule(code: code, bytecodeMap: map.isString ? map.toString() : nil)
+            }
+            guard engine == .hermes, encoded.isString else {
+                return context.evaluate(.source(code), url: URL(string: url)) ?? context.undefined()
+            }
+            guard let bytecode = encoded.toString().flatMap({ Data(base64Encoded: $0) }), bytecode.isHermesBytecode else {
+                context.exception = context.typeError("__nativeEvaluate got module bytecode for \(url) that isn't Hermes bytecode.")
+                return context.undefined()
+            }
+            return context.evaluate(.bytecode(bytecode), url: URL(string: url)) ?? context.undefined()
         }
         let diagnostic = context.function { [weak self] context, arguments in
             self?.diagnostics.report(json: arguments.argument(0, in: context).toString() ?? "")

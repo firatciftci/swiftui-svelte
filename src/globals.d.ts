@@ -33,7 +33,12 @@ declare function __nativeStats(): {
   commits: number;
 };
 declare var __nativeEvaluate:
-  | ((source: string, url: string) => unknown)
+  | ((
+      source: string,
+      url: string,
+      bytecode?: string,
+      bytecodeMap?: string,
+    ) => unknown)
   | undefined;
 declare function __nativeLog(
   level: "log" | "info" | "warn" | "error" | "debug",

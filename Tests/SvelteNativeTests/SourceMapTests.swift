@@ -122,4 +122,72 @@ struct SourceMapTests {
         #expect(error.message == "Error: Broken module")
         #expect(error.frames.first == .init(function: "fail", location: "Page.svelte:7:3"))
     }
+
+    @Test(.enabled(if: JavaScriptEngine.default == .hermes)) func mapsAnExceptionThrownByModuleBytecodeFromTheDevServer() async throws {
+        let code = try String(contentsOf: fixture("module.js"), encoding: .utf8)
+        let bytecode = try Data(contentsOf: fixture("module.hbc")).base64EncodedString()
+        let map = try String(contentsOf: fixture("module.hbc.map"), encoding: .utf8)
+        let runtime = try runtime(
+            #"""
+            globalThis.runModule = (code, bytecode, map) => {
+              const run = __nativeEvaluate(code.replace("Broken module", "Source ran"), "file:///app/src/Page.svelte", bytecode, map);
+              run().catch((error) => setTimeout(() => { throw error; }, 0));
+            };
+            """#)
+        runtime.evaluate { context in
+            _ = context.global.invoke("runModule", [context.string(code), context.string(bytecode), context.string(map)])
+        }
+        try await eventually {
+            runtime.settle()
+            return runtime.error != nil
+        }
+        let error = try #require(runtime.error)
+        #expect(error.message == "Error: Broken module")
+        #expect(error.frames.first == .init(function: "fail", location: "Page.svelte:7:3"))
+    }
+
+    @Test func refusesModuleBytecodeThatIsNotHermesBytecode() throws {
+        let runtime = try runtime(
+            #"""
+            const attempt = (bytecode, map) => {
+              try {
+                return String(__nativeEvaluate("6 * 7", "file:///app/src/Hostile.svelte", bytecode, map));
+              } catch (error) {
+                return `${error.name}: ${error.message}`;
+              }
+            };
+            globalThis.results = JSON.stringify([
+              attempt(undefined, undefined),
+              attempt(42, {}),
+              attempt(null, "{"),
+              attempt("not base64!", "{"),
+              attempt("NiAqIDc=", "[]"),
+              attempt("", "{}"),
+            ]);
+            """#)
+        let results = runtime.evaluate { $0.evaluateScript("results")?.toString() }.flatMap(\.self)
+        let refused = "TypeError: __nativeEvaluate got module bytecode for file:///app/src/Hostile.svelte that isn't Hermes bytecode."
+        let expected =
+            JavaScriptEngine.default == .hermes
+            ? ["42", "42", "42", refused, refused, refused] : ["42", "42", "42", "42", "42", "42"]
+        #expect(results.flatMap { try? JSONDecoder().decode(Array<String>.self, from: Data($0.utf8)) } == expected)
+        #expect(runtime.error == nil)
+    }
+
+    @Test(.enabled(if: JavaScriptEngine.default == .hermes)) func reportsTruncatedModuleBytecodeWithoutCrashing() throws {
+        let bytecode = try Data(contentsOf: fixture("module.hbc"))
+        let truncated = [bytecode.prefix(8), bytecode.prefix(bytecode.count / 2), bytecode.dropLast()]
+        let runtime = try runtime("globalThis.ran = [];")
+        for (index, data) in truncated.enumerated() {
+            runtime.evaluate { context in
+                _ = context.global.property("__nativeEvaluate").call([
+                    context.string("ran.push(\(index))"), context.string("file:///app/src/Truncated\(index).svelte"),
+                    context.string(data.base64EncodedString()),
+                ])
+            }
+            runtime.settle()
+        }
+        #expect(runtime.error != nil)
+        #expect(runtime.evaluate { $0.evaluateScript("ran.length")?.toInt32() } == 0)
+    }
 }

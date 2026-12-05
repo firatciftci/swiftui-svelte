@@ -1,10 +1,17 @@
 import type { IncomingMessage } from "node:http";
 import type { SourceMapPayload } from "node:module";
+import {
+  eachMapping,
+  originalPositionFor,
+  TraceMap,
+} from "@jridgewell/trace-mapping";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { Buffer } from "node:buffer";
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   symlinkSync,
@@ -685,6 +692,146 @@ describe("a production build", () => {
     );
     const { code } = await bundle();
     expect(code).not.toContain('"toSorted"');
+  }, 60_000);
+});
+
+const hermesMagic = "c61fbc03c103191f";
+
+async function hermesBuild(
+  root: string,
+  { entry = "test/size/main.ts", mode = "production" } = {},
+): Promise<string> {
+  const outDir = tempRoot();
+  vi.stubEnv("NODE_ENV", mode);
+  try {
+    await build({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      mode,
+      plugins: [
+        svelte({ configFile: svelteConfig }),
+        svelteNative({ entry, outFile: `${outDir}/app.js`, hermes: true }),
+      ],
+      resolve: {
+        alias: {
+          "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
+        },
+      },
+    });
+  } finally {
+    vi.unstubAllEnvs();
+  }
+  return outDir;
+}
+
+function appRoot(files: Record<string, string>): string {
+  const root = tempRoot();
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+    writeFileSync(path.join(root, name), text);
+  }
+  return root;
+}
+
+describe("builds for Hermes", () => {
+  it("compiles development builds to bytecode and maps an address back to the component", async () => {
+    const outDir = await hermesBuild(tempRoot(...fixtures), {
+      mode: "development",
+    });
+    const bytecode = readFileSync(path.join(outDir, "app.hbc"));
+    expect(bytecode.subarray(0, 8).toString("hex")).toBe(hermesMagic);
+    expect(
+      readdirSync(outDir)
+        .filter((name) => name.startsWith("app."))
+        .toSorted((a, b) => a.localeCompare(b)),
+    ).toEqual(["app.hbc", "app.hbc.map", "app.js", "app.js.map"]);
+    const addresses = new TraceMap(
+      readFileSync(path.join(outDir, "app.hbc.map"), "utf8"),
+    );
+    const bundleMap = new TraceMap(
+      readFileSync(path.join(outDir, "app.js.map"), "utf8"),
+    );
+    const sources = new Set<string>();
+    eachMapping(addresses, (mapping) => {
+      if (mapping.originalLine == null) return;
+      const original = originalPositionFor(bundleMap, {
+        line: mapping.originalLine,
+        column: mapping.originalColumn,
+      });
+      if (original.source != null) sources.add(path.basename(original.source));
+    });
+    expect(sources).toContain("Hello.svelte");
+  }, 60_000);
+
+  it("bundles async generators in an app that doesn't install the oxc runtime", async () => {
+    const root = appRoot({
+      "src/main.ts": `async function* lines(chunks: Array<string>) {
+  for await (const chunk of chunks) yield chunk.trim();
+}
+export async function collect(): Promise<Array<string>> {
+  const seen: Array<string> = [];
+  for await (const line of lines([" a ", " b "])) seen.push(line);
+  return seen;
+}
+Object.assign(globalThis, { collect });
+`,
+    });
+    expect(existsSync(path.join(root, "node_modules", "@oxc-project"))).toBe(
+      false,
+    );
+    const outDir = await hermesBuild(root, { entry: "src/main.ts" });
+    const code = readFileSync(path.join(outDir, "app.js"), "utf8");
+    expect(code).not.toMatch(/async\s*function\s*\*|for\s+await/);
+    expect(
+      readFileSync(path.join(outDir, "app.hbc")).subarray(0, 8).toString("hex"),
+    ).toBe(hermesMagic);
+  }, 60_000);
+
+  it("serves the bytecode and its source map from the dev server", async () => {
+    const outDir = tempRoot();
+    const server = await createServer({
+      root: tempRoot(...fixtures),
+      configFile: false,
+      logLevel: "silent",
+      plugins: [
+        svelte({ configFile: svelteConfig }),
+        svelteNative({
+          entry: "test/size/main.ts",
+          outFile: `${outDir}/app.js`,
+          hermes: true,
+        }),
+      ],
+      resolve: {
+        alias: {
+          "@sveltenative/core": path.resolve(import.meta.dirname, "../src"),
+        },
+      },
+      server: { port: 0, hmr: false },
+    });
+    await server.listen();
+    try {
+      const address = server.httpServer?.address();
+      const port = typeof address === "object" ? address?.port : null;
+      const base = `http://localhost:${port}`;
+      const bytecode = await served(`${base}/app.hbc`);
+      expect(bytecode.type).toBe("application/octet-stream");
+      const response = await fetch(`${base}/app.hbc`);
+      expect(
+        Buffer.from(await response.arrayBuffer())
+          .subarray(0, 8)
+          .toString("hex"),
+      ).toBe(hermesMagic);
+      const unchanged = await request(`${base}/app.hbc`, {
+        "if-none-match": bytecode.tag,
+      });
+      expect(unchanged.status).toBe(304);
+      const map = await served(`${base}/app.hbc.map`);
+      expect(map.type).toBe("application/json");
+      expect(JSON.parse(map.body)).toHaveProperty("mappings");
+    } finally {
+      await server.close();
+    }
   }, 60_000);
 });
 

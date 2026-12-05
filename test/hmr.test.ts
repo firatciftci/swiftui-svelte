@@ -1,6 +1,10 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { Buffer } from "node:buffer";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { pathToFileURL } from "node:url";
+import { runInThisContext } from "node:vm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { bytecodeFile } from "@sveltenative/core/hermes";
 import type { App } from "./hmr-harness.ts";
 import { byTestId, dispatch, settle } from "./bridge.ts";
 import { edit, label, repository, startApp, until } from "./hmr-harness.ts";
@@ -125,5 +129,109 @@ describe("hot module replacement", () => {
       (source) => `${source}\n`,
     );
     await until(() => (statSync(app.outFile).mtimeMs > before ? true : null));
+  }, 30_000);
+});
+
+async function eventually<T>(read: () => T | null | undefined): Promise<T> {
+  const deadline = Date.now() + 30_000;
+  let value = read();
+  while (value == null && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    value = read();
+  }
+  if (value == null) throw new Error("The condition never held.");
+  return value;
+}
+
+describe("hot module replacement on Hermes", () => {
+  const magic = "c61fbc03c103191f";
+  const evaluated = new Map<
+    string,
+    { bytecode: string | undefined; bytecodeMap: string | undefined }
+  >();
+  let app: App;
+
+  beforeAll(async () => {
+    vi.stubGlobal(
+      "__nativeEvaluate",
+      (
+        code: string,
+        url: string,
+        bytecode?: string,
+        bytecodeMap?: string,
+      ): unknown => {
+        evaluated.set(url, { bytecode, bytecodeMap });
+        const run: unknown = runInThisContext(code, { filename: url });
+        return run;
+      },
+    );
+    app = await startApp(
+      (root) => {
+        writeFileSync(
+          path.join(root, "src", "lines.ts"),
+          `export async function* lines(chunks: Array<string>) {
+  for await (const chunk of chunks) yield chunk.trim();
+}
+`,
+        );
+        const main = path.join(root, "src", "main.ts");
+        writeFileSync(
+          main,
+          `import "./lines.ts";\n${readFileSync(main, "utf8")}`,
+        );
+      },
+      { hermes: true },
+    );
+    expect(app.errors).toEqual([]);
+  }, 60_000);
+
+  afterAll(async () => {
+    await app.close();
+    vi.unstubAllGlobals();
+  });
+
+  it("writes the dev bundle as bytecode and serves it with its source map", async () => {
+    const file = bytecodeFile(app.outFile);
+    const bytecode = await eventually(() =>
+      existsSync(file) ? readFileSync(file) : null,
+    );
+    expect(bytecode.subarray(0, 8).toString("hex")).toBe(magic);
+    const origin = new URL(app.endpoint).origin;
+    const served = await fetch(`${origin}/app.hbc`);
+    expect(served.status).toBe(200);
+    expect(
+      Buffer.from(await served.arrayBuffer())
+        .subarray(0, 8)
+        .toString("hex"),
+    ).toBe(magic);
+    const mapResponse = await fetch(`${origin}/app.hbc.map`);
+    const map = (await mapResponse.json()) as { mappings: string };
+    expect(map.mappings).not.toBe("");
+  }, 40_000);
+
+  it("sends each module's bytecode and its source map to the app", async () => {
+    const url = pathToFileURL(path.join(app.root, "src", "App.svelte")).href;
+    const module = await until(() => evaluated.get(url));
+    expect(
+      Buffer.from(module.bytecode ?? "", "base64")
+        .subarray(0, 8)
+        .toString("hex"),
+    ).toBe(magic);
+    const map = JSON.parse(module.bytecodeMap ?? "{}") as { mappings?: string };
+    expect(map.mappings).toMatch(/\w/);
+    const lines = pathToFileURL(path.join(app.root, "src", "lines.ts")).href;
+    expect(evaluated.get(lines)?.bytecode).toMatch(/\w/);
+    expect(app.errors).toEqual([]);
+  });
+
+  it("touches the bytecode when the whole app reloads", async () => {
+    const file = bytecodeFile(app.outFile);
+    await eventually(() => (existsSync(file) ? true : null));
+    const before = statSync(file).mtimeMs;
+    await edit(
+      path.join(app.root, "src", "main.ts"),
+      (source) => `${source}\n`,
+    );
+    await until(() => (statSync(file).mtimeMs > before ? true : null));
   }, 30_000);
 });

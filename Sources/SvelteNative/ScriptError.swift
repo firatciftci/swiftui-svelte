@@ -34,13 +34,14 @@ nonisolated extension ScriptError {
     private static let addressPrefix = "address at "
 
     static func maps(
-        bundle source: URL, map: SourceMap?, bytecodeMap: SourceMap? = nil, modules: @escaping SourceMaps = { _ in nil }
+        bundle source: URL, map: SourceMap?, bytecodeMap: SourceMap? = nil,
+        modules: @escaping (_ file: String, _ isAddress: Bool) -> SourceMap? = { _, _ in nil }
     ) -> SourceMaps {
         { file in
             let isAddress = file.hasPrefix(addressPrefix)
             let path = isAddress ? String(file.dropFirst(addressPrefix.count)) : file
             guard path == source.absoluteString || path == source.path(percentEncoded: false) else {
-                return isAddress ? nil : modules(file)
+                return modules(path, isAddress)
             }
             return isAddress ? bytecodeMap : map
         }

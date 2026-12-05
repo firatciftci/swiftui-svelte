@@ -118,6 +118,7 @@ export type App = {
 
 export async function startApp(
   prepare: (root: string) => void | Promise<void> = () => {},
+  { hermes = false } = {},
 ): Promise<App> {
   const root = realpathSync(
     mkdtempSync(path.join(tmpdir(), "sveltenative-hmr-")),
@@ -149,7 +150,7 @@ export default {
       compilerOptions: { experimental: { customRenderer: "@sveltenative/core/renderer" } },
     }),
     tailwind({ css: "src/app.css", sources: ["src"] }),
-    svelteNative({ entry: "src/main.ts", outFile: "out/app.js" }),
+    svelteNative({ entry: "src/main.ts", outFile: "out/app.js", hermes: ${String(hermes)} }),
   ],
   resolve: { alias: { "@sveltenative/core": ${JSON.stringify(path.join(repository, "src"))} } },
   server: { fs: { allow: [${JSON.stringify(root)}, ${JSON.stringify(repository)}] } },

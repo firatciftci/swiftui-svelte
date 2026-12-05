@@ -1,34 +1,29 @@
 import "./host.ts";
 import type { HotPayload } from "vite";
+import type {
+  EvaluatedModuleNode,
+  ModuleEvaluator,
+  ModuleRunnerContext,
+} from "vite/module-runner";
 import {
-  ESModulesEvaluator,
   ModuleRunner,
-  ssrDynamicImportKey,
-  ssrExportAllKey,
-  ssrExportNameKey,
-  ssrImportKey,
   ssrImportMetaKey,
   ssrModuleExportsKey,
-  ssrRolldownRuntimeKey,
 } from "vite/module-runner";
 import type * as DevtoolsApp from "./devtools/app.ts";
 import { devtoolsEvent } from "./devtools/protocol.ts";
+import { moduleParameters, moduleSource } from "./module-source.ts";
 
 type SharedModules = Readonly<Record<string, () => Promise<unknown>>>;
-type ModuleContext = Parameters<ESModulesEvaluator["runInlinedModule"]>[0];
+type ModuleFunction = (...values: Array<unknown>) => Promise<void>;
+
+const AsyncFunction = async function () {}.constructor as new (
+  ...parameters: Array<string>
+) => ModuleFunction;
 
 const viteClient = "swiftui://vite/client";
 const svelteClient = "swiftui://svelte/internal/client";
 const routesModule = "virtual:sveltenative/routes";
-const parameters = [
-  ssrModuleExportsKey,
-  ssrImportMetaKey,
-  ssrImportKey,
-  ssrDynamicImportKey,
-  ssrExportAllKey,
-  ssrExportNameKey,
-  ssrRolldownRuntimeKey,
-] as const;
 
 type Source = object;
 type HotRecord = {
@@ -65,37 +60,41 @@ function sharedHmr({ HMR, hmr, set }: SvelteClient): SvelteClient["hmr"] {
   };
 }
 
-class SharedEvaluator extends ESModulesEvaluator {
+class SharedEvaluator implements ModuleEvaluator {
   readonly #modules: SharedModules;
-  override readonly startOffset = 3;
+  readonly startOffset = 3;
 
   constructor(modules: SharedModules) {
-    super();
     this.#modules = modules;
   }
 
-  override async runInlinedModule(
-    context: ModuleContext,
+  async runInlinedModule(
+    context: ModuleRunnerContext,
     code: string,
+    module: Readonly<EvaluatedModuleNode>,
   ): Promise<void> {
     const meta = context[ssrImportMetaKey];
     context[ssrImportMetaKey] = Object.create(meta, {
       hot: { enumerable: true, get: () => meta.hot, set: () => {} },
     }) as typeof meta;
-    if (typeof __nativeEvaluate !== "function") {
-      await super.runInlinedModule(context, code);
-      return;
-    }
-    const run = __nativeEvaluate(
-      `(async function anonymous(${parameters.join(",")}\n) {\n"use strict";\n${code}\n})`,
-      meta.url,
-    ) as (...values: Array<unknown>) => Promise<void>;
+    const fetched: Record<string, unknown> = { ...module.meta };
+    const run =
+      typeof __nativeEvaluate === "function"
+        ? (__nativeEvaluate(
+            moduleSource(code),
+            meta.url,
+            typeof fetched.bytecode === "string" ? fetched.bytecode : undefined,
+            typeof fetched.bytecodeMap === "string"
+              ? fetched.bytecodeMap
+              : undefined,
+          ) as ModuleFunction)
+        : new AsyncFunction(...moduleParameters, `"use strict";\n${code}`);
     const values: Record<string, unknown> = { ...context };
-    await run(...parameters.map((key) => values[key]));
+    await run(...moduleParameters.map((key) => values[key]));
     Object.seal(context[ssrModuleExportsKey]);
   }
 
-  override async runExternalModule(file: string): Promise<unknown> {
+  async runExternalModule(file: string): Promise<unknown> {
     if (file === viteClient) return { createHotContext: () => {} };
     const load = this.#modules[file];
     if (load == null)

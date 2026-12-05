@@ -3,15 +3,17 @@ import Foundation
 
 @MainActor final class LoadedBundle {
     let source: URL
+    var program: URL
     var version: String?
 
     init(source: URL) {
         self.source = source
+        program = source
     }
 
     func isUpdated() async -> Bool {
         guard let version else { return false }
-        let latest = await BundleLoader.version(of: source, after: version)
+        let latest = await BundleLoader.version(of: program, after: version)
         return latest != nil && latest != version
     }
 }
@@ -19,6 +21,7 @@ import Foundation
 nonisolated enum BundleLoader {
     struct Bundle: Sendable {
         let program: ScriptProgram
+        let origin: URL
         let map: Data?
         var bytecodeMap: Data?
         let version: String?
@@ -48,14 +51,14 @@ nonisolated enum BundleLoader {
         if engine == .hermes, let data = try? Data(contentsOf: bytecodeURL(for: source)) {
             return .success(
                 Bundle(
-                    program: .bytecode(data), map: map,
+                    program: .bytecode(data), origin: bytecodeURL(for: source), map: map,
                     bytecodeMap: try? Data(contentsOf: bytecodeURL(for: source).appendingPathExtension("map")),
                     version: fileVersion(of: bytecodeURL(for: source))))
         }
         guard let script = try? String(contentsOf: source, encoding: .utf8) else {
             return .failure(Failure(message: "Couldn't load \(source.path(percentEncoded: false))."))
         }
-        return .success(Bundle(program: .source(script), map: map, version: fileVersion(of: source)))
+        return .success(Bundle(program: .source(script), origin: source, map: map, version: fileVersion(of: source)))
     }
 
     static let devServerHint = " Check that the dev server is running, with npm run dev, then tap Reload."
@@ -68,7 +71,7 @@ nonisolated enum BundleLoader {
                 let bytecodeMap = try? await fetch(bytecodeURL(for: source).appendingPathExtension("map"))
                 return .success(
                     Bundle(
-                        program: .bytecode(bytecode.0), map: bundleMap,
+                        program: .bytecode(bytecode.0), origin: bytecodeURL(for: source), map: bundleMap,
                         bytecodeMap: bytecodeMap?.1.statusCode == 200 ? bytecodeMap?.0 : nil,
                         version: version(of: bytecode.1, body: bytecode.0)))
             }
@@ -79,7 +82,8 @@ nonisolated enum BundleLoader {
             guard let script = String(bytes: data, encoding: .utf8) else {
                 return .failure(Failure(message: "Couldn't load \(source.absoluteString): it isn't UTF-8 text."))
             }
-            return .success(Bundle(program: .source(script), map: bundleMap, version: version(of: response, body: data)))
+            return .success(
+                Bundle(program: .source(script), origin: source, map: bundleMap, version: version(of: response, body: data)))
         } catch {
             let suffix = unreachable.contains((error as? URLError)?.code ?? .unknown) ? hint : ""
             return .failure(Failure(message: "Couldn't load \(source.absoluteString): \(error.localizedDescription)\(suffix)"))

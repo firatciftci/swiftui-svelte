@@ -21,6 +21,20 @@ struct BundleTests {
         #expect(dump(runtime.store.root(for: id)) == greeting("Ada: 3"))
     }
 
+    @Test(.enabled(if: JavaScriptEngine.default == .hermes)) func runsTheBundleAsBytecodeOnHermes() throws {
+        let url = try #require(Bundle.module.url(forResource: "app", withExtension: "js", subdirectory: "Fixtures"))
+        guard case let .bytecode(data) = try BundleLoader.load(url, engine: .hermes).get().program else {
+            Issue.record("The Hermes runtime loaded the bundle's source instead of its bytecode.")
+            return
+        }
+        #expect(data.isHermesBytecode)
+        let runtime = SvelteRuntime(source: .bundle(url), engine: .hermes)
+        let id = runtime.mount("Greeting", props: #"{"name":"Ada","count":3}"#, actions: [:])
+        runtime.settle()
+        #expect(runtime.error == nil)
+        #expect(dump(runtime.store.root(for: id)) == greeting("Ada: 3"))
+    }
+
     @Test func rendersNewPropsFromSwift() throws {
         let runtime = try runtime()
         let id = runtime.mount("Greeting", props: #"{"name":"Ada","count":3}"#, actions: [:])

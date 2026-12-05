@@ -19,6 +19,7 @@ import {
   asyncGeneratorLowering,
   bytecodeFile,
   compileBytecode,
+  compileModule,
 } from "./hermes.ts";
 import {
   iconContext,
@@ -281,9 +282,12 @@ export function svelteNative({
       const chunk = bundle[name];
       const output = path.resolve(root, outFile);
       const bytecode = bytecodeFile(output);
-      rmSync(bytecode, { force: true });
-      rmSync(`${bytecode}.map`, { force: true });
-      if (hermes && !isDevelopment) compileBytecode(root, output);
+      if (hermes) {
+        compileBytecode(root, output);
+      } else {
+        rmSync(bytecode, { force: true });
+        rmSync(`${bytecode}.map`, { force: true });
+      }
       const file = snapshotFile(output);
       rmSync(file, { force: true });
       if (snapshot === false || isDevelopment || chunk?.type !== "chunk")
@@ -378,15 +382,24 @@ export function svelteNative({
           process.off(signal, handler);
       });
       const files = new Map([
-        [`/${name}`, file],
-        [`/${name}.map`, `${file}.map`],
+        [`/${name}`, { target: file, type: "text/javascript" }],
+        [`/${name}.map`, { target: `${file}.map`, type: "application/json" }],
+        [
+          `/${bytecodeFile(name)}`,
+          { target: bytecodeFile(file), type: "application/octet-stream" },
+        ],
+        [
+          `/${bytecodeFile(name)}.map`,
+          { target: `${bytecodeFile(file)}.map`, type: "application/json" },
+        ],
       ]);
       server.middlewares.use((request, response, next) => {
-        const target = files.get(request.url?.split("?", 1)[0] ?? "");
-        if (target == null || !existsSync(target)) {
+        const served = files.get(request.url?.split("?", 1)[0] ?? "");
+        if (served == null || !existsSync(served.target)) {
           next();
           return;
         }
+        const { target, type } = served;
         const { size, mtimeMs } = statSync(target);
         const tag = `"${size}-${Math.round(mtimeMs)}"`;
         response.setHeader("Cache-Control", "no-cache");
@@ -396,10 +409,7 @@ export function svelteNative({
           response.end();
           return;
         }
-        response.setHeader(
-          "Content-Type",
-          target.endsWith(".map") ? "application/json" : "text/javascript",
-        );
+        response.setHeader("Content-Type", type);
         response.end(readFileSync(target));
       });
       const routes = routesWatchPaths(source());
@@ -457,6 +467,9 @@ export function svelteNative({
           native,
           entry: path.resolve(root, entry),
           outFile: path.resolve(root, outFile),
+          compile: hermes
+            ? async (source) => compileModule(root, source)
+            : undefined,
         });
         return;
       }

@@ -26,6 +26,28 @@ struct RemoteBundleTests {
         #expect(runtime.error == nil)
     }
 
+    @Test(.enabled(if: JavaScriptEngine.default == .hermes)) func pollsTheBytecodeItDownloadedAndReloadsWhenItChanges() async throws {
+        let fixture = { (name: String) in
+            try Data(contentsOf: try #require(Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures")))
+        }
+        let server = try TestServer()
+        let port = try await server.start()
+        defer { server.stop() }
+        server.serve(try fixture("app.js"), at: "/etag/app.js")
+        server.serve(try fixture("app.hbc"), at: "/etag/app.hbc")
+        let source = try #require(URL(string: "http://127.0.0.1:\(port)/etag/app.js"))
+        let runtime = SvelteRuntime(source: .devServer(source), engine: .hermes)
+        runtime.start()
+        try await eventually { runtime.loads == 1 }
+        #expect(runtime.error == nil)
+        try await Task.sleep(for: .seconds(1.2))
+        #expect(runtime.loads == 1)
+        #expect(server.requests.contains("GET /etag/app.hbc conditional"))
+        #expect(!server.requests.contains { $0.hasPrefix("GET /etag/app.js ") || $0 == "GET /etag/app.js" })
+        server.serve(try fixture("sourcemap.hbc"), at: "/etag/app.hbc")
+        try await eventually { runtime.loads == 2 }
+    }
+
     @Test(arguments: ["/etag/app.js", "/dated/app.js", "/plain/app.js"])
     func pollsWithOneConditionalRequestAndReloadsWhenTheBundleChanges(path: String) async throws {
         let server = try TestServer()

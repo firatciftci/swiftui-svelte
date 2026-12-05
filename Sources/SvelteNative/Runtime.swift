@@ -172,14 +172,15 @@ public final class SvelteRuntime {
             hydrate(id)
         }
         guard isDevServer else { return }
-        let source = devServer ?? source
         let initial = loaded.version
         watcher = Task.detached { [weak self] in
             var seen = initial
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(500))
                 if seen == nil { seen = await self?.loaded.version }
-                guard let version = await BundleLoader.version(of: source, after: seen), version != seen else { continue }
+                guard let program = await self?.loaded.program,
+                    let version = await BundleLoader.version(of: program, after: seen), version != seen
+                else { continue }
                 seen = version
                 await self?.reload(ifNewerThan: version)
             }
@@ -537,7 +538,9 @@ extension SvelteRuntime {
         cancelNativeCalls()
         isLoaded = false
         switch downloaded {
-        case let .success(bundle): self.loaded.version = bundle.version
+        case let .success(bundle):
+            self.loaded.version = bundle.version
+            self.loaded.program = bundle.origin
         case .failure: break
         case nil: self.loaded.version = BundleLoader.fileVersion(of: source)
         }

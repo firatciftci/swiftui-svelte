@@ -7,7 +7,7 @@ nonisolated final class TestServer: @unchecked Sendable {
     private let listener: NWListener
     private var connections: Array<NWConnection> = []
     private var isStarted = false
-    private var files: [String: String] = [:]
+    private var files: [String: Data] = [:]
     private var sockets = 0
     private var log: Array<String> = []
     private var bodyBytes = 0
@@ -52,7 +52,11 @@ nonisolated final class TestServer: @unchecked Sendable {
     }
 
     func serve(_ text: String, at path: String) {
-        queue.sync { files[path] = text }
+        serve(Data(text.utf8), at: path)
+    }
+
+    func serve(_ data: Data, at path: String) {
+        queue.sync { files[path] = data }
     }
 
     func stop() {
@@ -67,7 +71,7 @@ nonisolated final class TestServer: @unchecked Sendable {
 nonisolated private final class ServerConnection: @unchecked Sendable {
     private let connection: NWConnection
     private let queue: DispatchQueue
-    private let files: (String) -> String?
+    private let files: (String) -> Data?
     private let onSocket: (Int) -> Void
     private let onRequest: (String) -> Void
     private let onBody: (Int) -> Void
@@ -89,7 +93,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
     }
 
     init(
-        connection: NWConnection, queue: DispatchQueue, files: @escaping (String) -> String?,
+        connection: NWConnection, queue: DispatchQueue, files: @escaping (String) -> Data?,
         onSocket: @escaping (Int) -> Void, onRequest: @escaping (String) -> Void, onBody: @escaping (Int) -> Void
     ) {
         self.connection = connection
@@ -249,7 +253,7 @@ nonisolated private final class ServerConnection: @unchecked Sendable {
             let status = Int(path.dropFirst(8)) ?? 500
             respond(status, [:], status == 204 || status == 304 ? Data() : Data("status \(status)".utf8))
         case let path where files(path) != nil:
-            let body = Data((files(path) ?? "").utf8)
+            let body = files(path) ?? Data()
             let tag = "\"" + SHA256.hash(data: body).prefix(8).map { String(format: "%02x", $0) }.joined() + "\""
             let isPlain = path.hasPrefix("/plain/")
             let isDated = path.hasPrefix("/dated/")

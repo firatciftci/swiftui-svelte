@@ -22,6 +22,8 @@ import {
   devtoolsRoutes,
   isLocalClient,
 } from "./devtools/server.ts";
+import { bytecodeFile } from "./hermes.ts";
+import { moduleSource } from "./module-source.ts";
 import { routesModuleId } from "./routes.ts";
 
 export const nativeEnvironment = "native";
@@ -108,10 +110,9 @@ export function createNativeChannel(outFile: () => string): NativeChannel {
     for (const listener of registered) listener(data, client);
   };
   const reload = (): void => {
-    const file = outFile();
-    if (!existsSync(file)) return;
     const now = new Date();
-    utimesSync(file, now, now);
+    for (const file of [outFile(), bytecodeFile(outFile())])
+      if (existsSync(file)) utimesSync(file, now, now);
   };
   const channel: HotChannel & { reload: () => void } = {
     reload,
@@ -418,6 +419,56 @@ function bootstrapPlugin(code: string): Plugin {
       if (id === `\0${devRuntimeId}`) return "export class DevRuntime {}";
       return id === `\0${bootstrapId}` ? code : undefined;
     },
+    transform: {
+      filter: { id: /\/vite\/dist\/node\/module-runner\.js$/ },
+      handler: (source) =>
+        source.replace(
+          "return import(filepath);",
+          'throw new Error("The app imports external modules through its own evaluator.");',
+        ),
+    },
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === "object";
+}
+
+async function bytecodeFields(
+  compile: (source: string) => Promise<{ bytecode: string; map: string }>,
+  code: string,
+): Promise<Record<string, string>> {
+  try {
+    const { bytecode, map } = await compile(moduleSource(code));
+    return { bytecode, bytecodeMap: map };
+  } catch {
+    return {};
+  }
+}
+
+function withBytecode(
+  compile: (source: string) => Promise<{ bytecode: string; map: string }>,
+): (answer: unknown) => Promise<unknown> {
+  const compiled = new Map<
+    string,
+    { code: string; fields: Promise<Record<string, string>> }
+  >();
+  return async (answer) => {
+    const result = isRecord(answer) ? answer.result : undefined;
+    if (
+      !isRecord(answer) ||
+      !isRecord(result) ||
+      typeof result.code !== "string" ||
+      typeof result.url !== "string"
+    )
+      return answer;
+    const { code, url } = result;
+    let entry = compiled.get(url);
+    if (entry?.code !== code) {
+      entry = { code, fields: bytecodeFields(compile, code) };
+      compiled.set(url, entry);
+    }
+    return { ...answer, result: { ...result, ...(await entry.fields) } };
   };
 }
 
@@ -426,15 +477,23 @@ export function serveNative({
   native,
   entry,
   outFile,
+  compile,
 }: {
   server: ViteDevServer;
   native: NativeChannel;
   entry: string;
   outFile: string;
+  compile:
+    | ((source: string) => Promise<{ bytecode: string; map: string }>)
+    | undefined;
 }): void {
   const environment = server.environments[nativeEnvironment];
   if (!(environment instanceof DevEnvironment)) return;
   const { config } = server;
+  const attachBytecode =
+    compile == null
+      ? async (answer: unknown): Promise<unknown> => answer
+      : withBytecode(compile);
   const devtools = createDevtoolsServer({
     send: (call) => {
       native.sendToLocalApp(devtoolsMessage(call));
@@ -458,7 +517,7 @@ export function serveNative({
     }
     return isClientRequest(payload, config.base)
       ? { result: { externalize: viteClient, type: "network" } }
-      : environment.hot.handleInvoke(payload);
+      : attachBytecode(await environment.hot.handleInvoke(payload));
   };
   const reply = async (
     route: string,

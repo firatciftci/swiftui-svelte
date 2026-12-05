@@ -13,6 +13,12 @@ nonisolated enum ScriptProgram: Sendable {
     case bytecode(Data)
 }
 
+nonisolated extension Data {
+    var isHermesBytecode: Bool {
+        starts(with: [0xC6, 0x1F, 0xBC, 0x03, 0xC1, 0x03, 0x19, 0x1F])
+    }
+}
+
 nonisolated func makeScriptContext(for engine: JavaScriptEngine) -> (any ScriptContext)? {
     switch engine {
     case .javaScriptCore:
