@@ -25,3 +25,6 @@ test/ecosystem/wuchale/locales/.wuchale
 .claude/
 example/ios/SvelteHost/Resources/app.snapshot
 test/dom/test-results
+/Hermes
+/Tests/SvelteNativeTests/Fixtures/*.hbc
+/Tests/SvelteNativeTests/Fixtures/*.hbc.map
