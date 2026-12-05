@@ -1,5 +1,4 @@
 #if DEBUG
-    import Foundation
 
     struct InspectorSelector: Decodable, Equatable {
         let id: Int?

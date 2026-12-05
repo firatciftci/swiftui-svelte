@@ -1,6 +1,5 @@
 import Network
 @_spi(Diagnostics) import SvelteNative
-import SwiftUI
 import TipKit
 
 @MainActor

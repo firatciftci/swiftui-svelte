@@ -1,6 +1,5 @@
 #if DEBUG
     import CoreGraphics
-    import Foundation
 
     struct InspectorInput {
         let roots: Array<Node>

@@ -1,6 +1,5 @@
 #if DEBUG
     import CoreGraphics
-    import Foundation
 
     struct InspectableElement {
         let frame: CGRect
