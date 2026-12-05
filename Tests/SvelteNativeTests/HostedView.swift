@@ -8,7 +8,7 @@ import SwiftUI
 
 final class HostedView {
     #if canImport(UIKit)
-        private let window: UIWindow
+        let window: UIWindow
     #else
         private let window: NSWindow
         private let host: NSView

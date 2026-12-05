@@ -16,6 +16,12 @@ import { createRequire } from "node:module";
 import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { build, DevEnvironment } from "vite";
+import { devtoolsMessage } from "./devtools/broker.ts";
+import {
+  createDevtoolsServer,
+  devtoolsRoutes,
+  isLocalClient,
+} from "./devtools/server.ts";
 import { routesModuleId } from "./routes.ts";
 
 export const nativeEnvironment = "native";
@@ -38,8 +44,10 @@ const notNative = new Set([
 
 type NativeChannel = {
   channel: HotChannel & { reload: () => void };
-  connect: (response: ServerResponse) => void;
+  connect: (response: ServerResponse, isLocal: boolean) => void;
   emit: (event: string, data: unknown) => void;
+  sendToLocalApp: (payload: HotPayload) => void;
+  hasLocalApp: () => boolean;
 };
 
 function runtimeExports(
@@ -78,12 +86,21 @@ export function sharedSpecifiers(root: string): Array<string> {
   ];
 }
 
+function eventMessage(payload: HotPayload): string {
+  return `data: ${JSON.stringify(payload)}\n\n`;
+}
+
 export function createNativeChannel(outFile: () => string): NativeChannel {
-  const clients = new Set<ServerResponse>();
+  const clients = new Map<ServerResponse, boolean>();
   const listeners = new Map<string, Set<HotChannelListener>>();
   const broadcast = (payload: HotPayload): void => {
-    const message = `data: ${JSON.stringify(payload)}\n\n`;
-    for (const client of clients) client.write(message);
+    const message = eventMessage(payload);
+    for (const client of clients.keys()) client.write(message);
+  };
+  const localApp = (): ServerResponse | undefined => {
+    let latest: ServerResponse | undefined;
+    for (const [client, isLocal] of clients) if (isLocal) latest = client;
+    return latest;
   };
   const client: HotChannelClient = { send: broadcast };
   const emit = (event: string, data: unknown): void => {
@@ -111,22 +128,30 @@ export function createNativeChannel(outFile: () => string): NativeChannel {
       listeners.get(event)?.delete(listener);
     },
     close() {
-      for (const response of clients) response.end();
+      for (const response of clients.keys()) response.end();
       clients.clear();
     },
   };
-  const connect = (response: ServerResponse): void => {
+  const connect = (response: ServerResponse, isLocal: boolean): void => {
     response.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     });
     response.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
-    clients.add(response);
+    clients.set(response, isLocal);
     response.on("close", () => clients.delete(response));
     emit("connection", undefined);
   };
-  return { channel, connect, emit };
+  return {
+    channel,
+    connect,
+    emit,
+    sendToLocalApp: (payload) => {
+      localApp()?.write(eventMessage(payload));
+    },
+    hasLocalApp: () => localApp() != null,
+  };
 }
 
 export function nativeEnvironmentOptions({
@@ -312,6 +337,12 @@ export function networkHost(
     : host;
 }
 
+const devtoolsApp = `/@fs${path.join(
+  import.meta.dirname,
+  "devtools",
+  `app${path.extname(import.meta.filename)}`,
+)}`;
+
 function origin({ config, httpServer }: ViteDevServer): string {
   const address = httpServer?.address();
   const port = typeof address === "object" ? address?.port : null;
@@ -350,6 +381,7 @@ ${defines(config)}
 startRunner({
   endpoint: ${JSON.stringify(`${origin(server)}${endpointPath}`)},
   entry: ${JSON.stringify(`/${path.relative(config.root, entry)}`)},
+  devtools: ${JSON.stringify(devtoolsApp)},
   modules: {
 ${modules.join("\n")}
   },
@@ -393,14 +425,24 @@ export function serveNative({
   server,
   native,
   entry,
+  outFile,
 }: {
   server: ViteDevServer;
   native: NativeChannel;
   entry: string;
+  outFile: string;
 }): void {
   const environment = server.environments[nativeEnvironment];
   if (!(environment instanceof DevEnvironment)) return;
   const { config } = server;
+  const devtools = createDevtoolsServer({
+    send: (call) => {
+      native.sendToLocalApp(devtoolsMessage(call));
+    },
+    hasApp: native.hasLocalApp,
+    outFile,
+    root: config.root,
+  });
   const answer = async (
     route: string,
     request: IncomingMessage,
@@ -453,7 +495,17 @@ export function serveNative({
   server.middlewares.use(endpointPath, (request, response, next) => {
     const route = request.url?.split("?", 1)[0] ?? "";
     if (route === "/events" && request.method === "GET") {
-      native.connect(response);
+      native.connect(response, isLocalClient(request));
+      return;
+    }
+    if (request.method === "POST" && devtoolsRoutes.has(route)) {
+      void (async () => {
+        try {
+          await devtools.handle(route, request, response);
+        } catch (error) {
+          next(error);
+        }
+      })();
       return;
     }
     if (
@@ -467,5 +519,7 @@ export function serveNative({
   });
   server.httpServer?.once("listening", () => {
     void bundle();
+    void devtools.publish(`${origin(server)}${endpointPath}`);
   });
+  server.httpServer?.once("close", devtools.unpublish);
 }

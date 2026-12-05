@@ -102,3 +102,11 @@ extension SvelteRuntime {
         }
     }
 #endif
+
+enum MountPhase {
+    case loading
+    case mounted(Node)
+    case incompatible
+    case failed(ScriptError)
+    case unresponsive
+}

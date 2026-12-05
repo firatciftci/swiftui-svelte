@@ -1078,3 +1078,52 @@ Canonical JSON writes integers without a decimal point, sorts object keys, and d
 The iOS host replays both files in `ConformanceTests`, and the JavaScript test suite rewrites `renderer.json` whenever it runs, and it also replays `batches.json` through the mirror host in `src/test-host.ts`, which the JavaScript tests render into. When you build a new host, you should replay both files in its own test suite.
 
 `signals.json` checks the expressions of Section 3.11.2, as Section 3.11.5 describes. The JavaScript test suite checks every result against the bundle's own evaluator, and the iOS host replays the file in `SignalTests`.
+
+## 13. Agent operations
+
+Agent operations are a development-only feature that lets a coding agent inspect and drive a running app. A host answers a fixed set of operations, and the dev server and the app's JavaScript run the rest. The contract a host implements is below.
+
+### 13.1 Transport
+
+On start, the dev server writes `{ "url", "token" }` with mode `0600` to `~/.sveltenative/devtools/<key>.json`, and on stop it deletes the file. The `<key>` is the first 32 hexadecimal digits of the SHA-256 hash of the real path of the project's root. The file holds `token`, a random value for the session, and sits outside the project so that no dev server serves it. Each MCP tool in `sveltenative mcp` posts `{ "op": Op }` to `/@sveltenative/devtools` with the header `Authorization: Bearer <token>`. If a call lacks that token, the dev server answers with `401` and `unauthorized`. Both devtools routes accept only `application/json` bodies and answer anything else with `415`, which keeps a web page from reaching them with a request that skips the browser's CORS check. Both routes also answer `403` when a request comes from another machine (one from an address other than a loopback address or one of the dev server's own network addresses), and when a request comes from a web page (one with a `Sec-Fetch-Site` header, or with an `Origin` header that doesn't start with `sveltenative://`).
+
+For each call, the dev server creates a new random `token` and sends a custom event named `sveltenative:devtools` with data `{ "id": number, "token": string, "op": Op }` over its event channel to one app. That app is the one that connected last among the event channels that the same rules accept. The app answers by posting `{ "id", "token", "ok": true, "result" }` or `{ "id", "token", "ok": false, "error": { "code", "message" } }` to `/@sveltenative/devtools/reply`. The dev server accepts a reply only when its token matches the pending call. Any other reply gets `403`. If no app on the dev server's machine is connected, the dev server returns `no_app`. If the app doesn't answer within 15 seconds, it returns `timeout`, except for screenshots, which allow 20 seconds.
+
+The app's JavaScript answers `clock`, `logs`, and `perf`, and it forwards every other operation to the host through `__nativeInspect(id, opJSON)`. The host answers, either at once or later, by calling `__svelteInspectReply(id, replyJSON)` on the JavaScript thread, where `replyJSON` is `{ "ok": true, "result": ... }` or `{ "ok": false, "error": ... }` without an `id`. A host without `__nativeInspect` gets `unsupported`. When `clock` pauses or resumes the clock, the app sends the host `{ "op": "animations", "enabled": boolean }`. While `enabled` is false, the host turns its native animations off.
+
+### 13.2 Operations a host answers
+
+- `tree`: by default, the text nodes and the nodes a user can see and act on, from the roots down to an optional depth where the root has depth 1, with tabs that aren't selected reduced to their label. With `full`, it returns every node with its attributes.
+- `find`: nodes that match a selector, as summaries in `{ "matches": [...] }`, which is empty when nothing matches. The app polls when `timeoutMs` is set.
+- `screenshot`: a PNG of the window, or of one node, returned as `{ "format": "png", "width", "height", "scale", "data" }`, where `width` and `height` are in pixels and `data` is base64.
+- `tap`, `type`, `key`, and `swipe`: input on a node, as described in 13.4. `scroll` scrolls a scroll view or list `to` its `top` or `bottom`.
+- `layout`: a node, the chain of its ancestors with frames, and `notes` that list what the host can't measure. `proposal` is always `null` because SwiftUI doesn't expose the proposals a parent sends.
+- `environment`: the platform, OS version, device, app and bundle versions, color scheme, dynamic type size, locale, and screen.
+- `prefer`: an `appearance` of `light` or `dark`, a `textSize` from `xSmall` to `accessibility5`, or a `locale`, applied as if the user changed it in Settings. The value `system` removes the override. The host answers with the environment once the app sees the change.
+- `animations`: turns native animations on or off, as 13.1 describes.
+
+### 13.3 Selectors
+
+A selector has the keys `id`, `testid`, `label`, `text`, `name`, and `index`. Every key given must match. `testid` matches the `testid` attribute, `label` matches the explicit accessibility label when the node has one and otherwise the text its children produce, `text` matches the text that a text node produces, and `name` matches the element name. For `label` and `text`, the deepest matching node wins, so a button matches rather than the row that contains it. With `all` false and several matches, the host returns `ambiguous` unless `index` picks one.
+
+### 13.4 Input
+
+Because input acts the way a user would, the host checks that a user could before it acts. When the node, an ancestor, or the platform control is disabled, the host returns `disabled`. When the node or an ancestor is inert, hidden, or doesn't take touches, it returns `inert`. If the node's center is outside the window, it returns `offscreen`. The host returns `covered` when a touch at the node's center would land on another view, or when a modal presentation (an alert, a confirmation dialog, a full-screen cover, or a sheet without background interaction) is open and the node isn't in it. The host waits for the screen to settle before it checks and again before it answers, so that the result and the next operation see the screen after the input.
+
+Each input result has a `path` that says how the host handled the input. `accessibility` means the host activated the platform control under the node through the accessibility API. `keyboard` means text went through the platform's text input in the native field. `handler` means the host dispatched the node's gesture event with the payload a touch sends because no control was there. `native` means the host used the platform's scroll request. When no node matches a `tap` selector, the host activates the platform control whose accessibility label matches `label` or `text`, or whose identifier matches `testid`, which reaches controls that have no node, such as a back button or an alert's buttons. Hosts report `unsupported` for input that a node can't receive.
+
+### 13.5 Source locations
+
+The dev server stamps each element with `data-loc="file:line:column"`, where the file is relative to the app's root, and the `source` field of a node reports the same location with a 1-based column. Stack frames in `logs` use the same convention and are mapped to the original sources with the bundle's source map.
+
+### 13.6 Errors
+
+Errors use the codes `no_app`, `unauthorized`, `timeout`, `not_found`, `ambiguous`, `disabled`, `inert`, `covered`, `offscreen`, `unsupported`, `invalid`, and `failed`, and each comes with a message that tells the agent what to change.
+
+### 13.7 Recordings
+
+`record_start` writes an NDJSON file whose first line is a header with the format `sveltenative.devtools.recording`, the version `1`, the time it started, and the environment. Each later line holds one operation with its result or error. `replay` rejects a file with another format or version and runs the operations again, reporting every result that differs. It ignores volatile fields such as `data`, `time`, `now`, `next`, and `elapsedMs`, and also `frame`, because the scroll position and the keyboard move frames between runs that otherwise behave the same.
+
+### 13.8 Porting to another host
+
+A host needs the `__nativeInspect` and `__svelteInspectReply` pair, the operations in 13.2, the selector rules in 13.3, and the input checks and paths in 13.4. Because the JavaScript side and the MCP tools are shared, a new host only has to answer the native operations.

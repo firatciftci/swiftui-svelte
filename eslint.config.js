@@ -185,6 +185,7 @@ export default antfu({
       "test/tooling.test.ts",
       "test/timings/js.spec.ts",
       "packages/sv/src/index.ts",
+      "scripts/devtools-e2e.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },
@@ -205,6 +206,7 @@ export default antfu({
       "scripts/renderer-bench.ts",
       "scripts/layout-build.ts",
       "example/vite.web.config.ts",
+      "scripts/devtools-e2e.ts",
       "src/create.ts",
       "src/ios.ts",
       "svelte.config.js",
@@ -239,7 +241,7 @@ export default antfu({
     rules: { "unicorn/no-global-object-property-assignment": "off" },
   },
   {
-    files: ["src/host.ts"],
+    files: ["src/host.ts", "src/devtools/app.ts", "test/devtools-app.test.ts"],
     rules: { "no-console": "off", "ts/no-unnecessary-condition": "off" },
   },
   {

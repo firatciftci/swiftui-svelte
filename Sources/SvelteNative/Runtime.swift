@@ -72,6 +72,9 @@ public final class SvelteRuntime {
     @ObservationIgnored private let isDevServer: Bool
     @ObservationIgnored public var onError: (@MainActor (ScriptError) -> Void)?
     @ObservationIgnored static private(set) var created = 0
+    #if DEBUG
+        @ObservationIgnored let devtools = DevtoolsState()
+    #endif
 
     public init(
         source: SvelteSource,
@@ -255,7 +258,13 @@ public final class SvelteRuntime {
         }
     }
 
-    private func invoke(_ id: Int, _ method: String, _ json: String) {
+    func invoke(_ id: Int, _ method: String, _ json: String) {
+        #if DEBUG
+            if method == "inspect" {
+                inspect(id, json)
+                return
+            }
+        #endif
         let options =
             (try? JSONValue(parsing: json)).flatMap { value -> [String: JSONValue]? in
                 if case let .object(options) = value { options } else { nil }
@@ -636,14 +645,6 @@ extension SvelteRuntime {
         queueInputs()
         call("__svelteNativeEvent", [.json(.string(module)), .json(.string(event)), .json(json), .buffers(buffers)])
     }
-}
-
-enum MountPhase {
-    case loading
-    case mounted(Node)
-    case incompatible
-    case failed(ScriptError)
-    case unresponsive
 }
 
 private struct Inbound {

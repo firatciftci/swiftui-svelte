@@ -197,6 +197,7 @@
     "test:dom": "playwright test --config test/dom/playwright.config.ts",
     "coverage:swift": "node scripts/swift-coverage.ts",
     "test:swift": "pnpm run fixtures && JSC_useJIT=0 xcrun swift test -Xswiftc -warnings-as-errors",
+    "devtools:e2e": "node scripts/devtools-e2e.ts",
     "lint": "pnpm run lint:js && pnpm run lint:swift",
     "lint:js": "knip && eslint .",
     "lint:swift": "swiftlint lint --strict --quiet",
@@ -351,14 +352,15 @@
     "vitest": "^5.1.1",
     "ws": "^8.23.0",
     "wuchale": "^0.26.7",
-    "yaml": "2.9.1",
-    "zod": "^4.6.7"
+    "yaml": "2.9.1"
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {
     "@jridgewell/trace-mapping": "^0.3.31",
     "devalue": "^5.9.4",
     "magic-string": "^1.4.5",
-    "web-streams-polyfill": "^4.5.1"
+    "source-map-js": "1.2.4",
+    "web-streams-polyfill": "^4.5.1",
+    "zod": "^4.6.7"
   }
 }

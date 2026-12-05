@@ -152,9 +152,9 @@ struct EnvironmentSnapshot: Equatable {
         #endif
     }
 
-    static var currentFontScale: CGFloat {
+    static func fontScale(of size: DynamicTypeSize) -> CGFloat {
         #if canImport(UIKit)
-            fontScale(compatibleWith: nil)
+            fontScale(compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size)))
         #else
             1
         #endif

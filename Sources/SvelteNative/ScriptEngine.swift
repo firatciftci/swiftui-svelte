@@ -416,6 +416,9 @@ actor ScriptEngine {
         for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
         crypto.install(into: context)
         TextCodec.install(into: context)
+        #if DEBUG
+            installInspector(into: context)
+        #endif
     }
 
     private func schedule(_ callback: JSValue, after delay: JSValue, repeats: Bool) -> Int {
@@ -497,3 +500,12 @@ nonisolated extension Duration {
         Double(components.seconds) * 1000 + Double(components.attoseconds) / 1e15
     }
 }
+
+#if DEBUG
+    extension ScriptEngine {
+        private func installInspector(into context: JSContext) {
+            let inspect: @convention(block) (Int, String) -> Void = { [weak self] id, json in self?.post(.invoke(id, "inspect", json)) }
+            context.globalObject.setValue(inspect, forProperty: "__nativeInspect")
+        }
+    }
+#endif
