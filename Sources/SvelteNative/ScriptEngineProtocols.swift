@@ -72,6 +72,9 @@ nonisolated protocol ScriptContext: AnyObject {
     func function(_ body: @escaping ScriptFunction) -> any ScriptValue
     func setGlobal(_ name: String, _ value: any ScriptValue)
     func collectGarbage()
+    #if DEBUG
+        func observeUnhandledRejections(_ handler: @escaping (any ScriptValue) -> Void)
+    #endif
 }
 
 typealias ScriptFunction = (any ScriptContext, Array<any ScriptValue>) -> any ScriptValue

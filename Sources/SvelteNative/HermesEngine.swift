@@ -304,5 +304,21 @@
         func collectGarbage() {
             snh_runtime_collect_garbage(runtime.pointer)
         }
+
+        #if DEBUG
+            func observeUnhandledRejections(_ handler: @escaping (any ScriptValue) -> Void) {
+                let internals = global.property("HermesInternal")
+                guard internals.isObject, internals.property("enablePromiseRejectionTracker").isFunction else { return }
+                let options = object()
+                options.setProperty("allRejections", boolean(true))
+                options.setProperty(
+                    "onUnhandled",
+                    function { context, arguments in
+                        handler(arguments.argument(1, in: context))
+                        return context.undefined()
+                    })
+                _ = internals.invoke("enablePromiseRejectionTracker", [options])
+            }
+        #endif
     }
 #endif

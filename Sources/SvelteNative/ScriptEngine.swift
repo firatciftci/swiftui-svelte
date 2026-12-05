@@ -369,7 +369,7 @@ actor ScriptEngine {
         }
         context.setGlobal("__nativeReportError", reportError)
         #if DEBUG
-            (context as? JavaScriptCoreContext)?.observeUnhandledRejections { [weak self] reason in
+            context.observeUnhandledRejections { [weak self] reason in
                 self?.post(.error(ScriptError(exception: reason, maps: maps)))
             }
         #endif

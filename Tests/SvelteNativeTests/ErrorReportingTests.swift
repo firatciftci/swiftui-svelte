@@ -86,4 +86,25 @@ struct ErrorReportingTests {
         try await wait(reports, for: 1, on: runtime)
         #expect(reports.messages == ["Error: mount failed"])
     }
+
+    @Test func survivesRejectionReasonsWithHostileGetters() async throws {
+        let reports = Reports()
+        let runtime = try start(reports)
+        run(
+            """
+            Promise.reject(Object.create(null, {
+              stack: { get() { throw new Error("stack getter"); } },
+              toString: { get() { throw new Error("toString getter"); } },
+            }));
+            Promise.reject(new Proxy({}, { get() { throw new Error("proxy getter"); } }));
+            Promise.reject({ stack: "x".repeat(1 << 20), toString: () => "huge stack" });
+            setTimeout(() => (async () => { throw new Error("after"); })(), 0);
+            """, on: runtime)
+        try await eventually {
+            runtime.settle()
+            return reports.messages.contains("Error: after")
+        }
+        #expect(reports.messages.contains("huge stack"))
+        #expect(value("1 + 1", on: runtime) == "2")
+    }
 }
