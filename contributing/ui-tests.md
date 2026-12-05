@@ -12,14 +12,14 @@ When the arguments start with `-resetStorage` and the running app was launched w
 
 ## Probing a test or a page
 
-`nr probe` runs the UI tests in a test runner that stays up between calls. A probe then answers in seconds, instead of paying for xcodebuild, a simulator boot, and an app launch each time:
+`pnpm probe` runs the UI tests in a test runner that stays up between calls. A probe then answers in seconds, instead of paying for xcodebuild, a simulator boot, and an app launch each time:
 
 ```sh
-nr probe FormControlsUITests/testOpensAndClosesDetails
-nr probe CatalogFourthQuarterUITests TodoUITests
-nr probe page sn-toolbar-spacer
-nr probe page sn-toolbar-spacer --largest
-nr probe stop
+pnpm probe FormControlsUITests/testOpensAndClosesDetails
+pnpm probe CatalogFourthQuarterUITests TodoUITests
+pnpm probe page sn-toolbar-spacer
+pnpm probe page sn-toolbar-spacer --largest
+pnpm probe stop
 ```
 
 Each argument names a test class or one test in it. `page` opens a catalog page with `-catalog`, fails on an unknown element, and audits the page at the default text size or, with `--largest`, at the largest. `stop` stops the runner and shuts down its simulator.

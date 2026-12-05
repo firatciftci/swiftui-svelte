@@ -36,7 +36,7 @@ fi
 SIMULATOR_UDID=$udid
 export SIMULATOR_UDID
 
-nr build
+pnpm build
 xcodegen generate --spec example/ios/project.yml
 xcodebuild build-for-testing \
   -project example/ios/SvelteHost.xcodeproj \

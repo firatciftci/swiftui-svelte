@@ -24,7 +24,7 @@ final class AccessibilityTreeUITests: UITestCase {
     func testDumpsTheAccessibilityTreeOfEachCatalogPage() throws {
         let environment = ProcessInfo.processInfo.environment
         guard let output = environment["ACCESSIBILITY_TREE_OUTPUT"], let pages = environment["ACCESSIBILITY_TREE_PAGES"] else {
-            throw XCTSkip("Run `nr accessibility-tree` to dump the tree.")
+            throw XCTSkip("Run `pnpm accessibility-tree` to dump the tree.")
         }
         var lines: Array<String> = []
         for page in pages.split(separator: ",") {

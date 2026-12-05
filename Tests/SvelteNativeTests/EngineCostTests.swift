@@ -7,7 +7,7 @@ import Testing
 nonisolated private let exampleBundle = URL(filePath: #filePath).deletingLastPathComponent()
     .appending(path: "../../example/ios/SvelteHost/Resources/app.js").standardized
 
-@Suite(.enabled(if: FileManager.default.fileExists(atPath: exampleBundle.path), "Run nr build to build the example bundle"))
+@Suite(.enabled(if: FileManager.default.fileExists(atPath: exampleBundle.path), "Run pnpm build to build the example bundle"))
 struct EngineCostTests {
     private struct Cost {
         var milliseconds: Array<Double> = []

@@ -11,7 +11,7 @@ const [output, ...only] = process.argv.slice(2);
 const simulator = process.env.SIMULATOR_UDID;
 if (output == null || simulator == null)
   throw new Error(
-    "Usage: SIMULATOR_UDID=<udid> nr accessibility-tree <output file> [page...]",
+    "Usage: SIMULATOR_UDID=<udid> pnpm accessibility-tree <output file> [page...]",
   );
 
 const pages =

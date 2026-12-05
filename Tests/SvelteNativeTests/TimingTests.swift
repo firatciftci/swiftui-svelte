@@ -47,7 +47,7 @@ struct TimingTests {
         try write(timings, to: "swift-rows")
     }
 
-    @Test(.enabled(if: FileManager.default.fileExists(atPath: exampleBundle.path), "Run nr build to build the example bundle"))
+    @Test(.enabled(if: FileManager.default.fileExists(atPath: exampleBundle.path), "Run pnpm build to build the example bundle"))
     func timesStartingARuntimeAndShowingAnotherView() throws {
         var started: Array<Double> = []
         var shared: Array<Double> = []

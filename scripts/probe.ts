@@ -26,7 +26,7 @@ const state = path.join(root, "build/probe");
 const serverFile = path.join(state, "server.json");
 const simulatorScript = path.join(root, "scripts/ci-simulator.sh");
 const usage =
-  "Usage: nr probe <Class[/testMethod]>... | nr probe page <name> [--largest] | nr probe stop";
+  "Usage: pnpm probe <Class[/testMethod]>... | pnpm probe page <name> [--largest] | pnpm probe stop";
 
 const started = Date.now();
 const elapsed = () => `${((Date.now() - started) / 1000).toFixed(1)} s`;

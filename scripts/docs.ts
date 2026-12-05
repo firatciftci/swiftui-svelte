@@ -422,7 +422,7 @@ function generate(): Map<string, string> {
   );
   const elements = page("Elements", [
     "",
-    `These reference pages list every element and modifier in Svelte Native, with the type of each attribute and an example of its use. A script generates them from the TSDoc in [\`src/elements.ts\`](${repository}/src/elements.ts) and the examples in [\`example/src/catalog\`](${repository}/example/src/catalog), which the example app shows in its Catalog tab; to change the pages, edit those files and run \`nr docs\`.`,
+    `These reference pages list every element and modifier in Svelte Native, with the type of each attribute and an example of its use. A script generates them from the TSDoc in [\`src/elements.ts\`](${repository}/src/elements.ts) and the examples in [\`example/src/catalog\`](${repository}/example/src/catalog), which the example app shows in its Catalog tab; to change the pages, edit those files and run \`pnpm run docs\`.`,
     "",
     "Every element also takes the [modifiers](modifiers), unless its entry says it doesn't.",
     "",
