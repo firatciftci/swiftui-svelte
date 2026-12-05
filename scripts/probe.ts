@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -6,12 +7,21 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import process from "node:process";
+import type {
+  Op,
+  Outcome as Reply,
+  ReplyEnvelope,
+} from "../src/devtools/protocol.ts";
+import type { Recording } from "../src/devtools/session.ts";
+import { createSession } from "../src/devtools/session.ts";
+import { devtoolsTools } from "../src/devtools/tools.ts";
 
 type Outcome = {
   name: string;
@@ -20,13 +30,129 @@ type Outcome = {
   issues: Array<string>;
 };
 type Server = { pid: number; port: number; swift: string; udid: string };
+type ToolCommand = {
+  kind: "tool";
+  tool: string;
+  args: Record<string, unknown>;
+  file?: string;
+  page?: string;
+  largest: boolean;
+};
+type Command =
+  | ToolCommand
+  | { kind: "usage"; error?: string }
+  | { kind: "stop" }
+  | { kind: "tests"; tests: Array<string> }
+  | { kind: "page"; page: string; largest: boolean };
 
 const root = path.resolve(import.meta.dirname, "..");
 const state = path.join(root, "build/probe");
 const serverFile = path.join(state, "server.json");
+const recordingFile = path.join(state, "recording.json");
 const simulatorScript = path.join(root, "scripts/ci-simulator.sh");
-const usage =
-  "Usage: pnpm probe <Class[/testMethod]>... | pnpm probe page <name> [--largest] | pnpm probe stop";
+const usage = `Usage: pnpm probe <Class[/testMethod]>...
+       pnpm probe page <name> [--largest]
+       pnpm probe <tool> [file] [key=value]... [json] [--page <name>] [--largest]
+       pnpm probe stop`;
+
+const toolNames = new Set(
+  devtoolsTools(createSession(root)).map((tool) => tool.name),
+);
+const fileTools = new Set(["screenshot", "record_start", "replay"]);
+const selectorFields = new Map([
+  ["tree", "root"],
+  ["find", "selector"],
+  ["screenshot", "target"],
+  ["tap", "target"],
+  ["type_text", "target"],
+  ["press_key", "target"],
+  ["scroll", "target"],
+  ["swipe", "target"],
+  ["layout", "target"],
+]);
+const selectorKeys = new Set([
+  "id",
+  "testid",
+  "label",
+  "text",
+  "name",
+  "index",
+]);
+const appOps = new Set<Op["op"]>(["logs", "clock", "perf"]);
+
+function readArgument(
+  command: ToolCommand,
+  selector: Record<string, string | number>,
+  arg: string,
+  next: () => string | undefined,
+): string | undefined {
+  const key = arg.slice(0, Math.max(arg.indexOf("="), 0));
+  if (arg === "--largest") return undefined;
+  if (arg === "--page") {
+    command.page = next();
+    return command.page == null
+      ? "--page needs a catalog page name."
+      : undefined;
+  }
+  if (arg.startsWith("{")) {
+    try {
+      Object.assign(command.args, JSON.parse(arg) as object);
+      return undefined;
+    } catch {
+      return `${arg} isn't valid JSON.`;
+    }
+  }
+  if (fileTools.has(command.tool) && command.file == null) {
+    command.file = path.resolve(process.env.INIT_CWD ?? process.cwd(), arg);
+    return undefined;
+  }
+  if (!selectorFields.has(command.tool) || !selectorKeys.has(key))
+    return `${command.tool} doesn't take ${arg}.`;
+  const value = arg.slice(key.length + 1);
+  selector[key] = key === "id" || key === "index" ? Number(value) : value;
+  return undefined;
+}
+
+function parseTool(tool: string, rest: Array<string>): Command {
+  const command: ToolCommand = {
+    kind: "tool",
+    tool,
+    args: {},
+    largest: rest.includes("--largest"),
+  };
+  const selector: Record<string, string | number> = {};
+  const queue = rest[Symbol.iterator]();
+  for (const arg of queue) {
+    const error = readArgument(
+      command,
+      selector,
+      arg,
+      () => queue.next().value,
+    );
+    if (error != null) return { kind: "usage", error };
+  }
+  if (fileTools.has(tool) && command.file == null)
+    return { kind: "usage", error: `${tool} needs a file.` };
+  if (tool !== "screenshot" && command.file != null)
+    command.args.file = command.file;
+  const field = selectorFields.get(tool);
+  if (field != null && Object.keys(selector).length > 0)
+    command.args[field] = selector;
+  return command;
+}
+
+export function parseCommand(argv: Array<string>): Command {
+  const [first, ...rest] = argv;
+  if (first == null || first === "--help") return { kind: "usage" };
+  if (first === "stop") return { kind: "stop" };
+  if (first === "page")
+    return rest[0] == null || rest[0].startsWith("--")
+      ? { kind: "usage", error: "page needs a catalog page name." }
+      : { kind: "page", page: rest[0], largest: rest.includes("--largest") };
+  return toolNames.has(first)
+    ? parseTool(first, rest)
+    : { kind: "tests", tests: argv };
+}
 
 const started = Date.now();
 const elapsed = () => `${((Date.now() - started) / 1000).toFixed(1)} s`;
@@ -111,16 +237,16 @@ function simulator(): string {
 }
 
 function stop(server: Server | undefined) {
-  if (server != null && isAlive(server.pid)) process.kill(server.pid);
+  if (server != null && isAlive(server.pid)) process.kill(-server.pid);
 }
 
 async function ensureServer(): Promise<number> {
   mkdirSync(state, { recursive: true });
-  const js = fingerprint(["src", "example/src", "vite.config.ts"]);
-  if (readJSON<string>(path.join(state, "js.json")) !== js) {
+  const js = () => fingerprint(["src", "example/src", "vite.config.ts"]);
+  if (readJSON<string>(path.join(state, "js.json")) !== js()) {
     log("bundling the example app");
     execFileSync("pnpm", ["run", "build"], { cwd: root, stdio: "ignore" });
-    writeFileSync(path.join(state, "js.json"), JSON.stringify(js));
+    writeFileSync(path.join(state, "js.json"), JSON.stringify(js()));
   }
   const udid = simulator();
   const swift = fingerprint([
@@ -165,8 +291,11 @@ async function ensureServer(): Promise<number> {
   const port = await freePort();
   const output = openSync(path.join(state, "server.log"), "w");
   const child = spawn(
-    "xcodebuild",
+    "sh",
     [
+      "-c",
+      'xcodebuild "$@"; xcrun simctl shutdown "$PROBE_SIMULATOR"',
+      "sh",
       "test-without-building",
       ...destination(udid),
       "-only-testing:SvelteHostUITests/ProbeServer/testServe",
@@ -175,7 +304,11 @@ async function ensureServer(): Promise<number> {
       cwd: root,
       detached: true,
       stdio: ["ignore", output, output],
-      env: { ...process.env, TEST_RUNNER_SVELTE_PROBE_PORT: String(port) },
+      env: {
+        ...process.env,
+        PROBE_SIMULATOR: udid,
+        TEST_RUNNER_SVELTE_PROBE_PORT: String(port),
+      },
     },
   );
   child.unref();
@@ -208,7 +341,7 @@ function destination(udid: string): Array<string> {
   ];
 }
 
-async function request(port: number, body: object): Promise<Array<Outcome>> {
+async function request<T>(port: number, body: object): Promise<T> {
   return new Promise((resolve, reject) => {
     const socket = net.connect(port, "127.0.0.1");
     let buffer = "";
@@ -219,7 +352,7 @@ async function request(port: number, body: object): Promise<Array<Outcome>> {
     });
     socket.on("end", () => {
       try {
-        resolve(JSON.parse(buffer) as Array<Outcome>);
+        resolve(JSON.parse(buffer) as T);
       } catch (error) {
         reject(error instanceof Error ? error : new Error(String(error)));
       }
@@ -238,23 +371,66 @@ function shutDown(): number {
   return 0;
 }
 
+async function runTool(port: number, command: ToolCommand): Promise<number> {
+  let opening: { page?: string; largest?: boolean } = {
+    page: command.page,
+    largest: command.largest,
+  };
+  const send = async (op: Op): Promise<ReplyEnvelope> => {
+    if (appOps.has(op.op))
+      return {
+        id: 0,
+        ok: false,
+        error: {
+          code: "unsupported",
+          message: `The probe's app runs the built bundle, which has no devtools app, so ${op.op} needs the dev server (sveltenative ios).`,
+        },
+      };
+    const reply = await request<Reply>(port, {
+      inspect: JSON.stringify(op),
+      ...opening,
+    });
+    opening = {};
+    return { id: 0, ...reply };
+  };
+  const session = createSession(root, {
+    send,
+    recording: readJSON<Recording>(recordingFile) ?? null,
+  });
+  const tool = devtoolsTools(session).find(({ name }) => name === command.tool);
+  if (tool == null) return 2;
+  const result = await tool.run(command.args);
+  const recording = session.recording();
+  if (recording == null) rmSync(recordingFile, { force: true });
+  else writeFileSync(recordingFile, JSON.stringify(recording));
+  const image = result.content.find((part) => part.type === "image");
+  const text = result.content.find((part) => part.type === "text");
+  let output = result.structuredContent ?? { error: text?.text };
+  if (image != null && command.file != null && command.tool === "screenshot") {
+    writeFileSync(command.file, Buffer.from(image.data, "base64"));
+    output = { ...(typeof output === "object" && output), file: command.file };
+  }
+  process.stdout.write(`${JSON.stringify(output)}\n`);
+  return result.isError === true ? 1 : 0;
+}
+
 async function main(args: Array<string>): Promise<number> {
-  if (args.length === 0 || args.includes("--help")) {
+  const command = parseCommand(args);
+  if (command.kind === "usage") {
+    if (command.error != null) console.warn(command.error);
     console.warn(usage);
-    return args.length === 0 ? 2 : 0;
+    return args[0] === "--help" ? 0 : 2;
   }
-  if (args[0] === "stop") return shutDown();
-  if (args[0] === "page" && args[1] == null) {
-    console.warn(usage);
-    return 2;
-  }
-  const body =
-    args[0] === "page"
-      ? { page: args[1], largest: args.includes("--largest") }
-      : { tests: args };
+  if (command.kind === "stop") return shutDown();
   const port = await ensureServer();
+  if (command.kind === "tool") return runTool(port, command);
   log("running");
-  const outcomes = await request(port, body);
+  const outcomes = await request<Array<Outcome>>(
+    port,
+    command.kind === "page"
+      ? { page: command.page, largest: command.largest }
+      : { tests: command.tests },
+  );
   for (const outcome of outcomes) {
     process.stdout.write(
       `${outcome.passed ? "passed" : "FAILED"} ${outcome.seconds.toFixed(1)} s ${outcome.name}\n`,
@@ -266,4 +442,5 @@ async function main(args: Array<string>): Promise<number> {
   return outcomes.length > 0 && passed === outcomes.length ? 0 : 1;
 }
 
-process.exitCode = await main(process.argv.slice(2));
+if (process.argv[1] === import.meta.filename)
+  process.exitCode = await main(process.argv.slice(2));

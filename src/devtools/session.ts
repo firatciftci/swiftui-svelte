@@ -26,7 +26,7 @@ const volatileKeys = new Set([
 ]);
 const pollInterval = 100;
 
-type Recording = { file: string; count: number };
+export type Recording = { file: string; count: number };
 
 type ReplayReport = {
   steps: number;
@@ -43,6 +43,7 @@ export type Session = {
   startRecording: (file: string) => Promise<{ file: string }>;
   stopRecording: () => { file: string; steps: number } | null;
   replay: (file: string) => Promise<ReplayReport>;
+  recording: () => Recording | null;
 };
 
 function transportFailure(
@@ -105,12 +106,15 @@ async function sleep(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function runWithPolling(cwd: string, op: Op): Promise<ReplyEnvelope> {
+async function runWithPolling(
+  send: (op: Op) => Promise<ReplyEnvelope>,
+  op: Op,
+): Promise<ReplyEnvelope> {
   if (op.op !== "find" || op.timeoutMs == null || op.timeoutMs === 0)
-    return once(cwd, op);
+    return send(op);
   const deadline = Date.now() + op.timeoutMs;
   for (;;) {
-    const reply = await once(cwd, op);
+    const reply = await send(op);
     const matches =
       reply.ok && isMatchList(reply.result) ? reply.result.matches : [];
     if (matches.length > 0 || Date.now() >= deadline || !reply.ok) return reply;
@@ -138,8 +142,17 @@ function stripVolatile(value: unknown): unknown {
   );
 }
 
-export function createSession(cwd: string): Session {
-  let recording: Recording | null = null;
+export function createSession(
+  cwd: string,
+  {
+    send = async (op) => once(cwd, op),
+    recording: resumed = null,
+  }: {
+    send?: (op: Op) => Promise<ReplyEnvelope>;
+    recording?: Recording | null;
+  } = {},
+): Session {
+  let recording = resumed;
 
   const append = async (entry: RecordingEntry): Promise<void> => {
     if (recording == null) return;
@@ -148,7 +161,7 @@ export function createSession(cwd: string): Session {
   };
 
   const run = async (op: Op): Promise<ReplyEnvelope> => {
-    const reply = await runWithPolling(cwd, op);
+    const reply = await runWithPolling(send, op);
     if (recording != null) {
       const seq = recording.count + 1;
       await append(
@@ -165,7 +178,7 @@ export function createSession(cwd: string): Session {
     async startRecording(file) {
       if (recording != null)
         throw new Error(`Already recording to ${recording.file}.`);
-      const environment = await once(cwd, { op: "environment" });
+      const environment = await send({ op: "environment" });
       const header: RecordingHeader = {
         format: devtoolsRecordingFormat,
         version: devtoolsVersion,
@@ -207,7 +220,7 @@ export function createSession(cwd: string): Session {
           throw new Error(
             `Entry ${entry.seq} in ${file} has an operation this version doesn't know.`,
           );
-        const reply = await runWithPolling(cwd, op);
+        const reply = await runWithPolling(send, op);
         report.steps += 1;
         const expected = entry.ok
           ? stripVolatile(entry.result)
@@ -225,5 +238,6 @@ export function createSession(cwd: string): Session {
       }
       return report;
     },
+    recording: () => recording,
   };
 }

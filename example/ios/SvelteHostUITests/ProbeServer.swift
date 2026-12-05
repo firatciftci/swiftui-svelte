@@ -6,6 +6,7 @@ final class ProbeServer: CatalogUITestCase {
         let tests: Array<String>?
         let page: String?
         let largest: Bool?
+        let inspect: String?
     }
 
     private struct Outcome: Encodable {
@@ -35,7 +36,13 @@ final class ProbeServer: CatalogUITestCase {
     }
 
     private static let port = ProcessInfo.processInfo.environment["SVELTE_PROBE_PORT"].flatMap(NWEndpoint.Port.init)
-    nonisolated(unsafe) private static var page: (name: String, largest: Bool)?
+    private struct Page {
+        let name: String?
+        let largest: Bool
+        let audits: Bool
+    }
+
+    nonisolated(unsafe) private static var page: Page?
 
     override static var defaultTestSuite: XCTestSuite {
         port == nil ? XCTestSuite(name: "ProbeServer") : super.defaultTestSuite
@@ -50,8 +57,7 @@ final class ProbeServer: CatalogUITestCase {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.05))
                 continue
             }
-            let outcomes = (try? JSONDecoder().decode(Request.self, from: line)).map(run) ?? []
-            reply((try? JSONEncoder().encode(outcomes)) ?? Data("[]".utf8))
+            reply((try? JSONDecoder().decode(Request.self, from: line)).map(respond) ?? Data("[]".utf8))
             idle = Date()
         }
     }
@@ -59,14 +65,25 @@ final class ProbeServer: CatalogUITestCase {
     func testProbePage() throws {
         let page = try XCTUnwrap(Self.page)
         launch(
-            ["-resetStorage", "-catalog", page.name]
+            ["-resetStorage"] + (page.name.map { ["-catalog", $0] } ?? [])
                 + (page.largest ? ["-UIPreferredContentSizeCategoryName", AccessibilityAuditUITests.largestSize] : []))
         waitFor(app.windows.firstMatch)
+        guard let name = page.name, page.audits else { return }
         XCTAssertFalse(
             app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Unknown element'")).firstMatch.exists,
-            "\(page.name) has an unknown element")
-        let findings = audit(page.name)
+            "\(name) has an unknown element")
+        let findings = audit(name)
         XCTAssertTrue(findings.isEmpty, findings.joined(separator: "\n"))
+    }
+
+    private func respond(_ request: Request) -> Data {
+        guard let json = request.inspect else { return (try? JSONEncoder().encode(run(request))) ?? Data("[]".utf8) }
+        if request.page != nil || request.largest == true || !HostLink.shared.isConnected {
+            Self.page = Page(name: request.page, largest: request.largest == true, audits: false)
+            ProbeServer(selector: #selector(testProbePage)).run()
+        }
+        let reply = HostLink.shared.inspect(json)
+        return Data((reply ?? #"{"ok":false,"error":{"code":"no_app","message":"The app didn't answer within 30 seconds."}}"#).utf8)
     }
 
     private func run(_ request: Request) -> Array<Outcome> {
@@ -74,7 +91,7 @@ final class ProbeServer: CatalogUITestCase {
         XCTestObservationCenter.shared.addTestObserver(observer)
         defer { XCTestObservationCenter.shared.removeTestObserver(observer) }
         if let page = request.page {
-            Self.page = (page, request.largest == true)
+            Self.page = Page(name: page, largest: request.largest == true, audits: true)
             ProbeServer(selector: #selector(testProbePage)).run()
         }
         for name in request.tests ?? [] {

@@ -96,7 +96,10 @@ function save(name: string, value: unknown): void {
 
 async function scenario(udid: string): Promise<void> {
   const byName = new Map(
-    devtoolsTools(root).map((tool): [string, Tool] => [tool.name, tool]),
+    devtoolsTools(createSession(root)).map((tool): [string, Tool] => [
+      tool.name,
+      tool,
+    ]),
   );
   const call = async (
     name: string,

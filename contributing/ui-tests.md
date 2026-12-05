@@ -24,9 +24,27 @@ pnpm probe stop
 
 Each argument names a test class or one test in it. `page` opens a catalog page with `-catalog`, fails on an unknown element, and audits the page at the default text size or, with `--largest`, at the largest. `stop` stops the runner and shuts down its simulator.
 
-The first probe in a worktree creates and boots a simulator named `sn-probe-<hash>-iPhone`, bundles the example app, builds the app and its UI tests, and starts `ProbeServer/testServe` with xcodebuild, which listens on a local port. Later probes skip whatever hasn't changed: a change under `src` or `example/src` rebundles the app, which the running Debug app loads without a relaunch. A change to the Swift sources rebuilds and restarts the runner. The runner exits after an hour without a probe and keeps its log in `build/probe/server.log`.
+The first probe in a worktree creates and boots a simulator named `sn-probe-<hash>-iPhone`, bundles the example app, builds the app and its UI tests, and starts `ProbeServer/testServe` with xcodebuild, which listens on a local port. Later probes skip whatever hasn't changed: a change under `src` or `example/src` rebundles the app, which the running Debug app loads without a relaunch. A change to the Swift sources rebuilds and restarts the runner. The runner exits after an hour without a probe and shuts down its simulator. Its log stays in `build/probe/server.log`.
 
 Probes run the same test code as the suite, with the same warm launches, so a test that passes in a probe can still fail in the suite only because of the order it runs in. `ProbeServer` adds no tests to a normal run.
+
+## Inspecting and driving the probe's app
+
+`pnpm probe` also runs the devtools tools of `sveltenative mcp` on the app that the probe keeps running. It prints each result as JSON on stdout and needs no MCP client and no dev server:
+
+```sh
+pnpm probe tree --page button
+pnpm probe tap "label=Add one"
+pnpm probe find text=1 '{"all":true}'
+pnpm probe layout "label=Add one" --page button --largest
+pnpm probe prefer '{"textSize":"accessibility5"}'
+pnpm probe screenshot shot.png "label=Add one"
+pnpm probe run_steps '{"steps":[{"op":{"op":"tap","target":{"label":"Add one"}}}]}'
+```
+
+The first argument names a tool: `tree`, `find`, `screenshot`, `tap`, `type_text`, `press_key`, `scroll`, `swipe`, `layout`, `environment`, `prefer`, `run_steps`, `record_start`, `record_stop`, or `replay`. Each `key=value` argument adds a key to the tool's selector (`id`, `testid`, `label`, `text`, `name`, or `index`). A JSON argument passes the tool's other arguments, which `sveltenative mcp` describes. `screenshot` writes the PNG to the file named after it, and `record_start` and `replay` take the recording's file the same way. Pass `--page` to open a catalog page before the tool runs; pass `--largest` to open it at the largest text size. Without them, the tool acts on whatever the last probe left on screen, and the first command launches the app if it isn't running.
+
+The host's devtools inspector answers each operation, which goes from the runner to the app over the same loopback link that resets the app (`HostLink.swift` and `HostControl.swift`). `logs`, `clock`, and `perf` run in the app's JavaScript devtools, which only the dev server loads, so they answer `unsupported` here. A warm command answers in under a second. When `--largest` changes the app's text size, the app relaunches, which takes about 6 s.
 
 ## The catalog walk
 

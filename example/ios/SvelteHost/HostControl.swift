@@ -18,12 +18,14 @@ final class HostControl {
 
         let reset: Reset?
         let scroll: Scroll?
+        let inspect: String?
     }
 
     private struct Reply: Encodable {
         var arguments: Array<String>?
         var refused: String?
         var scrolled: Double?
+        var inspected: String?
     }
 
     private let connection: NWConnection
@@ -75,6 +77,8 @@ final class HostControl {
             send(Reply(scrolled: await Self.scroll(at: CGPoint(x: scroll.x, y: scroll.y), by: scroll.by)))
         } else if let reset = command.reset {
             send(Reply(refused: await session.reset(catalog: reset.catalog)))
+        } else if let json = command.inspect {
+            send(Reply(inspected: await session.inspect(json)))
         }
     }
 
@@ -136,6 +140,13 @@ final class HostSession {
         spare = nil
         claimed = claimed.filter { $0.runtime != nil } + [Claimed(runtime: runtime)]
         return runtime
+    }
+
+    func inspect(_ json: String) async -> String {
+        #if DEBUG
+            if let runtime = claimed.last?.runtime { return await runtime.inspect(json) }
+        #endif
+        return #"{"ok":false,"error":{"code":"no_app","message":"The app has no running runtime."}}"#
     }
 
     func reset(catalog: String?) async -> String? {

@@ -3,6 +3,7 @@ import process from "node:process";
 import { createInterface } from "node:readline";
 import type { AutofixInput } from "./autofix.ts";
 import { autofix } from "./autofix.ts";
+import { createSession } from "./devtools/session.ts";
 import { devtoolsTools } from "./devtools/tools.ts";
 
 type Message = {
@@ -206,7 +207,7 @@ export async function serve({
   const send = (reply: Record<string, unknown>): void => {
     output.write(`${JSON.stringify({ jsonrpc: "2.0", ...reply })}\n`);
   };
-  const tools = [autofixer(cwd), ...devtoolsTools(cwd)];
+  const tools = [autofixer(cwd), ...devtoolsTools(createSession(cwd))];
   const respond = async (
     message: Message,
     id: string | number,

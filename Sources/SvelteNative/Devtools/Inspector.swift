@@ -227,6 +227,10 @@
     }
 
     extension SvelteRuntime {
+        @_spi(Diagnostics) public func inspect(_ json: String) async -> String {
+            await Inspector.reply(to: json, in: self)
+        }
+
         func inspect(_ request: Int, _ json: String) {
             Task { [weak self] in
                 guard let self else { return }

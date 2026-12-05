@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { Content, Tool, ToolResult } from "@sveltenative/core/mcp";
 import type { ReplyEnvelope } from "./protocol.ts";
+import type { Session } from "./session.ts";
 import type { Step } from "./steps.ts";
 import { errorCodes } from "./protocol.ts";
 import { opSchemas, opUnion, parseOp } from "./schema.ts";
-import { createSession } from "./session.ts";
 import { runSteps } from "./steps.ts";
 
 const assertionSchema = z.object({
@@ -184,8 +184,7 @@ function schema(type: z.ZodType): Record<string, unknown> {
   return z.toJSONSchema(type);
 }
 
-export function devtoolsTools(cwd: string): Array<Tool> {
-  const session = createSession(cwd);
+export function devtoolsTools(session: Session): Array<Tool> {
   const operationTools = operations.map(({ name, op, description }): Tool => ({
     name,
     description,

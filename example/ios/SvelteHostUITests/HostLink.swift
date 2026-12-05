@@ -5,6 +5,7 @@ final class HostLink: @unchecked Sendable {
     struct Command: Encodable {
         var reset: Reset?
         var scroll: Scroll?
+        var inspect: String?
     }
 
     struct Reset: Encodable {
@@ -21,6 +22,7 @@ final class HostLink: @unchecked Sendable {
         let arguments: Array<String>?
         let refused: String?
         let scrolled: Double?
+        let inspected: String?
     }
 
     static let shared = HostLink()
@@ -77,6 +79,15 @@ final class HostLink: @unchecked Sendable {
     func scroll(at point: CGPoint, by distance: CGFloat) -> CGFloat? {
         if queue.sync(execute: { arguments }) == nil { _ = greeted.wait(timeout: .now() + 2) }
         return send(Command(scroll: Scroll(x: point.x, y: point.y, by: distance)), timeout: 5)?.scrolled.map { CGFloat($0) }
+    }
+
+    var isConnected: Bool {
+        queue.sync { arguments != nil }
+    }
+
+    func inspect(_ json: String) -> String? {
+        if !isConnected { _ = greeted.wait(timeout: .now() + 2) }
+        return send(Command(inspect: json), timeout: 30)?.inspected
     }
 
     private func send(_ command: Command, timeout: TimeInterval) -> Message? {

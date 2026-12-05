@@ -186,6 +186,8 @@ export default antfu({
       "test/timings/js.spec.ts",
       "packages/sv/src/index.ts",
       "scripts/devtools-e2e.ts",
+      "scripts/probe.ts",
+      "test/probe.test.ts",
     ],
     rules: { "no-restricted-imports": "off" },
   },
