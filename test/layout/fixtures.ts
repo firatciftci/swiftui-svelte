@@ -805,6 +805,36 @@ const authored: Array<LayoutFixture> = [
     ]),
   },
   {
+    name: "a w-fit row at the root clamps to the available width",
+    category: "lowered",
+    width: 160,
+    isLowered: true,
+    root: box("flex items-center gap-3 w-fit p-4", [
+      box("h-5 w-10 shrink-0"),
+      text(words),
+    ]),
+  },
+  {
+    name: "a native w-fit row at the root clamps to the available width",
+    category: "lowered",
+    width: 160,
+    isLowered: true,
+    root: box("flex items-center gap-2 w-fit p-4", [text(words)]),
+  },
+  {
+    name: "w-fit rows in a block box clamp to its width",
+    category: "lowered",
+    width: 160,
+    isLowered: true,
+    root: box("p-2", [
+      box("flex items-center gap-2 w-fit", [text(words)]),
+      box("flex items-center gap-3 w-fit", [
+        box("h-5 w-10 shrink-0"),
+        text(words),
+      ]),
+    ]),
+  },
+  {
     name: "native columns nest the way a page does",
     category: "lowered",
     width: 300,

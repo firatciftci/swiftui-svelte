@@ -14,7 +14,7 @@ use taffy::style::{AlignItemsKeyword, BoxSizing};
 use taffy::util::{MaybeMath, MaybeResolve, ResolveOrZero};
 use taffy::geometry::Point;
 use taffy::{
-    Baselines, Cache, CacheTree, CollapsibleMarginSet, LayoutBlockContainer, LayoutContainingBlock, LayoutFlexboxContainer,
+    Baselines, Cache, CacheTree, CollapsibleMarginSet, CompactLength, LayoutBlockContainer, LayoutContainingBlock, LayoutFlexboxContainer,
     LayoutGridContainer, LayoutInput, LayoutOutput, LayoutPartialTree, OofCandidates, RequestedAxis, RunMode, ScrollableOverflow,
     SizingMode, TraversePartialTree, TraverseTree, compute_block_layout, compute_cached_layout, compute_flexbox_layout,
     compute_grid_layout, compute_hidden_layout, compute_oof_layout,
@@ -341,7 +341,7 @@ impl Tree {
             available_space: available,
             vertical_margins_are_collapsible: Line { start: collapses, end: collapses },
         };
-        let output = self.compute_child_layout(NodeId::from(index), inputs);
+        let output = self.fit(NodeId::from(index), inputs);
         if wants_baselines {
             self.clear_level(index);
         }
@@ -359,6 +359,31 @@ impl Tree {
             bottom_negative: extreme(output.bottom_margin, -1.0),
             ..SNSize::sized(output.size.width, output.size.height, output.baselines.first.unwrap_or(f32::NAN))
         }
+    }
+
+    fn fit(&mut self, id: NodeId, inputs: LayoutInput) -> LayoutOutput {
+        let output = self.compute_child_layout(id, inputs);
+        let AvailableSpace::Definite(space) = inputs.available_space.width else { return output };
+        if inputs.known_dimensions.width.is_some()
+            || output.size.width <= space
+            || self.node(id).style.size.width.tag() != CompactLength::FIT_CONTENT_KEYWORD_TAG
+        {
+            return output;
+        }
+        let minimum = self
+            .compute_child_layout(
+                id,
+                LayoutInput {
+                    run_mode: RunMode::ComputeSize,
+                    axis: RequestedAxis::Horizontal,
+                    available_space: Size { width: AvailableSpace::MinContent, height: inputs.available_space.height },
+                    ..inputs
+                },
+            )
+            .size
+            .width;
+        let known = Size { width: Some(minimum.max(space)), height: inputs.known_dimensions.height };
+        self.compute_child_layout(id, LayoutInput { known_dimensions: known, ..inputs })
     }
 
     pub fn contain(

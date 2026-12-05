@@ -29,6 +29,8 @@ Each fixture in `test/layout/fixtures.ts` is a tree of `div` and `p` elements wi
 
 Yoga fails the eight fixtures that use grid, because it has no grid layout, and it also fails text sized to its content with `w-fit` and the fixture that uses `order`. Yoga's main branch has `fit-content` sizing, but no release includes it yet, and Yoga has no block layout either, so the benchmark gives it a flex column in place of block layout.
 
+Taffy sizes a flex row whose width is `fit-content` to its max-content width, even when that is wider than the space it has. If a `div` at the root of a tree has `w-fit` and comes out wider than the width SwiftUI proposes, the engine lays it out again at the larger of its min-content width and the proposed width, as Chromium does. A nested `div` doesn't need this, because it is a leaf of its parent's tree. The engine measures a leaf's `fit-content` width itself.
+
 The #38 engine lays out one level of flex or grid children whose sizes are fixed, and it has no block layout, absolute positioning, or baseline alignment, which 9 of the 27 fixtures use.
 
 ## Performance
