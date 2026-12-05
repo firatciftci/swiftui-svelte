@@ -8,6 +8,7 @@ import Greeting from "./components/Greeting.svelte";
 import SignalCard from "./components/signals/Card.svelte";
 import SignalEvents from "./components/signals/Events.svelte";
 import SignalLive from "./components/signals/Live.svelte";
+import SyncCells from "./components/SyncCells.svelte";
 import Table from "./components/Table.svelte";
 import Tally from "./components/Tally.svelte";
 
@@ -19,6 +20,7 @@ mountApp({
   SignalCard,
   SignalEvents,
   SignalLive,
+  SyncCells,
   Table,
   Tally,
 });

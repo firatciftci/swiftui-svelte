@@ -31,6 +31,18 @@ The engine's microtask queue drains after each host call returns. A host must no
 
 A render batch is applied on the UI thread, in order, before the host renders the next frame. If the host applies batches on a different thread from the one that runs the engine, it must copy the batch before it returns control to the engine. Batches, actions, and invocations arrive in one stream, and the host must handle them in the order the bundle sent them. A host call into the engine can produce new messages while the host is still handling an earlier one, for example when an action calls back into JavaScript. The host must queue those messages behind the ones it has not handled yet, and it must not apply them first.
 
+### 2.1 Synchronous calls
+
+A few host calls need the bundle's answer before the UI thread can go on: `__svelteDispatch` for an event that can be canceled (Section 3.6), `__svelteDragStart`, and the `input` and `change` events of a text field, whose handlers may rewrite the value. For these calls, the UI thread waits while the engine's queue runs the call:
+
+1. The host first sends every call it has queued for the engine, in order, so that the synchronous call can't overtake an earlier event.
+2. The engine runs the call and drains its microtask queue before the call ends. Because the bundle commits from a microtask, every batch that the call's handlers produce has arrived by the time the call returns.
+3. On the UI thread, the host applies every message that arrived before and during the call, in the order the bundle sent them, and only then gives the answer to the native control. A control never sees an answer without the batch that belongs to it.
+
+The bundle must not wait for the UI thread while it handles a synchronous call, because the UI thread is waiting for it. The host globals that the bundle calls during one, such as `__nativeFrame`, must answer from state that the engine's thread can read on its own; anything else must be queued. A host must not start a synchronous call while it is applying a batch.
+
+Every other call into the engine is asynchronous: the UI thread queues it and goes on, and its batches arrive when the engine sends them. This includes every frame of a gesture or a scroll, which a host either sends asynchronously or evaluates natively (Section 3.11).
+
 ## 3. Render protocol
 
 ### 3.1 Node model
@@ -1009,6 +1021,8 @@ These are known gaps in protocol 6 that can be added later without a bump, as Se
 
 - A standard way for a host to report unsupported values to the bundle, in addition to logs.
 - Writing each storage key separately for `localStorage`, instead of saving the whole map at once.
+- Synchronous calls have a time limit (Section 2.1). The host stops waiting after a limit of its choosing and uses the call's fallback. For an event, the fallback is that it isn't canceled, for a drag that it carries no data, for a field that it keeps the text that the user typed, and for a list that it shows a placeholder cell. The late call still runs to the end. The host applies its batches in order when they arrive and drops its answer.
+- `__svelteRequest(type, id, payload)`, a synchronous call (Section 2.1) through which the host asks the bundle for something. `type` is a string, `id` is a node ID, and `payload` is a JSON string. The call returns a JSON string or `null`. The first type is `cell`, with the payload `{ "index": n }`: the bundle renders row `n` of the recycling list `id` and replies with the ID of the row's node. A host calls it only when the bundle defines it.
 
 ## 12. Conformance
 
