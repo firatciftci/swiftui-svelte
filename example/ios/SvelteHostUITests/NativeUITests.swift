@@ -26,10 +26,18 @@ final class NativeUITests: UITestCase {
         waitFor(saved)
         XCTAssertEqual(saved.label, "Hello from Svelte (hello.txt)")
 
-        app.buttons["Take photo"].tap()
+        let takePhoto = app.buttons["Take photo"]
+        takePhoto.tap()
         let status = app.staticTexts["camera-status"]
-        waitFor(status)
-        XCTAssertEqual(status.label, "This device doesn't have a camera.")
+        let dismiss = app.buttons["DismissButton"]
+        XCTAssertTrue(soon { status.exists || dismiss.exists }, "Neither the camera nor its status appeared.")
+        if dismiss.exists {
+            dismiss.tap()
+            XCTAssertTrue(soon { takePhoto.isHittable }, "The Playground didn't come back after the camera closed.")
+            XCTAssertFalse(status.exists, "Closing the camera without a photo set a status.")
+        } else {
+            XCTAssertEqual(status.label, "This device doesn't have a camera.")
+        }
         attachScreenshot("native")
     }
 }
