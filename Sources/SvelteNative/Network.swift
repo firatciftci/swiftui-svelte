@@ -1,13 +1,11 @@
 import Foundation
-import JavaScriptCore
-import Synchronization
 
 nonisolated final class NetworkClient {
     private struct Fetch {
         let id: Int
-        let onResponse: JSValue
-        let onData: JSValue
-        let onEnd: JSValue
+        let onResponse: any ScriptValue
+        let onData: any ScriptValue
+        let onEnd: any ScriptValue
         let redirect: String
         let credentials: String
         let isStored: Bool
@@ -21,7 +19,7 @@ nonisolated final class NetworkClient {
 
     private struct Socket {
         let task: URLSessionWebSocketTask
-        let handlers: JSValue
+        let handlers: any ScriptValue
         var isOpen = false
         var isClosed = false
         var expectsNoStatus = false
@@ -30,6 +28,7 @@ nonisolated final class NetworkClient {
     private let flow: FetchFlow
     weak var engine: ScriptEngine?
     var ticker = Ticker(SuspendingClock())
+    var context: (any ScriptContext)?
     private var fetchSession: URLSession?
     private var socketSession: URLSession?
     private var fetches: [Int: Fetch] = [:]
@@ -64,26 +63,28 @@ nonisolated final class NetworkClient {
         for body in bodies.values { body.close() }
         bodies = [:]
         sockets = [:]
+        context = nil
         socketIDs = [:]
     }
 
     struct FetchCallbacks {
-        let onResponse: JSValue
-        let onData: JSValue
-        let onEnd: JSValue
+        let onResponse: any ScriptValue
+        let onData: any ScriptValue
+        let onEnd: any ScriptValue
     }
 
-    func fetch(id: Int, json: String, body: JSValue, callbacks: FetchCallbacks) {
+    func fetch(id: Int, json: String, body: any ScriptValue, callbacks: FetchCallbacks) {
+        guard let context else { return }
         let onEnd = callbacks.onEnd
         guard let request = try? JSONDecoder().decode(FetchRequest.self, from: Data(json.utf8)),
             let url = URL(string: request.url)
         else {
-            onEnd.call(withArguments: [["message": "Invalid request"]])
+            call(onEnd) { [$0.json(.object(["message": .string("Invalid request")]))] }
             return
         }
         var urlRequest = Self.urlRequest(request, to: url, from: origin)
         if body.isObject, !body.isTypedArray {
-            let stream = BodyStream(pull: body)
+            let stream = BodyStream(pull: body, context: context)
             bodies[id] = stream
             urlRequest.httpBodyStream = stream.input
         } else {
@@ -154,7 +155,7 @@ nonisolated final class NetworkClient {
         fetchTasks[fetch.id] = nil
         flow.forget(task)
         bodies.removeValue(forKey: fetch.id)?.close()
-        fetch.onEnd.call(withArguments: [Self.failure(URLError(.timedOut)).object])
+        call(fetch.onEnd) { [$0.json(Self.failure(URLError(.timedOut)))] }
         task.cancel()
     }
 
@@ -230,11 +231,11 @@ nonisolated final class NetworkClient {
         armTimeout(task)
     }
 
-    func openSocket(id: Int, url: String, protocols: String, handlers: JSValue) {
+    func openSocket(id: Int, url: String, protocols: String, handlers: any ScriptValue) {
         let list = (try? JSONDecoder().decode(Array<String>.self, from: Data(protocols.utf8))) ?? []
         guard let url = URL(string: url) else {
-            handlers.invokeMethod("error", withArguments: ["Invalid URL"])
-            handlers.invokeMethod("close", withArguments: [1006, "", false])
+            invoke(handlers, "error") { [$0.string("Invalid URL")] }
+            invoke(handlers, "close") { [$0.number(1006), $0.string(""), $0.boolean(false)] }
             return
         }
         let task = session(&socketSession, concurrentEvents: 1).webSocketTask(with: url, protocols: list)
@@ -244,7 +245,7 @@ nonisolated final class NetworkClient {
         task.resume()
     }
 
-    func send(id: Int, data: JSValue) {
+    func send(id: Int, data: any ScriptValue) {
         guard let socket = sockets[id], socket.isOpen else { return }
         let message: URLSessionWebSocketTask.Message
         let count: Int
@@ -265,13 +266,13 @@ nonisolated final class NetworkClient {
     func sent(_ count: Int, on id: Int, error: (any Error)?) {
         guard var socket = sockets[id], !socket.isClosed else { return }
         guard let error else {
-            socket.handlers.invokeMethod("sent", withArguments: [count])
+            invoke(socket.handlers, "sent") { [$0.number(Double(count))] }
             return
         }
         socket.isClosed = true
         sockets[id] = socket
-        socket.handlers.invokeMethod("error", withArguments: [error.localizedDescription])
-        socket.handlers.invokeMethod("close", withArguments: [1006, "", false])
+        invoke(socket.handlers, "error") { [$0.string(error.localizedDescription)] }
+        invoke(socket.handlers, "close") { [$0.number(1006), $0.string(""), $0.boolean(false)] }
         socket.task.cancel()
     }
 
@@ -295,11 +296,9 @@ nonisolated final class NetworkClient {
         else { return }
         switch message {
         case .string(let text):
-            socket.handlers.invokeMethod("message", withArguments: [text])
+            invoke(socket.handlers, "message") { [$0.string(text)] }
         case .data(let data):
-            if let context = socket.handlers.context {
-                socket.handlers.invokeMethod("message", withArguments: [context.bytes(data)])
-            }
+            invoke(socket.handlers, "message") { [$0.bytes(data)] }
         @unknown default:
             break
         }
@@ -312,7 +311,7 @@ nonisolated final class NetworkClient {
         if fetch.isOpaqueRedirect {
             let meta = ResponseMeta(
                 status: 0, type: "opaqueredirect", url: task.originalRequest?.url?.absoluteString ?? "", redirected: false, headers: [])
-            fetch.onResponse.call(withArguments: [meta.json])
+            call(fetch.onResponse) { [$0.string(meta.json)] }
             return
         }
         var headers: Array<Array<String>> = []
@@ -337,14 +336,14 @@ nonisolated final class NetworkClient {
         let meta = ResponseMeta(
             status: status, type: nil, url: response.url?.absoluteString ?? task.originalRequest?.url?.absoluteString ?? "",
             redirected: fetch.redirected, headers: headers)
-        fetch.onResponse.call(withArguments: [meta.json])
+        call(fetch.onResponse) { [$0.string(meta.json)] }
     }
 
     func didReceive(_ data: Data, task: URLSessionTask) {
         defer { flow.delivered(data.count, by: task) }
         armTimeout(task)
-        guard let fetch = fetches[task.taskIdentifier], !fetch.isOpaqueRedirect, let context = fetch.onData.context else { return }
-        fetch.onData.call(withArguments: [context.bytes(data)])
+        guard let fetch = fetches[task.taskIdentifier], !fetch.isOpaqueRedirect else { return }
+        call(fetch.onData) { [$0.bytes(data)] }
     }
 
     func cachedResponse(_ response: CachedURLResponse, for task: URLSessionTask) -> CachedURLResponse? {
@@ -376,7 +375,7 @@ nonisolated final class NetworkClient {
                 case !isHTTP: "a redirect can only lead to an http or https URL"
                 default: "unexpected redirect"
                 }
-            fetch.onEnd.call(withArguments: [["message": message]])
+            call(fetch.onEnd) { [$0.json(.object(["message": .string(message)]))] }
             task.cancel()
             return nil
         default:
@@ -403,7 +402,7 @@ nonisolated final class NetworkClient {
             fetchTasks[fetch.id] = nil
             flow.forget(task)
             bodies.removeValue(forKey: fetch.id)?.close()
-            fetch.onEnd.call(withArguments: [error.map { Self.failure($0).object } ?? NSNull()])
+            call(fetch.onEnd) { context in [error.map { context.json(Self.failure($0)) } ?? context.null()] }
             return
         }
         guard let id = socketIDs.removeValue(forKey: task.taskIdentifier), var socket = sockets[id] else { return }
@@ -412,15 +411,15 @@ nonisolated final class NetworkClient {
         socket.isClosed = true
         let isTooBig = (error as? POSIXError)?.code == .EMSGSIZE
         let message = isTooBig ? "A message is larger than 16 MiB" : error?.localizedDescription ?? "The connection closed"
-        socket.handlers.invokeMethod("error", withArguments: [message])
-        socket.handlers.invokeMethod("close", withArguments: [isTooBig ? 1009 : 1006, "", false])
+        invoke(socket.handlers, "error") { [$0.string(message)] }
+        invoke(socket.handlers, "close") { [$0.number(isTooBig ? 1009 : 1006), $0.string(""), $0.boolean(false)] }
     }
 
     func didOpen(task: URLSessionWebSocketTask, protocol name: String?) {
         guard let id = socketIDs[task.taskIdentifier], var socket = sockets[id] else { return }
         socket.isOpen = true
         sockets[id] = socket
-        socket.handlers.invokeMethod("open", withArguments: [name ?? ""])
+        invoke(socket.handlers, "open") { [$0.string(name ?? "")] }
         receive(id)
     }
 
@@ -430,7 +429,7 @@ nonisolated final class NetworkClient {
         sockets[id] = socket
         let text = reason.flatMap { String(bytes: $0, encoding: .utf8) } ?? ""
         let status = socket.expectsNoStatus && code == .normalClosure && text.isEmpty ? 1005 : code.rawValue
-        socket.handlers.invokeMethod("close", withArguments: [status, text, true])
+        invoke(socket.handlers, "close") { [$0.number(Double(status)), $0.string(text), $0.boolean(true)] }
     }
 }
 
@@ -519,19 +518,21 @@ nonisolated private struct ResponseMeta: Encodable {
 nonisolated private final class BodyStream: NSObject, StreamDelegate {
     let input: InputStream
     private let output: OutputStream
-    private let pull: JSValue
+    private let pull: any ScriptValue
+    private let context: any ScriptContext
     private var pending = Data()
     private var isWaiting = false
     private var isEnded = false
     private var isClosed = false
 
-    init(pull: JSValue) {
+    init(pull: any ScriptValue, context: any ScriptContext) {
         var input: InputStream?
         var output: OutputStream?
         Stream.getBoundStreams(withBufferSize: 1 << 16, inputStream: &input, outputStream: &output)
         self.input = input ?? InputStream(data: Data())
         self.output = output ?? OutputStream(toMemory: ())
         self.pull = pull
+        self.context = context
         super.init()
         self.output.delegate = self
         self.output.schedule(in: .current, forMode: .default)
@@ -562,12 +563,15 @@ nonisolated private final class BodyStream: NSObject, StreamDelegate {
             close()
         } else {
             isWaiting = true
-            let deliver: @convention(block) (JSValue) -> Void = { [weak self] chunk in self?.receive(chunk) }
-            pull.call(withArguments: [deliver])
+            let deliver = context.function { [weak self] context, arguments in
+                self?.receive(arguments.argument(0, in: context))
+                return context.undefined()
+            }
+            _ = pull.call([deliver])
         }
     }
 
-    private func receive(_ chunk: JSValue) {
+    private func receive(_ chunk: any ScriptValue) {
         guard isWaiting, !isClosed else { return }
         isWaiting = false
         if let bytes = chunk.bytes { pending = bytes } else { isEnded = true }
@@ -583,76 +587,17 @@ nonisolated private final class BodyStream: NSObject, StreamDelegate {
     }
 }
 
-nonisolated final class FetchFlow: Sendable {
-    private struct State {
-        var backlog = 0
-        var isHeld = false
-        var isSuspended = false
-        var strays = 0
-
-        var isFull: Bool { isHeld || backlog >= FetchFlow.backlogLimit }
-    }
-
-    private static let backlogLimit = 1 << 20
-    private static let strayLimit = 4 << 20
-    private let states = Mutex<[ObjectIdentifier: State]>([:])
-    let suspended = Atomic<Int>(0)
-
-    func start(_ task: URLSessionTask) {
-        states.withLock { $0[ObjectIdentifier(task)] = State() }
-    }
-
-    func forget(_ task: URLSessionTask) {
-        let state = states.withLock { $0.removeValue(forKey: ObjectIdentifier(task)) }
-        if state?.isSuspended == true { suspended.subtract(1, ordering: .relaxed) }
-    }
-
-    func forgetAll() {
-        states.withLock { $0 = [:] }
-        suspended.store(0, ordering: .relaxed)
-    }
-
-    func hold(_ task: URLSessionTask, isHeld: Bool) {
-        update(task) { $0.isHeld = isHeld }
-    }
-
-    func received(_ count: Int, by task: URLSessionTask) {
-        update(task) { state in
-            state.backlog += count
-            guard state.isSuspended else { return }
-            state.strays += count
-            guard state.strays >= Self.strayLimit else { return }
-            state.strays = 0
-            task.resume()
-            task.suspend()
-        }
-    }
-
-    func delivered(_ count: Int, by task: URLSessionTask) {
-        update(task) { $0.backlog -= count }
-    }
-
-    private func update(_ task: URLSessionTask, _ change: (inout State) -> Void) {
-        states.withLock { states in
-            let key = ObjectIdentifier(task)
-            guard var state = states[key] else { return }
-            change(&state)
-            if state.isFull != state.isSuspended {
-                state.isSuspended = state.isFull
-                if state.isSuspended {
-                    task.suspend()
-                    suspended.add(1, ordering: .relaxed)
-                } else {
-                    task.resume()
-                    suspended.subtract(1, ordering: .relaxed)
-                }
-            }
-            states[key] = state
-        }
-    }
-}
-
 nonisolated extension NetworkClient {
+    private func call(_ function: any ScriptValue, _ arguments: (any ScriptContext) -> Array<any ScriptValue>) {
+        guard let context else { return }
+        _ = function.call(arguments(context))
+    }
+
+    private func invoke(_ target: any ScriptValue, _ method: String, _ arguments: (any ScriptContext) -> Array<any ScriptValue>) {
+        guard let context else { return }
+        _ = target.invoke(method, arguments(context))
+    }
+
     struct FetchRequest: Decodable {
         let url: String
         let method: String

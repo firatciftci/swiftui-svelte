@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Synchronization
 import UniformTypeIdentifiers
 
@@ -149,37 +148,48 @@ nonisolated final class NativeFiles: Sendable {
 }
 
 extension NativeFiles {
-    nonisolated func install(into context: JSContext) {
-        let read: @convention(block) (Int, Int, Int) -> JSValue = { [self] token, start, end in
-            guard let context = JSContext.current() else { return JSValue() }
-            guard let data = read(token, from: start, to: end) else { return JSValue(nullIn: context) }
+    nonisolated func install(into context: any ScriptContext) {
+        let read = context.function { [self] context, arguments in
+            let token = Int(arguments.argument(0, in: context).toInt32())
+            let start = Int(arguments.argument(1, in: context).toInt32())
+            let end = Int(arguments.argument(2, in: context).toInt32())
+            guard let data = read(token, from: start, to: end) else { return context.null() }
             return context.bytes(data)
         }
-        let retain: @convention(block) (Int) -> Void = { [self] token in retain(token) }
-        let release: @convention(block) (Int) -> Void = { [self] token in release(token) }
-        let store: @convention(block) (JSValue, String) -> Int = { [self] bytes, type in
-            guard let context = JSContext.current() else { return 0 }
+        let retain = context.function { [self] context, arguments in
+            retain(Int(arguments.argument(0, in: context).toInt32()))
+            return context.undefined()
+        }
+        let release = context.function { [self] context, arguments in
+            release(Int(arguments.argument(0, in: context).toInt32()))
+            return context.undefined()
+        }
+        let store = context.function { [self] context, arguments in
+            let bytes = arguments.argument(0, in: context)
+            let type = arguments.argument(1, in: context).toString() ?? ""
             guard let data = bytes.bytes else {
-                context.exception = JSValue(newErrorFromMessage: "The data must be a TypedArray.", in: context)
-                return 0
+                context.exception = context.error("The data must be a TypedArray.")
+                return context.number(0)
             }
             do {
-                return try add(data, name: "blob", type: type).token
+                return context.number(Double(try add(data, name: "blob", type: type).token))
             } catch {
-                context.exception = JSValue(newErrorFromMessage: "The blob couldn't be saved: \(error.localizedDescription)", in: context)
-                return 0
+                context.exception = context.error("The blob couldn't be saved: \(error.localizedDescription)")
+                return context.number(0)
             }
         }
-        let objectURL: @convention(block) (Int) -> String = { [self] token in objectURL(for: token) ?? "" }
-        let revoke: @convention(block) (String) -> Void = { [self] url in revoke(url) }
-        let globals: [String: Any] = [
-            "__nativeFileRead": read,
-            "__nativeFileRetain": retain,
-            "__nativeFileRelease": release,
-            "__nativeFileStore": store,
-            "__nativeObjectURL": objectURL,
-            "__nativeRevokeObjectURL": revoke,
-        ]
-        for (name, value) in globals { context.globalObject.setValue(value, forProperty: name) }
+        let objectURL = context.function { [self] context, arguments in
+            context.string(objectURL(for: Int(arguments.argument(0, in: context).toInt32())) ?? "")
+        }
+        let revoke = context.function { [self] context, arguments in
+            revoke(arguments.argument(0, in: context).toString() ?? "")
+            return context.undefined()
+        }
+        context.setGlobal("__nativeFileRead", read)
+        context.setGlobal("__nativeFileRetain", retain)
+        context.setGlobal("__nativeFileRelease", release)
+        context.setGlobal("__nativeFileStore", store)
+        context.setGlobal("__nativeObjectURL", objectURL)
+        context.setGlobal("__nativeRevokeObjectURL", revoke)
     }
 }

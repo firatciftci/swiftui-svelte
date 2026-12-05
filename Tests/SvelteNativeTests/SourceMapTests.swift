@@ -91,6 +91,22 @@ struct SourceMapTests {
         #expect(error.frames.first?.location.hasPrefix("src/app.ts:4:") == true)
     }
 
+    @Test(.enabled(if: testEngine == .hermes)) func mapsAnExceptionThrownByBytecode() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for (fixtureName, name) in [
+            ("sourcemap.js.map", "app.js.map"), ("sourcemap.hbc", "app.hbc"), ("sourcemap.hbc.map", "app.hbc.map"),
+        ] {
+            try FileManager.default.copyItem(at: fixture(fixtureName), to: directory.appending(path: name))
+        }
+        let runtime = SvelteRuntime(source: .bundle(directory.appending(path: "app.js")), engine: .hermes)
+        runtime.start()
+        runtime.settle()
+        let error = try #require(runtime.error)
+        #expect(error.message == "Error: empty name")
+        #expect(error.frames.first?.location.hasPrefix("src/app.ts:4:") == true)
+    }
+
     @Test func mapsAnExceptionThrownByAModuleFromTheDevServer() async throws {
         let runtime = try runtime(
             #"""

@@ -73,9 +73,9 @@ struct RuntimeTests {
         runtime.settle()
         let node = try #require(runtime.store.node(2))
         #expect(node.isMeasured)
-        #expect(runtime.evaluate { $0.evaluateScript("__nativeFrame(2)").toArray().count } == 0)
+        #expect(runtime.evaluate { $0.evaluateScript("__nativeFrame(2).length")?.toInt32() } == 0)
         runtime.measured(node, frame: CGRect(x: 16, y: 120, width: 370, height: 44))
-        let frame = runtime.evaluate { $0.evaluateScript("JSON.stringify(__nativeFrame(2))").toString() }
+        let frame = runtime.evaluate { $0.evaluateScript("JSON.stringify(__nativeFrame(2))")?.toString() }.flatMap(\.self)
         #expect(frame == "[16,120,370,44]")
     }
 

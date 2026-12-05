@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Testing
 
 @testable import SvelteNative

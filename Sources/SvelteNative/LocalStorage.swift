@@ -70,8 +70,8 @@ extension ScriptEngine {
     }
 
     func forgetStorage() {
-        if let hook = context?.objectForKeyedSubscript("__svelteStorageCleared"), !hook.isUndefined {
-            hook.call(withArguments: [])
+        if let hook = context?.global.property("__svelteStorageCleared"), hook.isFunction {
+            _ = hook.call([])
         }
         storage.forget()
         indexedDB.close()

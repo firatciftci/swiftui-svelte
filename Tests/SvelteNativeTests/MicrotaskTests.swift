@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Testing
 
 @testable import SvelteNative
@@ -20,7 +19,7 @@ struct MicrotaskTests {
     @Test func runsMicrotasksBeforeASwiftCallReturns() throws {
         let runtime = try runtime(mountScript + probe)
         let order = runtime.evaluate { context in
-            _ = context.objectForKeyedSubscript("schedule")?.call(withArguments: ["call"])
+            _ = context.global.property("schedule").call([context.string("call")])
             return context.evaluateScript("order.join(', ')")?.toString()
         }
         #expect(order == "call, call then, call await")

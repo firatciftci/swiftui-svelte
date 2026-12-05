@@ -1,6 +1,5 @@
 #if os(macOS)
     import Foundation
-    import JavaScriptCore
     import Testing
 
     @testable import SvelteNative
@@ -93,11 +92,13 @@
             scripts.append((source, Self.tree.appending(path: file).path(percentEncoded: false)))
             for (script, name) in scripts {
                 _ = runtime.evaluate { context in
-                    let collect: @convention(block) () -> Void = {
-                        JSGarbageCollect(JSContext.current().jsGlobalContextRef)
-                    }
-                    context.globalObject.setValue(collect, forProperty: "__wptCollectGarbage")
-                    context.evaluateScript(script, withSourceURL: URL(filePath: name))
+                    context.setGlobal(
+                        "__wptCollectGarbage",
+                        context.function { context, _ in
+                            context.collectGarbage()
+                            return context.undefined()
+                        })
+                    _ = context.evaluate(.source(script), url: URL(filePath: name))
                     return true
                 }
             }
@@ -115,8 +116,8 @@
                 pumpRunLoop()
                 try await Task.sleep(for: .milliseconds(2))
                 let report = runtime.evaluate { context in
-                    let value = context.objectForKeyedSubscript("__wptReport")
-                    return value?.isString == true ? value?.toString() : nil
+                    let value = context.global.property("__wptReport")
+                    return value.isString ? value.toString() : nil
                 }.flatMap(\.self)
                 if let report { return report }
             }

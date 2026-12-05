@@ -32,6 +32,7 @@ public final class SvelteRuntime {
     @ObservationIgnored var snapshot: Snapshot?
     @ObservationIgnored var held: Array<(id: Int, replay: (Bool) -> Void)> = []
     @ObservationIgnored var heldInputs: Set<Int> = []
+    @ObservationIgnored private let bundleEngine: JavaScriptEngine
     @ObservationIgnored private(set) var isStarted = false
     @ObservationIgnored private var isFrameRequested = false
     @ObservationIgnored private var inbox: Array<Inbound> = []
@@ -82,6 +83,7 @@ public final class SvelteRuntime {
         appGroup: String? = nil,
         modules: Array<NativeModule> = [],
         components: Array<NativeComponent> = [],
+        engine: JavaScriptEngine = .javaScriptCore,
         onError: (@MainActor (ScriptError) -> Void)? = nil
     ) {
         Self.created += 1
@@ -99,13 +101,15 @@ public final class SvelteRuntime {
         let diagnostics = Diagnostics()
         store = NodeStore(diagnostics: diagnostics)
         self.storage = (storage ?? Self.storageName(for: source), group)
-        engine = ScriptEngine(
-            storage: LocalStorage(name: self.storage.name, group: group), diagnostics: diagnostics, modules: Self.manifest(of: self.modules)
-        )
+        bundleEngine = engine
+        self.engine = ScriptEngine(
+            storage: LocalStorage(name: self.storage.name, group: group), diagnostics: diagnostics,
+            modules: Self.manifest(of: self.modules),
+            engine: engine)
         diagnostics.onReport { [weak self] diagnostic, generation in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.show(diagnostic, from: generation) } }
         }
-        engine.onMessages { [weak self] in
+        self.engine.onMessages { [weak self] in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.drain() } }
         }
         store.onTransitionEnd = { [weak self] id, type in self?.dispatch(id, type) }
@@ -496,7 +500,7 @@ extension SvelteRuntime {
             ? BundleLoader.devServerHint
             : " Check that npm run serve is running and that this device is on the same network as your Mac. The app loads from the server as soon as it answers."
         download = Task {
-            let result = await BundleLoader.download(remote, hint: hint)
+            let result = await BundleLoader.download(remote, engine: bundleEngine, hint: hint)
             guard !Task.isCancelled else { return }
             download = nil
             load(result, from: remote)

@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import SQLite3
 
 nonisolated final class IndexedDBStore {
@@ -36,29 +35,26 @@ nonisolated final class IndexedDBStore {
         }
     }
 
-    func run(_ sql: String, _ parameters: JSValue, in context: JSContext) throws -> JSValue {
+    func run(_ sql: String, _ parameters: any ScriptValue, in context: any ScriptContext) throws -> any ScriptValue {
         let statement = try prepare(sql)
         defer {
             sqlite3_reset(statement)
             sqlite3_clear_bindings(statement)
         }
-        let count = Int(parameters.forProperty("length")?.toInt32() ?? 0)
+        let count = Int(parameters.property("length").toInt32())
         for index in 0..<count {
-            guard let value = parameters.atIndex(index) else { continue }
-            try check(bind(value, to: statement, at: Int32(index + 1)))
+            try check(bind(parameters.element(at: index), to: statement, at: Int32(index + 1)))
         }
-        guard let rows = JSValue(newArrayIn: context) else { throw failure() }
-        var row = 0
+        var rows: Array<any ScriptValue> = []
         while true {
             let status = sqlite3_step(statement)
-            if status == SQLITE_DONE { return rows }
+            if status == SQLITE_DONE { return context.array(rows) }
             guard status == SQLITE_ROW else { throw failure() }
-            guard let columns = JSValue(newArrayIn: context) else { throw failure() }
+            var columns: Array<any ScriptValue> = []
             for column in 0..<sqlite3_column_count(statement) {
-                columns.setValue(value(of: statement, at: column, in: context), at: Int(column))
+                columns.append(value(of: statement, at: column, in: context))
             }
-            rows.setValue(columns, at: row)
-            row += 1
+            rows.append(context.array(columns))
         }
     }
 
@@ -89,7 +85,7 @@ nonisolated final class IndexedDBStore {
         return statement
     }
 
-    private func bind(_ value: JSValue, to statement: OpaquePointer, at index: Int32) -> Int32 {
+    private func bind(_ value: any ScriptValue, to statement: OpaquePointer, at index: Int32) -> Int32 {
         if value.isNull || value.isUndefined { return sqlite3_bind_null(statement, index) }
         if value.isNumber {
             let number = value.toDouble()
@@ -97,7 +93,7 @@ nonisolated final class IndexedDBStore {
             return sqlite3_bind_double(statement, index, number)
         }
         if value.isString {
-            let text = value.utf8String ?? ""
+            let text = value.toString() ?? ""
             return sqlite3_bind_text64(statement, index, text, sqlite3_uint64(text.utf8.count), transient, UInt8(SQLITE_UTF8))
         }
         return value.withBytes { buffer in
@@ -105,16 +101,16 @@ nonisolated final class IndexedDBStore {
         } ?? SQLITE_MISMATCH
     }
 
-    private func value(of statement: OpaquePointer, at column: Int32, in context: JSContext) -> JSValue {
+    private func value(of statement: OpaquePointer, at column: Int32, in context: any ScriptContext) -> any ScriptValue {
         switch sqlite3_column_type(statement, column) {
         case SQLITE_INTEGER:
-            return JSValue(double: Double(sqlite3_column_int64(statement, column)), in: context)
+            return context.number(Double(sqlite3_column_int64(statement, column)))
         case SQLITE_FLOAT:
-            return JSValue(double: sqlite3_column_double(statement, column), in: context)
+            return context.number(sqlite3_column_double(statement, column))
         case SQLITE_TEXT:
             let text = UnsafeRawBufferPointer(
                 start: sqlite3_column_text(statement, column), count: Int(sqlite3_column_bytes(statement, column)))
-            return JSValue(object: String(bytes: text, encoding: .utf8) ?? "", in: context)
+            return context.string(String(bytes: text, encoding: .utf8) ?? "")
         case SQLITE_BLOB:
             let count = Int(sqlite3_column_bytes(statement, column))
             let base = sqlite3_column_blob(statement, column)
@@ -122,7 +118,7 @@ nonisolated final class IndexedDBStore {
                 if let base { buffer.copyMemory(from: UnsafeRawBufferPointer(start: base, count: count)) }
             }
         default:
-            return JSValue(nullIn: context)
+            return context.null()
         }
     }
 

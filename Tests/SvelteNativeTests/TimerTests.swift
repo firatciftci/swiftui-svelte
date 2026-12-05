@@ -1,5 +1,4 @@
 import Foundation
-import JavaScriptCore
 import Testing
 
 @testable import SvelteNative
@@ -84,24 +83,26 @@ struct TimerTests {
             _ = context.evaluateScript("for (let i = 0; i < 10000; i++) AbortSignal.timeout(60000);")
         }
         try await eventually {
-            runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
+            runtime.evaluate { $0.collectGarbage() }
             return runtime.engine.sync { $0.timers.count } - before < 100
         }
         let heard = runtime.evaluate { context in
-            context.evaluateScript(
+            _ = context.evaluateScript(
                 """
                 globalThis.heard = [];
                 AbortSignal.timeout(1).addEventListener("abort", (event) => heard.push(event.target.reason.message));
                 AbortSignal.timeout(1).onabort = () => heard.push("onabort");
                 """)
-            JSGarbageCollect(context.jsGlobalContextRef)
+            context.collectGarbage()
             return true
         }
         #expect(heard == true)
         var messages: Array<String> = []
         try await eventually {
-            runtime.evaluate { context in JSGarbageCollect(context.jsGlobalContextRef) }
-            messages = runtime.evaluate { $0.evaluateScript("heard")?.toArray() as? Array<String> }.flatMap(\.self) ?? []
+            runtime.evaluate { $0.collectGarbage() }
+            messages =
+                runtime.evaluate { $0.evaluateScript("heard.join('|')")?.toString() }.flatMap(\.self)?.split(separator: "|").map(
+                    String.init) ?? []
             return messages.count >= 2
         }
         #expect(Set(messages) == ["The operation timed out.", "onabort"])
